@@ -34,7 +34,7 @@ export function make_bot_data_dennis(): BotMaker {
     }),
 
     // run_atk+dva
-    bot_uppercut_dva(75, probability(6, 0.2), bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X)(e => {
+    bot_uppercut_dva(75, probability(6, 1), bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X)(e => {
       e.action_id = 'run_atk+dva'
       return e
     }),
