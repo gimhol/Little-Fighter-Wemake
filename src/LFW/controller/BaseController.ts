@@ -39,6 +39,10 @@ function is_dbl_state_ok(
       const d0_run = d0.fstate === SE.Standing || d0.fstate === SE.Walking;
       const d1_run = d1.fstate === SE.Standing || d1.fstate === SE.Walking;
       if (d0_run && d1_run) return true;
+
+      // 避免滚动无缝衔接奔跑
+      if (d0.fstate === SE.Rowing) return false;
+      
       // 首次点击不在站立/行走时，两次朝向一致也可
       return !d0_run && d0.facing === d1.facing;
     }
