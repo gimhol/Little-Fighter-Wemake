@@ -1,10 +1,5 @@
 import { Defines } from '../LFW/defines/defines';
 
-/**
- * 「重置成默认键位」依赖 `get_default_keys` 每次返回副本：
- * PlayerInfo 直接把它当 keys 用并会被改键，若共享同一个对象，
- * 默认值会被玩家的改键污染，重置就恢复不回去了。
- */
 describe('默认键位', () => {
   it('get_default_keys 每次返回副本，改键不会污染默认值', () => {
     const a = Defines.get_default_keys('1');

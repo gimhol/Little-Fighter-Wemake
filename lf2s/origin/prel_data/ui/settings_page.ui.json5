@@ -5,6 +5,7 @@
     {
       "cls": "SettingsLogic",
       "properties": {
+        "top_bar": "settings_top_bar",
         "btn_misc_settings": "btn_misc_settings",
         "btn_ctrl_settings_1p": "btn_ctrl_settings_1p",
         "btn_ctrl_settings_2p": "btn_ctrl_settings_2p",
@@ -43,6 +44,15 @@
               "flex": "display:flex; direction:column; fit:true; gap:10; align:center",
               "items": [
                 {
+                  "id": "settings_top_bar",
+                  "size": "700, 26",
+                  "flex": "display:flex; direction:row; justify:center; align:center; gap:20",
+                  "component": [
+                    "Reachable(misc_settings)",
+                    {
+                      "cls": "FocusBehavior"
+                    }
+                  ],
                   "items": [
                     {
                       "id": "btn_exit_settings",
@@ -92,8 +102,7 @@
                         "text": "4P"
                       }
                     }
-                  ],
-                  "flex": "display:flex; direction:row; fit:true; gap:20; align:start"
+                  ]
                 },
                 {
                   "id": "misc_settings_node",
@@ -112,7 +121,6 @@
       ]
     },
     {
-      // 项目地址固定到视窗右下角（跟着窗口走，而不是居中设计框的右下角）
       "i18n": "goto_github_url",
       "style": {
         "fill_style": "#5A73D6",

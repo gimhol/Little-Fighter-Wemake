@@ -160,6 +160,17 @@ export class UINode implements IDebugging {
     if (v) this.focused_node = this;
     else if (this.focused_node === this) this.focused_node = void 0;
   }
+  get focus_within(): boolean {
+    return this.contains(this._root._focused_node);
+  }
+  contains(node: UINode | undefined): boolean {
+    let cursor = node;
+    while (cursor) {
+      if (cursor === this) return true;
+      cursor = cursor.parent;
+    }
+    return false;
+  }
   get focused_node(): UINode | undefined {
     return this._root._focused_node;
   }

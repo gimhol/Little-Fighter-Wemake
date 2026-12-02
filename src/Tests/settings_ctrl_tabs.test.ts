@@ -2,27 +2,35 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import json5 from 'json5';
 
-/**
- * 控制设置拆成 1P / 2P / 3P / 4P 四个分页。
- *
- * SettingsLogic 按固定命名找节点（`btn_ctrl_settings_1p`… 与 `ctrl_player_1p`…），
- * 这里把两侧的命名和默认可见性锁住，避免以后改 ui.json5 时按钮或列对不上。
- */
+type TComponentInfo = string | { cls?: string; properties?: Record<string, string> };
+
 interface IUINode {
   id?: string;
   visible?: boolean;
   template?: string;
   size?: string;
+  flex?: string;
   i18n?: string;
   values?: Record<string, unknown>;
   items?: IUINode[];
-  component?: { cls?: string; properties?: Record<string, string> }[];
+  component?: TComponentInfo[];
   templates?: Record<string, IUINode>;
   alignment?: { right?: string; bottom?: string; offset?: { r?: number; b?: number } };
 }
 
 const UI_DIR = join(__dirname, '..', '..', 'lf2s', 'origin', 'prel_data', 'ui');
 const read = (file: string): IUINode => json5.parse(readFileSync(join(UI_DIR, file), 'utf8')) as IUINode;
+
+const has_class = (node: IUINode | undefined, cls: string): boolean =>
+  (node?.component ?? []).some(v => typeof v === 'object' && v.cls === cls);
+
+const has_component_text = (node: IUINode | undefined, text: string): boolean =>
+  (node?.component ?? []).some(v => v === text);
+
+const component_info = (node: IUINode | undefined, index = 0) => {
+  const info = node?.component?.[index];
+  return typeof info === 'object' ? info : undefined;
+};
 
 function collect(root: IUINode | undefined, out: IUINode[] = []): IUINode[] {
   if (!root) return out;
@@ -38,7 +46,7 @@ describe('控制设置分页', () => {
   const ctrl = read('settings_ctrl.ui.json5');
 
   it('设置页声明了 4 个控制设置按钮及对应属性', () => {
-    const props = page.component?.[0]?.properties ?? {};
+    const props = component_info(page)?.properties ?? {};
     const ids = collect(page).map(v => v.id);
     for (const tab of TABS) {
       const id = `btn_ctrl_settings_${tab}`;
@@ -62,9 +70,7 @@ describe('控制设置分页', () => {
   it('每个键位行右侧都有清除按钮（7 行都用 key_edit_cell）', () => {
     const cell = ctrl.templates?.key_edit_cell;
     expect(cell).toBeTruthy();
-    const components = (cell?.items ?? []).flatMap(v => v.component ?? []).map(v => v.cls);
-    expect(components).toContain('PlayerKeyClear');
-    // 键位格 + 清除按钮各自一块，避免点「×」时被键位格的点击拦截
+    expect((cell?.items ?? []).some(v => has_class(v, 'PlayerKeyClear'))).toBe(true);
     expect((cell?.items ?? []).map(v => v.size)).toEqual(['88, 26', '18, 26']);
 
     const key_rows = (ctrl.templates?.player_set?.items ?? []).filter(v => v.template === 'key_edit_cell');
@@ -73,16 +79,34 @@ describe('控制设置分页', () => {
 
   it('每个玩家页底部有「重置」按钮（4 页共用 player_set 模板）', () => {
     const items = ctrl.templates?.player_set?.items ?? [];
-    const reset = items.find(v => collect(v).some(n => (n.component ?? []).some(c => c.cls === 'PlayerKeyReset')));
+    const reset = items.find(v => collect(v).some(n => has_class(n, 'PlayerKeyReset')));
     expect(reset).toBeTruthy();
 
-    const btn = collect(reset!).find(n => (n.component ?? []).some(c => c.cls === 'PlayerKeyReset'));
-    // 走和其它按钮一致的文字按钮模板，而不是黑底块
+    const btn = collect(reset!).find(n => has_class(n, 'PlayerKeyReset'));
     expect(btn?.template).toBe('builtin_data/launch/main_text_button.ui.json');
     expect(btn?.values?.text).toBe('ctrl_settings.reset');
 
-    // 重置行在 7 个键位行之后
     expect(items.indexOf(reset!)).toBe(items.length - 1);
+  });
+
+  it('顶栏可聚焦：整栏加入上下导航分组，栏内是 6 个按钮', () => {
+    const props = component_info(page)?.properties ?? {};
+    expect(props.top_bar).toBe('settings_top_bar');
+
+    const bar = collect(page).find(v => v.id === 'settings_top_bar');
+    expect(bar).toBeTruthy();
+    expect(bar?.size).toBe('700, 26');
+    expect(bar?.flex).toContain('justify:center');
+    expect(has_component_text(bar, 'Reachable(misc_settings)')).toBe(true);
+    expect(has_class(bar, 'FocusBehavior')).toBe(true);
+    expect((bar?.items ?? []).map(v => v.id)).toEqual([
+      'btn_exit_settings',
+      'btn_misc_settings',
+      'btn_ctrl_settings_1p',
+      'btn_ctrl_settings_2p',
+      'btn_ctrl_settings_3p',
+      'btn_ctrl_settings_4p',
+    ]);
   });
 
   it('GitHub 项目地址对齐视窗右下角（不是居中设计框的右下角）', () => {
@@ -91,7 +115,6 @@ describe('控制设置分页', () => {
     for (const link of links) {
       expect(link.alignment).toEqual({ right: 'right', bottom: 'bottom', offset: { r: -10, b: -10 } });
     }
-    // 挂在页面根节点上（父节点是跟随视窗的页面），不在 794x450 的设计框里
     expect((page.items ?? []).some(v => v.i18n === 'goto_github_url')).toBe(true);
     const design = collect(page).find(v => v.id === '__design');
     expect((design?.items ?? []).some(v => v.i18n === 'goto_github_url')).toBe(false);

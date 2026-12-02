@@ -130,7 +130,6 @@
     key_edit_cell: {
       size: "106, 26",
       items: [
-        // 左边是键位格（点一下进入改键），右边是「清除」按钮
         {
           pos: "0, 0",
           size: "88, 26",
@@ -244,7 +243,6 @@
           template: "key_edit_cell",
           values: { key_name: "d" },
         },
-        // 恢复该玩家的默认键位：用和其它按钮一致的文字按钮样式（蓝字，悬停变白加下划线）
         {
           size: "106, 26",
           flex: "display:flex; direction:row; justify:center; align:center",
