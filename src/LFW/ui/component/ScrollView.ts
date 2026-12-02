@@ -80,6 +80,7 @@ export class ScrollView extends UIComponent<IScrollViewProps, IScrollViewCallbac
   }
 
   protected _content: UINode | undefined;
+  protected _followed: UINode | undefined;
   protected _captured = false;
   protected _base_x = 0;
   protected _base_y = 0;
@@ -275,7 +276,10 @@ export class ScrollView extends UIComponent<IScrollViewProps, IScrollViewCallbac
     // 拖拽中不抢焦点跟随（否则 ensure_visible 会与拖拽互相拉扯）
     if (this.follow_focus && !this._dragging && !this._sb_dragging) {
       const foc = this.focused_in(c);
-      if (foc) this.ensure_visible(foc);
+      if (foc !== this._followed) {
+        this._followed = foc;
+        if (foc) this.ensure_visible(foc);
+      }
     }
 
     this.apply_offset();
