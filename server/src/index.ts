@@ -69,6 +69,7 @@ REST API (与 ws 共用端口):
   GET  /api/clients        客户端列表（admin）
   POST /api/auth/token     申请玩家 token
   POST /api/ranks          提交排行分数（player，需 x-token）
+  GET  /api/ranks          排行类型清单
   GET  /api/ranks/:type    查询排行
   DELETE /api/ranks/:type/:uid  删除某条排行成绩（admin）
   GET  /api/ranks/bans          封禁名单（admin）

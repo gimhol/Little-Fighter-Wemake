@@ -48,6 +48,8 @@ export interface IRankStore {
   readonly path: string;
   readonly max_per_type: number;
   readonly allowed_types?: string[];
+  /** 已有数据的排行类型（无序） */
+  readonly types: string[];
   allows(type: string): boolean;
   total(type: string): number;
   find(type: string, opts: { name?: string; uid?: string }): { rank: number; score: IRankScore } | undefined;

@@ -107,6 +107,7 @@ const SQL_BY_OWNER = `SELECT * FROM scores WHERE type = ? AND owner = ?`;
 const SQL_BY_UID = `SELECT * FROM scores WHERE type = ? AND uid = ? ORDER BY score DESC, date ASC LIMIT 1`;
 const SQL_BY_NAME = `SELECT * FROM scores WHERE type = ? AND name = ? ORDER BY score DESC, date ASC LIMIT 1`;
 const SQL_FIND_TOTAL = `SELECT COUNT(*) AS total FROM scores WHERE type = ? AND name = ?`;
+const SQL_TYPES = `SELECT DISTINCT type FROM scores ORDER BY type`;
 const SQL_TRIM = `DELETE FROM scores WHERE type = ? AND owner NOT IN (
   SELECT owner FROM scores WHERE type = ? ORDER BY score DESC, date ASC LIMIT ?
 )`;
@@ -156,6 +157,10 @@ export class SqliteRankMgr implements IRankStore {
     } catch (error) {
       console.error(`[${SqliteRankMgr.TAG}] 按角色补全分组失败`, error);
     }
+  }
+
+  get types(): string[] {
+    return this._db.prepare(SQL_TYPES).all().map(row => `${row.type ?? ''}`).filter(Boolean);
   }
 
   allows(type: string): boolean {

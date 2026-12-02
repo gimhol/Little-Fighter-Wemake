@@ -113,6 +113,7 @@
     .dim { color: var(--dim); }
     pre { margin: 0; max-height: 260px; overflow: auto; font-family: var(--mono); font-size: 12px; color: var(--dim); }
     .row-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .row-form select { min-width: 180px; }
     .empty { color: var(--dim); padding: 10px 2px; font-size: 13px; }
   </style>
 </head>
@@ -205,7 +206,9 @@
 
     <section id="tab-ranks" class="panel">
       <div class="row-form">
-        <input id="rank-type" size="20" placeholder="排行类型（如 survival）" />
+        <select id="rank-type" title="排行类型">
+          <option value="">加载中…</option>
+        </select>
         <input id="rank-limit" size="6" type="number" min="1" max="500" value="50" />
         <button id="rank-query">查询</button>
         <span id="rank-info" class="dim"></span>
@@ -442,6 +445,26 @@
         $("routes").innerHTML = rows.join("");
       }
 
+      function render_rank_types(data) {
+        var select = $("rank-type");
+        var types = ((data && data.types) || []).map(function (v) {
+          return typeof v === "string" ? { type: v } : v;
+        }).filter(function (v) { return v && v.type; });
+        // 类型和条数都没变就不重建，避免自动刷新把用户选中的项重置掉
+        var sig = types.map(function (v) { return v.type + ":" + (v.total === undefined ? "" : v.total); }).join("|");
+        if (select.getAttribute("data-sig") === sig) return;
+        var current = select.value;
+        var html = ['<option value="">' + (types.length ? "选择排行类型…" : "暂无排行类型") + "</option>"];
+        types.forEach(function (v) {
+          html.push('<option value="' + esc(v.type) + '">' + esc(v.type) +
+            (v.total === undefined ? "" : " · " + esc(v.total) + " 条") + "</option>");
+        });
+        select.innerHTML = html.join("");
+        select.setAttribute("data-sig", sig);
+        select.value = current;
+        if (!select.value && types.length) select.value = types[0].type;
+      }
+
       function render_ranks(type, data) {
         var scores = (data && data.scores) || [];
         var rows = scores.map(function (s, i) {
@@ -481,12 +504,14 @@
           api("/api/stats"),
           api("/api/rooms?show_all=1"),
           api("/api"),
+          api("/api/ranks").catch(function () { return null; }),
         ]).then(function (res) {
           state.stats = res[1];
           render_info(res[0]);
           render_stats(res[1]);
           render_rooms(res[2] && res[2].rooms);
           render_routes(res[3] && res[3].routes);
+          render_rank_types(res[4]);
         });
       }
 
@@ -538,8 +563,8 @@
       function toast_err(e) { set_status("err", e && e.message ? e.message : String(e)); }
 
       function query_ranks() {
-        var type = $("rank-type").value.trim();
-        if (!type) { set_status("err", "请先填写排行类型"); return; }
+        var type = $("rank-type").value || "";
+        if (!type) { set_status("err", "请先选择排行类型"); return; }
         var limit = Math.max(1, Math.min(500, Number($("rank-limit").value) || 50));
         api("/api/ranks/" + encodeURIComponent(type) + "?limit=" + limit)
           .then(function (data) { render_ranks(type, data); set_status("ok", "已查询 " + type); })
@@ -609,6 +634,7 @@
             p.classList.toggle("on", p.id === "tab-" + tab);
           });
           if (tab === "suggestions") query_suggestions();
+          if (tab === "ranks" && $("rank-type").value) query_ranks();
         });
       });
 
@@ -632,7 +658,7 @@
       $("refresh").addEventListener("click", refresh);
       $("interval").addEventListener("change", set_timer);
       $("rank-query").addEventListener("click", query_ranks);
-      $("rank-type").addEventListener("keydown", function (e) { if (e.key === "Enter") query_ranks(); });
+      $("rank-type").addEventListener("change", query_ranks);
       $("suggestion-query").addEventListener("click", query_suggestions);
       $("suggestion-limit").addEventListener("keydown", function (e) { if (e.key === "Enter") query_suggestions(); });
 

@@ -67,6 +67,19 @@ function require_type(ranks: IRankStore, type: string) {
 export function register_rank_routes(rest: Rest) {
   const { router, ranks, ranks_guard: guard } = rest;
 
+  // 排行类型清单：管理页拿来做下拉选择，免得手输类型名。
+  // 先按配置顺序列出 allowed_types（还没人提交的也能查，返回空榜），再补上数据里出现的其它类型。
+  router.get('/api/ranks', () => {
+    const types: string[] = [];
+    const seen = new Set<string>();
+    for (const type of [...(ranks.allowed_types ?? []), ...Array.from(ranks.types).sort()]) {
+      if (seen.has(type)) continue;
+      seen.add(type);
+      types.push(type);
+    }
+    return { types: types.map(type => ({ type, total: ranks.total(type) })) };
+  });
+
   // 封禁管理必须注册在 /api/ranks/:type/:uid 之前，否则 'bans' 会被当成 :type
   router.get('/api/ranks/bans', { access: 'admin' }, () => guard.bans);
 

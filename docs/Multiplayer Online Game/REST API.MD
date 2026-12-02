@@ -120,6 +120,7 @@ WebSocket 连接地址带上管理员 token 时，对应客户端会被标记为
 | GET | `/api/me` | player | 当前 token 的身份信息 |
 | POST | `/api/me/chat` | client | 以绑定客户端身份发言 |
 | POST | `/api/ranks` | player | 提交排行分数（需 `x-token`） |
+| GET | `/api/ranks` | public | 排行类型清单（含条数，管理页下拉用） |
 | GET | `/api/ranks/:type` | public | 查询排行 |
 | GET | `/api/ranks/bans` | admin | 封禁名单 |
 | POST | `/api/ranks/bans` | admin | 封禁 uid / token |
@@ -486,6 +487,21 @@ curl -X POST -H "Content-Type: application/json" -H "x-token: $TOKEN" \
 - 每个排行类型默认最多保留 10000 条（可用 `RANKS_MAX_PER_TYPE` 或配置文件 `ranks.max_per_type` 调整），超出后名次靠后的记录会被丢弃，此时 `kept` 为 false；设为 `0` 或负数表示不限制条数
 - 可以用 `RANKS_ALLOWED_TYPES` 或配置文件 `ranks.allowed_types` 限定允许的排行类型；限制后提交未允许的类型会返回 400
 - 数据落盘有两种方式：默认全部类型写在一个 JSON 文件（`ranks.path` / `RANKS_FILE_PATH`，默认 `<运行目录>/ranks.json`）；配置了目录（`ranks.dir` / `RANKS_DIR`）时，每个类型单独一个文件 `<目录>/<type>.json`，方便单独维护（例如每周换掉 `survival_week.json` 即可重置周榜）。服务器重启后自动加载；落盘有约 0.5 秒防抖
+
+### GET /api/ranks
+
+返回可查询的排行类型清单：先按 `ranks.allowed_types` 的配置顺序，再补上数据里出现的其它类型（还没人提交的类型也能查，只是空榜）。管理页的「排行榜」标签用它做下拉选择，不必手输类型名。
+
+``` json
+{
+  "types": [
+    { "type": "survival_all", "total": 3 },
+    { "type": "survival_week", "total": 2 }
+  ]
+}
+```
+
+`total` 是该类型当前保留的条数（见 `ranks.max_per_type`）。
 
 ### GET /api/ranks/:type
 
