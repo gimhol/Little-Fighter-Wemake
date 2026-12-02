@@ -25,11 +25,9 @@ export class PlayerKeyEdit extends PlayerKeyText {
     this.lfw.pointings.callback.del(this.r);
     this.lfw.keyboard.callback.del(this.l);
   }
-  private _click_me = false;
   private p: IUICallback = {
     on_click: (e) => {
-      this._click_me = true
-      this.node.focused = !this.node.focused;
+      this.node.focused = true;
       e.stop_immediate_propagation();
     },
   }
@@ -47,11 +45,7 @@ export class PlayerKeyEdit extends PlayerKeyText {
     }
   }
   private r: IPointingsCallback = {
-    on_click: (e) => {
-      if (this._click_me) {
-        this._click_me = false;
-        return
-      }
+    on_click: () => {
       this.node.focused = false
     }
   };
