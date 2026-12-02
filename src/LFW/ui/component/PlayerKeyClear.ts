@@ -3,8 +3,6 @@ import { PlayerKeyText } from "./PlayerKeyText";
 
 const LABEL_IDLE = "#9aa3d6";
 const LABEL_HOVER = "#ffffff";
-const BOX_IDLE = "#000000";
-const BOX_HOVER = "#2b2b40";
 
 export class PlayerKeyClear extends PlayerKeyText {
   static override readonly TAGS: string[] = ["PlayerKeyClear"];
@@ -35,23 +33,29 @@ export class PlayerKeyClear extends PlayerKeyText {
   override on_key_changed(): void { }
 
   override update(): void {
+    let dirty = false;
     const bound = this.key_code !== "None";
     if (bound !== this.bound) {
       this.bound = bound;
       this.node.children[0]?.set_visible(bound);
       this.node.touchable = bound;
       if (!bound) this.hovered = false;
+      dirty = true;
     }
 
     const hovered = this.node.touchable && !!this.node.pointer_over;
-    if (hovered === this.hovered) return;
-    this.hovered = hovered;
-    this.apply_style();
+    if (hovered !== this.hovered) {
+      this.hovered = hovered;
+      dirty = true;
+    }
+    if (dirty) this.apply_style();
   }
 
   protected apply_style(): void {
-    this.node.color = this.hovered ? BOX_HOVER : BOX_IDLE;
     const label = this.node.children[0];
-    if (label) label.style.fill_style = this.hovered ? LABEL_HOVER : LABEL_IDLE;
+    if (!label) return;
+    label.style.fill_style = this.hovered ? LABEL_HOVER : LABEL_IDLE;
+    label.style.underline_color = this.hovered ? LABEL_HOVER : "";
+    label.style.underline_width = this.hovered ? 2 : 0;
   }
 }

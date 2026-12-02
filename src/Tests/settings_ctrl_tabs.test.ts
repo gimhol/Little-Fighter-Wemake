@@ -10,6 +10,7 @@ interface IUINode {
   template?: string;
   size?: string;
   flex?: string;
+  color?: string;
   i18n?: string;
   values?: Record<string, unknown>;
   items?: IUINode[];
@@ -72,6 +73,9 @@ describe('控制设置分页', () => {
     expect(cell).toBeTruthy();
     expect((cell?.items ?? []).some(v => has_class(v, 'PlayerKeyClear'))).toBe(true);
     expect((cell?.items ?? []).map(v => v.size)).toEqual(['88, 26', '18, 26']);
+
+    const clear = (cell?.items ?? []).find(v => has_class(v, 'PlayerKeyClear'));
+    expect(clear?.color).toBeUndefined();
 
     const key_rows = (ctrl.templates?.player_set?.items ?? []).filter(v => v.template === 'key_edit_cell');
     expect(key_rows.length).toBe(7);

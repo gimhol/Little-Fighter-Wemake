@@ -145,7 +145,6 @@
         {
           pos: "88, 0",
           size: "18, 26",
-          color: "#000000",
           component: [{ cls: "PlayerKeyClear" }],
           items: [
             {
