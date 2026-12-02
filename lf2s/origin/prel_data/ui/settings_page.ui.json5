@@ -6,7 +6,10 @@
       "cls": "SettingsLogic",
       "properties": {
         "btn_misc_settings": "btn_misc_settings",
-        "btn_ctrl_settings": "btn_ctrl_settings",
+        "btn_ctrl_settings_1p": "btn_ctrl_settings_1p",
+        "btn_ctrl_settings_2p": "btn_ctrl_settings_2p",
+        "btn_ctrl_settings_3p": "btn_ctrl_settings_3p",
+        "btn_ctrl_settings_4p": "btn_ctrl_settings_4p",
         "misc_settings_node": "misc_settings_node",
         "ctrl_settings_node": "ctrl_settings_node"
       }
@@ -62,10 +65,31 @@
                       }
                     },
                     {
-                      "id": "btn_ctrl_settings",
+                      "id": "btn_ctrl_settings_1p",
                       "template": "builtin_data/launch/main_text_button.ui.json",
                       "values": {
-                        "text": "ctrl_settings"
+                        "text": "1P"
+                      }
+                    },
+                    {
+                      "id": "btn_ctrl_settings_2p",
+                      "template": "builtin_data/launch/main_text_button.ui.json",
+                      "values": {
+                        "text": "2P"
+                      }
+                    },
+                    {
+                      "id": "btn_ctrl_settings_3p",
+                      "template": "builtin_data/launch/main_text_button.ui.json",
+                      "values": {
+                        "text": "3P"
+                      }
+                    },
+                    {
+                      "id": "btn_ctrl_settings_4p",
+                      "template": "builtin_data/launch/main_text_button.ui.json",
+                      "values": {
+                        "text": "4P"
                       }
                     }
                   ],
@@ -81,42 +105,57 @@
                   "visible": false
                 }
               ]
-            },
-            {
-              "i18n": "goto_github_url",
-              "style": {
-                "fill_style": "#5A73D6",
-                "underline_color": "#5A73D6",
-                "underline_width": 1,
-                "font": "12px Arial"
-              },
-              "center": "1, 1",
-              "pos": "789, 445"
-            },
-            {
-              "i18n": "goto_github_url",
-              "style": {
-                "fill_style": "white",
-                "underline_color": "white",
-                "underline_width": 1,
-                "font": "12px Arial"
-              },
-              "center": "1, 1",
-              "pos": "789, 445",
-              "component": [
-                "OpacityHover(0,1)"
-              ],
-              "actions": {
-                "click": [
-                  "sound(ok)",
-                  "link_to(https://github.com/gimhol/Little-Fighter-Wemake)"
-                ]
-              }
             }
           ],
           "flex": "shrink:0"
         }
       ]
+    },
+    {
+      // 项目地址固定到视窗右下角（跟着窗口走，而不是居中设计框的右下角）
+      "i18n": "goto_github_url",
+      "style": {
+        "fill_style": "#5A73D6",
+        "underline_color": "#5A73D6",
+        "underline_width": 1,
+        "font": "12px Arial"
+      },
+      "center": "1, 1",
+      "alignment": {
+        "right": "right",
+        "bottom": "bottom",
+        "offset": {
+          "r": -10,
+          "b": -10
+        }
+      }
+    },
+    {
+      "i18n": "goto_github_url",
+      "style": {
+        "fill_style": "white",
+        "underline_color": "white",
+        "underline_width": 1,
+        "font": "12px Arial"
+      },
+      "center": "1, 1",
+      "alignment": {
+        "right": "right",
+        "bottom": "bottom",
+        "offset": {
+          "r": -10,
+          "b": -10
+        }
+      },
+      "component": [
+        "OpacityHover(0,1)"
+      ],
+      "actions": {
+        "click": [
+          "sound(ok)",
+          "link_to(https://github.com/gimhol/Little-Fighter-Wemake)"
+        ]
+      }
     }
   ]
 }

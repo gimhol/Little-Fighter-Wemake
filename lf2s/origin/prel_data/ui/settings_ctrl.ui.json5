@@ -129,12 +129,35 @@
     },
     key_edit_cell: {
       size: "106, 26",
-      color: "#000000",
       items: [
+        // 左边是键位格（点一下进入改键），右边是「清除」按钮
         {
-          pos: "53,15",
-          center: "0.5, 0.5",
-          component: [{ cls: "PlayerKeyEdit" }],
+          pos: "0, 0",
+          size: "88, 26",
+          color: "#000000",
+          items: [
+            {
+              pos: "44, 13",
+              center: "0.5, 0.5",
+              component: [{ cls: "PlayerKeyEdit" }],
+            },
+          ],
+        },
+        {
+          pos: "88, 0",
+          size: "18, 26",
+          color: "#000000",
+          component: [{ cls: "PlayerKeyClear" }],
+          items: [
+            {
+              pos: "9, 13",
+              center: "0.5, 0.5",
+              style: {
+                fill_style: "#9aa3d6",
+                font: "bold 14px Arial",
+              },
+            },
+          ],
         },
       ],
     },
@@ -221,6 +244,30 @@
           template: "key_edit_cell",
           values: { key_name: "d" },
         },
+        // 恢复该玩家的默认键位：用和其它按钮一致的文字按钮样式（蓝字，悬停变白加下划线）
+        {
+          size: "106, 26",
+          flex: "display:flex; direction:row; justify:center; align:center",
+          items: [
+            {
+              template: "builtin_data/launch/main_text_button.ui.json",
+              values: {
+                text: "ctrl_settings.reset",
+                style_normal: {
+                  font: "bold 16px Arial",
+                  fill_style: "#5A73D6",
+                },
+                style_hover: {
+                  font: "bold 16px Arial",
+                  fill_style: "white",
+                  underline_color: "white",
+                  underline_width: 2,
+                },
+              },
+              component: [{ cls: "PlayerKeyReset" }],
+            },
+          ],
+        },
       ],
     },
   },
@@ -230,28 +277,35 @@
       template: "suffixies",
     },
     {
+      id: "ctrl_player_1p",
       template: "player_set",
       values: {
         player_id: "1",
       },
     },
     {
+      id: "ctrl_player_2p",
       template: "player_set",
       values: {
         player_id: "2",
       },
+      visible: false,
     },
     {
+      id: "ctrl_player_3p",
       template: "player_set",
       values: {
         player_id: "3",
       },
+      visible: false,
     },
     {
+      id: "ctrl_player_4p",
       template: "player_set",
       values: {
         player_id: "4",
       },
+      visible: false,
     },
   ],
 }
