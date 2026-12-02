@@ -406,7 +406,10 @@ export namespace Defines {
   ]);
 
   export function get_default_keys(player_id: string): TKeys {
-    return default_keys_map.get(player_id) || default_keys_map.get("_")!;
+    const keys = default_keys_map.get(player_id) || default_keys_map.get("_")!;
+    // 返回副本：PlayerInfo 直接拿它当 keys 用并会被改键，若共享同一个对象，
+    // 「重置成默认键位」时默认值已经被改掉了
+    return { ...keys };
   }
   export const SHORT_KEY_CODES: { [x in string]?: string } = {
     ARROWUP: "↑",

@@ -113,6 +113,20 @@ export class PlayerInfo {
     return this;
   }
 
+  /** 把该玩家的键位恢复成默认值（不改名字、不改控制方式）；返回是否真的有改动 */
+  reset_keys(emit: boolean = true): boolean {
+    const defaults = Defines.get_default_keys(this.id);
+    const names = Object.keys(defaults) as GameKey[];
+    let changed = false;
+    for (const name of names) {
+      const key = defaults[name];
+      if ((this._info.keys[name] ?? '') === key) continue;
+      changed = true;
+      this.set_key(name, key, emit);
+    }
+    return changed;
+  }
+
   get_key(name: string): string | undefined;
   get_key(name: GameKey): string;
   get_key(name: GameKey): string {

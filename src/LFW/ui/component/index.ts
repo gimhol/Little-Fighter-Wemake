@@ -81,6 +81,8 @@ export * from "./DifficultyText";
 export * from "./ExtraZipText";
 export * from "./LoadingContentText";
 export * from "./PlayerKeyText";
+export * from "./PlayerKeyClear";
+export * from "./PlayerKeyReset";
 export * from "./PlayingTimeText";
 export * from "./StageSwitcher";
 export * from "./StageTitleShow";
