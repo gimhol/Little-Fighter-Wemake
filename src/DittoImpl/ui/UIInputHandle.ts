@@ -55,16 +55,26 @@ export class UIInputHandle implements IUIInputHandle {
     this.lfw.push_cmd(CMD.POINTER_CANCEL, `--b=${e.button}`, this.pos_arg(e));
   }
   on_pointer_enter(e: IPointingEvent) {
+    this._empty_move = false;
     this.update_local_cursor(e, false);
     this.push_pointer(CMD.POINTER_MOVE, e);
   }
   on_pointer_leave(e: IPointingEvent) {
     if (!this.lfw.ui) return;
+    this._empty_move = true;
     this.update_local_cursor(e, true);
     this.lfw.push_cmd(CMD.POINTER_LEAVE, this.pos_arg(e));
   }
   on_click(): void { }
   on_wheel(): void { }
+
+  protected _empty_move = false;
+
+  protected push_empty_move(e: IPointingEvent): void {
+    if (this._empty_move) return;
+    this._empty_move = true;
+    this.lfw.push_cmd(CMD.POINTER_MOVE, `--b=${e.button}`, this.pos_arg(e));
+  }
 
   protected pos_arg(e: IPointingEvent): string {
     const { x, y } = this.lfw.world.ui_from_scene(e.scene_x, e.scene_y);
@@ -85,7 +95,11 @@ export class UIInputHandle implements IUIInputHandle {
       intersections = hits;
       break;
     }
-    if (!page) return;
+    if (!page) {
+      if (cmd === CMD.POINTER_MOVE) this.push_empty_move(e);
+      return;
+    }
+    this._empty_move = false;
 
     const lpaths: string[] = [];
     const lpoints: string[] = [];

@@ -337,9 +337,8 @@ CMDS.register(CMD.POINTER_ENTER, help_enter, (c) => {
 CMDS.register(CMD.POINTER_LEAVE, help_leave, (c) => {
   const targets = read_targets(CMD.POINTER_LEAVE, c);
   if (!targets) return;
-  const { nodes } = targets;
   const state = pointer_state(c);
-
+  const nodes = targets.nodes.length ? targets.nodes : Array.from(state.on_uis);
   for (let i = 0; i < nodes.length; i++) {
     const ui = nodes[i];
     if (!ui) continue;
