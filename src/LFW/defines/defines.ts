@@ -92,7 +92,7 @@ export namespace Defines {
     resolution(1920, 1200, "16:10"),
     resolution(2560, 1080, "21:9"),
     resolution(3440, 1440, "21:9"),
-  ];
+  ].sort((a, b) => a.w * a.h - b.w * b.h);
   /** 当前 w/h 匹配的预设下标（不匹配时返回 -1） */
   export function render_resolution_index(w: number, h: number): number {
     return RENDER_RESOLUTION_PRESETS.findIndex((v) => v.w === w && v.h === h);
@@ -407,8 +407,6 @@ export namespace Defines {
 
   export function get_default_keys(player_id: string): TKeys {
     const keys = default_keys_map.get(player_id) || default_keys_map.get("_")!;
-    // 返回副本：PlayerInfo 直接拿它当 keys 用并会被改键，若共享同一个对象，
-    // 「重置成默认键位」时默认值已经被改掉了
     return { ...keys };
   }
   export const SHORT_KEY_CODES: { [x in string]?: string } = {
