@@ -19,6 +19,7 @@ import {
   type IRankStore,
   type IRankSubmit,
 } from './IRankStore';
+import { normalize_timezone, window_start_of } from './period';
 
 export * from './IRankStore';
 
@@ -40,6 +41,8 @@ export class RankMgr implements IRankStore {
   readonly dir?: string;
   readonly max_per_type: number;
   readonly allowed_types?: string[];
+  /** 周期榜换天 / 换周 / 换月用的时区 */
+  readonly timezone: string;
   protected _scores = new Map<string, IRankScore[]>();
   protected _timer?: ReturnType<typeof setTimeout>;
   protected _dirty = new Set<string>();
@@ -49,6 +52,7 @@ export class RankMgr implements IRankStore {
     this.dir = options.dir?.trim() || void 0;
     this.max_per_type = max_of(options.max_per_type);
     this.allowed_types = allowed_of(options.allowed_types);
+    this.timezone = normalize_timezone(options.timezone);
     this.load();
     process.on('exit', () => this.flush());
   }
@@ -63,11 +67,17 @@ export class RankMgr implements IRankStore {
     return this.dir ? join(this.dir, `${type}${RANK_FILE_EXT}`) : this.path;
   }
 
-  total(type: string): number { return this._scores.get(type)?.length ?? 0 }
+  /** 当前周期窗口内的记录（周期榜只统计窗口内的；全榜 / 非周期类型原样返回） */
+  protected windowed(type: string, at: number = Date.now()): IRankScore[] {
+    const list = this._scores.get(type) ?? [];
+    const start = window_start_of(type, at, this.timezone);
+    return start ? list.filter(v => v.date >= start) : list;
+  }
+
+  total(type: string): number { return this.windowed(type).length }
 
   find(type: string, opts: { name?: string; uid?: string }): { rank: number; score: IRankScore } | undefined {
-    const list = this._scores.get(type);
-    if (!list) return void 0;
+    const list = this.windowed(type);
     for (let i = 0; i < list.length; i++) {
       const score = list[i]!;
       if (opts.uid) {
@@ -80,7 +90,7 @@ export class RankMgr implements IRankStore {
   }
 
   scores(type: string, limit: number = 50, name?: string): { total: number; scores: IRankScore[] } {
-    const list = this._scores.get(type) ?? [];
+    const list = this.windowed(type);
     const filtered = name ? list.filter(v => v.name === name) : list;
     return { total: filtered.length, scores: filtered.slice(0, limit) };
   }
@@ -102,11 +112,10 @@ export class RankMgr implements IRankStore {
   }
 
   char_lookup(type: string, names: string[]): IRankLookup[] {
-    const list = this._scores.get(type);
-    if (!list?.length || !names.length) return [];
+    if (!names.length) return [];
     const want = new Set(names);
     const found = new Map<string, IRankLookup>();
-    for (const v of list) {
+    for (const v of this.windowed(type)) {
       if (!want.has(v.name) || found.has(v.name)) continue;
       const fighter = this.extra_fighter(v.extra);
       const player = this.extra_player(v.extra);
@@ -121,12 +130,17 @@ export class RankMgr implements IRankStore {
     return submit_to_family(this, submit => this.store(submit), info);
   }
 
-  remove(type: string, opts: { uid?: string; name?: string }): number {
+  remove(type: string, opts: { uid?: string; name?: string; group?: string }): number {
     const list = this._scores.get(type);
     if (!list?.length) return 0;
-    const kept = opts.uid
-      ? list.filter(v => v.uid !== opts.uid)
-      : list.filter(v => v.name !== opts.name);
+    const group = opts.group?.trim();
+    const kept = list.filter(v => {
+      if (opts.uid) return v.uid !== opts.uid;
+      if (!opts.name || v.name !== opts.name) return true;
+      // 没给 group：删掉这个昵称的所有分组；给了：只删该分组
+      if (group === undefined) return false;
+      return (v.group ?? '') !== group;
+    });
     const removed = list.length - kept.length;
     if (!removed) return 0;
     this._scores.set(type, kept);
@@ -135,7 +149,25 @@ export class RankMgr implements IRankStore {
     return removed;
   }
 
+  /**
+   * 丢掉周期窗口外的旧记录：周期榜（日/周/月）在写入前清一次，
+   * 既让新成绩能顶掉上一天的记录，也避免旧数据长期占用条数上限。
+   */
+  protected prune(type: string, at: number = Date.now()): void {
+    const start = window_start_of(type, at, this.timezone);
+    if (!start) return;
+    const list = this._scores.get(type);
+    if (!list?.length) return;
+    const kept = list.filter(v => v.date >= start);
+    if (kept.length === list.length) return;
+    this._scores.set(type, kept);
+    this._dirty.add(type);
+    this.save();
+  }
+
   protected store(info: IRankSubmit): IRankResult {
+    const now = Date.now();
+    this.prune(info.type, now);
     const list = this.list_of(info.type);
     const key = owner_key(info);
     const index = list.findIndex(v => owner_key(v) === key);
@@ -143,7 +175,7 @@ export class RankMgr implements IRankStore {
       const rank = index + 1;
       return { rank, total: list.length, kept: rank <= this.max_per_type, score: list[index]! };
     }
-    const score: IRankScore = { ...info, date: Date.now() };
+    const score: IRankScore = { ...info, date: now };
     if (index >= 0) list.splice(index, 1, score);
     else list.push(score);
     sort_scores(list);
@@ -216,10 +248,17 @@ export class RankMgr implements IRankStore {
 
   protected load_scores(type: string, list: unknown[]) {
     const target = this.list_of(type);
+    const start = window_start_of(type, Date.now(), this.timezone);
     const parsed: IRankScore[] = [];
+    let expired = 0;
     for (const v of list) {
       const score = v as IRankScore;
       if (!score || typeof score.name !== 'string' || !Number.isFinite(score.score)) continue;
+      // 周期榜里已经过期的记录直接丢掉（下次落盘时文件里也不再保留）
+      if (start && !(score.date >= start)) {
+        ++expired;
+        continue;
+      }
       // 老数据没有 group：按 extra 里的角色补上，避免同一客户端多角色被并成一行
       if (!score.group) {
         const group = group_of(type, score.extra);
@@ -237,6 +276,10 @@ export class RankMgr implements IRankStore {
     }
     sort_scores(target);
     if (target.length > this.max_per_type) target.length = this.max_per_type;
+    if (expired) {
+      this._dirty.add(type);
+      console.log(`[${RankMgr.TAG}] ${type}: 丢弃 ${expired} 条超出当前周期的旧记录`);
+    }
   }
 
   protected list_of(type: string): IRankScore[] {

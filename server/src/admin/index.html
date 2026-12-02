@@ -221,6 +221,7 @@
             <th class="num">分数</th>
             <th>分组</th>
             <th class="num">时间</th>
+            <th class="num">操作</th>
           </tr>
         </thead>
         <tbody id="ranks"></tbody>
@@ -242,6 +243,7 @@
             <th>联系方式</th>
             <th>版本 / 页面</th>
             <th>内容</th>
+            <th class="num">操作</th>
           </tr>
         </thead>
         <tbody id="suggestions"></tbody>
@@ -468,12 +470,24 @@
       function render_ranks(type, data) {
         var scores = (data && data.scores) || [];
         var rows = scores.map(function (s, i) {
+          // 后台请求会带上 uid；没有 uid 的老记录退回用 name + group 定位
+          var uid = s.uid || "";
+          var name = s.name || "";
+          var group = s.group || "";
+          var label = name + (group ? "（" + group + "）" : "");
+          var remove_btn = '<button class="mini danger" data-act="rank-del"' +
+            ' data-type="' + esc(type) + '"' +
+            ' data-uid="' + esc(uid) + '"' +
+            ' data-name="' + esc(name) + '"' +
+            ' data-group="' + esc(group) + '"' +
+            ' data-label="' + esc(label) + '">删除</button>';
           return "<tr>" +
             '<td class="num">' + (s.rank === undefined ? i + 1 : esc(s.rank)) + "</td>" +
             "<td>" + esc(s.name) + "</td>" +
             '<td class="num">' + esc(s.score) + "</td>" +
             '<td class="dim">' + esc(s.group) + "</td>" +
             '<td class="num dim">' + esc(fmt_time(s.date)) + "</td>" +
+            '<td class="actions">' + remove_btn + "</td>" +
             "</tr>";
         });
         table_rows("ranks", "ranks-empty", rows, scores.length ? "" : "没有记录");
@@ -484,12 +498,16 @@
         var list = (data && data.suggestions) || [];
         var rows = list.map(function (s) {
           var meta = [s.version, s.page, s.lang].filter(Boolean).join(" / ") || "-";
+          var remove_btn = s.id
+            ? '<button class="mini danger" data-act="suggestion-del" data-id="' + esc(s.id) + '">删除</button>'
+            : "";
           return "<tr>" +
             '<td class="num dim">' + esc(fmt_time(s.date)) + "</td>" +
             "<td>" + esc(s.name || "-") + "</td>" +
             "<td>" + esc(s.contact || "-") + "</td>" +
             '<td class="dim">' + esc(meta) + "</td>" +
             '<td style="white-space:pre-wrap;max-width:560px">' + esc(s.text) + "</td>" +
+            '<td class="actions">' + remove_btn + "</td>" +
             "</tr>";
         });
         table_rows("suggestions", "suggestions-empty", rows, state.token ? "暂无建议" : "需要管理员 token 才能查看建议");
@@ -619,6 +637,36 @@
           if (!confirm("确定吊销该玩家 token？（该玩家需要重新申请）")) return;
           api("/api/auth/tokens/" + encodeURIComponent(token), { method: "DELETE" })
             .then(function () { set_status("ok", "已吊销"); return refresh(); })
+            .catch(toast_err);
+          return;
+        }
+        if (act === "suggestion-del") {
+          var sid = el.getAttribute("data-id");
+          if (!confirm("确定删除这条建议？")) return;
+          api("/api/suggestions/" + encodeURIComponent(sid), { method: "DELETE" })
+            .then(function (res) {
+              set_status("ok", "已删除 " + ((res && res.removed) || 0) + " 条建议");
+              return query_suggestions();
+            })
+            .catch(toast_err);
+          return;
+        }
+        if (act === "rank-del") {
+          var rtype = el.getAttribute("data-type");
+          var ruid = el.getAttribute("data-uid");
+          var rname = el.getAttribute("data-name");
+          var rgroup = el.getAttribute("data-group");
+          var rlabel = el.getAttribute("data-label");
+          if (!confirm("确定删除 " + rlabel + " 在 " + rtype + " 的这条成绩？\n同族的日/周/月/全榜会一起清掉。")) return;
+          var rank_path = ruid
+            ? "/api/ranks/" + encodeURIComponent(rtype) + "/" + encodeURIComponent(ruid) + "?family=1"
+            : "/api/ranks/" + encodeURIComponent(rtype) + "?family=1&name=" + encodeURIComponent(rname) +
+              "&group=" + encodeURIComponent(rgroup);
+          api(rank_path, { method: "DELETE" })
+            .then(function (res) {
+              set_status("ok", "已删除 " + ((res && res.removed) || 0) + " 条");
+              return query_ranks();
+            })
             .catch(toast_err);
           return;
         }

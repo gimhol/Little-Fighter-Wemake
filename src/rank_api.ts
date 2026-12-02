@@ -1,4 +1,5 @@
 import type { SurvivalRankItem, SurvivalRankPeriod } from "./LFW/LFW";
+import { rank_period_bucket } from "./rank_period";
 
 const TYPE_OF_PERIOD: Record<SurvivalRankPeriod, string> = {
   all: 'survival_all',
@@ -65,6 +66,7 @@ function api(path: string, init?: RequestInit): Promise<Response> {
 interface IRankEntry {
   name?: string;
   score?: number;
+  date?: number;
   extra?: { fighter?: string; player?: string; fighter2?: string; player2?: string };
 }
 
@@ -173,12 +175,65 @@ function score_group(two: boolean, fighter: string, fighter2: string): string {
   return [fighter, fighter2].sort().join('+');
 }
 
+/** 四个周期：全榜之外，日/周/月各按自然窗口滚动（服务端按同一规则过滤） */
+const RANK_PERIODS: readonly SurvivalRankPeriod[] = ['all', 'month', 'week', 'day'];
+
+interface ISubmittedPeriod {
+  /** 提交时所在的周期桶 */
+  bucket: string;
+  /** 该桶内已经提交过的最高分 */
+  score: number;
+}
+
+function period_key(two: boolean, group: string, period: SurvivalRankPeriod): string {
+  return `${SUBMITTED_KEY}:${two ? '2p:' : ''}${group || 'default'}:${period}`;
+}
+
+function read_submitted_period(key: string): ISubmittedPeriod | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? 'null') as Partial<ISubmittedPeriod> | null;
+    const score = Number(value?.score);
+    if (!value || typeof value.bucket !== 'string' || !Number.isFinite(score)) return null;
+    return { bucket: value.bucket, score };
+  } catch {
+    return null;
+  }
+}
+
+/** 该周期桶里已经提交过的最高分；换了周期从 -1 重新开始 */
+function submitted_in_bucket(key: string, bucket: string): number {
+  const value = read_submitted_period(key);
+  return value && value.bucket === bucket ? value.score : -1;
+}
+
+function write_submitted_period(key: string, value: ISubmittedPeriod) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    //
+  }
+}
+
+/**
+ * 提交一次成绩。
+ *
+ * 服务端把同一条提交同步写入全榜 / 月榜 / 周榜 / 日榜（各自按周期窗口只留最高分），
+ * 所以这里只发一个请求；但**去重要按周期分别判断**：日/周/月进入新窗口后，
+ * 即使没破历史最高分，也要把当天的成绩提交上去，否则日榜永远刷不出这个人。
+ */
 export async function submit_rank_score(score: number, name: string, fighter: string, two: boolean = false, fighter2: string = '', player2: string = ''): Promise<void> {
   const group = score_group(two, fighter, fighter2);
-  const key = two ? `${SUBMITTED_KEY}_2p${group ? `_${group}` : ''}` : group ? `${SUBMITTED_KEY}_${group}` : SUBMITTED_KEY;
-  if (score <= submitted_max(key)) return;
+  const now = new Date();
+  const targets = RANK_PERIODS.map(period => {
+    const bucket = rank_period_bucket(period, now);
+    const key = period_key(two, group, period);
+    return { bucket, key, best: submitted_in_bucket(key, bucket) };
+  });
+  if (!targets.some(v => score > v.best)) return;
   await post_score(rank_api_type('all', two), name, score, fighter, name, fighter2, player2, '', '', group);
-  set_submitted_max(key, score);
+  for (const v of targets) {
+    if (score > v.best) write_submitted_period(v.key, { bucket: v.bucket, score });
+  }
 }
 
 export async function get_rank_list(period: SurvivalRankPeriod, two: boolean = false): Promise<SurvivalRankItem[]> {
@@ -191,7 +246,8 @@ export async function get_rank_list(period: SurvivalRankPeriod, two: boolean = f
     const nickname = `${entry?.name ?? ''}`;
     const score = Number(entry?.score);
     if (!nickname || !Number.isFinite(score)) continue;
-    list.push({ rank: list.length + 1, score, nickname, fighter: entry?.extra?.fighter, fighter2: entry?.extra?.fighter2, player: entry?.extra?.player ?? nickname, player2: entry?.extra?.player2 });
+    const date = Number(entry?.date);
+    list.push({ rank: list.length + 1, score, nickname, fighter: entry?.extra?.fighter, fighter2: entry?.extra?.fighter2, player: entry?.extra?.player ?? nickname, player2: entry?.extra?.player2, date: Number.isFinite(date) && date > 0 ? date : void 0 });
   }
   return list;
 }

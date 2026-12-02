@@ -125,9 +125,11 @@ WebSocket 连接地址带上管理员 token 时，对应客户端会被标记为
 | GET | `/api/ranks/bans` | admin | 封禁名单 |
 | POST | `/api/ranks/bans` | admin | 封禁 uid / token |
 | DELETE | `/api/ranks/bans/:uid` | admin | 解除封禁 |
-| DELETE | `/api/ranks/:type/:uid` | admin | 删除某个提交者的成绩 |
+| DELETE | `/api/ranks/:type/:uid` | admin | 删除某个提交者的成绩（`?family=1` 连同日/周/月/全榜） |
+| DELETE | `/api/ranks/:type` | admin | 按名字（可带分组）删除成绩 |
 | POST | `/api/suggestions` | public | 提交玩家建议 |
 | GET | `/api/suggestions` | admin | 查看玩家建议 |
+| DELETE | `/api/suggestions/:id` | admin | 删除单条建议 |
 
 ## 接口详情
 
@@ -483,10 +485,15 @@ curl -X POST -H "Content-Type: application/json" -H "x-token: $TOKEN" \
 - **审计**：每次提交都会追加一行 JSONL（时间、类型、名字、分数、uid、token 哈希、IP、UA、名次），默认写在排行数据同目录的 `ranks_audit.jsonl`（超过 32MB 轮转为 `.1`），可用 `RANKS_AUDIT_PATH` / `ranks.audit_path` 指定
 - **封禁**：被封禁的 uid / token 提交会返回 403，名单持久化在 `ranks_bans.json`（`RANKS_BANS_PATH` / `ranks.bans_path`）
 - 每个提交者在每个类型下只有一条记录（最高分），但如果提交时带了 `group`（如角色名），则每个 `group` 各占一条；反复提交不会在榜单里产生重复行；没有 `uid` 的旧数据先按名字收敛，加载旧数据文件时也同样处理，旧文件会在下次落盘时变干净
-- 周期类型（以 `_all` / `_month` / `_week` / `_day` 结尾，例如 `survival_all`）视为同一族：提交其中任意一个，会自动把这条记录同步写入同族的其它类型，所以客户端每次提交只需发一个请求，月/周/日榜也会同时更新（各类型仍按 `uid` + `group` 去重、只留最高分；被 `RANKS_ALLOWED_TYPES` 排除的类型会跳过）
+- 周期类型（以 `_all` / `_month` / `_week` / `_day` 结尾，例如 `survival_all`）视为同一族：提交其中任意一个，会自动把这条记录同步写入同族的其它类型，所以客户端每次提交只需发一个请求，四个榜也会同时更新（各类型仍按 `uid` + `group` 去重、只留最高分；被 `RANKS_ALLOWED_TYPES` 排除的类型会跳过）
+- **日/周/月榜按自然窗口自动滚动**：`_day` / `_week` / `_month` 结尾的类型只统计窗口内的记录（`date` 晚于窗口起点），窗口外的旧记录不上榜、并在下次提交或加载时清掉。
+  - 日榜：当天 00:00 起；周榜：本周一 00:00 起；月榜：当月 1 号 00:00 起；`_all` 及其它类型不受限制。
+  - 换天换周换月按 `ranks.timezone` / `RANKS_TIMEZONE` 指定的时区计算，缺省 `Asia/Shanghai`；周一律从周一开始。
+  - 同一 `uid` + `group` 在窗口内仍只保留最高分；**窗口外的旧记录不会挡住新成绩**——玩家当天成绩低于自己的历史最高分时，日/周/月榜照样会被更新，只有全榜保持历史最高。
+  - 不需要再人工换 `survival_week.json` 之类的文件来重置周期榜；手工替换数据文件仍然有效（等于立刻重置该榜）。
 - 每个排行类型默认最多保留 10000 条（可用 `RANKS_MAX_PER_TYPE` 或配置文件 `ranks.max_per_type` 调整），超出后名次靠后的记录会被丢弃，此时 `kept` 为 false；设为 `0` 或负数表示不限制条数
 - 可以用 `RANKS_ALLOWED_TYPES` 或配置文件 `ranks.allowed_types` 限定允许的排行类型；限制后提交未允许的类型会返回 400
-- 数据落盘有两种方式：默认全部类型写在一个 JSON 文件（`ranks.path` / `RANKS_FILE_PATH`，默认 `<运行目录>/ranks.json`）；配置了目录（`ranks.dir` / `RANKS_DIR`）时，每个类型单独一个文件 `<目录>/<type>.json`，方便单独维护（例如每周换掉 `survival_week.json` 即可重置周榜）。服务器重启后自动加载；落盘有约 0.5 秒防抖
+- 数据落盘有两种方式：默认全部类型写在一个 JSON 文件（`ranks.path` / `RANKS_FILE_PATH`，默认 `<运行目录>/ranks.json`）；配置了目录（`ranks.dir` / `RANKS_DIR`）时，每个类型单独一个文件 `<目录>/<type>.json`，方便单独维护。服务器重启后自动加载；落盘有约 0.5 秒防抖
 
 ### GET /api/ranks
 
@@ -513,7 +520,9 @@ curl -X POST -H "Content-Type: application/json" -H "x-token: $TOKEN" \
 | `name` | string | 无 | 只返回指定玩家名的成绩（重名时返回多行） |
 | `uid` | string | 无 | 只返回该提交者的成绩；与 `name` 同时给出时优先 `uid` |
 
-`total` 是当前保留的条数；每个提交者每个分组只有一条记录（其最高分），所以不使用 `group` 时同一个 `uid` 不会出现两次（重名玩家各占一行）。传了 `name` 或 `uid` 时会额外返回 `best`（该提交者在榜上的最好成绩与名次，使用 `group` 时取所有分组里最好的一条；没有记录时为 null）。
+`total` 是当前保留的条数；每个提交者每个分组只有一条记录（其最高分），所以不使用 `group` 时同一个 `uid` 不会出现两次（重名玩家各占一行）。传了 `name` 或 `uid` 时会额外返回 `best`（该提交者在榜上的最好成绩与名次，使用 `group` 时取所有分组里最好的一条；没有记录时为 null）。周期类型（`_day` / `_week` / `_month`）只统计当前自然窗口内的记录，往期成绩不会出现在 `scores` / `total` / `best` 里。
+
+**管理员请求**（带管理员 token）会在每条成绩里额外带上 `uid`，管理页据此精确删除指定条目；**公开请求不含 `uid`**，避免被用来顶掉别人的记录。
 
 ``` json
 {
@@ -549,10 +558,35 @@ curl "http://localhost/api/ranks/story?limit=3"
 
 ### DELETE /api/ranks/:type/:uid
 
-删除某个提交者在某类型下的成绩（清理作弊成绩用），需要管理员 token。返回删除条数：
+删除某个提交者在某类型下的成绩（清理作弊成绩用），需要管理员 token。
+
+| 参数 | 类型 | 默认 | 说明 |
+| - | - | - | - |
+| `family` | 0/1 | 0 | `1` 时连同**同族**的类型一起删（周期榜的 `_all` / `_month` / `_week` / `_day` 由同一条成绩同步写入，避免只在某一个榜删掉）；被 `RANKS_ALLOWED_TYPES` 排除的类型会跳过 |
 
 ``` json
-{ "type": "survival_all", "uid": "0f8c1d92", "removed": 1 }
+{ "type": "survival_all", "uid": "0f8c1d92", "removed": 4, "removed_by_type": [
+  { "type": "survival_all", "removed": 1 },
+  { "type": "survival_month", "removed": 1 },
+  { "type": "survival_week", "removed": 1 },
+  { "type": "survival_day", "removed": 1 }
+] }
+```
+
+### DELETE /api/ranks/:type
+
+按名字删除成绩，需要管理员 token——用于没有 `uid` 的老记录（管理页列表里看到某条成绩但拿不到 uid 时）。
+
+| 参数 | 类型 | 必填 | 说明 |
+| - | - | - | - |
+| `name` | string | 是 | 玩家名，最长 32 字符（提交时的清洗规则同样适用） |
+| `group` | string | 否 | 只删该分组（如角色名）；**不带该参数**表示删这个昵称的所有分组，传空串表示只删「没有分组」的那条 |
+| `family` | 0/1 | 否 | 同 `DELETE /api/ranks/:type/:uid` |
+
+返回结构同上，`uid` 换成 `name` / `group`：
+
+``` json
+{ "type": "survival_day", "name": "gim", "group": "Louis", "removed": 4, "removed_by_type": [ ... ] }
 ```
 
 ### GET /api/ranks/bans
@@ -641,6 +675,17 @@ curl -X POST -H "Content-Type: application/json" \
 ```
 
 按时间从新到旧返回；`total` 是文件里当前保留的总条数（不受 `limit` 影响）。管理页的「建议」标签页用的就是这个接口。
+
+### DELETE /api/suggestions/:id
+
+删除单条建议，需要管理员 token（管理页「建议」标签页每行的「删除」按钮）。`id` 用列表里返回的 `suggestions[].id`：
+
+``` json
+{ "id": "s_mwkcoi5s_04c718", "removed": 1 }
+```
+
+- 存储是 JSONL，删除时会整份重写；**解析失败的行原样保留**，不会因为一次删除丢掉手工编辑/半行写入的数据
+- `id` 不存在时返回 `removed: 0`（不报错，便于重复点击）
 
 ## 数据结构
 
@@ -739,6 +784,7 @@ curl -X POST -H "Content-Type: application/json" \
 | `ranks.db` | string | SQLite 数据库路径；配置后优先使用 SQLite，不可用时自动回退到文件存储（见下方“排行存储”） |
 | `ranks.allowed_types` | string 或 string[] | 允许的排行类型，缺省不限制 |
 | `ranks.max_per_type` | number | 每个排行类型保留的条数上限，默认 10000；`0` 或负数表示不限制 |
+| `ranks.timezone` | string | 日/周/月榜换天换周换月用的时区，默认 `Asia/Shanghai`；周从周一开始 |
 | `ranks.max_score` | number | 允许提交的分数上限（含），默认 10000；超出直接返回 400 |
 | `ranks.audit_path` | string | 提交审计日志（JSONL），缺省为排行数据同目录的 `ranks_audit.jsonl` |
 | `ranks.bans_path` | string | 封禁名单文件，缺省为排行数据同目录的 `ranks_bans.json` |
@@ -768,6 +814,7 @@ RANKS_DB=/root/data/lfj/ranks.sqlite
 RANKS_ALLOWED_TYPES=story,versus
 RANKS_MAX_PER_TYPE=10000
 RANKS_MAX_SCORE=10000
+RANKS_TIMEZONE=Asia/Shanghai
 RANKS_AUDIT_PATH=/root/data/lfj/ranks_audit.jsonl
 RANKS_BANS_PATH=/root/data/lfj/ranks_bans.json
 RANKS_RATE_WINDOW_MS=60000
@@ -789,6 +836,7 @@ SUGGESTIONS_RATE_PER_IP=5
 | `RANKS_ALLOWED_TYPES` | 允许的排行类型，逗号分隔，缺省不限制 |
 | `RANKS_MAX_PER_TYPE` | 每个排行类型保留的条数上限，缺省 10000；`0` 或负数表示不限制 |
 | `RANKS_MAX_SCORE` | 允许提交的分数上限（含），缺省 10000 |
+| `RANKS_TIMEZONE` | 日/周/月榜的换天换周换月时区，缺省 `Asia/Shanghai`；周从周一开始 |
 | `RANKS_AUDIT_PATH` | 提交审计日志路径，缺省为排行数据同目录的 `ranks_audit.jsonl` |
 | `RANKS_BANS_PATH` | 封禁名单路径，缺省为排行数据同目录的 `ranks_bans.json` |
 | `RANKS_RATE_WINDOW_MS` / `RANKS_RATE_PER_TOKEN` / `RANKS_RATE_PER_IP` / `RANKS_RATE_TOKEN_PER_IP` | 限流窗口与配额，缺省 60000ms / 60 次 / 240 次 / 30 次 |

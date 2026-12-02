@@ -174,8 +174,17 @@ async function merge_fighters(list: SurvivalRankItem[], period: SurvivalRankPeri
   })
 }
 
+/** 最近一次榜单请求的序号与周期：只应用最后一次请求的结果，避免快速切榜时旧响应盖掉新周期 */
+let rank_request_seq = 0
+let rank_request_period: SurvivalRankPeriod | null = null
+
+/** 该请求的结果是否已经过期（之后又发起了新的请求 / 新的周期） */
+function rank_request_stale(period: SurvivalRankPeriod, seq: number): boolean {
+  return seq !== rank_request_seq || rank_request_period !== period
+}
+
 /** B站：拉取“榜单+我的排名”后一次性下发（limit≈SDK 上限 100），并顺带学习昵称 */
-async function fetch_toy_rank(lfw: LFW, period: SurvivalRankPeriod): Promise<void> {
+async function fetch_toy_rank(lfw: LFW, period: SurvivalRankPeriod, seq: number): Promise<void> {
   const two = lfw.game_mode === GameMode.SurvivalRank2P
   const board = two ? SURVIVAL_RANK_BOARD_2P : SURVIVAL_RANK_BOARD
   const list = await get_rank_list({ board, period, limit: 100 })
@@ -188,6 +197,7 @@ async function fetch_toy_rank(lfw: LFW, period: SurvivalRankPeriod): Promise<voi
   apply_bili_player_name(lfw)
   // 首次学到昵称：此前上报的成绩没写旁路记录（角色信息缺失），补一次
   if (get_bili_nickname() && get_bili_nickname() !== prev_nickname) retro_bili_record()
+  if (rank_request_stale(period, seq)) return
   lfw.set_survival_rank_data({
     period,
     list: await merge_fighters(list, period, two),
@@ -196,12 +206,13 @@ async function fetch_toy_rank(lfw: LFW, period: SurvivalRankPeriod): Promise<voi
 }
 
 /** 非 B站环境：从自己的服务器拉取“榜单+我的排名”后下发 */
-async function fetch_api_rank(lfw: LFW, period: SurvivalRankPeriod): Promise<void> {
+async function fetch_api_rank(lfw: LFW, period: SurvivalRankPeriod, seq: number): Promise<void> {
   const two = lfw.game_mode === GameMode.SurvivalRank2P
   const [list, mine] = await Promise.all([
     get_rank_list_api(period, two),
     get_my_rank_api(period, two),
   ])
+  if (rank_request_stale(period, seq)) return
   lfw.set_survival_rank_data({
     period,
     list,
@@ -264,12 +275,14 @@ export function init_survival_rank(lfw: LFW): void {
 
 /** 榜单页请求数据（rank_request）：按环境拉“榜单+我的排名”后一次性下发 */
 export function fetch_survival_rank(lfw: LFW, period: SurvivalRankPeriod): void {
+  const seq = ++rank_request_seq
+  rank_request_period = period
   if (is_toy_env()) {
     // 第一次进入生存排行（点入口→准备页打开时的 rank_request）顺便申请一次 B站用户资料；
     // 未开启 OpenID 模式/用户拒绝/不支持则静默回退（不重试）
     request_bili_profile_once(lfw)
-    fetch_toy_rank(lfw, period).catch(() => { })
+    fetch_toy_rank(lfw, period, seq).catch(() => { })
   } else if (rank_api_available()) {
-    fetch_api_rank(lfw, period).catch(() => { })
+    fetch_api_rank(lfw, period, seq).catch(() => { })
   }
 }

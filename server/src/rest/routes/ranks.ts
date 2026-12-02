@@ -1,4 +1,4 @@
-import { RANK_TYPE_PATTERN, type IRankStore } from '../RankMgr';
+import { family_of, RANK_TYPE_PATTERN, type IRankStore } from '../RankMgr';
 import { RestError } from '../RestError';
 import type { Rest } from '../index';
 import { body_of, str_of } from '../read_body';
@@ -18,10 +18,10 @@ function uid_of(raw: string | undefined): string | undefined {
   return uid && UID_PATTERN.test(uid) ? uid : void 0;
 }
 
-/** 公开响应里剔除敏感/内部字段：不对外暴露 uid，避免被拿来顶掉别人的记录 */
-function public_score<T extends { extra?: unknown }>(value: T): Record<string, unknown> {
+/** 公开响应里剔除敏感/内部字段：不对外暴露 uid，避免被拿来顶掉别人的记录（管理员请求除外，管理页要按 uid 精确删除） */
+function public_score<T extends { extra?: unknown; uid?: string }>(value: T, keep_uid: boolean = false): Record<string, unknown> {
   const ret: Record<string, unknown> = { ...value };
-  delete ret.uid;
+  if (!keep_uid) delete ret.uid;
   delete ret.client_id;
   delete ret.address;
   const extra = ret.extra;
@@ -62,6 +62,31 @@ function require_type(ranks: IRankStore, type: string) {
   if (ranks.allows(type)) return;
   const allowed = ranks.allowed_types;
   throw RestError.bad_request(`排行类型不允许：${type}${allowed ? `（允许的类型：${allowed.join(', ')}）` : ''}`);
+}
+
+/** 查询参数里的开关：1 / true / yes / on 视为开 */
+function query_on(value: string | undefined): boolean {
+  return ['1', 'true', 'yes', 'on'].includes(`${value ?? ''}`.trim().toLowerCase());
+}
+
+/**
+ * 实际要清理的类型。
+ *
+ * 周期榜（`_all` / `_month` / `_week` / `_day`）的一族由同一条成绩同步写入，
+ * 默认只删请求里指定的那个类型（兼容旧调用）；带 `family=1` 时整族一起清，
+ * 免得在管理页点一次「删除」，日榜删了、周榜还留着。
+ */
+function remove_types(ranks: IRankStore, type: string, family: boolean): string[] {
+  if (!family) return [type];
+  const family_types = family_of(type);
+  const list = (family_types.length ? family_types : [type]).filter(v => ranks.allows(v));
+  return list.length ? list : [type];
+}
+
+/** 逐个类型执行删除，返回总数与按类型的明细 */
+function remove_each(ranks: IRankStore, types: string[], opts: { uid?: string; name?: string; group?: string }) {
+  const detail = types.map(type => ({ type, removed: ranks.remove(type, opts) }));
+  return { detail, removed: detail.reduce((sum, v) => sum + v.removed, 0) };
 }
 
 export function register_rank_routes(rest: Rest) {
@@ -180,16 +205,42 @@ export function register_rank_routes(rest: Rest) {
     const uid = uid_of(query_str(c.req.query, 'uid'));
     const result = ranks.scores(type, limit, name);
     const best = name || uid ? ranks.find(type, { name, uid }) ?? null : void 0;
-    return { type, limit, total: result.total, scores: result.scores.map(public_score), best: best && { ...best, score: public_score(best.score) } };
+    // 管理员额外拿到 uid：管理页据此精确删除某一条（公开请求仍然不含 uid）
+    const keep_uid = c.auth.level === 'admin';
+    return {
+      type,
+      limit,
+      total: result.total,
+      scores: result.scores.map(v => public_score(v, keep_uid)),
+      best: best && { ...best, score: public_score(best.score, keep_uid) },
+    };
   });
 
+  // 按 uid 删除（管理页主路径）：?family=1 时连同同族的日/周/月/全榜一起清
   router.delete('/api/ranks/:type/:uid', { access: 'admin' }, (c) => {
     const type = c.req.params.type;
     require_type(ranks, type);
     const uid = uid_of(c.req.params.uid);
     if (!uid) throw RestError.bad_request('uid 不合法');
-    const removed = ranks.remove(type, { uid });
-    guard.audit({ event: 'remove', type, uid, note: `removed=${removed}` });
-    return { type, uid, removed };
+    const family = query_on(query_str(c.req.query, 'family'));
+    const types = remove_types(ranks, type, family);
+    const { detail, removed } = remove_each(ranks, types, { uid });
+    guard.audit({ event: 'remove', type, uid, note: `removed=${removed}${family ? ' family' : ''}` });
+    return { type, uid, removed, removed_by_type: detail };
+  });
+
+  // 按名字（可带 group）删除：没有 uid 的老记录走这里；?family=1 同上
+  router.delete('/api/ranks/:type', { access: 'admin' }, (c) => {
+    const type = c.req.params.type;
+    require_type(ranks, type);
+    const name = clean_name(str_of(c.req.query.get('name')) ?? '');
+    if (!name) throw RestError.bad_request('缺少 name');
+    // 带 group 参数（允许空串）表示只删该分组；不带表示删这个昵称的所有分组
+    const group = c.req.query.has('group') ? `${c.req.query.get('group') ?? ''}`.trim() : void 0;
+    const family = query_on(query_str(c.req.query, 'family'));
+    const types = remove_types(ranks, type, family);
+    const { detail, removed } = remove_each(ranks, types, { name, group });
+    guard.audit({ event: 'remove', type, name, group, note: `removed=${removed}${family ? ' family' : ''}` });
+    return { type, name, group, removed, removed_by_type: detail };
   });
 }

@@ -1,3 +1,5 @@
+import { PERIOD_SUFFIXES } from './period';
+
 export interface IRankScore {
   type: string;
   name: string;
@@ -41,6 +43,8 @@ export interface IRankOptions {
   max_per_type?: number;
   allowed_types?: string[];
   dir?: string;
+  /** 周期榜（`_day` / `_week` / `_month`）换天换周换月用的时区，缺省 Asia/Shanghai */
+  timezone?: string;
 }
 
 export interface IRankStore {
@@ -60,8 +64,11 @@ export interface IRankStore {
   extra_player2(extra: unknown): string | undefined;
   char_lookup(type: string, names: string[]): IRankLookup[];
   submit(info: IRankSubmit): IRankResult;
-  /** 删除匹配的记录（清理作弊成绩用），返回删除条数 */
-  remove(type: string, opts: { uid?: string; name?: string }): number;
+  /**
+   * 删除匹配的记录（清理作弊成绩用），返回删除条数。
+   * 优先按 `uid` 匹配；没有 `uid` 时按 `name`（可再带 `group` 精确到某个角色，不带则删该名字的全部分组）。
+   */
+  remove(type: string, opts: { uid?: string; name?: string; group?: string }): number;
 }
 
 export const DEFAULT_RANKS_FILE = 'ranks.json';
@@ -69,7 +76,8 @@ export const RANK_FILE_EXT = '.json';
 export const MAX_PER_TYPE = 10000;
 export const SAVE_DELAY = 500;
 export const RANK_TYPE_PATTERN = /^[A-Za-z0-9_.-]{1,64}$/;
-export const PERIOD_SUFFIXES = ['_all', '_month', '_week', '_day'] as const;
+
+export * from './period';
 
 export function owner_key(v: { uid?: string; name: string; group?: string }): string {
   if (!v.uid) return `name:${v.name}`;

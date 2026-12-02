@@ -3,6 +3,11 @@
   "compilerOptions": {
     "module": "commonjs",
     "moduleResolution": "node",
-    "verbatimModuleSyntax": false
+    "verbatimModuleSyntax": false,
+    "types": [
+      "jest",
+      "node",
+      "vite-plugin-glsl/ext"
+    ]
   }
 }

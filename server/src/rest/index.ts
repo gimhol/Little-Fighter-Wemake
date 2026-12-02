@@ -47,6 +47,8 @@ export interface IRestOptions {
   ranks_db?: string;
   ranks_types?: string[] | string;
   ranks_max_per_type?: number;
+  /** 周期榜（`_day` / `_week` / `_month`）的换天换周换月时区，缺省 Asia/Shanghai */
+  ranks_timezone?: string;
   /** 排行分数上限（防作弊：超过直接拒绝） */
   ranks_max_score?: number;
   /** 排行提交审计日志（JSONL），缺省放在排行数据同目录 */
@@ -169,10 +171,11 @@ export function attach_rest(server: TRestServer, ctx: Context, options?: IRestOp
 function create_rank_store(options: IRestOptions): IRankStore {
   const allowed_types = to_list(options.ranks_types ?? process.env.RANKS_ALLOWED_TYPES);
   const max_per_type = to_num(options.ranks_max_per_type) ?? to_num(process.env.RANKS_MAX_PER_TYPE);
+  const timezone = to_str(options.ranks_timezone) ?? to_str(process.env.RANKS_TIMEZONE);
   const db = to_str(options.ranks_db) ?? to_str(process.env.RANKS_DB);
   if (db) {
     try {
-      const store = new SqliteRankMgr(db, { allowed_types, max_per_type });
+      const store = new SqliteRankMgr(db, { allowed_types, max_per_type, timezone });
       console.log(`[RankMgr] 使用 SQLite 存储: ${store.path}`);
       return store;
     } catch (error) {
@@ -184,6 +187,7 @@ function create_rank_store(options: IRestOptions): IRankStore {
     dir: to_str(options.ranks_dir) ?? to_str(process.env.RANKS_DIR),
     allowed_types,
     max_per_type,
+    timezone,
   });
 }
 

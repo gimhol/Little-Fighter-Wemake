@@ -46,7 +46,7 @@ npm run flow     # = npm run build && fdeploy（rollup 构建 + 上传）
 ## 常见操作
 
 - **改管理员密码 / 端口 / 数据路径**：编辑 `/root/backends/lfj_config/.env` → `pm2 restart lfj`（下次部署也会自动带上）
-- **重置周榜**：停服后替换或删除 `/root/backends/lfj_ranks/survival_week.json`，再 `pm2 restart lfj`
+- **日/周/月榜**：按自然窗口自动滚动（日榜当天 0 点、周榜周一 0 点、月榜 1 号 0 点，时区由 `RANKS_TIMEZONE` 控制，默认 `Asia/Shanghai`），无需人工维护；要立刻清空某个榜，停服后替换或删除 `/root/backends/lfj_ranks/survival_week.json` 再 `pm2 restart lfj` 即可
 - **看榜单条数**：`curl 'https://lfj.gim.ink/api/ranks/survival_all?limit=1'`
 - **备份**：打包 `lfj_ranks/` 与 `lfj_data/` 即可；`lfj_backup/` 只是程序历史
 

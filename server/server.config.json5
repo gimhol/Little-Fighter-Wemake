@@ -30,6 +30,8 @@
       "survival_bili_2p_week",
       "survival_bili_2p_day"
     ],
-    "max_per_type": 0
+    "max_per_type": 0,
+    // 日/周/月榜的换天换周换月时区（周一为一周开始）；缺省 Asia/Shanghai
+    "timezone": "Asia/Shanghai"
   }
 }

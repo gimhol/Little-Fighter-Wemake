@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { RestError } from './RestError';
 
@@ -163,6 +163,58 @@ export class SuggestionMgr {
       total: all.length,
       suggestions: all.slice(Math.max(0, all.length - max)).reverse(),
     };
+  }
+
+  /**
+   * 删除指定 id 的建议（管理页清理用），返回实际删除条数。
+   *
+   * JSONL 只能整份重写：解析失败的行（手工编辑、半行写入等）原样保留，不因为一次删除丢数据。
+   */
+  remove(ids: string | string[]): number {
+    const targets = new Set(
+      (Array.isArray(ids) ? ids : [ids])
+        .map(v => `${v ?? ''}`.trim())
+        .filter(Boolean),
+    );
+    if (!targets.size || !existsSync(this.path)) return 0;
+
+    let text: string;
+    try {
+      text = readFileSync(this.path, 'utf8');
+    } catch (error) {
+      console.error(`[${SuggestionMgr.TAG}] 读取建议失败: ${this.path}`, error);
+      throw RestError.internal('读取建议失败');
+    }
+
+    const kept: string[] = [];
+    let removed = 0;
+    for (const line of text.split('\n')) {
+      const raw = line.trim();
+      if (!raw) continue;
+      let drop = false;
+      try {
+        const value = JSON.parse(raw) as Partial<ISuggestion> | null;
+        if (value && typeof value.id === 'string' && targets.has(value.id)) drop = true;
+      } catch {
+        // 坏行：保留
+      }
+      if (drop) {
+        ++removed;
+        continue;
+      }
+      kept.push(line);
+    }
+    if (!removed) return 0;
+
+    try {
+      const tmp = `${this.path}.tmp`;
+      writeFileSync(tmp, kept.length ? `${kept.join('\n')}\n` : '', 'utf8');
+      renameSync(tmp, this.path);
+    } catch (error) {
+      console.error(`[${SuggestionMgr.TAG}] 写入建议失败: ${this.path}`, error);
+      throw RestError.internal('保存建议失败');
+    }
+    return removed;
   }
 
   protected consume(address: string | undefined) {

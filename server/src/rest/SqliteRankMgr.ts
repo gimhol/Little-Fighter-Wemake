@@ -17,6 +17,7 @@ import {
   type IRankStore,
   type IRankSubmit,
 } from './IRankStore';
+import { normalize_timezone, window_start_of } from './period';
 
 interface ISqliteStatement {
   run(...params: unknown[]): { changes: number | bigint };
@@ -88,6 +89,11 @@ const SQL_GROUP_COLUMN = `SELECT COUNT(*) AS total FROM pragma_table_info('score
 
 const SQL_CREATE_INDEX = `CREATE INDEX IF NOT EXISTS scores_rank_idx ON scores (type, score DESC, date ASC)`;
 
+/**
+ * 周期榜（日/周/月）只统计 `date >= 窗口起点` 的记录：所有读写语句都带上 `date >= ?`，
+ * 非周期类型传 0 即等同于不过滤。写入时若旧记录已过期（`scores.date < ?`），
+ * 即使本次分数更低也要覆盖——上一天的记录不该挡住今天的新成绩。
+ */
 const SQL_UPSERT = `INSERT INTO scores (type, owner, name, score, date, uid, extra, client_id, address, owner_group)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(type, owner) DO UPDATE SET
@@ -99,17 +105,18 @@ ON CONFLICT(type, owner) DO UPDATE SET
   client_id = excluded.client_id,
   address = excluded.address,
   owner_group = excluded.owner_group
-WHERE excluded.score > scores.score`;
+WHERE excluded.score > scores.score OR scores.date < ?`;
 
-const SQL_RANK = `SELECT COUNT(*) + 1 AS rank FROM scores WHERE type = ? AND (score > ? OR (score = ? AND date < ?))`;
-const SQL_TOTAL = `SELECT COUNT(*) AS total FROM scores WHERE type = ?`;
-const SQL_BY_OWNER = `SELECT * FROM scores WHERE type = ? AND owner = ?`;
-const SQL_BY_UID = `SELECT * FROM scores WHERE type = ? AND uid = ? ORDER BY score DESC, date ASC LIMIT 1`;
-const SQL_BY_NAME = `SELECT * FROM scores WHERE type = ? AND name = ? ORDER BY score DESC, date ASC LIMIT 1`;
-const SQL_FIND_TOTAL = `SELECT COUNT(*) AS total FROM scores WHERE type = ? AND name = ?`;
+const SQL_RANK = `SELECT COUNT(*) + 1 AS rank FROM scores WHERE type = ? AND date >= ? AND (score > ? OR (score = ? AND date < ?))`;
+const SQL_TOTAL = `SELECT COUNT(*) AS total FROM scores WHERE type = ? AND date >= ?`;
+const SQL_BY_OWNER = `SELECT * FROM scores WHERE type = ? AND owner = ? AND date >= ?`;
+const SQL_BY_UID = `SELECT * FROM scores WHERE type = ? AND uid = ? AND date >= ? ORDER BY score DESC, date ASC LIMIT 1`;
+const SQL_BY_NAME = `SELECT * FROM scores WHERE type = ? AND name = ? AND date >= ? ORDER BY score DESC, date ASC LIMIT 1`;
+const SQL_FIND_TOTAL = `SELECT COUNT(*) AS total FROM scores WHERE type = ? AND name = ? AND date >= ?`;
 const SQL_TYPES = `SELECT DISTINCT type FROM scores ORDER BY type`;
-const SQL_TRIM = `DELETE FROM scores WHERE type = ? AND owner NOT IN (
-  SELECT owner FROM scores WHERE type = ? ORDER BY score DESC, date ASC LIMIT ?
+const SQL_DELETE_EXPIRED = `DELETE FROM scores WHERE type = ? AND date < ?`;
+const SQL_TRIM = `DELETE FROM scores WHERE type = ? AND date >= ? AND owner NOT IN (
+  SELECT owner FROM scores WHERE type = ? AND date >= ? ORDER BY score DESC, date ASC LIMIT ?
 )`;
 
 export class SqliteRankMgr implements IRankStore {
@@ -118,6 +125,8 @@ export class SqliteRankMgr implements IRankStore {
   readonly path: string;
   readonly max_per_type: number;
   readonly allowed_types?: string[];
+  /** 周期榜换天 / 换周 / 换月用的时区 */
+  readonly timezone: string;
   protected _db: ISqliteDatabase;
 
   constructor(path: string, options: IRankOptions = {}) {
@@ -126,6 +135,7 @@ export class SqliteRankMgr implements IRankStore {
     this.path = path;
     this.max_per_type = max_of(options.max_per_type);
     this.allowed_types = allowed_of(options.allowed_types);
+    this.timezone = normalize_timezone(options.timezone);
     mkdirSync(dirname(path), { recursive: true });
     this._db = new sqlite.DatabaseSync(path);
     this._db.exec('PRAGMA journal_mode = WAL');
@@ -167,29 +177,36 @@ export class SqliteRankMgr implements IRankStore {
     return !this.allowed_types || this.allowed_types.includes(type);
   }
 
+  /** 周期窗口起点（UTC 毫秒）；非周期类型返回 0（不过滤） */
+  protected window_start(type: string, at: number = Date.now()): number {
+    return window_start_of(type, at, this.timezone);
+  }
+
   total(type: string): number {
-    return num_of(this._db.prepare(SQL_TOTAL).get(type), 'total');
+    return num_of(this._db.prepare(SQL_TOTAL).get(type, this.window_start(type)), 'total');
   }
 
   find(type: string, opts: { name?: string; uid?: string }): { rank: number; score: IRankScore } | undefined {
+    const from = this.window_start(type);
     const row = opts.uid
-      ? this._db.prepare(SQL_BY_UID).get(type, opts.uid)
+      ? this._db.prepare(SQL_BY_UID).get(type, opts.uid, from)
       : opts.name
-        ? this._db.prepare(SQL_BY_NAME).get(type, opts.name)
+        ? this._db.prepare(SQL_BY_NAME).get(type, opts.name, from)
         : void 0;
     if (!row) return void 0;
     const score = row_to_score(row);
-    const rank = num_of(this._db.prepare(SQL_RANK).get(type, score.score, score.score, score.date), 'rank', 1);
+    const rank = num_of(this._db.prepare(SQL_RANK).get(type, from, score.score, score.score, score.date), 'rank', 1);
     return { rank, score };
   }
 
   scores(type: string, limit: number = 50, name?: string): { total: number; scores: IRankScore[] } {
+    const from = this.window_start(type);
     const total = name
-      ? num_of(this._db.prepare(SQL_FIND_TOTAL).get(type, name), 'total')
+      ? num_of(this._db.prepare(SQL_FIND_TOTAL).get(type, name, from), 'total')
       : this.total(type);
     const rows = name
-      ? this._db.prepare(`SELECT * FROM scores WHERE type = ? AND name = ? ORDER BY score DESC, date ASC LIMIT ?`).all(type, name, limit)
-      : this._db.prepare(`SELECT * FROM scores WHERE type = ? ORDER BY score DESC, date ASC LIMIT ?`).all(type, limit);
+      ? this._db.prepare(`SELECT * FROM scores WHERE type = ? AND name = ? AND date >= ? ORDER BY score DESC, date ASC LIMIT ?`).all(type, name, from, limit)
+      : this._db.prepare(`SELECT * FROM scores WHERE type = ? AND date >= ? ORDER BY score DESC, date ASC LIMIT ?`).all(type, from, limit);
     return { total, scores: rows.map(row_to_score) };
   }
 
@@ -214,8 +231,8 @@ export class SqliteRankMgr implements IRankStore {
     if (!wanted.length) return [];
     const placeholders = wanted.map(() => '?').join(', ');
     const rows = this._db.prepare(
-      `SELECT name, score, extra FROM scores WHERE type = ? AND name IN (${placeholders}) ORDER BY score DESC, date ASC`
-    ).all(type, ...wanted);
+      `SELECT name, score, extra FROM scores WHERE type = ? AND date >= ? AND name IN (${placeholders}) ORDER BY score DESC, date ASC`
+    ).all(type, this.window_start(type), ...wanted);
     const found = new Map<string, IRankLookup>();
     for (const row of rows) {
       const name = `${row.name ?? ''}`;
@@ -234,17 +251,31 @@ export class SqliteRankMgr implements IRankStore {
     return submit_to_family(this, submit => this.store(submit), info);
   }
 
-  remove(type: string, opts: { uid?: string; name?: string }): number {
-    const stmt = opts.uid
-      ? this._db.prepare(`DELETE FROM scores WHERE type = ? AND uid = ?`)
-      : this._db.prepare(`DELETE FROM scores WHERE type = ? AND name = ?`);
-    const result = stmt.run(type, opts.uid ?? opts.name ?? '');
+  remove(type: string, opts: { uid?: string; name?: string; group?: string }): number {
+    const group = opts.group?.trim();
+    let stmt;
+    let params: unknown[];
+    if (opts.uid) {
+      stmt = this._db.prepare(`DELETE FROM scores WHERE type = ? AND uid = ?`);
+      params = [type, opts.uid];
+    } else if (group === undefined) {
+      stmt = this._db.prepare(`DELETE FROM scores WHERE type = ? AND name = ?`);
+      params = [type, opts.name ?? ''];
+    } else {
+      // 老数据可能没有 owner_group（NULL），按空串比较才能匹配上「没有分组」的记录
+      stmt = this._db.prepare(`DELETE FROM scores WHERE type = ? AND name = ? AND IFNULL(owner_group, '') = ?`);
+      params = [type, opts.name ?? '', group];
+    }
+    const result = stmt.run(...params);
     return Number(result.changes) || 0;
   }
 
   protected store(info: IRankSubmit): IRankResult {
     const key = owner_key(info);
     const date = Date.now();
+    const from = this.window_start(info.type, date);
+    // 先清掉超出当前周期的旧记录：它们不该占用条数上限，也不该挡住今天的新成绩
+    if (from) this._db.prepare(SQL_DELETE_EXPIRED).run(info.type, from);
     this._db.prepare(SQL_UPSERT).run(
       info.type,
       key,
@@ -256,10 +287,11 @@ export class SqliteRankMgr implements IRankStore {
       info.client_id ?? null,
       info.address ?? null,
       info.group ?? null,
+      from,
     );
-    const row = this._db.prepare(SQL_BY_OWNER).get(info.type, key);
+    const row = this._db.prepare(SQL_BY_OWNER).get(info.type, key, from);
     const score = row ? row_to_score(row) : { ...info, date };
-    const rank = num_of(this._db.prepare(SQL_RANK).get(info.type, score.score, score.score, score.date), 'rank', 1);
+    const rank = num_of(this._db.prepare(SQL_RANK).get(info.type, from, score.score, score.score, score.date), 'rank', 1);
     const total = this.total(info.type);
     if (this.max_per_type !== Infinity) this.trim(info.type);
     return { rank, total, kept: rank <= this.max_per_type, score };
@@ -267,6 +299,7 @@ export class SqliteRankMgr implements IRankStore {
 
   protected trim(type: string) {
     if (this.max_per_type === Infinity) return;
-    this._db.prepare(SQL_TRIM).run(type, type, this.max_per_type);
+    const from = this.window_start(type);
+    this._db.prepare(SQL_TRIM).run(type, from, type, from, this.max_per_type);
   }
 }

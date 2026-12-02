@@ -198,8 +198,8 @@
                             },
                             {
                               "id": "rank_row_name",
-                              "pos": "115, 0",
-                              "size": "190, 20",
+                              "pos": "96, 0",
+                              "size": "168, 20",
                               "style": {
                                 "fill_style": "#ffffff",
                                 "font": "16px Arial",
@@ -208,8 +208,8 @@
                             },
                             {
                               "id": "rank_row_fighter",
-                              "pos": "115, 19",
-                              "size": "190, 17",
+                              "pos": "96, 19",
+                              "size": "168, 17",
                               "style": {
                                 "fill_style": "#9b9bff",
                                 "font": "12px Arial",
@@ -218,11 +218,21 @@
                             },
                             {
                               "id": "rank_row_score",
-                              "pos": "348, 8",
-                              "size": "60, 20",
+                              "pos": "264, 2",
+                              "size": "144, 20",
                               "style": {
                                 "fill_style": "#ffffff",
                                 "font": "16px Arial",
+                                "text_align": "right"
+                              }
+                            },
+                            {
+                              "id": "rank_row_time",
+                              "pos": "264, 20",
+                              "size": "144, 16",
+                              "style": {
+                                "fill_style": "#9b9bff",
+                                "font": "12px Arial",
                                 "text_align": "right"
                               }
                             }

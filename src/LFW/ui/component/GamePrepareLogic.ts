@@ -3,6 +3,7 @@ import type { IPropsMeta } from "../../defines/ISchema";
 import { Ditto } from "../../ditto";
 import type { ILFWCallback } from "../../ILFWCallback";
 import type { SurvivalRankItem, SurvivalRankMy } from "../../LFW";
+import { rank_time_text } from "../../../rank_time";
 import { WorldDataset } from "../../WorldDataset";
 import { BackgroundSwitcher } from "./BackgroundSwitcher";
 import { CharMenuLogic } from "./CharMenu/CharMenuLogic";
@@ -156,7 +157,8 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
   /** 最近一次拉到的榜单/我的成绩与可见状态（语言切换时据此重绘文字，不重新拉取） */
   protected _rank_entries: SurvivalRankItem[] = []
   protected _rank_mine: SurvivalRankMy | null = null
-  protected _rank_loaded = false
+  /** 当前榜单数据对应的周期；与 rank_period 不一致时说明新周期还没拉到，先不显示旧数据 */
+  protected _rank_loaded_period: RankPeriod | null = null
   protected _rank_board_shown = false
   /** 当前应用到的背景大头像（避免每帧重复 set_src；按槽位） */
   protected _bg_face_cur: string[] = []
@@ -199,8 +201,8 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
       return
     }
     this.update_rank_period_tabs()
-    // 用外部最近一次下发的数据渲染（尚未下发时隐藏全部行）
-    if (this._rank_loaded) this.render_rank_rows_text()
+    // 只显示与当前周期匹配的数据；刚切榜时先清空，等新周期数据到达再渲染
+    if (this._rank_loaded_period === this.rank_period) this.render_rank_rows_text()
     else this.clear_rank_rows()
     // 请求外部(宿主 App)按当前周期拉取最新数据；数据到达后经 on_survival_rank_changed 更新本页
     this.lfw.survival_rank_period = this.rank_period
@@ -214,7 +216,8 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
   protected render_rank_rows_text(): void {
     const list = this.node.search_node("survival_rank_list")
     const my_node = this.node.search_node("survival_rank_my")
-    if (!list || !this._rank_loaded || !this._rank_board_shown) return
+    // 数据不是当前周期的（刚切榜 / 旧请求晚到）：不显示，等刷新结果
+    if (!list || !this._rank_board_shown || this._rank_loaded_period !== this.rank_period) return
     const rows = [...list.children]
     const entries = this._rank_entries
     const empty = entries.length === 0
@@ -244,6 +247,8 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
       cell(3)?.set_text(
         i18n_fmt(this.lfw.t('survival.floor_reached'), v.score)
       )
+      // 第 5 列：成绩提交时间（B站榜单接口不提供，留空）
+      cell(4)?.set_text(rank_time_text(v.date))
     }
     if (my_node) {
       my_node.set_visible(true)
@@ -327,13 +332,15 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
       if (!data) {
         this._rank_entries = []
         this._rank_mine = null
-        this._rank_loaded = false
+        this._rank_loaded_period = null
         this.clear_rank_rows()
         return
       }
+      // 旧的周期数据晚到：丢弃，避免列表与当前选中的标签不一致
+      if (data.period !== this.rank_period) return
       this._rank_entries = data.list.slice(0, RANK_LIMIT)
       this._rank_mine = data.mine
-      this._rank_loaded = true
+      this._rank_loaded_period = data.period
       this.render_rank_rows_text()
       this.node.search_node("survival_rank_scroll")?.find_component(ScrollView)?.scroll_to_start()
     }

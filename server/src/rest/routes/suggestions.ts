@@ -46,4 +46,12 @@ export function register_suggestion_routes(rest: Rest) {
     const limit = query_int(c.req.query, 'limit', 50, 1, 500);
     return suggestions.list(limit);
   });
+
+  // 删除单条建议（管理页清理用）；id 由服务端生成（s_<base36>_<hex>），这里只做宽松校验
+  router.delete('/api/suggestions/:id', { access: 'admin' }, (c) => {
+    const id = `${c.req.params.id ?? ''}`.trim();
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) throw RestError.bad_request('id 不合法');
+    const removed = suggestions.remove(id);
+    return { id, removed };
+  });
 }

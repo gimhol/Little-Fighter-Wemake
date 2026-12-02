@@ -51,6 +51,7 @@ Environment variables (.env is supported):
   RANKS_ALLOWED_TYPES
   RANKS_MAX_PER_TYPE
   RANKS_MAX_SCORE
+  RANKS_TIMEZONE
   RANKS_AUDIT_PATH
   RANKS_BANS_PATH
   RANKS_RATE_WINDOW_MS
@@ -114,6 +115,7 @@ async function main() {
     ranks_db: to_str(process.env.RANKS_DB) ?? to_str(config.ranks?.db),
     ranks_types: to_list(process.env.RANKS_ALLOWED_TYPES) ?? to_list(config.ranks?.allowed_types),
     ranks_max_per_type: to_num(process.env.RANKS_MAX_PER_TYPE) ?? to_num(config.ranks?.max_per_type),
+    ranks_timezone: to_str(process.env.RANKS_TIMEZONE) ?? to_str(config.ranks?.timezone),
     ranks_max_score: to_num(process.env.RANKS_MAX_SCORE) ?? to_num(config.ranks?.max_score),
     ranks_audit_path: to_str(process.env.RANKS_AUDIT_PATH) ?? to_str(config.ranks?.audit_path),
     ranks_bans_path: to_str(process.env.RANKS_BANS_PATH) ?? to_str(config.ranks?.bans_path),

@@ -13,6 +13,8 @@ export interface IRanksConfig {
   db?: string;
   allowed_types?: string | string[];
   max_per_type?: number;
+  /** 周期榜（日/周/月）换天换周换月用的时区，缺省 Asia/Shanghai */
+  timezone?: string;
   /** 分数上限：超过直接拒绝（防作弊第一道闸） */
   max_score?: number;
   audit_path?: string;

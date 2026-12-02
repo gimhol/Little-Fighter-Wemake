@@ -48,6 +48,8 @@ export interface SurvivalRankItem {
   /** 双人榜：玩家二的角色/名字（extra.fighter2 / extra.player2） */
   fighter2?: string
   player2?: string
+  /** 成绩提交时间（毫秒时间戳；B站榜单接口不提供） */
+  date?: number
 }
 
 /** 我的生存排行成绩（未上榜为 null） */
