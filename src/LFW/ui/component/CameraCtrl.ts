@@ -32,10 +32,10 @@ export class CameraCtrl extends UIComponent {
     const { LR, UD } = this;
     if (!this.keys.j.is_end()) {
       this.auto = true
-      if (this.keys.L.is_start()) { this.focus_lr(-1); }
-      if (this.keys.R.is_start()) { this.focus_lr(+1); }
-      if (this.keys.U.is_start()) { this.focus_ud(-1); }
-      if (this.keys.D.is_start()) { this.focus_ud(+1); }
+      const lr = this.take_lr_edge();
+      if (lr) this.focus_lr(lr);
+      const ud = this.take_ud_edge();
+      if (ud) this.focus_ud(ud);
     } else if (!this.keys.d.is_end()) {
       this.lfw.push_cmd(CMD.DIST_CAM)
       this.staring = void 0;

@@ -129,8 +129,8 @@ export class ArrowSwitcher extends UIComponent<IArrowSwitcherProps, IArrowSwitch
 
     const resp = this.responser;
     if (!resp?.focused && !this.node.focused) return;
-    if (this.keys.L.is_start()) this.step(-1);
-    if (this.keys.R.is_start()) this.step(1);
+    const lr = this.take_lr_edge();
+    if (lr) this.step(lr);
   }
 
   /**

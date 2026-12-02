@@ -70,8 +70,8 @@ export class SwitcherHandle extends SliderHandle {
     this.sync_range();
     this.arrange_options(this.value);
   }
-  override update(dt: number): void {
-    super.update(dt);
+  override update(): void {
+    super.update();
     this.sync_range();
     this.arrange_options();
   }

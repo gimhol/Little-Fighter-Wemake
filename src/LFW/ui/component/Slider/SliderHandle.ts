@@ -1,7 +1,7 @@
 import {
   clamp, type IPointingEvent, type IPointingsCallback, type IPropsMeta,
   type IUICallback, type IUICompnentCallbacks,
-  LFWPointerEvent, max, min, round, round_float, UIComponent, UINode
+  max, min, round, round_float, UIComponent, UINode
 } from "../../..";
 export interface ISliderHandleProps {
   mode?: string;
@@ -54,7 +54,7 @@ export class SliderHandle extends UIComponent<ISliderHandleProps, ISliderHandleC
   private _on_me = false;
   private _factor: number = 0;
   private p: IUICallback = {
-    on_pointer_down: (e: LFWPointerEvent): void => {
+    on_pointer_down: (): void => {
       const { container, responser } = this;
       if (responser) responser.focused = true
       else if (container) container.focused = true
@@ -86,7 +86,7 @@ export class SliderHandle extends UIComponent<ISliderHandleProps, ISliderHandleC
       }
       this.lfw.pointings.ungrab(this);
     },
-    on_pointer_cancel: (e) => {
+    on_pointer_cancel: () => {
       if (this._on_me) {
         this.callbacks.call('on_value_changed', this.value, this)
         this._on_me = false;
@@ -151,14 +151,14 @@ export class SliderHandle extends UIComponent<ISliderHandleProps, ISliderHandleC
       const max_num = geo.right - geo.pos.x - cross.right;
       const x = clamp(fx - geo.pos.x, min_num, max_num);
       this.factor = round_float((x - min_num) / (max_num - min_num));
-      this.value = this.value
+      this.set_value(this.value);
     } else {
       const fy = point.y
       const min_num = geo.top - geo.pos.y - cross.top;
       const max_num = geo.bottom - geo.pos.y - cross.bottom;
       const y = clamp(fy - geo.pos.y, min_num, max_num);
       this.factor = round_float((y - min_num) / (max_num - min_num));
-      this.value = this.value // 懒了，直接用这个来“弹”
+      this.set_value(this.value);
     }
   }
   override on_start(): void {
@@ -176,7 +176,7 @@ export class SliderHandle extends UIComponent<ISliderHandleProps, ISliderHandleC
     this.lfw.pointings.callback.del(this.b)
     this.lfw.pointings.ungrab(this);
   }
-  override update(dt: number): void {
+  override update(): void {
     const { container, responser } = this;
     if (!container) return;
     const { cross } = this.node;
@@ -244,9 +244,8 @@ export class SliderHandle extends UIComponent<ISliderHandleProps, ISliderHandleC
         this.value -= this.step * ud;
       }
     } else if (this.direction == 'row') {
-      const lr =
-        (this.keys.R.is_start() ? 1 : 0) -
-        (this.keys.L.is_start() ? 1 : 0);
+      const lr = this.take_lr_edge();
+      if (!lr) return;
       const prev = this.value
       let curr = this.value + this.step * lr
       if (curr < this.min_value) curr = this.max_value;
@@ -255,9 +254,8 @@ export class SliderHandle extends UIComponent<ISliderHandleProps, ISliderHandleC
       if (prev != curr)
         this.callbacks.call('on_value_changed', this.value, this)
     } else if (this.direction == 'col') {
-      const ud =
-        (this.keys.D.is_start() ? 1 : 0) -
-        (this.keys.U.is_start() ? 1 : 0);
+      const ud = this.take_ud_edge();
+      if (!ud) return;
       const prev = this.value
       let curr = this.value - this.step * ud
       if (curr < this.min_value) curr = this.max_value;

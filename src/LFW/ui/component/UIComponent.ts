@@ -83,6 +83,22 @@ export class UIComponent<
     const d = this.keys.D.is_end() ? 0 : 1;
     return u - d as (-1 | 0 | 1);
   }
+  protected _last_lr: -1 | 0 | 1 = 0;
+  protected _last_ud: -1 | 0 | 1 = 0;
+  /** 左右键刚按下的方向（0 = 这一帧没有新的按下） */
+  take_lr_edge(): -1 | 0 | 1 {
+    const curr = this.LR;
+    if (curr === this._last_lr) return 0;
+    this._last_lr = curr;
+    return curr;
+  }
+  /** 上下键刚按下的方向（0 = 这一帧没有新的按下） */
+  take_ud_edge(): -1 | 0 | 1 {
+    const curr = this.UD;
+    if (curr === this._last_ud) return 0;
+    this._last_ud = curr;
+    return curr;
+  }
 
   /**
    * 组件基类构造函数
