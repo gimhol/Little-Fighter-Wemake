@@ -89,6 +89,8 @@
     "ctrl_settings.key_attack": "공격",
     "ctrl_settings.key_jump": "점프",
     "ctrl_settings.key_defend": "방어",
+    "ctrl_settings.key_primary": "기본",
+    "ctrl_settings.key_second": "보조",
     "game_prepare_menu.fight": "전투 시작!",
     "game_prepare_menu.reset_all": "전체 다시 선택",
     "game_prepare_menu.reset_random": "다시 랜덤",

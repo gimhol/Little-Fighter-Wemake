@@ -14,37 +14,37 @@
     key_U: {
       pos: "0,000,0.1",
       center: "0.5,0.5",
-      component: [{ cls: "PlayerKeyText", props: { key_name: "U" } }],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "U", show_second: true } }],
     },
     key_D: {
       pos: "0,020,0.1",
       center: "0.5,0.5",
-      component: [{ cls: "PlayerKeyText", props: { key_name: "D" } }],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "D", show_second: true } }],
     },
     key_L: {
       pos: "0,040,0.1",
       center: "0.5,0.5",
-      component: [{ cls: "PlayerKeyText", props: { key_name: "L" } }],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "L", show_second: true } }],
     },
     key_R: {
       pos: "0,060,0.1",
       center: "0.5,0.5",
-      component: [{ cls: "PlayerKeyText", props: { key_name: "R" } }],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "R", show_second: true } }],
     },
     key_a: {
       pos: "0,080,0.1",
       center: "0.5,0.5",
-      component: [{ cls: "PlayerKeyText", props: { key_name: "a" } }],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "a", show_second: true } }],
     },
     key_j: {
       pos: "0,100,0.1",
       center: "0.5,0.5",
-      component: [{ cls: "PlayerKeyText", props: { key_name: "j" } }],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "j", show_second: true } }],
     },
     key_d: {
       pos: "0,120,0.1",
       center: "0.5,0.5",
-      component: [{ cls: "PlayerKeyText", props: { key_name: "d" } }],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "d", show_second: true } }],
     },
     key_set: {
       items: ["key_U", "key_D", "key_L", "key_R", "key_a", "key_j", "key_d"],

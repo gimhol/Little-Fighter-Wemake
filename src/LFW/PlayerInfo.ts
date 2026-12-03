@@ -21,12 +21,14 @@ export class PlayerInfo {
   readonly loaded: Promise<boolean>;
   protected _info: IPurePlayerInfo;
   protected _is_com: boolean = false;
+  protected _pressed_keys = new Map<GameKey, Set<string>>();
   private _fighter: Unsafe<Entity>;
   get id(): string { return this._info.id; }
   get storage_key() { return "player_info_" + this.id; }
   get name(): string { return this._info.name; }
   set name(v: string) { this._info.name = v; }
   get keys() { return this._info.keys; }
+  get second_keys() { return this._info.second_keys; }
   get is_com(): boolean { return this._is_com; }
   set is_com(v: boolean) { this._is_com = v; }
   get ctrl(): CtrlDevice { return this._info.ctrl; }
@@ -37,7 +39,14 @@ export class PlayerInfo {
   constructor(id: string, name: string = id, local: boolean = true, mine: boolean = true) {
     this.local = local;
     this.mine = mine;
-    this._info = { id, name, keys: Defines.get_default_keys(id), version: 0, ctrl: CtrlDevice.Keyboard };
+    this._info = {
+      id,
+      name,
+      keys: Defines.get_default_keys(id),
+      second_keys: Defines.get_empty_keys(),
+      version: 0,
+      ctrl: CtrlDevice.Keyboard
+    };
     this.loaded = this.load();
   }
   async save(): Promise<void> {
@@ -68,13 +77,14 @@ export class PlayerInfo {
     try {
       const raw_text = await read_cache_string(cache);
       const raw_info = Ditto.JSON5.parse<Partial<IPurePlayerInfo>>(raw_text!);
-      const { name, keys, ctrl = this.ctrl, version } = raw_info;
+      const { name, keys, second_keys, ctrl = this.ctrl, version } = raw_info;
       if (version !== this._info.version) {
         Ditto.warn("[PlayerInfo::load] version changed");
         return false;
       }
       if (is_str(name)) this.set_name(name, true)
       if (keys) for (const k in keys) this.set_key(k, keys[k as keyof typeof keys], true)
+      if (second_keys) for (const k in second_keys) this.set_second_key(k, second_keys[k as keyof typeof keys], true)
       if (ctrl !== this.ctrl) this.set_ctrl(ctrl, true)
       return true;
     } catch (e) {
@@ -112,16 +122,34 @@ export class PlayerInfo {
     if (emit) this.callbacks.call("on_key_changed", name, key.toLowerCase(), prev);
     return this;
   }
+  set_second_key(name: string, key: string, emit: boolean): this;
+  set_second_key(name: GameKey, key: string, emit: boolean): this;
+  set_second_key(name: GameKey, key: string, emit: boolean): this {
+    const value = key.toLowerCase();
+    if (this._info.second_keys[name] === value) return this;
+    const prev = this._info.second_keys[name];
+    this._info.second_keys[name] = value;
+    if (emit) this.callbacks.call("on_second_key_changed", name, value, prev);
+    return this;
+  }
 
   reset_keys(emit: boolean = true): boolean {
-    const defaults = Defines.get_default_keys(this.id);
-    const names = Object.keys(defaults) as GameKey[];
+    const keys = Defines.get_default_keys(this.id);
+    const names = Object.keys(keys) as GameKey[];
     let changed = false;
     for (const name of names) {
-      const key = defaults[name];
+      const key = keys[name];
       if ((this._info.keys[name] ?? '') === key) continue;
       changed = true;
       this.set_key(name, key, emit);
+    }
+
+    const second_keys = Defines.get_empty_keys();
+    for (const name of names) {
+      const key = second_keys[name];
+      if ((this._info.second_keys[name] ?? '') === key) continue;
+      changed = true;
+      this.set_second_key(name, key, emit);
     }
     return changed;
   }
@@ -130,5 +158,40 @@ export class PlayerInfo {
   get_key(name: GameKey): string;
   get_key(name: GameKey): string {
     return this._info.keys[name];
+  }
+
+  get_second_key(name: string): string | undefined;
+  get_second_key(name: GameKey): string;
+  get_second_key(name: GameKey): string {
+    return this._info.second_keys[name] ?? '';
+  }
+
+  matches_key(name: GameKey, key: string): boolean {
+    if (!key) return false;
+    return this._info.keys[name] === key || this._info.second_keys[name] === key;
+  }
+
+  press_key(name: GameKey, key: string): boolean {
+    const value = key.toLowerCase();
+    if (!value) return false;
+    let pressed = this._pressed_keys.get(name);
+    if (!pressed) {
+      pressed = new Set();
+      this._pressed_keys.set(name, pressed);
+    }
+    if (pressed.has(value)) return false;
+    const was_empty = pressed.size === 0;
+    pressed.add(value);
+    return was_empty;
+  }
+
+  release_key(name: GameKey, key: string): boolean {
+    const value = key.toLowerCase();
+    if (!value) return false;
+    const pressed = this._pressed_keys.get(name);
+    if (!pressed?.delete(value)) return false;
+    if (pressed.size) return false;
+    this._pressed_keys.delete(name);
+    return true;
   }
 }

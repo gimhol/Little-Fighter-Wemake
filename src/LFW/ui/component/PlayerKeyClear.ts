@@ -15,7 +15,8 @@ export class PlayerKeyClear extends PlayerKeyText {
       e.stop_immediate_propagation();
       const { player, key_name } = this;
       if (!player || !key_name) return;
-      player.set_key(key_name, '', true).save();
+      if (this.is_second_key) player.set_second_key(key_name, '', true).save();
+      else player.set_key(key_name, '', true).save();
     }
   }
 

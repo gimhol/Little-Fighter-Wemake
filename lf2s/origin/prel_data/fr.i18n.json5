@@ -89,6 +89,8 @@
     "ctrl_settings.key_attack": "attaque",
     "ctrl_settings.key_jump": "saut",
     "ctrl_settings.key_defend": "défense",
+    "ctrl_settings.key_primary": "principale",
+    "ctrl_settings.key_second": "secondaire",
     "game_prepare_menu.fight": "Combattre !",
     "game_prepare_menu.reset_all": "Tout réinitialiser",
     "game_prepare_menu.reset_random": "Aléatoire à nouveau",

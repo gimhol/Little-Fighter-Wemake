@@ -2,133 +2,8 @@
   id: "settings_ctrl",
   name: "settings_ctrl",
   templates: {
-    suffixies: {
-      center: "0,0",
-      flex: "display:flex; direction:column; gap:3; align:end; fit:true",
-      items: [
-        // 行高与 `player_set` 逐行对齐（玩家名 26 / 控制方式 106 / 七个键位 26，gap 3）；
-        // 容器宽度取 0、文字 `center: "1,0.5"` ⇒ 右边缘与「上下左右攻跳防」齐平。
-        {
-          size: "0,26",
-          items: [
-            {
-              pos: "0,13",
-              center: "1,0.5",
-              i18n: "ctrl_settings.player",
-              style: {
-                font: "bold 16px Arial",
-              },
-            },
-          ],
-        },
-        {
-          size: "0,106",
-          items: [
-            {
-              pos: "0,13",
-              center: "1,0.5",
-              i18n: "ctrl_settings.ctrl_type",
-              style: {
-                font: "bold 16px Arial",
-              },
-            },
-          ],
-        },
-        {
-          size: "0,26",
-          items: [
-            {
-              pos: "0,13",
-              center: "1,0.5",
-              i18n: "ctrl_settings.key_up",
-              style: {
-                font: "bold 16px Arial",
-              },
-            },
-          ],
-        },
-        {
-          size: "0,26",
-          items: [
-            {
-              pos: "0,13",
-              center: "1,0.5",
-              i18n: "ctrl_settings.key_down",
-              style: {
-                font: "bold 16px Arial",
-              },
-            },
-          ],
-        },
-        {
-          size: "0,26",
-          items: [
-            {
-              pos: "0,13",
-              center: "1,0.5",
-              i18n: "ctrl_settings.key_left",
-              style: {
-                font: "bold 16px Arial",
-              },
-            },
-          ],
-        },
-        {
-          size: "0,26",
-          items: [
-            {
-              pos: "0,13",
-              center: "1,0.5",
-              i18n: "ctrl_settings.key_right",
-              style: {
-                font: "bold 16px Arial",
-              },
-            },
-          ],
-        },
-        {
-          size: "0,26",
-          items: [
-            {
-              pos: "0,13",
-              center: "1,0.5",
-              i18n: "ctrl_settings.key_attack",
-              style: {
-                font: "bold 16px Arial",
-              },
-            },
-          ],
-        },
-        {
-          size: "0,26",
-          items: [
-            {
-              pos: "0,13",
-              center: "1,0.5",
-              i18n: "ctrl_settings.key_jump",
-              style: {
-                font: "bold 16px Arial",
-              },
-            },
-          ],
-        },
-        {
-          size: "0,26",
-          items: [
-            {
-              pos: "0,13",
-              center: "1,0.5",
-              i18n: "ctrl_settings.key_defend",
-              style: {
-                font: "bold 16px Arial",
-              },
-            },
-          ],
-        },
-      ],
-    },
     key_edit_cell: {
-      size: "106, 26",
+      size: "218, 26",
       items: [
         {
           pos: "0, 0",
@@ -157,111 +32,325 @@
             },
           ],
         },
+        {
+          pos: "112, 0",
+          size: "88, 26",
+          color: "#000000",
+          values: { is_second_key: true },
+          items: [
+            {
+              pos: "44, 13",
+              center: "0.5, 0.5",
+              component: [{ cls: "PlayerKeyEdit" }],
+            },
+          ],
+        },
+        {
+          pos: "200, 0",
+          size: "18, 26",
+          values: { is_second_key: true },
+          component: [{ cls: "PlayerKeyClear" }],
+          items: [
+            {
+              pos: "9, 13",
+              center: "0.5, 0.5",
+              style: {
+                fill_style: "#9aa3d6",
+                font: "bold 14px Arial",
+              },
+            },
+          ],
+        },
       ],
     },
     player_set: {
       flex: "display:flex; direction:column; gap:3; align:start; fit:true",
       items: [
         {
-          size: "106, 26",
-          color: "#000000",
+          size: "296,26",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
           items: [
             {
-              pos: "0,5",
-              size: "106, 16",
-              component: ["PlayerNameInput()"],
+              size: "72,26",
+              items: [
+                {
+                  pos: "72,13",
+                  center: "1,0.5",
+                  i18n: "ctrl_settings.player",
+                  style: { font: "bold 16px Arial" },
+                },
+              ],
+            },
+            {
+              size: "218,26",
+              color: "#000000",
+              items: [
+                {
+                  pos: "0,5",
+                  size: "218,16",
+                  style: { text_align: "center" },
+                  component: ["PlayerNameInput()"],
+                },
+              ],
             },
           ],
         },
         {
-          size: "106,106",
-          component: ["PlayerCtrlType()"],
+          size: "296,91",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
           items: [
             {
-              img: {
-                path: "sprite/CS6.png",
-              },
+              size: "72,91",
+              items: [
+                {
+                  pos: "72,13",
+                  center: "1,0.5",
+                  i18n: "ctrl_settings.ctrl_type",
+                  style: { font: "bold 16px Arial" },
+                },
+              ],
             },
             {
-              visible: false,
-              img: {
-                path: "sprite/CS2.png",
-              },
-            },
-            {
-              visible: false,
-              img: {
-                path: "sprite/CS3.png",
-              },
-            },
-            {
-              visible: false,
-              img: {
-                path: "sprite/CS4.png",
-              },
-            },
-            {
-              visible: false,
-              img: {
-                path: "sprite/CS5.png",
-              },
-            },
-            {
-              visible: false,
-              img: {
-                path: "sprite/CS7.png",
-              },
+              size: "218,91",
+              component: ["PlayerCtrlType()"],
+              items: [
+                {
+                  pos: "56,0",
+                  img: { path: "sprite/CS6.png" },
+                },
+                {
+                  visible: false,
+                  pos: "56,0",
+                  img: { path: "sprite/CS2.png" },
+                },
+                {
+                  visible: false,
+                  pos: "56,0",
+                  img: { path: "sprite/CS3.png" },
+                },
+                {
+                  visible: false,
+                  pos: "56,0",
+                  img: { path: "sprite/CS4.png" },
+                },
+                {
+                  visible: false,
+                  pos: "56,0",
+                  img: { path: "sprite/CS5.png" },
+                },
+                {
+                  visible: false,
+                  pos: "56,0",
+                  img: { path: "sprite/CS7.png" },
+                },
+              ],
             },
           ],
         },
         {
-          template: "key_edit_cell",
-          values: { key_name: "U" },
+          size: "296,16",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
+          items: [
+            { size: "72,16" },
+            {
+              size: "218,16",
+              items: [
+                {
+                  pos: "44,8",
+                  center: "0.5,0.5",
+                  i18n: "ctrl_settings.key_primary",
+                  style: {
+                    font: "bold 12px Arial",
+                    fill_style: "#9aa3d6",
+                  },
+                },
+                {
+                  pos: "156,8",
+                  center: "0.5,0.5",
+                  i18n: "ctrl_settings.key_second",
+                  style: {
+                    font: "bold 12px Arial",
+                    fill_style: "#9aa3d6",
+                  },
+                },
+              ],
+            },
+          ],
         },
         {
-          template: "key_edit_cell",
-          values: { key_name: "D" },
-        },
-        {
-          template: "key_edit_cell",
-          values: { key_name: "L" },
-        },
-        {
-          template: "key_edit_cell",
-          values: { key_name: "R" },
-        },
-        {
-          template: "key_edit_cell",
-          values: { key_name: "a" },
-        },
-        {
-          template: "key_edit_cell",
-          values: { key_name: "j" },
-        },
-        {
-          template: "key_edit_cell",
-          values: { key_name: "d" },
-        },
-        {
-          size: "106, 26",
-          flex: "display:flex; direction:row; justify:center; align:center",
+          size: "296,26",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
           items: [
             {
-              template: "builtin_data/launch/main_text_button.ui.json",
-              values: {
-                text: "ctrl_settings.reset",
-                style_normal: {
-                  font: "bold 16px Arial",
-                  fill_style: "#5A73D6",
+              size: "72,26",
+              items: [
+                {
+                  pos: "72,13",
+                  center: "1,0.5",
+                  i18n: "ctrl_settings.key_up",
+                  style: { font: "bold 16px Arial" },
                 },
-                style_hover: {
-                  font: "bold 16px Arial",
-                  fill_style: "white",
-                  underline_color: "white",
-                  underline_width: 2,
+              ],
+            },
+            {
+              template: "key_edit_cell",
+              values: { key_name: "U" },
+            },
+          ],
+        },
+        {
+          size: "296,26",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
+          items: [
+            {
+              size: "72,26",
+              items: [
+                {
+                  pos: "72,13",
+                  center: "1,0.5",
+                  i18n: "ctrl_settings.key_down",
+                  style: { font: "bold 16px Arial" },
                 },
-              },
-              component: [{ cls: "PlayerKeyReset" }],
+              ],
+            },
+            {
+              template: "key_edit_cell",
+              values: { key_name: "D" },
+            },
+          ],
+        },
+        {
+          size: "296,26",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
+          items: [
+            {
+              size: "72,26",
+              items: [
+                {
+                  pos: "72,13",
+                  center: "1,0.5",
+                  i18n: "ctrl_settings.key_left",
+                  style: { font: "bold 16px Arial" },
+                },
+              ],
+            },
+            {
+              template: "key_edit_cell",
+              values: { key_name: "L" },
+            },
+          ],
+        },
+        {
+          size: "296,26",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
+          items: [
+            {
+              size: "72,26",
+              items: [
+                {
+                  pos: "72,13",
+                  center: "1,0.5",
+                  i18n: "ctrl_settings.key_right",
+                  style: { font: "bold 16px Arial" },
+                },
+              ],
+            },
+            {
+              template: "key_edit_cell",
+              values: { key_name: "R" },
+            },
+          ],
+        },
+        {
+          size: "296,26",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
+          items: [
+            {
+              size: "72,26",
+              items: [
+                {
+                  pos: "72,13",
+                  center: "1,0.5",
+                  i18n: "ctrl_settings.key_attack",
+                  style: { font: "bold 16px Arial" },
+                },
+              ],
+            },
+            {
+              template: "key_edit_cell",
+              values: { key_name: "a" },
+            },
+          ],
+        },
+        {
+          size: "296,26",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
+          items: [
+            {
+              size: "72,26",
+              items: [
+                {
+                  pos: "72,13",
+                  center: "1,0.5",
+                  i18n: "ctrl_settings.key_jump",
+                  style: { font: "bold 16px Arial" },
+                },
+              ],
+            },
+            {
+              template: "key_edit_cell",
+              values: { key_name: "j" },
+            },
+          ],
+        },
+        {
+          size: "296,26",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
+          items: [
+            {
+              size: "72,26",
+              items: [
+                {
+                  pos: "72,13",
+                  center: "1,0.5",
+                  i18n: "ctrl_settings.key_defend",
+                  style: { font: "bold 16px Arial" },
+                },
+              ],
+            },
+            {
+              template: "key_edit_cell",
+              values: { key_name: "d" },
+            },
+          ],
+        },
+        {
+          size: "296,26",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
+          items: [
+            { size: "72,26" },
+            {
+              size: "218,26",
+              flex: "display:flex; direction:row; justify:center; align:center",
+              items: [
+                {
+                  template: "builtin_data/launch/main_text_button.ui.json",
+                  values: {
+                    text: "ctrl_settings.reset",
+                    style_normal: {
+                      font: "bold 16px Arial",
+                      fill_style: "#5A73D6",
+                    },
+                    style_hover: {
+                      font: "bold 16px Arial",
+                      fill_style: "white",
+                      underline_color: "white",
+                      underline_width: 2,
+                    },
+                  },
+                  component: [{ cls: "PlayerKeyReset" }],
+                },
+              ],
             },
           ],
         },
@@ -270,9 +359,6 @@
   },
   flex: "display:flex; direction:row; gap:20; align:start; fit:true",
   items: [
-    {
-      template: "suffixies",
-    },
     {
       id: "ctrl_player_1p",
       template: "player_set",

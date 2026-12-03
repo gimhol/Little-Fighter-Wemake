@@ -22,4 +22,13 @@ describe('默认键位', () => {
     expect(Object.values(Defines.get_default_keys('4')).every(v => v === '')).toBe(true);
     expect(Defines.get_default_keys('99')).toEqual(Defines.get_default_keys('_'));
   });
+
+  it('get_empty_keys 返回全空键位副本', () => {
+    const a = Defines.get_empty_keys();
+    const b = Defines.get_empty_keys();
+    expect(a).not.toBe(b);
+    expect(Object.values(a).every(v => v === '')).toBe(true);
+    a.U = 'x';
+    expect(b.U).toBe('');
+  });
 });

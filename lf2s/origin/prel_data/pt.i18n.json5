@@ -89,6 +89,8 @@
     "ctrl_settings.key_attack": "ataque",
     "ctrl_settings.key_jump": "salto",
     "ctrl_settings.key_defend": "defesa",
+    "ctrl_settings.key_primary": "principal",
+    "ctrl_settings.key_second": "secundário",
     "game_prepare_menu.fight": "Lutar!",
     "game_prepare_menu.reset_all": "Repor tudo",
     "game_prepare_menu.reset_random": "Repor aleatório",

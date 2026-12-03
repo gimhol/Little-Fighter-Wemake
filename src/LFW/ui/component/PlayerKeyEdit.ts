@@ -35,8 +35,16 @@ export class PlayerKeyEdit extends PlayerKeyText {
     on_key_down: (e) => {
       if (!this.node.focused) return;
       if ("escape" !== e.key.toLowerCase()) {
-        this.player?.set_key(this.key_name, e.key, true).save();
-        const others = this.node.root.search_components(PlayerKeyEdit, v => v.player === this.player);
+        const { player, key_name } = this;
+        if (player) {
+          if (this.is_second_key) player.set_second_key(key_name, e.key, true);
+          else player.set_key(key_name, e.key, true);
+          player.save();
+        }
+        const others = this.node.root.search_components(
+          PlayerKeyEdit,
+          v => v.player === this.player && v.is_second_key === this.is_second_key
+        );
         const idx = others.indexOf(this);
         const next = others[idx + 1];
         if (next) next.node.focused = true

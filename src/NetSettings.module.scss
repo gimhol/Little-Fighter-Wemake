@@ -77,6 +77,16 @@
   text-align   : right;
 }
 
+.section_label {
+  grid-column: 1 / -1;
+  margin-top : 6px;
+  padding-top: 6px;
+  border-top : 1px solid #FFFFFF22;
+  color      : #9BA5CE;
+  font-size  : 13px;
+  font-weight: bold;
+}
+
 .name_input {
   box-sizing      : border-box;
   width           : 100%;
@@ -93,6 +103,10 @@
   &:focus {
     border-color: #5A88E0;
   }
+}
+
+.player_name_input {
+  text-align: center;
 }
 
 .ctrl_cell {
@@ -233,10 +247,12 @@
 }
 
 .cell {
+  position        : relative;
   display         : flex;
   align-items     : center;
   justify-content : center;
   height          : 26px;
+  padding-right   : 18px;
   border          : 1px solid #FFFFFF1A;
   border-radius   : 2px;
   background-color: #000000;
@@ -255,5 +271,30 @@
 
   &.empty {
     color: #888888;
+  }
+}
+
+.cell_text {
+  overflow     : hidden;
+  white-space  : nowrap;
+  text-overflow: ellipsis;
+}
+
+.clear {
+  position   : absolute;
+  top        : 0px;
+  right      : 0px;
+  display    : flex;
+  align-items: center;
+  height     : 100%;
+  padding    : 0px 5px;
+  border     : none;
+  background : none;
+  color      : #888888;
+  font-size  : 14px;
+  cursor     : pointer;
+
+  &:hover {
+    color: white;
   }
 }

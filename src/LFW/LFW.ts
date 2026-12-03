@@ -476,7 +476,8 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       for (const key_name of AGK) {
         for (const [pid, player] of this.players) {
           if (!player.local) continue;
-          if (player.keys[key_name] !== key_code) continue;
+          if (!player.matches_key(key_name, key_code)) continue;
+          if (!player.press_key(key_name, key_code)) continue;
           if (e.device_type == 'controller') this.callbacks.call('controller_detected', player)
           if (e.device_type == 'keyboard') this.callbacks.call('keyboard_detected', player)
           this._cheat_gkeys.set(pid, (this._cheat_gkeys.get(pid) || '') + key_name)
@@ -507,7 +508,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     for (const key_name of AGK) {
       for (const [pid, player] of this.players) {
         if (!player.local) continue;
-        if (player.keys[key_name] !== key_code) continue
+        if (!player.release_key(key_name, key_code)) continue;
         this.push_cmd(CMD.KEY_EVENT, `--p=${pid}`, `--s=0`, `--c=${key_code}`, `--n=${key_name}`)
       }
     }

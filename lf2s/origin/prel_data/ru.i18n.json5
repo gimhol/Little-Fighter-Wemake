@@ -89,6 +89,8 @@
     "ctrl_settings.key_attack": "атака",
     "ctrl_settings.key_jump": "прыжок",
     "ctrl_settings.key_defend": "защита",
+    "ctrl_settings.key_primary": "основная",
+    "ctrl_settings.key_second": "дополнительная",
     "game_prepare_menu.fight": "В бой!",
     "game_prepare_menu.reset_all": "Сбросить всё",
     "game_prepare_menu.reset_random": "Случайный заново",

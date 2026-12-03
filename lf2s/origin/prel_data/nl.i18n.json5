@@ -89,6 +89,8 @@
     "ctrl_settings.key_attack": "aanval",
     "ctrl_settings.key_jump": "springen",
     "ctrl_settings.key_defend": "verdedigen",
+    "ctrl_settings.key_primary": "primair",
+    "ctrl_settings.key_second": "secundair",
     "game_prepare_menu.fight": "Vechten!",
     "game_prepare_menu.reset_all": "Alles herstellen",
     "game_prepare_menu.reset_random": "Opnieuw willekeurig",

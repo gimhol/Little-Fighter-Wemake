@@ -89,16 +89,17 @@ function HSlider(props: { value: number; onChange(v: number): void }) {
   );
 }
 
-function key_text(player: PlayerInfo | undefined, gk: GameKey): string {
+function key_text(player: PlayerInfo | undefined, gk: GameKey, second: boolean): string {
   if (!player) return "None";
-  const kc = player.keys[gk]?.toUpperCase();
+  const source = second ? player.second_keys : player.keys;
+  const kc = source[gk]?.toUpperCase();
   return Defines.SHORT_KEY_CODES[kc] || kc || "None";
 }
 
 export function NetSettings(props: { lfw: LFW; on_close(): void }) {
   const { lfw, on_close } = props;
   const [tab, set_tab] = useState<"ctrl" | "misc">("ctrl");
-  const [editing, set_editing] = useState<{ pid: string; key: GameKey }>();
+  const [editing, set_editing] = useState<{ pid: string; key: GameKey; second: boolean }>();
   const [ctrl_icons, set_ctrl_icons] = useState<string[]>([]);
   const [stats_visible, set_stats_visible] = useState(false);
   const [, force_update] = useState(0);
@@ -106,7 +107,12 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
 
   useEffect(() => {
     const bump = () => force_update((v) => v + 1);
-    const handler = { on_key_changed: bump, on_name_changed: bump, on_ctrl_changed: bump };
+    const handler = {
+      on_key_changed: bump,
+      on_second_key_changed: bump,
+      on_name_changed: bump,
+      on_ctrl_changed: bump,
+    };
     const watched: PlayerInfo[] = [];
     for (const pid of PLAYER_IDS) {
       const player = lfw.players.get(pid);
@@ -149,18 +155,25 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
 
   useEffect(() => {
     if (!editing) return;
-    const { pid, key } = editing;
+    const { pid, key, second } = editing;
     const on_key_down = (e: KeyboardEvent) => {
       e.stopImmediatePropagation();
       e.preventDefault();
       e.stopPropagation();
       const k = e.key?.toLowerCase();
-      if (k && k !== "escape") lfw.players.get(pid)?.set_key(key, k, true).save();
+      if (k && k !== "escape") {
+        const player = lfw.players.get(pid);
+        if (player) {
+          if (second) player.set_second_key(key, k, true);
+          else player.set_key(key, k, true);
+          player.save();
+        }
+      }
       set_editing(void 0);
     };
     const on_pointer_down = (e: PointerEvent) => {
       const el = e.target as HTMLElement | null;
-      if (el?.closest(`[data-cell="${pid}:${key}"]`)) return;
+      if (el?.closest(`[data-cell="${pid}:${key}:${second ? 1 : 0}"]`)) return;
       set_editing(void 0);
     };
     window.addEventListener("keydown", on_key_down, true);
@@ -213,6 +226,54 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
     step_render_resolution(lfw, resolution_index, dir);
   };
 
+  const render_key_rows = (second: boolean) => KEY_ROWS.map((gk) => (
+    <Fragment key={`${second ? "second" : "primary"}:${gk}`}>
+      <div className={csses.label}>{lfw.t(KEY_I18N[gk])}</div>
+      {PLAYER_IDS.map((pid) => {
+        const player = lfw.players.get(pid);
+        const text = key_text(player, gk, second);
+        const is_editing = editing?.pid === pid && editing?.key === gk && editing?.second === second;
+        return (
+          <div
+            key={pid}
+            data-cell={`${pid}:${gk}:${second ? 1 : 0}`}
+            className={classNames(csses.cell, {
+              [csses.editing]: is_editing,
+              [csses.empty]: text === "None",
+            })}
+            onClick={() =>
+              set_editing((cur) =>
+                cur?.pid === pid && cur?.key === gk && cur?.second === second
+                  ? void 0
+                  : { pid, key: gk, second }
+              )
+            }
+          >
+            <span className={csses.cell_text}>{text}</span>
+            {text !== "None" ? (
+              <button
+                type="button"
+                className={csses.clear}
+                aria-label="clear"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const player = lfw.players.get(pid);
+                  if (!player) return;
+                  if (second) player.set_second_key(gk, "", true);
+                  else player.set_key(gk, "", true);
+                  player.save();
+                  set_editing(void 0);
+                }}
+              >
+                ×
+              </button>
+            ) : null}
+          </div>
+        );
+      })}
+    </Fragment>
+  ));
+
   return (
     <div className={csses.mask} onClick={on_close}>
       <div className={csses.panel} onClick={(e) => e.stopPropagation()}>
@@ -239,7 +300,7 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
             return (
               <input
                 key={pid}
-                className={csses.name_input}
+                className={classNames(csses.name_input, csses.player_name_input)}
                 defaultValue={player?.name ?? pid}
                 maxLength={10}
                 onBlur={(e) => lfw.players.get(pid)?.set_name(e.target.value, true).save()}
@@ -271,33 +332,10 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
               </div>
             );
           })}
-          {KEY_ROWS.map((gk) => (
-            <Fragment key={gk}>
-              <div className={csses.label}>{lfw.t(KEY_I18N[gk])}</div>
-              {PLAYER_IDS.map((pid) => {
-                const player = lfw.players.get(pid);
-                const text = key_text(player, gk);
-                const is_editing = editing?.pid === pid && editing?.key === gk;
-                return (
-                  <div
-                    key={pid}
-                    data-cell={`${pid}:${gk}`}
-                    className={classNames(csses.cell, {
-                      [csses.editing]: is_editing,
-                      [csses.empty]: text === "None",
-                    })}
-                    onClick={() =>
-                      set_editing((cur) =>
-                        cur?.pid === pid && cur?.key === gk ? void 0 : { pid, key: gk }
-                      )
-                    }
-                  >
-                    {text}
-                  </div>
-                );
-              })}
-            </Fragment>
-          ))}
+          <div className={csses.section_label}>{lfw.t("ctrl_settings.key_primary")}</div>
+          {render_key_rows(false)}
+          <div className={csses.section_label}>{lfw.t("ctrl_settings.key_second")}</div>
+          {render_key_rows(true)}
         </div>
         )}
         {tab === "misc" && (

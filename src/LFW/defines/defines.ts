@@ -409,6 +409,10 @@ export namespace Defines {
     const keys = default_keys_map.get(player_id) || default_keys_map.get("_")!;
     return { ...keys };
   }
+
+  export function get_empty_keys(): TKeys {
+    return { L: "", R: "", U: "", D: "", a: "", j: "", d: "" };
+  }
   export const SHORT_KEY_CODES: { [x in string]?: string } = {
     ARROWUP: "↑",
     ARROWDOWN: "↓",

@@ -89,6 +89,8 @@
     "ctrl_settings.key_attack": "támadás",
     "ctrl_settings.key_jump": "ugrás",
     "ctrl_settings.key_defend": "védekezés",
+    "ctrl_settings.key_primary": "elsődleges",
+    "ctrl_settings.key_second": "másodlagos",
     "game_prepare_menu.fight": "Harc!",
     "game_prepare_menu.reset_all": "Összes visszaállítása",
     "game_prepare_menu.reset_random": "Új véletlen",

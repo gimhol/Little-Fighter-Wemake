@@ -68,17 +68,36 @@ describe('控制设置分页', () => {
     expect(columns.filter(v => v.visible !== false).map(v => v.id)).toEqual(['ctrl_player_1p']);
   });
 
-  it('每个键位行右侧都有清除按钮（7 行都用 key_edit_cell）', () => {
+  it('每个键位行同时提供主按键与第二按键（7 行都用 key_edit_cell）', () => {
     const cell = ctrl.templates?.key_edit_cell;
     expect(cell).toBeTruthy();
     expect((cell?.items ?? []).some(v => has_class(v, 'PlayerKeyClear'))).toBe(true);
-    expect((cell?.items ?? []).map(v => v.size)).toEqual(['88, 26', '18, 26']);
+    expect((cell?.items ?? []).map(v => v.size)).toEqual(['88, 26', '18, 26', '88, 26', '18, 26']);
+
+    const secondary_edit = (cell?.items ?? []).find(v =>
+      v.values?.is_second_key === true && (v.items ?? []).some(n => has_class(n, 'PlayerKeyEdit'))
+    );
+    expect(secondary_edit).toBeTruthy();
+    expect(secondary_edit?.size).toBe('88, 26');
+
+    const secondary_clear = (cell?.items ?? []).find(v =>
+      v.values?.is_second_key === true && has_class(v, 'PlayerKeyClear')
+    );
+    expect(secondary_clear).toBeTruthy();
+    expect(secondary_clear?.size).toBe('18, 26');
 
     const clear = (cell?.items ?? []).find(v => has_class(v, 'PlayerKeyClear'));
     expect(clear?.color).toBeUndefined();
 
-    const key_rows = (ctrl.templates?.player_set?.items ?? []).filter(v => v.template === 'key_edit_cell');
+    const key_rows = collect(ctrl.templates?.player_set).filter(v => v.template === 'key_edit_cell');
     expect(key_rows.length).toBe(7);
+  });
+
+  it('键位表上方标注主按键 / 第二按键', () => {
+    const labels = collect(ctrl.templates?.player_set)
+      .filter(v => v.i18n === 'ctrl_settings.key_primary' || v.i18n === 'ctrl_settings.key_second')
+      .map(v => v.i18n);
+    expect(labels).toEqual(['ctrl_settings.key_primary', 'ctrl_settings.key_second']);
   });
 
   it('每个玩家页底部有「重置」按钮（4 页共用 player_set 模板）', () => {

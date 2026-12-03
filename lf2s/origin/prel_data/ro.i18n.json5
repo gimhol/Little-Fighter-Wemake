@@ -89,6 +89,8 @@
     "ctrl_settings.key_attack": "atac",
     "ctrl_settings.key_jump": "săritură",
     "ctrl_settings.key_defend": "apărare",
+    "ctrl_settings.key_primary": "principală",
+    "ctrl_settings.key_second": "secundară",
     "game_prepare_menu.fight": "Luptă!",
     "game_prepare_menu.reset_all": "Resetează tot",
     "game_prepare_menu.reset_random": "Aleatoriu din nou",
