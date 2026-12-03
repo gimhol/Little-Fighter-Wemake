@@ -3,6 +3,7 @@ import https from "https";
 import { WebSocketServer } from 'ws';
 import { Client } from './Client.js';
 import { ClientMgr } from './ClientMgr.js';
+import { ConnectionHistory } from './ConnectionHistory.js';
 import { Context } from './Context.js';
 import { RoomMgr } from './RoomMgr.js';
 import "./init.js";
@@ -61,6 +62,8 @@ Environment variables (.env is supported):
   SUGGESTIONS_FILE_PATH
   SUGGESTIONS_RATE_WINDOW_MS
   SUGGESTIONS_RATE_PER_IP
+  HISTORY_FILE_PATH
+  HISTORY_MAX_ENTRIES
 
 REST API (与 ws 共用端口):
   GET  /api                接口清单
@@ -68,6 +71,7 @@ REST API (与 ws 共用端口):
   GET  /api/rooms          房间列表
   GET  /api/rooms/:key     房间详情
   GET  /api/clients        客户端列表（admin）
+  GET  /api/clients/history  连接历史（admin）
   POST /api/auth/token     申请玩家 token
   POST /api/ranks          提交排行分数（player，需 x-token）
   GET  /api/ranks          排行类型清单
@@ -102,11 +106,16 @@ async function main() {
 
   const wss = new WebSocketServer({ server });
   const auth = new AuthMgr();
+  const history = new ConnectionHistory({
+    path: to_str(process.env.HISTORY_FILE_PATH) ?? to_str(config.history?.path),
+    max_entries: to_num(process.env.HISTORY_MAX_ENTRIES) ?? to_num(config.history?.max_entries),
+  });
   const ctx = new Context(
     wss,
     new RoomMgr(),
     new ClientMgr(),
     auth,
+    history,
   );
   attach_rest(server, ctx, {
     admin_tokens: [args['--admin-token'], process.env.ADMIN_TOKEN, process.env.ADMIN_PWD, config.admin_tokens],

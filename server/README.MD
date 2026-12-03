@@ -12,7 +12,7 @@
 │   ├── .env                        # 端口、管理员密码、数据路径（权限 600）
 │   └── server.config.json.bak      # 旧版完整配置备份（已弃用）
 ├── lfj_ranks/                      # 排行榜数据（每个类型一个 <type>.json）
-└── lfj_data/                       # 审计日志 / 封禁名单 / 玩家建议
+└── lfj_data/                       # 审计日志 / 封禁名单 / 玩家建议 / 连接历史
 ```
 
 **数据与配置一律不放在 release 目录**：部署会换掉整个目录。
@@ -39,7 +39,7 @@ npm run flow     # = npm run build && fdeploy（rollup 构建 + 上传）
 | 层 | 位置 | 内容 |
 | - | - | - |
 | 通用配置（进 git） | `server/server.config.json5` | `rest` 设置、`ranks.allowed_types`、`ranks.max_per_type` |
-| 机器相关 + 密钥 | `/root/backends/lfj_config/.env` | `HTTP_PORT`、`ADMIN_PWD`、`RANKS_DIR`、`RANKS_AUDIT_PATH`、`RANKS_BANS_PATH`、`SUGGESTIONS_FILE_PATH` |
+| 机器相关 + 密钥 | `/root/backends/lfj_config/.env` | `HTTP_PORT`、`ADMIN_PWD`、`RANKS_DIR`、`RANKS_AUDIT_PATH`、`RANKS_BANS_PATH`、`SUGGESTIONS_FILE_PATH`、`HISTORY_FILE_PATH` |
 
 优先级：命令行参数 > 环境变量 > 配置文件 > 默认值。
 

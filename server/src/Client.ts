@@ -60,6 +60,7 @@ export class Client {
     this.ctx = ctx;
     this.ws = ws;
     ctx.client_mgr.all.add(this);
+    ctx.history.begin(this);
     ws.on('close', this.handle_ws_close)
     ws.on('error', e => console.error(`客户端 ${this.id} 发生错误:`, e));
     ws.on('message', this.handle_ws_msg)
@@ -128,6 +129,8 @@ export class Client {
 
   private handle_ws_close = (code: number, reason: Buffer) => {
     console.log(`[${Client.TAG}::handle_ws_close] ${this.id} code: ${code}, reason: ${reason}`);
+    // 先记历史：此时 room 还没被 Room.disconnect / exit 清掉，能记下所在房间
+    this.ctx.history.end(this, { code, reason: `${reason}` });
     const { ctx } = this
     this.ctx.client_mgr.all.delete(this);
     this.ctx.auth.unbind_client(this);

@@ -31,6 +31,13 @@ export interface ISuggestionsConfig {
   rate_per_ip?: number;
 }
 
+export interface IHistoryConfig {
+  /** 连接历史 JSONL 文件路径，缺省 <运行目录>/connections.jsonl */
+  path?: string;
+  /** 内存/文件里最多保留多少条，缺省 2000 */
+  max_entries?: number;
+}
+
 export interface IServerConfig {
   http_host?: string;
   http_port?: number;
@@ -41,6 +48,7 @@ export interface IServerConfig {
   rest?: IRestConfig;
   ranks?: IRanksConfig;
   suggestions?: ISuggestionsConfig;
+  history?: IHistoryConfig;
 }
 
 export interface ILoadedConfig {

@@ -114,6 +114,8 @@
     pre { margin: 0; max-height: 260px; overflow: auto; font-family: var(--mono); font-size: 12px; color: var(--dim); }
     .row-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
     .row-form select { min-width: 180px; }
+    label.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dim); }
+    input[type="checkbox"] { width: auto; padding: 0; accent-color: var(--accent); }
     .empty { color: var(--dim); padding: 10px 2px; font-size: 13px; }
   </style>
 </head>
@@ -144,6 +146,7 @@
     <nav class="tabs">
       <button data-tab="rooms" class="on">房间</button>
       <button data-tab="clients">客户端</button>
+      <button data-tab="history">连接历史</button>
       <button data-tab="tokens">玩家 token</button>
       <button data-tab="ranks">排行榜</button>
       <button data-tab="suggestions">建议</button>
@@ -184,6 +187,33 @@
         <tbody id="clients"></tbody>
       </table>
       <div id="clients-empty" class="empty"></div>
+    </section>
+
+    <section id="tab-history" class="panel">
+      <div class="row-form">
+        <input id="history-q" size="26" placeholder="名字 / IP / 客户端 id / 房间" title="关键字过滤" />
+        <input id="history-limit" size="6" type="number" min="1" max="1000" value="100" title="返回条数" />
+        <label class="check"><input id="history-online" type="checkbox" /> 仅在线</label>
+        <button id="history-query">查询</button>
+        <span id="history-info" class="dim"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>状态</th>
+            <th>名字</th>
+            <th>players</th>
+            <th>来源</th>
+            <th class="num">连接时间</th>
+            <th class="num">断开时间</th>
+            <th class="num">时长</th>
+            <th>房间</th>
+            <th>断开原因</th>
+          </tr>
+        </thead>
+        <tbody id="history"></tbody>
+      </table>
+      <div id="history-empty" class="empty"></div>
     </section>
 
     <section id="tab-tokens" class="panel">
@@ -273,7 +303,7 @@
       var BASE_KEY = "lfwm_admin_base";
       var INTERVAL_KEY = "lfwm_admin_interval";
 
-      var state = { base: "", token: "", timer: 0, rooms: [], clients: [], stats: null, ready: false };
+      var state = { base: "", token: "", timer: 0, rooms: [], clients: [], history: [], stats: null, ready: false };
 
       var $ = function (id) { return document.getElementById(id); };
 
@@ -421,6 +451,33 @@
         table_rows("clients", "clients-empty", rows, state.token ? "暂无客户端" : "需要管理员 token 才能查看客户端");
       }
 
+      function render_history(data) {
+        state.history = (data && data.entries) || [];
+        var rows = state.history.map(function (h) {
+          var online = h.online === true;
+          var state_tag = online ? '<span class="tag ok">在线</span>' : '<span class="tag">离线</span>';
+          var name = h.name ? esc(h.name) : '<span class="dim">-</span>';
+          if (h.admin) name += ' <span class="tag warn">管理员</span>';
+          var source = h.address ? String(h.address) + (h.port ? ":" + h.port : "") : "-";
+          var reason = h.close_reason || (h.close_code === undefined ? "-" : "code " + h.close_code);
+          return "<tr>" +
+            "<td>" + state_tag + "</td>" +
+            "<td>" + name + "</td>" +
+            '<td class="dim">' + esc((h.players || []).join(", ")) + "</td>" +
+            '<td class="mono">' + esc(source) + "</td>" +
+            '<td class="num dim">' + esc(fmt_time(h.connected_at)) + "</td>" +
+            '<td class="num dim">' + esc(online ? "-" : fmt_time(h.disconnected_at)) + "</td>" +
+            '<td class="num">' + esc(fmt_duration(Number(h.duration_ms))) + "</td>" +
+            '<td class="mono" title="' + esc(h.room_title || "") + '">' + esc(h.room || "-") + "</td>" +
+            '<td class="dim" title="' + esc(reason) + '">' + esc(reason) + "</td>" +
+            "</tr>";
+        });
+        table_rows("history", "history-empty", rows, state.token ? "暂无连接记录" : "需要管理员 token 才能查看连接历史");
+        $("history-info").textContent = data
+          ? "共 " + (data.total || 0) + " 条 · 在线 " + (data.online || 0)
+          : "";
+      }
+
       function render_tokens(data) {
         var tokens = (data && data.tokens) || [];
         var rows = tokens.map(function (t) {
@@ -536,6 +593,7 @@
       function refresh_admin() {
         if (!state.token) {
           render_clients(null);
+          render_history(null);
           render_tokens(null);
           render_suggestions(null);
           set_hint("未填写管理员 token：只显示公开信息（房间 / 排行 / 统计）。token 由服务器的 --admin-token / ADMIN_TOKEN 指定。");
@@ -544,20 +602,42 @@
         return Promise.all([
           api("/api/system"),
           api("/api/clients"),
+          api("/api/clients/history" + history_params()),
           api("/api/auth/tokens"),
           api("/api/suggestions?limit=" + suggestion_limit()),
         ]).then(function (res) {
           render_stats(Object.assign({}, state.stats || {}, res[0]));
           render_clients(res[1]);
-          render_tokens(res[2]);
-          render_suggestions(res[3]);
+          render_history(res[2]);
+          render_tokens(res[3]);
+          render_suggestions(res[4]);
           set_hint("");
         }).catch(function (e) {
           render_clients(null);
+          render_history(null);
           render_tokens(null);
           render_suggestions(null);
           set_hint("管理员接口不可用：" + e.message);
         });
+      }
+
+      function history_limit() {
+        return Math.max(1, Math.min(1000, Number($("history-limit").value) || 100));
+      }
+
+      function history_params() {
+        var params = "?limit=" + history_limit();
+        var q = $("history-q").value.trim();
+        if (q) params += "&q=" + encodeURIComponent(q);
+        if ($("history-online").checked) params += "&online=1";
+        return params;
+      }
+
+      function query_history() {
+        if (!state.token) { set_status("err", "需要管理员 token 才能查看连接历史"); return; }
+        api("/api/clients/history" + history_params())
+          .then(function (data) { render_history(data); set_status("ok", "已刷新连接历史"); })
+          .catch(toast_err);
       }
 
       function suggestion_limit() {
@@ -682,6 +762,7 @@
             p.classList.toggle("on", p.id === "tab-" + tab);
           });
           if (tab === "suggestions") query_suggestions();
+          if (tab === "history") query_history();
           if (tab === "ranks" && $("rank-type").value) query_ranks();
         });
       });
@@ -709,6 +790,10 @@
       $("rank-type").addEventListener("change", query_ranks);
       $("suggestion-query").addEventListener("click", query_suggestions);
       $("suggestion-limit").addEventListener("keydown", function (e) { if (e.key === "Enter") query_suggestions(); });
+      $("history-query").addEventListener("click", query_history);
+      $("history-q").addEventListener("keydown", function (e) { if (e.key === "Enter") query_history(); });
+      $("history-limit").addEventListener("keydown", function (e) { if (e.key === "Enter") query_history(); });
+      $("history-online").addEventListener("change", query_history);
 
       // ?token=xxx 便于从托盘一键打开
       var params = new URLSearchParams(location.search);

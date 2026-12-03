@@ -22,6 +22,7 @@
 - 总览：版本 / 构建 / 运行时长 / 在线客户端 / 房间数 / 内存（填了 token 还会显示 PID、Node 版本）
 - 房间：列表 + 详情，可关闭房间
 - 客户端：列表，可把某个客户端踢出房间
+- 连接历史：在线 / 已断开玩家的连接记录（谁、从哪来、连了多久、进过哪个房间），支持关键字过滤
 - 玩家 token：列表，可吊销
 - 排行榜：按类型查询
 - 接口：当前服务器注册的接口清单
@@ -114,6 +115,7 @@ WebSocket 连接地址带上管理员 token 时，对应客户端会被标记为
 | POST | `/api/rooms/:key/close` | admin | 关闭房间 |
 | POST | `/api/rooms/:key/kick` | admin | 踢出房间内的客户端 |
 | GET | `/api/clients` | admin | 客户端列表 |
+| GET | `/api/clients/history` | admin | 连接历史（含当前在线） |
 | POST | `/api/auth/token` | public | 申请玩家 token |
 | GET | `/api/auth/tokens` | admin | 玩家 token 列表 |
 | DELETE | `/api/auth/tokens/:token` | admin | 删除玩家 token |
@@ -322,6 +324,65 @@ curl -X POST -H "Authorization: Bearer <admin token>" -H "Content-Type: applicat
   ]
 }
 ```
+
+### GET /api/clients/history
+
+需要 admin。返回玩家连接历史：仍在线的连接实时取当前名字 / 房间 / 时长，已断开的连接记录完整信息。记录按连接时间从新到旧排列。
+
+| 参数 | 类型 | 默认 | 说明 |
+| - | - | - | - |
+| `limit` | number | 100 | 返回条数，范围 1 到 1000 |
+| `q` | string | - | 关键字过滤：名字、players、客户端 id、来源地址、房间代码/标题 |
+| `online` | bool | false | 只看当前仍在线的连接 |
+
+``` bash
+curl -H "Authorization: Bearer <admin token>" \
+  'http://localhost/api/clients/history?limit=50&q=gim'
+```
+
+``` json
+{
+  "total": 1,
+  "online": 1,
+  "entries": [
+    {
+      "rid": "c_mwkcoi5s_04c718",
+      "client_id": "client_1",
+      "name": "gim",
+      "players": ["davis"],
+      "admin": false,
+      "address": "::ffff:127.0.0.1",
+      "port": 50429,
+      "connected_at": 1794899267056,
+      "duration_ms": 83000,
+      "room": "HTPJWFOX",
+      "room_title": "gim的房间",
+      "online": true
+    },
+    {
+      "rid": "c_mwkcny1p_1f2a9b",
+      "client_id": "client_7",
+      "name": "guest",
+      "players": ["woody"],
+      "admin": false,
+      "address": "::ffff:192.168.1.5",
+      "port": 51320,
+      "connected_at": 1794895500000,
+      "disconnected_at": 1794896100000,
+      "duration_ms": 600000,
+      "close_code": 1000,
+      "close_reason": "bye",
+      "online": false
+    }
+  ]
+}
+```
+
+- `total` 是当前保留且匹配关键字的记录数（不受 `limit` 影响），`online` 是其中仍在线（或按 `online=1` 过滤后）的条数
+- `rid` 是历史记录 id（跨重启唯一）；`client_id` 是 WebSocket 连接 id，服务器重启后会重新计数
+- 在线记录没有 `disconnected_at` / `close_code` / `close_reason`；`duration_ms` 按查询时刻实时计算
+- 记录里**不含玩家 token**，只有名字、players、来源地址和房间
+- 已断开的记录追加到 `connections.jsonl`（默认 `<运行目录>/connections.jsonl`，见「配置文件」的 `history.path`），启动时读回最近 `history.max_entries` 条；文件超过上限两倍时自动压缩重写
 
 ### POST /api/auth/token
 
@@ -715,6 +776,26 @@ curl -X POST -H "Content-Type: application/json" \
 
 `detail` / `full_info` 形式还会附加：`admin`、`ready`、`room`、`rtt`、`r_address`、`r_port`、`r_family`、`l_address`、`l_port`、`l_family`。
 
+### ConnectionRecord
+
+`GET /api/clients/history` 返回的连接记录。
+
+| 字段 | 类型 | 说明 |
+| - | - | - |
+| `rid` | string | 历史记录 id，跨服务器重启唯一 |
+| `client_id` | string | WebSocket 连接 id（服务器重启后重新计数） |
+| `name` | string | 客户端名称（从未上报过 ClientInfo 时没有） |
+| `players` | string[] | 使用的角色名列表 |
+| `admin` | boolean | 连接时是否使用管理员 token |
+| `address` / `port` | string / number | 来源地址与端口 |
+| `connected_at` | number | 连接建立时间戳（毫秒） |
+| `disconnected_at` | number | 断开时间戳；在线时没有 |
+| `duration_ms` | number | 在线时长；在线记录按查询时刻实时计算 |
+| `room` / `room_title` | string | 断开时所在房间的代码与标题 |
+| `close_code` | number | WebSocket 关闭码（如 1000、1006） |
+| `close_reason` | string | WebSocket 关闭原因（最长 200 字符） |
+| `online` | boolean | 仅响应里出现：该连接当前是否仍在线 |
+
 ### RankScore
 
 存储里还有 `uid`，但**公开响应一律不返回 `uid` / `client_id` / `address`**（避免被用来顶掉别人的记录），只有 `extra` 里的 `open_id` 也会被剔除。
@@ -769,6 +850,11 @@ curl -X POST -H "Content-Type: application/json" \
     rate_window_ms: 60000,
     rate_per_ip: 5,
   },
+
+  history: {
+    path: '/root/data/lfj/connections.jsonl',
+    max_entries: 2000,
+  },
 }
 ```
 
@@ -795,6 +881,8 @@ curl -X POST -H "Content-Type: application/json" \
 | `suggestions.path` | string | 玩家建议的 JSONL 文件路径，缺省为 `<运行目录>/suggestions.jsonl` |
 | `suggestions.rate_window_ms` | number | 建议提交限流窗口，默认 60000 毫秒 |
 | `suggestions.rate_per_ip` | number | 每个 IP 每窗口允许提交的建议数，默认 5 |
+| `history.path` | string | 连接历史 JSONL 路径，缺省 `<运行目录>/connections.jsonl` |
+| `history.max_entries` | number | 连接历史保留条数上限，默认 2000 |
 
 ### 环境变量
 
@@ -824,6 +912,8 @@ RANKS_RATE_TOKEN_PER_IP=30
 SUGGESTIONS_FILE_PATH=/root/data/lfj/suggestions.jsonl
 SUGGESTIONS_RATE_WINDOW_MS=60000
 SUGGESTIONS_RATE_PER_IP=5
+HISTORY_FILE_PATH=/root/data/lfj/connections.jsonl
+HISTORY_MAX_ENTRIES=2000
 ```
 
 | 配置 | 说明 |
@@ -842,6 +932,8 @@ SUGGESTIONS_RATE_PER_IP=5
 | `RANKS_RATE_WINDOW_MS` / `RANKS_RATE_PER_TOKEN` / `RANKS_RATE_PER_IP` / `RANKS_RATE_TOKEN_PER_IP` | 限流窗口与配额，缺省 60000ms / 60 次 / 240 次 / 30 次 |
 | `SUGGESTIONS_FILE_PATH` | 玩家建议 JSONL 路径，缺省 `<运行目录>/suggestions.jsonl` |
 | `SUGGESTIONS_RATE_WINDOW_MS` / `SUGGESTIONS_RATE_PER_IP` | 建议提交限流窗口与配额，缺省 60000ms / 5 次 |
+| `HISTORY_FILE_PATH` | 连接历史 JSONL 路径，缺省 `<运行目录>/connections.jsonl`。部署时建议指到部署目录之外，避免更新被覆盖 |
+| `HISTORY_MAX_ENTRIES` | 连接历史保留条数上限，缺省 2000 |
 
 ### 排行存储
 
