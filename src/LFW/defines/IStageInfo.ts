@@ -76,7 +76,7 @@ export interface IStageInfo {
   title?: string;
 
   group?: string[];
-  
+
   phases?: IStagePhaseInfo[];
 }
 
