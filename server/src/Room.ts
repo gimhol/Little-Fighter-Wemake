@@ -124,6 +124,7 @@ export class Room {
     this.data_infos = (req.data_infos ?? []).map(v => ({ ...v }))
     this.clients.add(owner);
     owner.room = this;
+    ctx.history.enter_room(owner, this, 'create');
     owner.resp(req.type, req.pid, { room: this.room_info })
     console.log(`[${Room.TAG}::constructor] owner: ${this.owner.id}`)
   }
@@ -157,6 +158,7 @@ export class Room {
 
     client.ready = false
     delete client.room
+    this.ctx.history.leave_room(client, 'kick')
     players.delete(client)
     if (this.owner === client && players.size)
       room.owner = players.values().next().value!;
@@ -183,6 +185,7 @@ export class Room {
 
     client.ready = false
     delete client.room
+    this.ctx.history.leave_room(client, 'exit')
     players.delete(client)
     if (this.owner === client && players.size)
       room.owner = players.values().next().value!;
@@ -212,6 +215,7 @@ export class Room {
 
     client.ready = false
     delete client.room
+    this.ctx.history.leave_room(client, 'disconnect')
     players.delete(client)
     if (this.owner === client && players.size)
       room.owner = players.values().next().value!;
@@ -280,6 +284,7 @@ export class Room {
     client.ready = true
     client.room = this
     this.clients.add(client)
+    this.ctx.history.enter_room(client, this, 'rejoin')
 
     const resp: TInfo<IRespRejoin> = {
       client: client.client_info,
@@ -422,6 +427,7 @@ export class Room {
     clients.add(client);
     client.ready = false
     client.room = this;
+    this.ctx.history.enter_room(client, this, 'join');
     const { room_info } = this;
 
     const resp: TInfo<IRespJoinRoom> = {
@@ -451,6 +457,7 @@ export class Room {
     this.broadcast(req.type, resp, client)
     client.resp(req.type, req.pid, resp).catch(() => void 0)
     for (const pl of players) pl.resp(MsgEnum.Chat, '', { target: 'room', sender: SystemPlayerInfo, text: '房间已关闭', seq: next_msg_seq() }).catch(() => void 0)
+    for (const pl of players) this.ctx.history.leave_room(pl, 'close')
     for (const pl of players) delete pl.room
     players.clear()
     this.ctx.room_mgr.del(this)

@@ -36,6 +36,8 @@ export class Client {
   room?: Room;
   ready: boolean = false;
   is_admin: boolean = false;
+  /** WebSocket 握手的 User-Agent（连接历史用） */
+  user_agent?: string;
   /** 客户端最近上报的 RTT(ms) */
   rtt: number = 0;
   get info(): IClientInfo | undefined { return this.client_info }
@@ -59,6 +61,8 @@ export class Client {
     this.sk = req.socket
     this.ctx = ctx;
     this.ws = ws;
+    const ua = `${req.headers['user-agent'] ?? ''}`.trim().slice(0, 300);
+    if (ua) this.user_agent = ua;
     ctx.client_mgr.all.add(this);
     ctx.history.begin(this);
     ws.on('close', this.handle_ws_close)
@@ -159,6 +163,7 @@ export class Client {
           ready: false,
         }
         this.resp(req.type, req.pid, { client: client_info, secret: this.secret }).catch(() => void 0);
+        this.ctx.history.touch(this);
         if (this.room) this.room.broadcast(MsgEnum.ClientInfo, { client: client_info }, this)
         if (this.room && prev) {
           if (prev.name !== client_info.name)

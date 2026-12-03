@@ -22,7 +22,7 @@
 - 总览：版本 / 构建 / 运行时长 / 在线客户端 / 房间数 / 内存（填了 token 还会显示 PID、Node 版本）
 - 房间：列表 + 详情，可关闭房间
 - 客户端：列表，可把某个客户端踢出房间
-- 连接历史：在线 / 已断开玩家的连接记录（谁、从哪来、连了多久、进过哪个房间），支持关键字过滤
+- 连接历史：在线 / 已断开玩家的连接记录（名字、players、玩家 token、来源、UA/RTT、进出过的房间、时长），支持关键字过滤和详情展开
 - 玩家 token：列表，可吊销
 - 排行榜：按类型查询
 - 接口：当前服务器注册的接口清单
@@ -351,12 +351,25 @@ curl -H "Authorization: Bearer <admin token>" \
       "name": "gim",
       "players": ["davis"],
       "admin": false,
+      "token": "74d8924d6b175fbdea435a7a6a54f9d33a11863feb0099d0",
+      "token_kind": "player",
+      "user_agent": "Mozilla/5.0 ...",
       "address": "::ffff:127.0.0.1",
       "port": 50429,
+      "rtt": 42,
       "connected_at": 1794899267056,
       "duration_ms": 83000,
       "room": "HTPJWFOX",
       "room_title": "gim的房间",
+      "rooms": [
+        {
+          "room": "HTPJWFOX",
+          "room_title": "gim的房间",
+          "role": "owner",
+          "action": "create",
+          "joined_at": 1794899267100
+        }
+      ],
       "online": true
     },
     {
@@ -365,11 +378,29 @@ curl -H "Authorization: Bearer <admin token>" \
       "name": "guest",
       "players": ["woody"],
       "admin": false,
+      "token": "guest_token_example",
+      "token_kind": "player",
+      "user_agent": "Mozilla/5.0 ...",
       "address": "::ffff:192.168.1.5",
       "port": 51320,
+      "rtt": 88,
       "connected_at": 1794895500000,
       "disconnected_at": 1794896100000,
       "duration_ms": 600000,
+      "room": "HTPJWFOX",
+      "room_title": "gim的房间",
+      "rooms": [
+        {
+          "room": "HTPJWFOX",
+          "room_title": "gim的房间",
+          "role": "member",
+          "action": "join",
+          "joined_at": 1794895510000,
+          "left_at": 1794896090000,
+          "leave_reason": "exit",
+          "duration_ms": 580000
+        }
+      ],
       "close_code": 1000,
       "close_reason": "bye",
       "online": false
@@ -381,8 +412,11 @@ curl -H "Authorization: Bearer <admin token>" \
 - `total` 是当前保留且匹配关键字的记录数（不受 `limit` 影响），`online` 是其中仍在线（或按 `online=1` 过滤后）的条数
 - `rid` 是历史记录 id（跨重启唯一）；`client_id` 是 WebSocket 连接 id，服务器重启后会重新计数
 - 在线记录没有 `disconnected_at` / `close_code` / `close_reason`；`duration_ms` 按查询时刻实时计算
-- 记录里**不含玩家 token**，只有名字、players、来源地址和房间
-- 已断开的记录追加到 `connections.jsonl`（默认 `<运行目录>/connections.jsonl`，见「配置文件」的 `history.path`），启动时读回最近 `history.max_entries` 条；文件超过上限两倍时自动压缩重写
+- **玩家 token 会记录**，方便和 `GET /api/auth/tokens` / 封禁记录对照；**管理员 token 绝不记录**，只用 `token_kind: "admin"` 标记
+- `user_agent` 来自 WebSocket 握手，`rtt` 是客户端最近一次上报的延迟
+- `rooms` 是本次连接内的完整房间访问记录：`action` 为 `create` / `join` / `rejoin`，`leave_reason` 为 `exit` / `kick` / `close` / `disconnect`
+- 建立连接、收到 ClientInfo、进出房间时都会追加一份快照（同一 `rid` 以最后一行为准）；服务端异常重启时，未正常断开的连接会以最后一份快照还原并标记 `interrupted: true`
+- 记录写入 `connections.jsonl`（默认 `<运行目录>/connections.jsonl`，见「配置文件」的 `history.path`），启动时读回最近 `history.max_entries` 条；文件超过上限两倍时自动压缩重写
 
 ### POST /api/auth/token
 
@@ -787,14 +821,32 @@ curl -X POST -H "Content-Type: application/json" \
 | `name` | string | 客户端名称（从未上报过 ClientInfo 时没有） |
 | `players` | string[] | 使用的角色名列表 |
 | `admin` | boolean | 连接时是否使用管理员 token |
+| `token` | string | 玩家 token；管理员连接不记录 |
+| `token_kind` | string | `player` / `admin` / `guest` |
+| `user_agent` | string | WebSocket 握手的 User-Agent |
 | `address` / `port` | string / number | 来源地址与端口 |
+| `rtt` | number | 客户端最近上报的 RTT（毫秒） |
 | `connected_at` | number | 连接建立时间戳（毫秒） |
 | `disconnected_at` | number | 断开时间戳；在线时没有 |
 | `duration_ms` | number | 在线时长；在线记录按查询时刻实时计算 |
-| `room` / `room_title` | string | 断开时所在房间的代码与标题 |
+| `room` / `room_title` | string | 最近所在房间的代码与标题 |
+| `rooms` | IRoomVisit[] | 本次连接内的完整房间访问记录 |
 | `close_code` | number | WebSocket 关闭码（如 1000、1006） |
 | `close_reason` | string | WebSocket 关闭原因（最长 200 字符） |
 | `online` | boolean | 仅响应里出现：该连接当前是否仍在线 |
+| `interrupted` | boolean | 服务端重启时仍未断开（由最后一份快照还原） |
+
+### IRoomVisit
+
+| 字段 | 类型 | 说明 |
+| - | - | - |
+| `room` / `room_title` | string | 房间代码与标题 |
+| `role` | string | `owner` / `member` |
+| `action` | string | `create` / `join` / `rejoin` |
+| `joined_at` | number | 进入房间时间戳（毫秒） |
+| `left_at` | number | 离开时间；仍在该房间时没有 |
+| `leave_reason` | string | `exit` / `kick` / `close` / `disconnect` |
+| `duration_ms` | number | 本次在房间内的时长 |
 
 ### RankScore
 
@@ -881,7 +933,7 @@ curl -X POST -H "Content-Type: application/json" \
 | `suggestions.path` | string | 玩家建议的 JSONL 文件路径，缺省为 `<运行目录>/suggestions.jsonl` |
 | `suggestions.rate_window_ms` | number | 建议提交限流窗口，默认 60000 毫秒 |
 | `suggestions.rate_per_ip` | number | 每个 IP 每窗口允许提交的建议数，默认 5 |
-| `history.path` | string | 连接历史 JSONL 路径，缺省 `<运行目录>/connections.jsonl` |
+| `history.path` | string | 连接历史 JSONL 路径，缺省 `<运行目录>/connections.jsonl`；包含玩家 token，不包含管理员 token |
 | `history.max_entries` | number | 连接历史保留条数上限，默认 2000 |
 
 ### 环境变量

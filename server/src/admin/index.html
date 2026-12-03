@@ -203,12 +203,14 @@
             <th>状态</th>
             <th>名字</th>
             <th>players</th>
+            <th>token</th>
             <th>来源</th>
             <th class="num">连接时间</th>
             <th class="num">断开时间</th>
             <th class="num">时长</th>
             <th>房间</th>
             <th>断开原因</th>
+            <th class="num">操作</th>
           </tr>
         </thead>
         <tbody id="history"></tbody>
@@ -453,24 +455,55 @@
 
       function render_history(data) {
         state.history = (data && data.entries) || [];
-        var rows = state.history.map(function (h) {
+        var rows = [];
+        state.history.forEach(function (h, i) {
           var online = h.online === true;
-          var state_tag = online ? '<span class="tag ok">在线</span>' : '<span class="tag">离线</span>';
+          var state_tag = online
+            ? '<span class="tag ok">在线</span>'
+            : (h.interrupted ? '<span class="tag warn">中断</span>' : '<span class="tag">离线</span>');
           var name = h.name ? esc(h.name) : '<span class="dim">-</span>';
           if (h.admin) name += ' <span class="tag warn">管理员</span>';
+
+          var token = String(h.token || "");
+          var token_cell;
+          if (token) {
+            var short_token = token.length > 12 ? token.slice(0, 12) + "…" : token;
+            token_cell = '<span class="mono" title="' + esc(token) + '">' + esc(short_token) + "</span>" +
+              ' <button class="mini" data-act="token-copy" data-token="' + esc(token) + '">复制</button>';
+          } else if (h.admin || h.token_kind === "admin") {
+            token_cell = '<span class="tag warn">管理员 token</span>';
+          } else {
+            token_cell = '<span class="dim">游客</span>';
+          }
+
           var source = h.address ? String(h.address) + (h.port ? ":" + h.port : "") : "-";
           var reason = h.close_reason || (h.close_code === undefined ? "-" : "code " + h.close_code);
-          return "<tr>" +
+
+          var rooms = h.rooms || [];
+          var last = rooms.length ? rooms[rooms.length - 1] : null;
+          var room_code = h.room || (last && last.room) || "";
+          var room_title = h.room_title || (last && last.room_title) || "";
+          var room_cell = room_code
+            ? '<span class="mono">' + esc(room_code) + "</span>" +
+              (rooms.length > 1 ? ' <span class="dim">×' + rooms.length + "</span>" : "")
+            : '<span class="dim">-</span>';
+
+          var detail_id = "history-detail-" + i;
+          rows.push("<tr>" +
             "<td>" + state_tag + "</td>" +
             "<td>" + name + "</td>" +
             '<td class="dim">' + esc((h.players || []).join(", ")) + "</td>" +
+            "<td>" + token_cell + "</td>" +
             '<td class="mono">' + esc(source) + "</td>" +
             '<td class="num dim">' + esc(fmt_time(h.connected_at)) + "</td>" +
             '<td class="num dim">' + esc(online ? "-" : fmt_time(h.disconnected_at)) + "</td>" +
             '<td class="num">' + esc(fmt_duration(Number(h.duration_ms))) + "</td>" +
-            '<td class="mono" title="' + esc(h.room_title || "") + '">' + esc(h.room || "-") + "</td>" +
+            '<td title="' + esc(room_title) + '">' + room_cell + "</td>" +
             '<td class="dim" title="' + esc(reason) + '">' + esc(reason) + "</td>" +
-            "</tr>";
+            '<td class="actions"><button class="mini" data-act="history-detail" data-detail-id="' + esc(detail_id) + '">详情</button></td>' +
+            "</tr>" +
+            '<tr class="detail" id="' + esc(detail_id) + '" hidden><td colspan="11"><pre>' +
+            esc(JSON.stringify(h, null, 2)) + "</pre></td></tr>");
         });
         table_rows("history", "history-empty", rows, state.token ? "暂无连接记录" : "需要管理员 token 才能查看连接历史");
         $("history-info").textContent = data
@@ -687,6 +720,11 @@
         if (act === "room-detail") {
           var row = document.querySelector('tr.detail[data-detail="' + el.getAttribute("data-key") + '"]');
           if (row) row.hidden = !row.hidden;
+          return;
+        }
+        if (act === "history-detail") {
+          var detail = document.getElementById(el.getAttribute("data-detail-id"));
+          if (detail) detail.hidden = !detail.hidden;
           return;
         }
         if (act === "token-copy") {

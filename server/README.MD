@@ -52,5 +52,6 @@ npm run flow     # = npm run build && fdeploy（rollup 构建 + 上传）
 
 ## 注意
 
+- `lfj_data/connections.jsonl` 是连接历史，记录玩家 token（管理员 token 不记录），文件按 600 权限创建；备份时注意不要外传。
 - 2026-11-17 曾出现“所有排行显示 0 条”：那次部署的 release 缺配置文件，服务端回退到空的 `<release>/ranks.json`，数据其实一直在 `lfj_ranks/`。现在路径由稳定的 `.env` 提供，避免重演。
 - 配置里不要再写 `ranks.db`：本机 Node 低于 22.5 时 `node:sqlite` 不可用，会静默回退到文件存储，切到 SQLite 就等于换成一个空库。

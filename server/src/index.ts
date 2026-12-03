@@ -142,6 +142,8 @@ async function main() {
   wss.on('connection', (ws, req) => {
     const client = new Client(ctx, ws, req);
     auth.bind_from_req(client, req);
+    // token 绑定发生在 Client 构造之后：补一份快照，让历史立刻带上玩家 / 管理员身份
+    ctx.history.touch(client);
   });
   wss.on('error', e => console.error('WebSocket error:', e));
   server.listen(port, http_host || undefined)
