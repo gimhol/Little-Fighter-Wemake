@@ -1,9 +1,3 @@
-/**
- * 把 mysql2 单独打成 `dist/cjs/mysql2.bundle.cjs`。
- *
- * 不能直接交给 rollup：mysql2 的 commonjs 结构会触发 rollup 的解析缺陷；
- * 而发布包只上传 dist/cjs，所以驱动必须随包分发，不能依赖运行机的 node_modules。
- */
 import { build } from 'esbuild';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

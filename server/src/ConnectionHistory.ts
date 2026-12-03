@@ -40,17 +40,6 @@ function clean_reason(raw: string | undefined): string | undefined {
   return text || void 0;
 }
 
-/**
- * 玩家连接历史协调器。
- *
- * - 在线连接放在内存里（查询时实时取当前名字 / 房间 / 时长），只要状态变化就通过
- *   `IConnectionHistoryStore` 写一份快照；断开时写最终记录。
- * - 启动时从持久层读回最近 `max_entries` 条；没有断开时间的记录视为服务端重启前
- *   仍在线的连接，标记为 `interrupted`。
- * - 写入按队列串行执行，落盘慢/数据库抖动不会阻塞联机主流程；失败只记日志。
- *
- * 持久层由 `create_history_store` 按配置创建：jsonl（默认）/ sqlite / mysql。
- */
 export class ConnectionHistory {
   static readonly TAG = 'ConnectionHistory';
   readonly max_entries: number;
@@ -70,7 +59,6 @@ export class ConnectionHistory {
   get live_count(): number { return this._live.size }
   get ended_count(): number { return this._ended.length }
 
-  /** 创建持久层并读回最近的历史；必须在开始接受 WebSocket 连接前 await */
   async init(): Promise<void> {
     this._store = await create_history_store({
       ...this.options.store,
@@ -88,7 +76,6 @@ export class ConnectionHistory {
     console.log(`[${ConnectionHistory.TAG}] 连接历史存储: ${this._store.kind}（最多保留 ${this.max_entries} 条）`);
   }
 
-  /** 新连接建立时调用（此时还没有 ClientInfo / token 绑定，后续快照会补齐） */
   begin(client: Client): IConnectionRecord {
     const exists = this._live.get(client);
     if (exists) return exists;
@@ -108,7 +95,6 @@ export class ConnectionHistory {
     return record;
   }
 
-  /** 客户端状态有变化（收到 ClientInfo / 改名 / players 变化）时刷新并记一份快照 */
   touch(client: Client): void {
     const record = this._live.get(client);
     if (!record) return;
@@ -116,7 +102,6 @@ export class ConnectionHistory {
     this.persist(record);
   }
 
-  /** 进入房间时调用；`action` 区分创建 / 加入 / 重连归队 */
   enter_room(client: Client, room: IHistoryRoom, action: TRoomAction): void {
     const record = this._live.get(client);
     if (!record) return;
@@ -132,7 +117,6 @@ export class ConnectionHistory {
     this.persist(record);
   }
 
-  /** 离开房间时调用（退出 / 被踢 / 房间关闭 / 掉线） */
   leave_room(client: Client, reason: TRoomLeaveReason): void {
     const record = this._live.get(client);
     if (!record) return;
@@ -141,7 +125,6 @@ export class ConnectionHistory {
     this.persist(record);
   }
 
-  /** 连接断开时调用；必须在清空 client.room 之前调用，才能记下所在房间 */
   end(client: Client, details: ICloseDetails = {}): IConnectionRecord | undefined {
     const record = this._live.get(client);
     if (!record) return void 0;
@@ -186,14 +169,12 @@ export class ConnectionHistory {
     };
   }
 
-  /** 等待写队列排空并关闭持久层 */
   async close(): Promise<void> {
     await this._queue.catch(() => void 0);
     await this._store?.close();
     this._store = void 0;
   }
 
-  /** 把 client 当前状态写进记录（身份 / token / 客户端 / 房间 / 来源） */
   protected enrich(record: IConnectionRecord, client: Client) {
     const info = client.client_info;
     if (info) {
@@ -206,14 +187,12 @@ export class ConnectionHistory {
 
     const token = client.ctx.auth.token_of_client(client);
     if (client.is_admin) {
-      // 管理员 token 等价于服务器密码，绝不写进历史
       record.token = void 0;
       record.token_kind = 'admin';
     } else if (token) {
       record.token = token;
       record.token_kind = 'player';
     } else if (!record.token) {
-      // 归队（Rejoin）会改写 client.id，绑定表查不到；此时保留连接建立时记下的 token
       record.token_kind = 'guest';
     }
 
@@ -228,7 +207,6 @@ export class ConnectionHistory {
     if (typeof full.r_port === 'number') record.port = full.r_port;
   }
 
-  /** 在线记录的实时快照：时长按当前时间计算 */
   protected snapshot(client: Client, record: IConnectionRecord): IConnectionRecord {
     const out: IConnectionRecord = {
       ...record,
@@ -273,7 +251,6 @@ export class ConnectionHistory {
     return hay.includes(keyword);
   }
 
-  /** 串行写入持久层；达到阈值时把当前记录集整体重写一次（压缩 / 裁剪） */
   protected persist(record: IConnectionRecord) {
     const store = this._store;
     if (!store) return;

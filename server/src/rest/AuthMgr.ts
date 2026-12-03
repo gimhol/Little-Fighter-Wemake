@@ -112,7 +112,6 @@ export class AuthMgr {
     if (info && info.client === client) delete info.client;
   }
 
-  /** 该在线客户端绑定的玩家 token（管理员 token 不进入绑定表，返回 undefined） */
   token_of_client(client: Client): string | undefined {
     return this._bindings.get(client.id);
   }

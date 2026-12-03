@@ -1,6 +1,5 @@
 import type { IConnectionRecord, IRoomVisit, TTokenKind } from './types';
 
-/** 数据库列顺序（record_values 与 SELECT 映射共用） */
 export const DB_COLUMNS = [
   'rid',
   'client_id',
@@ -24,7 +23,6 @@ export const DB_COLUMNS = [
   'is_interrupted',
 ] as const;
 
-/** SQL 参数只允许这几种类型（布尔已在 record_values 里转成 0/1） */
 export type TSqlValue = string | number | null;
 
 export function safe_table_name(raw: string | undefined, fallback = 'lfj_connection_history'): string {
@@ -70,13 +68,11 @@ function bool_of(value: unknown): boolean | undefined {
   return num === undefined ? void 0 : !!num;
 }
 
-/** SQL 列有长度上限，超长字段截断，避免 MySQL 严格模式写失败 */
 function clip(value: string | undefined | null, max: number): string | null {
   if (value === null || value === undefined) return null;
   return `${value}`.slice(0, max);
 }
 
-/** 记录 → SQL 参数（顺序 = DB_COLUMNS） */
 export function record_values(record: IConnectionRecord): TSqlValue[] {
   return [
     clip(record.rid, 64) ?? '',
@@ -102,7 +98,6 @@ export function record_values(record: IConnectionRecord): TSqlValue[] {
   ];
 }
 
-/** SQL 行 → 记录 */
 export function row_to_record(row: Record<string, unknown>): IConnectionRecord {
   const token_kind = str_of(row.token_kind);
   return {
@@ -130,7 +125,6 @@ export function row_to_record(row: Record<string, unknown>): IConnectionRecord {
   };
 }
 
-/** 深拷贝一份 JSON 安全的记录（写队列异步执行，避免后续修改影响快照） */
 export function clone_record(record: IConnectionRecord): IConnectionRecord {
   return JSON.parse(JSON.stringify(record)) as IConnectionRecord;
 }

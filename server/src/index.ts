@@ -119,7 +119,6 @@ async function main() {
     max_entries: to_num(process.env.HISTORY_MAX_ENTRIES) ?? to_num(config.history?.max_entries),
     store: {
       type: history_store_type,
-      // HISTORY_DB_PATH 只用于 sqlite/其它文件型数据库，避免覆盖 JSONL 的 HISTORY_FILE_PATH
       path: to_str(config.history?.store?.path) ?? (history_is_jsonl ? void 0 : to_str(process.env.HISTORY_DB_PATH)),
       url: to_str(process.env.HISTORY_MYSQL_URL) ?? to_str(config.history?.store?.url),
       table: to_str(process.env.HISTORY_TABLE) ?? to_str(config.history?.store?.table),
@@ -164,7 +163,6 @@ async function main() {
   wss.on('connection', (ws, req) => {
     const client = new Client(ctx, ws, req);
     auth.bind_from_req(client, req);
-    // token 绑定发生在 Client 构造之后：补一份快照，让历史立刻带上玩家 / 管理员身份
     ctx.history.touch(client);
   });
   wss.on('error', e => console.error('WebSocket error:', e));

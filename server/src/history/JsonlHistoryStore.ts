@@ -14,10 +14,6 @@ function is_record(value: unknown): value is IConnectionRecord {
     && Number.isFinite(v.connected_at);
 }
 
-/**
- * 单文件 JSONL 存储：一行一份快照，同一 `rid` 以最后一行为准。
- * 适合单机 / 桌面端，零依赖；文件按 600 权限创建。
- */
 export class JsonlHistoryStore implements IConnectionHistoryStore {
   readonly kind = 'jsonl';
   readonly path: string;
@@ -32,7 +28,6 @@ export class JsonlHistoryStore implements IConnectionHistoryStore {
       if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
       console.log(`[History] JSONL: ${this.path}`);
     } catch (error) {
-      // 目录不可写也继续启动：后续写入会单独打日志，不影响联机
       console.error(`[History] JSONL 目录不可写，连接历史将无法持久化: ${this.path}`, error);
     }
   }
@@ -47,7 +42,7 @@ export class JsonlHistoryStore implements IConnectionHistoryStore {
         const value: unknown = JSON.parse(raw);
         if (is_record(value)) by_rid.set(value.rid, value);
       } catch {
-        // 半行写入或手工编辑：跳过坏行
+        continue;
       }
     }
     const all = Array.from(by_rid.values()).sort((a, b) => a.connected_at - b.connected_at);
@@ -67,7 +62,5 @@ export class JsonlHistoryStore implements IConnectionHistoryStore {
     renameSync(tmp, this.path);
   }
 
-  async close(): Promise<void> {
-    // 文件写入是同步的，无需关闭句柄
-  }
+  async close(): Promise<void> {}
 }

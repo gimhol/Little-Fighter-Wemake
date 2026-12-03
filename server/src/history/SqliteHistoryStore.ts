@@ -73,10 +73,6 @@ function upsert_sql(table: string): string {
     ON CONFLICT(rid) DO UPDATE SET ${updates}`;
 }
 
-/**
- * SQLite 存储（Node 内置 `node:sqlite`，需要 Node 22.5+）。
- * 表结构做了列拆分，便于直接 SQL 查询；players / rooms 以 JSON 文本保存。
- */
 export class SqliteHistoryStore implements IConnectionHistoryStore {
   readonly kind = 'sqlite';
   readonly path: string;
@@ -103,7 +99,7 @@ export class SqliteHistoryStore implements IConnectionHistoryStore {
       this.upsert = db.prepare(upsert_sql(this.table));
       this.db = db;
     } catch (error) {
-      try { db.close(); } catch { /* ignore */ }
+      try { db.close(); } catch { void 0 }
       throw error;
     }
     console.log(`[History] SQLite: ${this.path} (table: ${this.table})`);
@@ -133,7 +129,7 @@ export class SqliteHistoryStore implements IConnectionHistoryStore {
       for (const record of records) stmt.run(...record_values(record));
       db.exec('COMMIT');
     } catch (error) {
-      try { db.exec('ROLLBACK'); } catch { /* ignore */ }
+      try { db.exec('ROLLBACK'); } catch { void 0 }
       throw error;
     }
   }

@@ -36,7 +36,6 @@ export class Client {
   room?: Room;
   ready: boolean = false;
   is_admin: boolean = false;
-  /** WebSocket 握手的 User-Agent（连接历史用） */
   user_agent?: string;
   /** 客户端最近上报的 RTT(ms) */
   rtt: number = 0;
@@ -133,7 +132,6 @@ export class Client {
 
   private handle_ws_close = (code: number, reason: Buffer) => {
     console.log(`[${Client.TAG}::handle_ws_close] ${this.id} code: ${code}, reason: ${reason}`);
-    // 先记历史：此时 room 还没被 Room.disconnect / exit 清掉，能记下所在房间
     this.ctx.history.end(this, { code, reason: `${reason}` });
     const { ctx } = this
     this.ctx.client_mgr.all.delete(this);

@@ -16,10 +16,6 @@ const runtime_require = createRequire(__filename);
 
 let cached_mysql: MysqlModule | undefined;
 
-/**
- * 加载 mysql2：优先用运行目录里的 node_modules，其次用随发布包分发的
- * `mysql2.bundle.cjs`（由 scripts/build-mysql-driver.mjs 生成）。
- */
 function load_mysql(): MysqlModule {
   if (cached_mysql) return cached_mysql;
   const candidates = ['mysql2/promise', './mysql2.bundle.cjs'];
@@ -27,7 +23,6 @@ function load_mysql(): MysqlModule {
   for (const id of candidates) {
     try {
       const loaded = runtime_require(id) as MysqlModuleCompat;
-      // esbuild 打包 `export default` 后会多一层 default；原生 require 则直接是模块
       const mod = loaded.default ?? loaded;
       if (typeof mod.createPool !== 'function')
         throw new Error('模块缺少 createPool');
@@ -110,12 +105,6 @@ function upsert_sql(table: string): string {
     ON DUPLICATE KEY UPDATE ${updates}`;
 }
 
-/**
- * MySQL / MariaDB 存储。
- *
- * 表结构按列拆分（players / rooms 存 JSON 文本），并带 connected_at / token 索引，
- * 方便直接写 SQL 做审计或统计。连接失败时由工厂回退 JSONL。
- */
 export class MysqlHistoryStore implements IConnectionHistoryStore {
   readonly kind = 'mysql';
   readonly table: string;
@@ -141,7 +130,7 @@ export class MysqlHistoryStore implements IConnectionHistoryStore {
     try {
       await pool.query(create_table_sql(this.table));
     } catch (error) {
-      try { await pool.end(); } catch { /* ignore */ }
+      try { await pool.end(); } catch { void 0 }
       throw error;
     }
     this.pool = pool;
@@ -182,7 +171,7 @@ export class MysqlHistoryStore implements IConnectionHistoryStore {
       }
       await conn.commit();
     } catch (error) {
-      try { await conn.rollback(); } catch { /* ignore */ }
+      try { await conn.rollback(); } catch { void 0 }
       throw error;
     } finally {
       conn.release();

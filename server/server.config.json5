@@ -6,7 +6,6 @@
   //   HTTP_PORT / ADMIN_PWD
   //   RANKS_DIR / RANKS_AUDIT_PATH / RANKS_BANS_PATH  排行榜、审计、封禁的存放位置
   //   SUGGESTIONS_FILE_PATH                           玩家建议的存放位置
-  //   HISTORY_*                                       连接历史的存储类型 / 路径 / MySQL 连接
   // 生产环境的目录结构与部署方式见 server/README.MD。
   "rest": {
     "log": true,
@@ -35,18 +34,10 @@
     // 日/周/月榜的换天换周换月时区（周一为一周开始）；缺省 Asia/Shanghai
     "timezone": "Asia/Shanghai"
   },
-  // 玩家连接历史（管理页「连接历史」）：记录玩家 token / 客户端 / 房间访问；管理员 token 永不落盘。
-  // 存储可选 jsonl（默认）/ sqlite / mysql；文件路径与数据库密码属于机器相关项，放 .env。
   "history": {
     "max_entries": 2000,
     "store": {
       "type": "jsonl"
-      // JSONL / SQLite 文件路径：
-      // "path": "/root/backends/lfj_data/connections.jsonl",
-      // MySQL：
-      // "url": "mysql://user:pass@127.0.0.1:3306/lfj",
-      // "table": "lfj_connection_history",
-      // "connection_limit": 4
     }
   }
 }
