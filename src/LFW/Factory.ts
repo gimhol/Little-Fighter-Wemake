@@ -1,5 +1,6 @@
 import { Graves } from "./base/Graves";
 import type { Buff } from "./buff/Buff";
+import { CaseConverter } from "./CaseConverter";
 import type { BaseController } from "./controller/BaseController";
 import { LocalController } from "./controller/LocalController";
 import type { IEntityData } from "./defines/IEntityData";
@@ -25,6 +26,7 @@ export interface IBuffCreator {
 }
 export type Key = string | number | symbol
 
+
 export class Factory {
   static readonly TAG = `Factory`;
   readonly graves_maps = new Map<Key, Graves<Entity>>();
@@ -34,18 +36,31 @@ export class Factory {
   static readonly ctrl_creators = new Map<Key, ICtrlCreator>();
   static readonly buff_creators = new Map<Key, IBuffCreator>();
   static readonly components = new Map<string, typeof UIComponent<unknown>>();
-  protected static readonly _usedALIAS = new Set<string[]>()
+  private static readonly _loose_components = new Map<string, typeof UIComponent<unknown>>();
   static readonly buff_groups = new Map<string, Set<string | number>>()
   static register_component(Cls: typeof UIComponent<unknown>): void {
-    const names = Cls.TAGS
-    for (let i = 0; i < names.length; i++) {
-      const name = names[i];
-      if (this.components.has(name)) {
+    let { TAGS } = Cls;
+    if (typeof TAGS == 'string')
+      TAGS = [TAGS];
+    if (!Array.isArray(TAGS))
+      return;
+    for (const name of TAGS) {
+      if (typeof name !== 'string' || !name) continue;
+      const loose = CaseConverter.flat(name);
+      if (!loose) continue;
+      const prev = Factory._loose_components.get(loose);
+      if (prev && prev !== Cls)
+        Ditto.warn(`[${Factory.TAG}::register_component] loose name conflicts, ${name} -> ${loose}`)
+      Factory._loose_components.set(loose, Cls);
+      if (this.components.has(name))
         Ditto.warn(`[${Factory.TAG}::register_component] name already exists, ${name}`)
-        debugger;
-      }
-      this.components.set(name, Cls);
+      Factory.components.set(name, Cls);
     }
+  }
+  static get_component(name: string): typeof UIComponent<unknown> | undefined {
+    if (typeof name !== 'string' || !name) return void 0;
+    return Factory.components.get(name)
+      ?? Factory._loose_components.get(CaseConverter.flat(name));
   }
   static register_entity(type: Key, creator: IEntityCreators): void {
     if (Factory.entity_creators.has(type))
@@ -131,7 +146,7 @@ export class Factory {
     for (let idx = 0; idx < components.length; idx++) {
       const info = components[idx];
 
-      const clz = Factory.components.get(info.cls);
+      const clz = Factory.get_component(info.cls);
       if (!clz) {
         Ditto.warn(`[${Factory.TAG}::create_components] Component not found! cls: ${info.cls}`, info);
         continue;

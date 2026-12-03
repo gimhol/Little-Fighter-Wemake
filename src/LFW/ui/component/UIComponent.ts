@@ -22,8 +22,11 @@ export class UIComponent<
   C extends IUICompnentCallbacks = IUICompnentCallbacks
 > implements IDebugging {
 
-  static get TAG(): string { return this.TAGS[0]; }
-  static readonly TAGS: string[] = ["UIComponent"]
+  static get TAG(): string {
+    const { TAGS } = this;
+    return typeof TAGS === 'string' ? TAGS : (TAGS[0] ?? '');
+  }
+  static readonly TAGS: Readonly<string | string[]> = "UIComponent"
   static readonly PROPS: IPropsMeta = {}
   static readonly SINGLETON: boolean = false;
   static readonly ITEMS: readonly IUIInfo[] = [];

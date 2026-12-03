@@ -153,7 +153,7 @@ export async function cook_ui_info(
 
   const component_items: IUIInfo[] = [];
   for (const info of components) {
-    const Cls = Factory.components.get(info.cls);
+    const Cls = Factory.get_component(info.cls);
     if (!Cls?.ITEMS?.length) continue;
     for (const item of Cls.ITEMS) {
       if (item.id && info.properties && item.id in info.properties) continue;
