@@ -132,7 +132,7 @@ export function check_build_tools() {
     fail("根目录缺少 esbuild（先执行 npm i）");
   if (![join(ROOT, "node_modules", "ws"), join(ROOT, "desktop", "node_modules", "ws")].some((p) => existsSync(p)))
     fail("找不到 ws（根目录执行 npm i，或在 desktop 目录执行 npm i）");
-  if (![join(ROOT, "server", "node_modules", "arg"), join(ROOT, "server", "node_modules", "dotenv")].every((p) => existsSync(p)))
+  if (![join(ROOT, "server", "node_modules", "arg"), join(ROOT, "server", "node_modules", "dotenv"), join(ROOT, "server", "node_modules", "mysql2")].every((p) => existsSync(p)))
     fail("缺少 server 依赖（先执行：cd server && npm i）");
 }
 
@@ -229,12 +229,16 @@ export function stage_app(app_dir, pkg, { updater = false } = {}) {
     ...server_defines(),
     "--loader:.html=text",
   ]);
+  step("打包 MySQL 驱动（esbuild mysql2）");
+  run_esbuild(join(ROOT, "server", "src", "history", "mysql_driver.ts"), join(app_dir, "mysql2.bundle.cjs"), "cjs", [
+    "--minify",
+  ]);
   step("打包数据工具（esbuild tool）");
   run_esbuild(join(ROOT, "tool", "src", "index.ts"), join(app_dir, "tool.bundle.cjs"), "cjs");
   copyFileSync(ICON, join(app_dir, "icon.ico"));
   if (!existsSync(join(app_dir, "main.mjs")) || !existsSync(join(app_dir, "bridge.bundle.mjs")))
     fail("主进程/弹幕桥打包失败");
-  if (!existsSync(join(app_dir, "server.bundle.cjs")) || !existsSync(join(app_dir, "tool.bundle.cjs")))
+  if (!existsSync(join(app_dir, "server.bundle.cjs")) || !existsSync(join(app_dir, "mysql2.bundle.cjs")) || !existsSync(join(app_dir, "tool.bundle.cjs")))
     fail("服务器/数据工具打包失败");
 }
 

@@ -1,98 +1,24 @@
 import { randomBytes } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
 import type { Client } from './Client';
+import { create_history_store } from './history/create_store';
+import type { IConnectionHistoryStore } from './history/IConnectionHistoryStore';
+import { clone_record } from './history/record_mapper';
+import type {
+  ICloseDetails,
+  IConnectionHistoryList,
+  IConnectionHistoryOptions,
+  IConnectionHistoryQuery,
+  IConnectionRecord,
+  IHistoryRoom,
+  TRoomAction,
+  TRoomLeaveReason,
+} from './history/types';
 
-export const DEFAULT_CONNECTIONS_FILE = 'connections.jsonl';
+export * from './history/types';
+export { DEFAULT_CONNECTIONS_FILE } from './history/JsonlHistoryStore';
+
 export const DEFAULT_HISTORY_MAX_ENTRIES = 2000;
 export const MAX_HISTORY_LIMIT = 1000;
-
-export type TTokenKind = 'player' | 'admin' | 'guest';
-export type TRoomAction = 'create' | 'join' | 'rejoin';
-export type TRoomLeaveReason = 'exit' | 'kick' | 'close' | 'disconnect';
-
-/** 一次房间访问（同一连接内可能创建/进出多个房间） */
-export interface IRoomVisit {
-  room: string;
-  room_title?: string;
-  role?: 'owner' | 'member';
-  action: TRoomAction;
-  joined_at: number;
-  left_at?: number;
-  leave_reason?: TRoomLeaveReason;
-  duration_ms?: number;
-}
-
-/**
- * 一条玩家连接记录。
- *
- * 连接建立、收到 ClientInfo、进出房间时都会写一份快照到 JSONL（同一 `rid` 以最后一行为准），
- * 断开时再写最终记录。因此服务端异常重启时，未正常断开的连接也能从最后一份快照还原，
- * 并标记为 `interrupted`。
- */
-export interface IConnectionRecord {
-  /** 记录 id，跨服务器重启唯一；客户端 id 每次重启会重新计数，不能当历史主键 */
-  rid: string;
-  client_id: string;
-  name?: string;
-  players?: string[];
-  admin?: boolean;
-  /** 玩家 token；管理员 token 不记录，只有 `token_kind: "admin"` */
-  token?: string;
-  token_kind?: TTokenKind;
-  /** WebSocket 握手的 User-Agent */
-  user_agent?: string;
-  address?: string;
-  port?: number;
-  /** 客户端最近上报的 RTT(ms) */
-  rtt?: number;
-  connected_at: number;
-  disconnected_at?: number;
-  duration_ms?: number;
-  /** 最近所在房间的代码 / 标题（完整进出记录见 `rooms`） */
-  room?: string;
-  room_title?: string;
-  rooms?: IRoomVisit[];
-  close_code?: number;
-  close_reason?: string;
-  /** 仅出现在接口响应里：该连接当前是否仍在线 */
-  online?: boolean;
-  /** 服务端重启时仍未断开的连接 */
-  interrupted?: boolean;
-}
-
-export interface IConnectionHistoryOptions {
-  path?: string;
-  max_entries?: number;
-}
-
-export interface IConnectionHistoryQuery {
-  limit?: number;
-  /** 关键字：名字 / players / 客户端 id / 来源地址 / 房间 / token */
-  q?: string;
-  online_only?: boolean;
-}
-
-export interface IConnectionHistoryList {
-  /** 当前保留且匹配关键字的记录数（不受 limit 影响） */
-  total: number;
-  /** 其中仍在线的条数 */
-  online: number;
-  entries: IConnectionRecord[];
-}
-
-export interface ICloseDetails {
-  code?: number;
-  reason?: string;
-}
-
-/** `Room` 的结构子集，避免历史模块反向依赖房间实现 */
-export interface IHistoryRoom {
-  readonly id?: string;
-  readonly code: string;
-  readonly title: string;
-  readonly owner?: Client;
-}
 
 function positive_int(value: number | undefined, fallback: number): number {
   const v = Number(value);
@@ -114,43 +40,53 @@ function clean_reason(raw: string | undefined): string | undefined {
   return text || void 0;
 }
 
-function is_record(value: unknown): value is IConnectionRecord {
-  if (!value || typeof value !== 'object') return false;
-  const v = value as Partial<IConnectionRecord>;
-  return typeof v.rid === 'string'
-    && typeof v.client_id === 'string'
-    && typeof v.connected_at === 'number'
-    && Number.isFinite(v.connected_at);
-}
-
 /**
- * 玩家连接历史。
+ * 玩家连接历史协调器。
  *
- * - 在线连接放在内存里（查询时实时取当前名字 / 房间 / 时长），并在连接建立、ClientInfo、
- *   进出房间时追加快照到 JSONL；断开时追加最终记录。
- * - 启动时按 `rid` 取最后一份快照读回最近 `max_entries` 条；没有断开时间的视为
- *   服务端重启前仍在线的连接，标记为 `interrupted`。
- * - 文件超过两倍上限时整份重写压缩，避免无限增长。
+ * - 在线连接放在内存里（查询时实时取当前名字 / 房间 / 时长），只要状态变化就通过
+ *   `IConnectionHistoryStore` 写一份快照；断开时写最终记录。
+ * - 启动时从持久层读回最近 `max_entries` 条；没有断开时间的记录视为服务端重启前
+ *   仍在线的连接，标记为 `interrupted`。
+ * - 写入按队列串行执行，落盘慢/数据库抖动不会阻塞联机主流程；失败只记日志。
  *
- * 只记录玩家 token；管理员 token 属于服务器密钥，永远不落盘。
+ * 持久层由 `create_history_store` 按配置创建：jsonl（默认）/ sqlite / mysql。
  */
 export class ConnectionHistory {
   static readonly TAG = 'ConnectionHistory';
-  readonly path: string;
   readonly max_entries: number;
+  readonly options: IConnectionHistoryOptions;
   protected _live = new Map<Client, IConnectionRecord>();
   protected _ended: IConnectionRecord[] = [];
-  protected _file_entries = 0;
+  protected _store?: IConnectionHistoryStore;
+  protected _queue: Promise<void> = Promise.resolve();
+  protected _writes_since_compact = 0;
 
   constructor(options: IConnectionHistoryOptions = {}) {
-    this.path = resolve(options.path?.trim() || join(process.cwd(), DEFAULT_CONNECTIONS_FILE));
+    this.options = options;
     this.max_entries = positive_int(options.max_entries, DEFAULT_HISTORY_MAX_ENTRIES);
-    this.load();
-    console.log(`[${ConnectionHistory.TAG}] 连接历史: ${this.path}（最多保留 ${this.max_entries} 条）`);
   }
 
+  get store_kind(): string { return this._store?.kind ?? 'pending' }
   get live_count(): number { return this._live.size }
   get ended_count(): number { return this._ended.length }
+
+  /** 创建持久层并读回最近的历史；必须在开始接受 WebSocket 连接前 await */
+  async init(): Promise<void> {
+    this._store = await create_history_store({
+      ...this.options.store,
+      legacy_path: this.options.path,
+    });
+    try {
+      const records = await this._store.load(this.max_entries);
+      for (const record of records)
+        if (!record.disconnected_at) record.interrupted = true;
+      this._ended = records;
+    } catch (error) {
+      console.error(`[${ConnectionHistory.TAG}] 读取连接历史失败，从空历史启动:`, error);
+      this._ended = [];
+    }
+    console.log(`[${ConnectionHistory.TAG}] 连接历史存储: ${this._store.kind}（最多保留 ${this.max_entries} 条）`);
+  }
 
   /** 新连接建立时调用（此时还没有 ClientInfo / token 绑定，后续快照会补齐） */
   begin(client: Client): IConnectionRecord {
@@ -168,7 +104,7 @@ export class ConnectionHistory {
     };
     this._live.set(client, record);
     this.enrich(record, client);
-    this.append(record);
+    this.persist(record);
     return record;
   }
 
@@ -177,7 +113,7 @@ export class ConnectionHistory {
     const record = this._live.get(client);
     if (!record) return;
     this.enrich(record, client);
-    this.append(record);
+    this.persist(record);
   }
 
   /** 进入房间时调用；`action` 区分创建 / 加入 / 重连归队 */
@@ -193,7 +129,7 @@ export class ConnectionHistory {
       joined_at: Date.now(),
     });
     this.enrich(record, client);
-    this.append(record);
+    this.persist(record);
   }
 
   /** 离开房间时调用（退出 / 被踢 / 房间关闭 / 掉线） */
@@ -202,7 +138,7 @@ export class ConnectionHistory {
     if (!record) return;
     if (!this.close_open_visit(record, reason)) return;
     this.enrich(record, client);
-    this.append(record);
+    this.persist(record);
   }
 
   /** 连接断开时调用；必须在清空 client.room 之前调用，才能记下所在房间 */
@@ -224,7 +160,7 @@ export class ConnectionHistory {
     this._ended.push(record);
     if (this._ended.length > this.max_entries)
       this._ended.splice(0, this._ended.length - this.max_entries);
-    this.append(record);
+    this.persist(record);
     return record;
   }
 
@@ -248,6 +184,13 @@ export class ConnectionHistory {
       online: matched.filter(v => v.online === true).length,
       entries: matched.slice(0, limit),
     };
+  }
+
+  /** 等待写队列排空并关闭持久层 */
+  async close(): Promise<void> {
+    await this._queue.catch(() => void 0);
+    await this._store?.close();
+    this._store = void 0;
   }
 
   /** 把 client 当前状态写进记录（身份 / token / 客户端 / 房间 / 来源） */
@@ -330,63 +273,27 @@ export class ConnectionHistory {
     return hay.includes(keyword);
   }
 
-  protected load() {
-    try {
-      if (!existsSync(this.path)) return;
-      const by_rid = new Map<string, IConnectionRecord>();
-      let lines = 0;
-      for (const line of readFileSync(this.path, 'utf8').split('\n')) {
-        const raw = line.trim();
-        if (!raw) continue;
-        try {
-          const value: unknown = JSON.parse(raw);
-          if (!is_record(value)) continue;
-          ++lines;
-          // 同一连接可能有多份快照：按 rid 取最后一份
-          by_rid.set(value.rid, value);
-        } catch {
-          // 半行写入或手工编辑：跳过坏行，不影响其余记录
-        }
-      }
-      const entries = Array.from(by_rid.values())
-        .sort((a, b) => a.connected_at - b.connected_at);
-      for (const entry of entries)
-        if (!entry.disconnected_at) entry.interrupted = true;
+  /** 串行写入持久层；达到阈值时把当前记录集整体重写一次（压缩 / 裁剪） */
+  protected persist(record: IConnectionRecord) {
+    const store = this._store;
+    if (!store) return;
+    const snapshot = clone_record(record);
+    this._queue = this._queue
+      .then(() => store.save(snapshot))
+      .catch(error => console.error(`[${ConnectionHistory.TAG}] 写入连接历史失败:`, error));
 
-      this._file_entries = lines;
-      const over = entries.length - this.max_entries;
-      this._ended = over > 0 ? entries.slice(over) : entries;
-      if (over > 0 || lines > this.max_entries * 2) this.compact();
-    } catch (error) {
-      console.error(`[${ConnectionHistory.TAG}] 读取连接历史失败: ${this.path}`, error);
+    if (++this._writes_since_compact > this.max_entries * 2) {
+      this._writes_since_compact = 0;
+      const all = this.all_records();
+      this._queue = this._queue
+        .then(() => store.replace_all(all))
+        .catch(error => console.error(`[${ConnectionHistory.TAG}] 压缩连接历史失败:`, error));
     }
   }
 
-  protected append(record: IConnectionRecord) {
-    try {
-      const dir = dirname(this.path);
-      if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-      appendFileSync(this.path, `${JSON.stringify(record)}\n`, { encoding: 'utf8', mode: 0o600 });
-      ++this._file_entries;
-      if (this._file_entries > this.max_entries * 2) this.compact();
-    } catch (error) {
-      // 历史记录只是辅助信息，写不进去也不能影响联机
-      console.error(`[${ConnectionHistory.TAG}] 写入连接历史失败: ${this.path}`, error);
-    }
-  }
-
-  protected compact() {
-    try {
-      // 压缩时把在线连接的最新快照也写进去，避免服务端崩溃丢掉正在进行的会话
-      const all = [...this._ended, ...this._live.values()]
-        .sort((a, b) => a.connected_at - b.connected_at);
-      const text = all.length ? `${all.map(v => JSON.stringify(v)).join('\n')}\n` : '';
-      const tmp = `${this.path}.tmp`;
-      writeFileSync(tmp, text, { encoding: 'utf8', mode: 0o600 });
-      renameSync(tmp, this.path);
-      this._file_entries = all.length;
-    } catch (error) {
-      console.error(`[${ConnectionHistory.TAG}] 压缩连接历史失败: ${this.path}`, error);
-    }
+  protected all_records(): IConnectionRecord[] {
+    const all = [...this._ended, ...this._live.values()];
+    all.sort((a, b) => a.connected_at - b.connected_at);
+    return all.map(clone_record);
   }
 }

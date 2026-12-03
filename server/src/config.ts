@@ -31,11 +31,28 @@ export interface ISuggestionsConfig {
   rate_per_ip?: number;
 }
 
-export interface IHistoryConfig {
-  /** 连接历史 JSONL 文件路径，缺省 <运行目录>/connections.jsonl */
+export interface IHistoryStoreConfig {
+  /** jsonl（默认）/ sqlite / mysql（mariadb） */
+  type?: string;
+  /** jsonl 文件路径；sqlite 数据库文件路径 */
   path?: string;
-  /** 内存/文件里最多保留多少条，缺省 2000 */
+  /** MySQL 连接串：mysql://user:pass@host:3306/db */
+  url?: string;
+  table?: string;
+  host?: string;
+  port?: number;
+  user?: string;
+  password?: string;
+  database?: string;
+  connection_limit?: number;
+}
+
+export interface IHistoryConfig {
+  /** 连接历史 JSONL 文件路径（旧版字段，等价于 store.type=jsonl + store.path） */
+  path?: string;
+  /** 内存/存储里最多保留多少条，缺省 2000 */
   max_entries?: number;
+  store?: IHistoryStoreConfig;
 }
 
 export interface IServerConfig {

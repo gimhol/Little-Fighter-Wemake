@@ -30,6 +30,7 @@ async function main() {
   await fs.cp("./dist", `${output_dir}/frontend`, { recursive: true })
   await fs.cp("./tool/dist/tool.cjs", `${output_dir}/tool.cjs`)
   await fs.cp("./server/dist/cjs/server.cjs", `${output_dir}/server.cjs`)
+  await fs.cp("./server/dist/cjs/mysql2.bundle.cjs", `${output_dir}/mysql2.bundle.cjs`)
   console.log({ output_dir, outzip_path })
   await zip.compressDir(output_dir, outzip_path);
 }

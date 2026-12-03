@@ -5,7 +5,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "rollup -c -w",
-    "build": "rollup -c && node ./scripts/copy-env.mjs",
+    "build": "rollup -c && node ./scripts/copy-env.mjs && node ./scripts/build-mysql-driver.mjs",
+    "build:mysql": "node ./scripts/build-mysql-driver.mjs",
     "start": "npm run build && node ./",
     "deploy": "fdeploy -s main -i deployer.private.json5 -p deployer.config.json5",
     "flow": "npm run build && npm run deploy"
@@ -20,6 +21,7 @@
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-terser": "^0.4.4",
     "@types/ws": "^8.18.1",
+    "esbuild": "^0.28.2",
     "rollup": "^4.52.4",
     "rollup-plugin-typescript2": "^0.36.0",
     "typescript": "^5.9.3"
@@ -28,6 +30,7 @@
     "arg": "^5.0.2",
     "dotenv": "^17.2.3",
     "json5": "^2.2.3",
+    "mysql2": "^3.26.1",
     "ws": "^8.18.3"
   }
 }

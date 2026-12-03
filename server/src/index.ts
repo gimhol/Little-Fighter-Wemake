@@ -64,6 +64,12 @@ Environment variables (.env is supported):
   SUGGESTIONS_RATE_PER_IP
   HISTORY_FILE_PATH
   HISTORY_MAX_ENTRIES
+  HISTORY_STORE              jsonl / sqlite / mysql
+  HISTORY_DB_PATH            sqlite 数据库文件路径
+  HISTORY_TABLE              表名（sqlite / mysql）
+  HISTORY_MYSQL_URL          mysql://user:pass@host:3306/db
+  HISTORY_MYSQL_HOST / PORT / USER / PASSWORD / DATABASE
+  HISTORY_MYSQL_CONNECTION_LIMIT
 
 REST API (与 ws 共用端口):
   GET  /api                接口清单
@@ -106,10 +112,26 @@ async function main() {
 
   const wss = new WebSocketServer({ server });
   const auth = new AuthMgr();
+  const history_store_type = to_str(process.env.HISTORY_STORE) ?? to_str(config.history?.store?.type);
+  const history_is_jsonl = !history_store_type || history_store_type.toLowerCase() === 'jsonl';
   const history = new ConnectionHistory({
     path: to_str(process.env.HISTORY_FILE_PATH) ?? to_str(config.history?.path),
     max_entries: to_num(process.env.HISTORY_MAX_ENTRIES) ?? to_num(config.history?.max_entries),
+    store: {
+      type: history_store_type,
+      // HISTORY_DB_PATH 只用于 sqlite/其它文件型数据库，避免覆盖 JSONL 的 HISTORY_FILE_PATH
+      path: to_str(config.history?.store?.path) ?? (history_is_jsonl ? void 0 : to_str(process.env.HISTORY_DB_PATH)),
+      url: to_str(process.env.HISTORY_MYSQL_URL) ?? to_str(config.history?.store?.url),
+      table: to_str(process.env.HISTORY_TABLE) ?? to_str(config.history?.store?.table),
+      host: to_str(process.env.HISTORY_MYSQL_HOST) ?? to_str(config.history?.store?.host),
+      port: to_num(process.env.HISTORY_MYSQL_PORT) ?? to_num(config.history?.store?.port),
+      user: to_str(process.env.HISTORY_MYSQL_USER) ?? to_str(config.history?.store?.user),
+      password: to_str(process.env.HISTORY_MYSQL_PASSWORD) ?? to_str(config.history?.store?.password),
+      database: to_str(process.env.HISTORY_MYSQL_DATABASE) ?? to_str(config.history?.store?.database),
+      connection_limit: to_num(process.env.HISTORY_MYSQL_CONNECTION_LIMIT) ?? to_num(config.history?.store?.connection_limit),
+    },
   });
+  await history.init();
   const ctx = new Context(
     wss,
     new RoomMgr(),

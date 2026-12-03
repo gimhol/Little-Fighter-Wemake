@@ -170,7 +170,7 @@ DANMU_JOIN_COOLDOWN / DANMU_BRIDGE_PORT / DANMU_BRIDGE_HOST / DANMU_SCORES_FILE
 
 - 服务器存档 / 排行数据写入本目录 `ranks/`（桌面端自动指定，可用 `RANKS_DIR` 环境变量改）
 - 玩家建议写入本目录 `suggestions.jsonl`（桌面端自动指定，可用 `SUGGESTIONS_FILE_PATH` 环境变量改）
-- 玩家连接历史写入本目录 `connections.jsonl`（桌面端自动指定，可用 `HISTORY_FILE_PATH` 环境变量改）
+- 玩家连接历史写入本目录 `connections.jsonl`（桌面端自动指定，可用 `HISTORY_FILE_PATH` 环境变量改；也可用 `HISTORY_STORE=sqlite/mysql` 切换存储）
 - 服务器日志并入 `logs.txt`（以 `[server]` 开头）
 - 服务器同时提供 REST 接口（与 WebSocket 同端口）：
 

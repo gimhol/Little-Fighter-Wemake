@@ -416,7 +416,7 @@ curl -H "Authorization: Bearer <admin token>" \
 - `user_agent` 来自 WebSocket 握手，`rtt` 是客户端最近一次上报的延迟
 - `rooms` 是本次连接内的完整房间访问记录：`action` 为 `create` / `join` / `rejoin`，`leave_reason` 为 `exit` / `kick` / `close` / `disconnect`
 - 建立连接、收到 ClientInfo、进出房间时都会追加一份快照（同一 `rid` 以最后一行为准）；服务端异常重启时，未正常断开的连接会以最后一份快照还原并标记 `interrupted: true`
-- 记录写入 `connections.jsonl`（默认 `<运行目录>/connections.jsonl`，见「配置文件」的 `history.path`），启动时读回最近 `history.max_entries` 条；文件超过上限两倍时自动压缩重写
+- 记录由 `history.store` 选择存储后端（JSONL / SQLite / MySQL，见「配置文件」），启动时读回最近 `history.max_entries` 条；写入累计超过上限两倍时整体重写一次做压缩/裁剪
 
 ### POST /api/auth/token
 
@@ -904,8 +904,19 @@ curl -X POST -H "Content-Type: application/json" \
   },
 
   history: {
-    path: '/root/data/lfj/connections.jsonl',
     max_entries: 2000,
+    store: {
+      type: 'jsonl', // jsonl | sqlite | mysql
+      path: '/root/data/lfj/connections.jsonl',
+      // SQLite：
+      // type: 'sqlite',
+      // path: '/root/data/lfj/connections.sqlite',
+      // MySQL：
+      // type: 'mysql',
+      // url: 'mysql://lfj:password@127.0.0.1:3306/lfj',
+      // table: 'lfj_connection_history',
+      // connection_limit: 4,
+    },
   },
 }
 ```
@@ -933,8 +944,14 @@ curl -X POST -H "Content-Type: application/json" \
 | `suggestions.path` | string | 玩家建议的 JSONL 文件路径，缺省为 `<运行目录>/suggestions.jsonl` |
 | `suggestions.rate_window_ms` | number | 建议提交限流窗口，默认 60000 毫秒 |
 | `suggestions.rate_per_ip` | number | 每个 IP 每窗口允许提交的建议数，默认 5 |
-| `history.path` | string | 连接历史 JSONL 路径，缺省 `<运行目录>/connections.jsonl`；包含玩家 token，不包含管理员 token |
+| `history.path` | string | 旧版连接历史 JSONL 路径（等价于 `history.store.type=jsonl` + `history.store.path`） |
 | `history.max_entries` | number | 连接历史保留条数上限，默认 2000 |
+| `history.store.type` | string | 存储后端：`jsonl`（默认）/ `sqlite` / `mysql`（`mariadb` 同义） |
+| `history.store.path` | string | JSONL 文件或 SQLite 数据库路径；缺省 `<运行目录>/connections.jsonl` / `connections.sqlite` |
+| `history.store.url` | string | MySQL 连接串，如 `mysql://user:pass@host:3306/db` |
+| `history.store.host` / `port` / `user` / `password` / `database` | - | 不用连接串时拆分配置 MySQL |
+| `history.store.table` | string | 表名，默认 `lfj_connection_history`（只允许字母/数字/下划线） |
+| `history.store.connection_limit` | number | MySQL 连接池大小，默认 4，范围 1~32 |
 
 ### 环境变量
 
@@ -966,6 +983,15 @@ SUGGESTIONS_RATE_WINDOW_MS=60000
 SUGGESTIONS_RATE_PER_IP=5
 HISTORY_FILE_PATH=/root/data/lfj/connections.jsonl
 HISTORY_MAX_ENTRIES=2000
+HISTORY_STORE=jsonl
+# SQLite：
+# HISTORY_STORE=sqlite
+# HISTORY_DB_PATH=/root/data/lfj/connections.sqlite
+# MySQL：
+# HISTORY_STORE=mysql
+# HISTORY_MYSQL_URL=mysql://lfj:password@127.0.0.1:3306/lfj
+# HISTORY_TABLE=lfj_connection_history
+# HISTORY_MYSQL_CONNECTION_LIMIT=4
 ```
 
 | 配置 | 说明 |
@@ -986,6 +1012,28 @@ HISTORY_MAX_ENTRIES=2000
 | `SUGGESTIONS_RATE_WINDOW_MS` / `SUGGESTIONS_RATE_PER_IP` | 建议提交限流窗口与配额，缺省 60000ms / 5 次 |
 | `HISTORY_FILE_PATH` | 连接历史 JSONL 路径，缺省 `<运行目录>/connections.jsonl`。部署时建议指到部署目录之外，避免更新被覆盖 |
 | `HISTORY_MAX_ENTRIES` | 连接历史保留条数上限，缺省 2000 |
+| `HISTORY_STORE` | 存储后端：`jsonl`（默认）/ `sqlite` / `mysql` |
+| `HISTORY_DB_PATH` | SQLite 数据库文件路径，缺省 `<运行目录>/connections.sqlite` |
+| `HISTORY_TABLE` | SQLite / MySQL 表名，缺省 `lfj_connection_history` |
+| `HISTORY_MYSQL_URL` | MySQL 连接串；也可用 `HISTORY_MYSQL_HOST` / `PORT` / `USER` / `PASSWORD` / `DATABASE` 分开配置 |
+| `HISTORY_MYSQL_CONNECTION_LIMIT` | MySQL 连接池大小，缺省 4 |
+
+### 连接历史存储
+
+连接历史支持三种持久层，由 `history.store.type` / `HISTORY_STORE` 选择：
+
+| 后端 | 开启方式 | 说明 |
+| - | - | - |
+| JSONL（默认） | `type: 'jsonl'` | 单文件追加，零依赖；`store.path` / `HISTORY_FILE_PATH` 指定路径 |
+| SQLite | `type: 'sqlite'` | 使用 Node 内置 `node:sqlite`（需要 Node 22.5+）；`store.path` / `HISTORY_DB_PATH` 指定数据库文件 |
+| MySQL / MariaDB | `type: 'mysql'` | 使用 `mysql2`；`url` 或 host / port / user / password / database 配置，连接池大小 `connection_limit` |
+
+- 表名默认 `lfj_connection_history`，可用 `store.table` / `HISTORY_TABLE` 修改（只允许字母 / 数字 / 下划线）
+- SQLite / MySQL 表按字段拆分（`rid`、`client_id`、`name`、`players`、`token`、`connected_at`、`rooms` 等），`players` / `rooms` 存 JSON 文本，方便直接写 SQL 统计
+- 初始化失败（`node:sqlite` 不可用、MySQL 连不上等）会打印原因并自动回退 JSONL，服务不会因此起不来
+- MySQL 驱动随发布包以 `mysql2.bundle.cjs` 分发，运行机不需要 `node_modules`
+- 切换后端不会自动迁移旧数据；JSONL 每行一条记录，可按 `rid` 去重后导入新库
+- 玩家 token 会明文写进持久层（管理员 token 永不记录），请限制数据库 / 文件权限
 
 ### 排行存储
 

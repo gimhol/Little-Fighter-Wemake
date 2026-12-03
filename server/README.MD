@@ -39,7 +39,7 @@ npm run flow     # = npm run build && fdeploy（rollup 构建 + 上传）
 | 层 | 位置 | 内容 |
 | - | - | - |
 | 通用配置（进 git） | `server/server.config.json5` | `rest` 设置、`ranks.allowed_types`、`ranks.max_per_type` |
-| 机器相关 + 密钥 | `/root/backends/lfj_config/.env` | `HTTP_PORT`、`ADMIN_PWD`、`RANKS_DIR`、`RANKS_AUDIT_PATH`、`RANKS_BANS_PATH`、`SUGGESTIONS_FILE_PATH`、`HISTORY_FILE_PATH` |
+| 机器相关 + 密钥 | `/root/backends/lfj_config/.env` | `HTTP_PORT`、`ADMIN_PWD`、`RANKS_DIR`、`RANKS_AUDIT_PATH`、`RANKS_BANS_PATH`、`SUGGESTIONS_FILE_PATH`、`HISTORY_*` |
 
 优先级：命令行参数 > 环境变量 > 配置文件 > 默认值。
 
@@ -47,6 +47,7 @@ npm run flow     # = npm run build && fdeploy（rollup 构建 + 上传）
 
 - **改管理员密码 / 端口 / 数据路径**：编辑 `/root/backends/lfj_config/.env` → `pm2 restart lfj`（下次部署也会自动带上）
 - **日/周/月榜**：按自然窗口自动滚动（日榜当天 0 点、周榜周一 0 点、月榜 1 号 0 点，时区由 `RANKS_TIMEZONE` 控制，默认 `Asia/Shanghai`），无需人工维护；要立刻清空某个榜，停服后替换或删除 `/root/backends/lfj_ranks/survival_week.json` 再 `pm2 restart lfj` 即可
+- **连接历史换存储**：默认 JSONL（`HISTORY_FILE_PATH`）；设 `HISTORY_STORE=sqlite` + `HISTORY_DB_PATH` 用 SQLite，或 `HISTORY_STORE=mysql` + `HISTORY_MYSQL_URL` 用 MySQL。MySQL 驱动已随发布包（`mysql2.bundle.cjs`）分发，运行机不需要装 node_modules；数据库连不上会自动回退 JSONL
 - **看榜单条数**：`curl 'https://lfj.gim.ink/api/ranks/survival_all?limit=1'`
 - **备份**：打包 `lfj_ranks/` 与 `lfj_data/` 即可；`lfj_backup/` 只是程序历史
 
