@@ -1,5 +1,6 @@
 export interface IComponentInfo {
   id?: string;
+  /** @deprecated use props */
   args?: any[];
   name?: string;
   cls: string;
