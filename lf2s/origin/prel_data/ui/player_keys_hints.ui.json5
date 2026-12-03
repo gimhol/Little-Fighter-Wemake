@@ -14,37 +14,37 @@
     key_U: {
       pos: "0,000,0.1",
       center: "0.5,0.5",
-      component: ["PlayerKeyText(,U)"],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "U" } }],
     },
     key_D: {
       pos: "0,020,0.1",
       center: "0.5,0.5",
-      component: ["PlayerKeyText(,D)"],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "D" } }],
     },
     key_L: {
       pos: "0,040,0.1",
       center: "0.5,0.5",
-      component: ["PlayerKeyText(,L)"],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "L" } }],
     },
     key_R: {
       pos: "0,060,0.1",
       center: "0.5,0.5",
-      component: ["PlayerKeyText(,R)"],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "R" } }],
     },
     key_a: {
       pos: "0,080,0.1",
       center: "0.5,0.5",
-      component: ["PlayerKeyText(,a)"],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "a" } }],
     },
     key_j: {
       pos: "0,100,0.1",
       center: "0.5,0.5",
-      component: ["PlayerKeyText(,j)"],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "j" } }],
     },
     key_d: {
       pos: "0,120,0.1",
       center: "0.5,0.5",
-      component: ["PlayerKeyText(,d)"],
+      component: [{ cls: "PlayerKeyText", props: { key_name: "d" } }],
     },
     key_set: {
       items: ["key_U", "key_D", "key_L", "key_R", "key_a", "key_j", "key_d"],
@@ -70,43 +70,7 @@
       values: {
         player_id: "3",
       },
-      items: [
-        {
-          pos: "0,000,0.1",
-          center: "0.5,0.5",
-          component: ["PlayerKeyText(3,U)"],
-        },
-        {
-          pos: "0,020,0.1",
-          center: "0.5,0.5",
-          component: ["PlayerKeyText(3,D)"],
-        },
-        {
-          pos: "0,040,0.1",
-          center: "0.5,0.5",
-          component: ["PlayerKeyText(3,L)"],
-        },
-        {
-          pos: "0,060,0.1",
-          center: "0.5,0.5",
-          component: ["PlayerKeyText(3,R)"],
-        },
-        {
-          pos: "0,080,0.1",
-          center: "0.5,0.5",
-          component: ["PlayerKeyText(3,a)"],
-        },
-        {
-          pos: "0,100,0.1",
-          center: "0.5,0.5",
-          component: ["PlayerKeyText(3,j)"],
-        },
-        {
-          pos: "0,120,0.1",
-          center: "0.5,0.5",
-          component: ["PlayerKeyText(3,d)"],
-        },
-      ],
+      template: "key_set",
     },
     {
       pos: "464,60,0.1",
