@@ -14,14 +14,9 @@ export class CharacterState_Walking extends CharacterState_Base {
     if (!LR && !UD) return e.world.dataset.atom_time;
     const fx = LR ? e.ctrl.LR_factor : 0;
     const fz = UD ? e.ctrl.UD_factor : 0;
-    const dvx = Math.abs(e.frame.dvx ?? 0);
-    const dvz = Math.abs(e.frame.dvz ?? 0);
-    const full = Math.hypot(dvx, dvz);
-    const factor = full > 0
-      ? Math.hypot(dvx * fx, dvz * fz) / full
-      : LR && UD
-        ? Math.hypot(fx, fz) / Math.SQRT2
-        : LR ? fx : fz;
+    const factor = LR && UD
+      ? Math.hypot(fx, fz) / Math.SQRT2
+      : LR ? fx : fz;
     return e.world.dataset.atom_time * (factor > 0 ? factor : 1);
   }
 
