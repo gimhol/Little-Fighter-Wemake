@@ -54,6 +54,9 @@ export class StateBase_Proxy extends State_Base implements Required<State_Base> 
   override get_auto_frame(e: Entity): IFrameInfo | undefined {
     return this.get_proxy(e).get_auto_frame?.(e);
   }
+  override get_wait(e: Entity): number | undefined {
+    return this.get_proxy(e).get_wait?.(e);
+  }
   override on_leave_ground(e: Entity): void {
     return this.get_proxy(e)?.on_leave_ground?.(e);
   }

@@ -7,11 +7,13 @@ export class LFWKeyEvent extends LFWUIEvent implements IUIKeyEvent {
   readonly game_key: GK;
   readonly key: string;
   readonly pressed: boolean;
-  constructor(player: string, pressed: boolean, key: GK, key_code: string) {
+  readonly force: number;
+  constructor(player: string, pressed: boolean, key: GK, key_code: string, force: number = 1) {
     super();
     this.player = player;
     this.game_key = key;
     this.key = key_code;
-    this.pressed = pressed
+    this.pressed = pressed;
+    this.force = force;
   }
 }

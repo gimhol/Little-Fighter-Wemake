@@ -6,5 +6,6 @@ export interface IUIKeyEvent extends IUIEvent {
   key: string;
   game_key: GK;
   pressed: boolean;
+  force: number;
 }
 

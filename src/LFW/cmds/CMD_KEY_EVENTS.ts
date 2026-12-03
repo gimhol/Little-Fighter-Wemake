@@ -4,7 +4,7 @@ import { is_human_ctrl } from "../entity/type_check";
 import { LFWKeyEvent } from "../ui/LFWKeyEvent";
 import { CMDS } from "./CMDS";
 
-const help = `Usage: KEY_EVENT --p=<player_id> --s=<0|1> --c=<key_code> --n=<game_key>
+const help = `Usage: KEY_EVENT --p=<player_id> --s=<0|1|2> --c=<key_code> --n=<game_key> [--f=<0..1>]
 
 Replay one local keyboard event: 
 the UI layers see it first 
@@ -21,9 +21,10 @@ and finally it reaches the given player's human controller
 
 Options:
   --p    player id (required) / 玩家 id（必填）
-  --s    1 = pressed, anything else is a release / 1 为按下，其余值算抬起
+  --s    1 = pressed, 2 = update force, anything else is a release / 1 为按下，2 为更新力度，其余值算抬起
   --c    lowercase "KeyboardEvent.key", e.g. "a" / "arrowleft" (required) / 键名，取 "KeyboardEvent.key" 并小写（必填）
-  --n    game key, one of L/R/U/D/a/j/d (required) / 游戏键名，L/R/U/D/a/j/d 之一（必填）`;
+  --n    game key, one of L/R/U/D/a/j/d (required) / 游戏键名，L/R/U/D/a/j/d 之一（必填）
+  --f    force, 0..1 (default 1 when pressed) / 力度，0~1，按下时默认 1`;
 
 CMDS.register(CMD.KEY_EVENT, help, (c) => {
   const pid      /**/ = c.str_arg('--p')
@@ -40,8 +41,26 @@ CMDS.register(CMD.KEY_EVENT, help, (c) => {
   if (typeof key_name != 'string') {
     return Ditto.warn(`KEY_EVENT failed, '--n' game key must be a string, got: ${c.cmd}`)
   }
+  const pressed = state == 1;
+  const raw_force = c.num_arg('--f');
+  const force = Number.isFinite(raw_force)
+    ? Math.min(1, Math.max(0, raw_force!))
+    : (pressed ? 1 : 0);
   const { lfw: { layers, world, mounted_keys } } = c.world
-  const e = new LFWKeyEvent(pid, state == 1, key_name as GK, key_code)
+  const e = new LFWKeyEvent(pid, pressed, key_name as GK, key_code, force)
+  const gk = e.game_key;
+
+  if (state == 2) {
+    if (world.stage.control_disabled) return;
+    for (let i = 0; i < mounted_keys.length; i++) {
+      mounted_keys[i][gk].set_force(force);
+    }
+    const fighter = world.puppets.get(e.player)
+    if (!fighter || !is_human_ctrl(fighter.ctrl)) return;
+    fighter.ctrl.set_force(e.game_key, force);
+    return;
+  }
+
   for (let i = layers.length - 1; i >= 0; i--) {
     const ui = layers.at(i)?.ui;
     if (!ui || ui.disabled || ui.ignore_key) continue;
@@ -50,12 +69,13 @@ CMDS.register(CMD.KEY_EVENT, help, (c) => {
     break;
   }
 
-  const gk = e.game_key;
-  const fn1 = e.pressed ? 'hit' : 'end';
-
   for (let i = 0; i < mounted_keys.length; i++) {
     const ks = mounted_keys[i];
-    ks[gk][fn1]()
+    if (e.pressed) {
+      ks[gk].hit(void 0, force);
+    } else {
+      ks[gk].end();
+    }
   }
 
   // WTF.
@@ -65,6 +85,6 @@ CMDS.register(CMD.KEY_EVENT, help, (c) => {
   const { ctrl } = fighter
   if (!is_human_ctrl(ctrl)) return;
 
-  if (e.pressed) ctrl.start(gk)
+  if (e.pressed) ctrl.start_with_force(force, gk)
   else ctrl.end(gk)
 })

@@ -13,18 +13,21 @@ class __KeyEvent implements IKeyEvent {
   readonly key: string;
   readonly native: KeyboardEvent | undefined;
   readonly pressed: boolean;
+  readonly force: number;
   readonly device_type: 'keyboard' | 'controller' | 'touch';
   constructor(
     key: string,
     pressed: boolean,
     device_type: 'keyboard' | 'controller' | 'touch',
     times: number = 0,
+    force: number = 1,
     e: KeyboardEvent | undefined = void 0
   ) {
     this.key = key;
     this.device_type = device_type;
     this.pressed = pressed;
     this.times = times;
+    this.force = force;
     this.native = e;
 
   }
@@ -73,19 +76,24 @@ export class __Keyboard implements IKeyboard {
     for (const key_code of [...this._times_map.keys()])
       this.key_up(key_code, 'keyboard');
   }
-  key_down(key_code: string, gamepad: 'controller' | 'keyboard' | 'touch', e?: KeyboardEvent) {
+  key_down(key_code: string, gamepad: 'controller' | 'keyboard' | 'touch', e?: KeyboardEvent, force: number = 1) {
     const times = this._times_map.get(key_code) ?? -1;
     this._times_map.set(key_code, times + 1);
-    this._callback.call("on_key_down", new __KeyEvent(key_code, true, gamepad, times + 1, e));
+    this._callback.call("on_key_down", new __KeyEvent(key_code, true, gamepad, times + 1, force, e));
   };
   key_up(key_code: string, gamepad: 'controller' | 'keyboard' | 'touch', e?: KeyboardEvent) {
     this._times_map.delete(key_code);
-    this._callback.call("on_key_up", new __KeyEvent(key_code, false, gamepad, 0, e));
+    this._callback.call("on_key_up", new __KeyEvent(key_code, false, gamepad, 0, 0, e));
+  };
+  key_force(key_code: string, gamepad: 'controller' | 'keyboard' | 'touch', force: number) {
+    const times = this._times_map.get(key_code);
+    if (times === undefined) return;
+    this._callback.call("on_key_force", new __KeyEvent(key_code, true, gamepad, times, force));
   };
   protected gamepads: (Gamepad | null)[] = [];
   protected gamepad_timer?: ReturnType<typeof setInterval>;
   protected gamepad_buttons = new Map<string, 0 | 1>();
-  protected gamepad_axes: (readonly number[])[] = []
+  protected gamepad_button_forces = new Map<string, number>();
 
   constructor(lfw: LFW) {
     this.lfw = lfw;
@@ -106,6 +114,21 @@ export class __Keyboard implements IKeyboard {
     }
     return false;
   }
+
+  private is_gp_btn_pressed(index: number, key: GPBtnCode, dpad: number = 0): boolean {
+    return this.gamepad_buttons.get(`${index + 1}: ${GPBtnName[key]}${dpad}`) === 1;
+  }
+
+  private axis_state(index: number, key: GPBtnCode, value: number): 0 | 1 {
+    if (value <= this._axe_dead_zone) return 0;
+    if (value >= this._axe_live_zone) return 1;
+    return this.is_gp_btn_pressed(index, key, 1) ? 1 : 0;
+  }
+
+  private axis_force(value: number): number {
+    if (value <= this._axe_dead_zone) return 0;
+    return Math.min(1, (value - this._axe_dead_zone) / (1 - this._axe_dead_zone));
+  }
   protected scan_gamepad_buttons() {
     const gamepads = this.gamepads = navigator.getGamepads()
     if (!gamepads?.length) return;
@@ -118,7 +141,8 @@ export class __Keyboard implements IKeyboard {
         const btn = buttons[i];
         const btn_code = i as GPBtnCode
         const pressed = btn.pressed || btn.touched || btn.value >= 0.3;
-        const changed = this.update_gp_btn(index, btn_code, pressed ? 1 : 0)
+        const force = pressed ? Math.min(1, btn.value > 0 ? btn.value : 1) : 0;
+        const changed = this.update_gp_btn(index, btn_code, pressed ? 1 : 0, 0, force)
         if (!changed) continue;
         if (!pressed) continue;
         switch (btn_code) {
@@ -128,38 +152,32 @@ export class __Keyboard implements IKeyboard {
       }
 
       const [ax, ay] = gamepad.axes || [0, 0];
-      const [pax, pay] = this.gamepad_axes.at(i) || [0, 0];
-      const alz = this._axe_live_zone;
-      if (ax >= alz && pax < alz) {
-        this.update_gp_btn(index, GPBtnCode.Right, 1, 1)
-      } else if (ax < alz && pax >= alz) {
-        this.update_gp_btn(index, GPBtnCode.Right, 0, 1)
-      }
-      if (ax <= -alz && pax > -alz) {
-        this.update_gp_btn(index, GPBtnCode.Left, 1, 1)
-      } else if (ax > -alz && pax <= -alz) {
-        this.update_gp_btn(index, GPBtnCode.Left, 0, 1)
-      }
-      if (ay >= alz && pay < alz) {
-        this.update_gp_btn(index, GPBtnCode.Down, 1, 1)
-      } else if (ay < alz && pay >= alz) {
-        this.update_gp_btn(index, GPBtnCode.Down, 0, 1)
-      }
-      if (ay <= -alz && pay > -alz) {
-        this.update_gp_btn(index, GPBtnCode.Up, 1, 1)
-      } else if (ay > -alz && pay <= -alz) {
-        this.update_gp_btn(index, GPBtnCode.Up, 0, 1)
-      }
-      this.gamepad_axes[i] = [ax, ay]
+      const right = this.axis_state(index, GPBtnCode.Right, ax);
+      const left = this.axis_state(index, GPBtnCode.Left, -ax);
+      const down = this.axis_state(index, GPBtnCode.Down, ay);
+      const up = this.axis_state(index, GPBtnCode.Up, -ay);
+      this.update_gp_btn(index, GPBtnCode.Right, right, 1, right ? this.axis_force(ax) : 0)
+      this.update_gp_btn(index, GPBtnCode.Left, left, 1, left ? this.axis_force(-ax) : 0)
+      this.update_gp_btn(index, GPBtnCode.Down, down, 1, down ? this.axis_force(ay) : 0)
+      this.update_gp_btn(index, GPBtnCode.Up, up, 1, up ? this.axis_force(-ay) : 0)
     }
   }
-  update_gp_btn(index: number, key: GPBtnCode, pressed: 0 | 1, dpad: number = 0): boolean {
+  update_gp_btn(index: number, key: GPBtnCode, pressed: 0 | 1, dpad: number = 0, force: number = 1): boolean {
     const btn_name = GPBtnName[key]
     const key_code = `${index + 1}: ${btn_name}`;
-    if (this.gamepad_buttons.get(key_code + dpad) === pressed) return false;
-    this.gamepad_buttons.set(key_code + dpad, pressed);
+    const id = key_code + dpad;
+    const last_force = this.gamepad_button_forces.get(id) ?? 0;
+    if (this.gamepad_buttons.get(id) === pressed) {
+      if (pressed && Math.abs(last_force - force) > 0.01) {
+        this.gamepad_button_forces.set(id, force);
+        this.key_force(key_code, 'controller', force);
+      }
+      return false;
+    }
+    this.gamepad_buttons.set(id, pressed);
+    this.gamepad_button_forces.set(id, pressed ? force : 0);
     if (pressed)
-      this.key_down(key_code, 'controller')
+      this.key_down(key_code, 'controller', undefined, force)
     else
       this.key_up(key_code, 'controller');
     return true;

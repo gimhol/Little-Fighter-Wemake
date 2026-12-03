@@ -74,13 +74,27 @@ export class BaseController {
   ])
 
   protected readonly result = new ControllerResult(this);
-  readonly queue: (readonly [Status, LGK])[] = []
+  readonly queue: (readonly [Status, LGK, number])[] = []
 
   readonly ku = this.key_up.bind(this);
   readonly kd = this.key_down.bind(this);
   readonly ck = this.click.bind(this);
   world: World;
   lfw: LFW;
+
+  get LR_factor(): number {
+    const dir = this.LR;
+    if (!dir) return 1;
+    const force = this.keys[dir > 0 ? GK.R : GK.L].force;
+    return force > 0 ? force : 1;
+  }
+
+  get UD_factor(): number {
+    const dir = this.UD;
+    if (!dir) return 1;
+    const force = this.keys[dir > 0 ? GK.D : GK.U].force;
+    return force > 0 ? force : 1;
+  }
 
   get time() {
     return this._time.value;
@@ -142,7 +156,18 @@ export class BaseController {
    * @returns {this}
    */
   start(...keys: LGK[]): this {
-    this.queue.push(...keys.map(k => [1, k] as const))
+    this.queue.push(...keys.map(k => [1, k, 1] as const))
+    return this;
+  }
+
+  start_with_force(force: number, ...keys: LGK[]): this {
+    const f = Math.min(1, Math.max(0, force));
+    this.queue.push(...keys.map(k => [1, k, f] as const))
+    return this;
+  }
+
+  set_force(key: LGK, force: number): this {
+    this.keys[key].set_force(force);
     return this;
   }
 
@@ -152,7 +177,7 @@ export class BaseController {
    * @returns {this}
    */
   hold(...keys: LGK[]): this {
-    this.queue.push(...keys.map(k => [2, k] as const))
+    this.queue.push(...keys.map(k => [2, k, 1] as const))
     return this;
   }
 
@@ -162,7 +187,7 @@ export class BaseController {
    * @returns {this}
    */
   end(...keys: LGK[]): this {
-    this.queue.push(...keys.map(k => [0, k] as const))
+    this.queue.push(...keys.map(k => [0, k, 0] as const))
     return this;
   }
 
@@ -275,7 +300,7 @@ export class BaseController {
     let B = facing === 1 ? GK.L : GK.R;
     if (this.queue.length) {
       let key_downs = '';
-      for (const [status, gk] of this.queue) {
+      for (const [status, gk, force] of this.queue) {
         switch (status) {
           case Status.UP:
             if (this.is_end(gk)) break
@@ -291,7 +316,7 @@ export class BaseController {
               this._key_list += gk;
               this._readable_key_list += GKLabels[gk]
             }
-            this.keys[gk].hit(this.time);
+            this.keys[gk].hit(this.time, force);
             const ck = CONFLICTS_KEY_MAP[gk];
             if (ck) this.dbc[ck].reset();
 
@@ -303,12 +328,12 @@ export class BaseController {
             break;
           }
           case Status.HOLD:
-            this.keys[gk].hit(this.time - me.world.dataset.key_hit_duration);
+            this.keys[gk].hit(this.time - me.world.dataset.key_hit_duration, force);
             break;
         }
       }
       if (is_human_ctrl(this) && key_downs.length && me.hp) {
-        for (const [k, v] of this.seqKeyMap) {
+        for (const v of this.seqKeyMap.values()) {
           v.press(key_downs)
           if (!v.hit) continue;
           const { x, y, z } = me.position;

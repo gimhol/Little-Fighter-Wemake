@@ -1594,6 +1594,7 @@ export class Entity {
 
     this._state?.pre_update?.(this);
     this._from_wait_block = true;
+    const wait_delta = this._state?.get_wait?.(this) ?? this._atom_time;
     if (this.wait > 0) {
       if (
         this.motionless <= 0 &&
@@ -1602,13 +1603,13 @@ export class Entity {
         !this.bearer
       ) {
         this._motionless_ticks = 0;
-        this.wait = rf(this.wait - this._atom_time)
+        this.wait = rf(this.wait - wait_delta)
         if (this.wait < 0) this.wait = 0;
       } else if (this.motionless > 0 && !this.catcher && !this.bearer) {
         this._motionless_ticks = rf(this._motionless_ticks + this._atom_time)
         if (this._motionless_ticks >= Entity.MotionlessWaitTicks) {
           this._motionless_ticks = 0;
-          this.wait = rf(this.wait - this._atom_time)
+          this.wait = rf(this.wait - wait_delta)
           if (this.wait < 0) this.wait = 0;
         }
       }
@@ -1685,8 +1686,9 @@ export class Entity {
     }
     this._state?.pre_update?.(this);
     this._from_wait_block = true;
+    const wait_delta = this._state?.get_wait?.(this) ?? this._atom_time;
     if (this.wait > 0) {
-      this.wait = rf(this.wait - this._atom_time)
+      this.wait = rf(this.wait - wait_delta)
       if (this.wait < 0) this.wait = 0;
     } else if (this.frame.next) {
       this.enter_frame(this.frame.next)

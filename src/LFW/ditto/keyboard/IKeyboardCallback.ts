@@ -14,4 +14,6 @@ export interface IKeyboardCallback {
    * @param {IKeyEvent} e
    */
   on_key_up?(e: IKeyEvent): void;
+
+  on_key_force?(e: IKeyEvent): void;
 }

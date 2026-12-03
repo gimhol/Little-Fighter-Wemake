@@ -481,7 +481,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
           if (e.device_type == 'controller') this.callbacks.call('controller_detected', player)
           if (e.device_type == 'keyboard') this.callbacks.call('keyboard_detected', player)
           this._cheat_gkeys.set(pid, (this._cheat_gkeys.get(pid) || '') + key_name)
-          this.push_cmd(CMD.KEY_EVENT, `--p=${pid}`, `--s=1`, `--c=${key_code}`, `--n=${key_name}`)
+          this.push_cmd(CMD.KEY_EVENT, `--p=${pid}`, `--s=1`, `--c=${key_code}`, `--n=${key_name}`, `--f=${e.force}`)
         }
       }
     }
@@ -509,7 +509,18 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       for (const [pid, player] of this.players) {
         if (!player.local) continue;
         if (!player.release_key(key_name, key_code)) continue;
-        this.push_cmd(CMD.KEY_EVENT, `--p=${pid}`, `--s=0`, `--c=${key_code}`, `--n=${key_name}`)
+        this.push_cmd(CMD.KEY_EVENT, `--p=${pid}`, `--s=0`, `--c=${key_code}`, `--n=${key_name}`, `--f=0`)
+      }
+    }
+  }
+
+  on_key_force(e: I.IKeyEvent) {
+    const key_code = e.key.toLowerCase();
+    for (const key_name of AGK) {
+      for (const [pid, player] of this.players) {
+        if (!player.local) continue;
+        if (!player.matches_key(key_name, key_code)) continue;
+        this.push_cmd(CMD.KEY_EVENT, `--p=${pid}`, `--s=2`, `--c=${key_code}`, `--n=${key_name}`, `--f=${e.force}`)
       }
     }
   }

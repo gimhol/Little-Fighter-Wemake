@@ -17,19 +17,22 @@ export class KeyStatus {
   private _d_time: number = 0;
   private _u_time: number = 0;
   private _used: 0 | 1 = 0;
+  private _force: number = 0;
   key: GK;
 
   to_snapshot(): number[] {
     return [
       this._d_time,
       this._u_time,
-      this._used
+      this._used,
+      this._force
     ]
   }
   from_snapshot(s: number[]): void {
     this._d_time = s[0];
     this._u_time = s[1];
     this._used = s[2] ? 1 : 0;
+    this._force = s[3] ?? (this._d_time > this._u_time ? 1 : 0);
   }
 
   /**
@@ -53,6 +56,10 @@ export class KeyStatus {
    */
   get used(): 0 | 1 {
     return this._used;
+  }
+
+  get force(): number {
+    return this._force;
   }
 
   constructor(ctrl: IKeyStatusCtrl, key: GK) {
@@ -84,16 +91,23 @@ export class KeyStatus {
     const { _d_time } = this;
     return _d_time <= this._u_time;
   }
-  hit(t: number = this.ctrl.time): void {
+  hit(t: number = this.ctrl.time, force: number = 1): void {
     this._d_time = t;
     this._used = 0;
+    this._force = Math.min(1, Math.max(0, force));
+  }
+  set_force(force: number): void {
+    if (this._d_time <= this._u_time) return;
+    this._force = Math.min(1, Math.max(0, force));
   }
   end(): void {
     this._u_time = this.ctrl.time
+    this._force = 0;
   }
   reset(): void {
     this._d_time = 0;
     this._u_time = 0;
     this._used = 0;
+    this._force = 0;
   }
 }

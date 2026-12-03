@@ -15,6 +15,7 @@ export class State_Base {
   pre_update?(e: Entity): void;
   update(e: Entity): void { void e; }
   enter?(e: Entity): void;
+  get_wait?(e: Entity): number | undefined;
   leave(e: Entity): void {
     switch (this.state) {
       case StateEnum.HealSelf:
