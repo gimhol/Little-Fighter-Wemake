@@ -5,6 +5,7 @@ import { PlayerKeyText } from "./PlayerKeyText";
 
 export class PlayerKeyEdit extends PlayerKeyText {
   static override readonly TAGS: string[] = ["PlayerKeyEdit"];
+  static readonly BLINK_MS = 150;
 
   override on_start(): void {
     this.node.parent?.callbacks.add(this.p)
@@ -34,12 +35,15 @@ export class PlayerKeyEdit extends PlayerKeyText {
   private l: IKeyboardCallback = {
     on_key_down: (e) => {
       if (!this.node.focused) return;
-      if ("escape" !== e.key.toLowerCase()) {
+      const captured = "escape" !== e.key.toLowerCase();
+      this.node.focused = false;
+      if (captured) {
         const { player, key_name } = this;
         if (player) {
           if (this.is_second_key) player.set_second_key(key_name, e.key, true);
           else player.set_key(key_name, e.key, true);
           player.save();
+          this.lfw.sounds.play_preset('ok');
         }
         const others = this.node.root.search_components(
           PlayerKeyEdit,
@@ -47,9 +51,8 @@ export class PlayerKeyEdit extends PlayerKeyText {
         );
         const idx = others.indexOf(this);
         const next = others[idx + 1];
-        if (next) next.node.focused = true
+        if (next) next.node.focused = true;
       }
-      this.node.focused = false;
     }
   }
   private r: IPointingsCallback = {
@@ -58,10 +61,17 @@ export class PlayerKeyEdit extends PlayerKeyText {
     }
   };
   override on_key_changed() {
-    this.node.set_text(this.key_code)
-    if (this.node.focused)
-      this.node.style.fill_style = "#5555FF"
-    else if (this.key_code == "None")
+    this.node.set_text(this.key_code);
+    this.refresh_style();
+  }
+  override update(): void {
+    this.refresh_style();
+  }
+  protected refresh_style() {
+    if (this.node.focused) {
+      const blue = Math.floor(Date.now() / PlayerKeyEdit.BLINK_MS) % 2 === 0;
+      this.node.style.fill_style = blue ? "#5555FF" : "white";
+    } else if (this.key_code == "None")
       this.node.style.fill_style = 'gray'
     else
       this.node.style.fill_style = 'white'

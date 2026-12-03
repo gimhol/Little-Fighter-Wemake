@@ -263,7 +263,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
 
     const style = this._style;
     const scale = style.scale || 1;
-    const { padding_l = 0, padding_t = 0, padding_r = 0, padding_b = 0 } = style;
+    const { padding_l = 0, padding_t = 0 } = style;
 
     _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
     apply_text_style(style, _ctx);
@@ -272,8 +272,8 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     this._text_w = w;
     this._text_h = h;
 
-    const cw = Math.max(1, scale * w);
-    const ch = Math.max(1, scale * h);
+    const cw = Math.max(1, Math.ceil(scale * w));
+    const ch = Math.max(1, Math.ceil(scale * h));
 
     if (_canvas.width !== cw || _canvas.height !== ch) {
       _canvas.width = cw;
@@ -304,8 +304,8 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     _ctx.restore();
 
     // 逻辑尺寸（含 padding）作为 mesh 缩放；canvas 提供 HiDPI 分辨率
-    this.scale.x = w;
-    this.scale.y = h;
+    this.scale.x = cw / scale;
+    this.scale.y = ch / scale;
     this._texture.needsUpdate = true;
   }
 }

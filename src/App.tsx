@@ -16,7 +16,7 @@ import { BgScrollerView } from "./BgScrollerView";
 import { Button } from "./Component/Buttons/Button";
 import { StatusButton } from "./Component/Buttons/StatusButton";
 import { ToggleButton } from "./Component/Buttons/ToggleButton";
-import { ToggleImgButton } from "./Component/Buttons/ToggleImgButton";
+import { ToggleImgButton, type IToggleImgProps } from "./Component/Buttons/ToggleImgButton";
 import Combine from "./Component/Combine";
 import { InputNumber } from "./Component/Input";
 import Select from "./Component/Select";
@@ -79,6 +79,30 @@ import { is_toy_env } from "./toy_sdk";
 type render_size_mode = "fixed" | "fill" | "cover" | "contain"
 type debug_ui_pos = "left" | "right" | "top" | "bottom"
 type showing_panel = "world_tuning" | "stage" | "bg" | "weapon" | "bot" | "player" | ""
+
+function TopButton(props: IToggleImgProps) {
+  return (
+    <ToggleImgButton
+      {...props}
+      tabIndex={-1}
+      onMouseDown={(e) => {
+        props.onMouseDown?.(e);
+        e.preventDefault();
+      }}
+      onFocus={(e) => {
+        props.onFocus?.(e);
+        e.currentTarget.blur();
+      }}
+      onKeyDown={(e) => {
+        props.onKeyDown?.(e);
+        if (e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+    />
+  );
+}
 
 const load_files = async (lfw: LFW, files: File[]) => {
   const zips: IZip[] = []
@@ -802,18 +826,18 @@ function App() {
             浏览器/扩展/B站 Toy 里这层没有任何用处，只会挡住画面顶部的按钮。 */}
         {Ditto.IsDesktop && <div className={csses.wails_drag} />}
         <Show show={lfw?.is_cheat(CheatEnum.GIM_INK)}>
-          <ToggleImgButton
+          <TopButton
             checked={app_state.dev_ui_open}
             onClick={() => set_app_state(d => { d.dev_ui_open = !d.dev_ui_open })}
             src={[img_btn_1_2, img_btn_1_3]} />
         </Show>
         <Show show={ui_id && (lfw?.layers.bottom?.pages.length ?? 0) > 1}>
-          <ToggleImgButton
+          <TopButton
             onClick={() => lfw?.push_cmd(CMD.F4)}
             src={[img_btn_2_3]} />
         </Show>
         <div className={csses.volume_hover}>
-          <ToggleImgButton
+          <TopButton
             checked={app_state.bgm_muted}
             onClick={() => lfw?.sounds?.set_bgm_muted(!app_state.bgm_muted)}
             src={[img_btn_2_0, img_btn_3_0]} />
@@ -831,7 +855,7 @@ function App() {
           )}
         </div>
         <div className={csses.volume_hover}>
-          <ToggleImgButton
+          <TopButton
             checked={app_state.sound_muted}
             onClick={() => lfw?.sounds?.set_sound_muted(!app_state.sound_muted)}
             src={[img_btn_0_3, img_btn_1_0]} />
@@ -850,18 +874,18 @@ function App() {
         </div>
 
         <Show show={bg_id !== Defines.VOID_BG.id && ui_id !== "settings"}>
-          <ToggleImgButton
+          <TopButton
             checked={paused}
             onClick={() => lfw?.push_cmd(CMD.F1)}
             src={[img_btn_2_1, img_btn_2_2]} />
         </Show>
         <Show show={bg_id !== Defines.VOID_BG.id && ui_id !== "settings" && window.first_page == 'init_demo'}>
-          <ToggleImgButton
+          <TopButton
             checked={lfw?.world.dataset.playrate != 1}
             onClick={() => lfw?.push_cmd(CMD.F5)}
             src={[img_btn_4_3, img_btn_4_3]} />
         </Show>
-        <ToggleImgButton
+        <TopButton
           onClick={() => {
             if (!lfw) return;
             // 联机中（有活连接）：打开 DOM 设置浮层，不改动 LFW 页面栈、不暂停世界
@@ -883,18 +907,18 @@ function App() {
           src={[img_btn_1_1, img_btn_1_1]}
         />
         <Show show={!is_mobile_container && !toy_mobile && window.first_page != 'init_demo'}>
-          <ToggleImgButton
+          <TopButton
             checked={is_fullscreen}
             onClick={() => toggle_fullscreen()}
             src={[img_btn_3_1, img_btn_3_2]} />
         </Show>
         <Show show={!is_fullscreen && window.runtime?.WindowMinimise}>
-          <ToggleImgButton
+          <TopButton
             onClick={() => window.runtime?.WindowMinimise?.()}
             src={[img_btn_0_4, img_btn_0_4]} />
         </Show>
         <Show show={!is_fullscreen && window.runtime?.WindowToggleMaximise}>
-          <ToggleImgButton
+          <TopButton
             checked={is_maximised}
             onClick={async () => {
               const f = await window.runtime?.WindowIsFullscreen?.()
@@ -909,7 +933,7 @@ function App() {
           !is_fullscreen &&
           window.runtime?.Quit
         }>
-          <ToggleImgButton
+          <TopButton
             checked={is_fullscreen}
             onClick={() => window.runtime?.Quit?.()}
             src={[img_btn_3_3, img_btn_3_3]} />
