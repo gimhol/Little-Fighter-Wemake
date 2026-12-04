@@ -7,7 +7,7 @@ import type { IEntityData } from "./defines/IEntityData";
 import { Ditto } from "./ditto/Instance";
 import type { Entity } from "./entity/Entity";
 import type { LFW } from "./LFW";
-import type { States } from "./state/States";
+import { States } from "./state/States";
 import type { UIComponent } from "./ui/component/UIComponent";
 import type { IComponentInfo } from "./ui/IComponentInfo";
 import type { UINode } from "./ui/UINode";
@@ -106,8 +106,8 @@ export class Factory {
   acquire_entity(type: Key): Entity | undefined {
     return this.graves_maps.get(type)?.take()
   }
-  create_entity(...args: Parameters<IEntityCreators>): Entity | undefined {
-    return Factory.entity_creators.get(args[1].type)?.(...args);
+  create_entity(world: World, data: IEntityData, states?: States): Entity | undefined {
+    return Factory.entity_creators.get(data.type)?.(world, data, states);
   }
   create_ctrl(oid: Key, player_id: string, entity: Entity): BaseController | undefined {
     const Cls = Factory.ctrl_creators.get(oid);
