@@ -100,6 +100,17 @@ describe("px 数据解析", () => {
     expect(xml_to_ui_info(el({ size: "100,50" })).px).toBeUndefined();
   });
 
+  test("根节点 px 的尺寸取画布，不按数据 size 缩放", async () => {
+    const lfw = { world: { view_w: 800, view_h: 450 } } as any;
+    const info = await cook_ui_info(lfw, { id: "page", px: true, size: "100,100" });
+    expect(info.size).toEqual([800, 450, 0]);
+    expect(info.size_declared).toBe(false);
+    expect(info.follow_screen).toBe(true);
+
+    const normal = await cook_ui_info(lfw, { id: "page2", size: "100,100,0" });
+    expect(normal.size).toEqual([100, 100, 0]);
+  });
+
   test("cook 保留布尔值", async () => {
     const lfw = { world: { view_w: 800, view_h: 450 } } as any;
     const info = await cook_ui_info(lfw, { id: "x", px: true, size: "100,50" });

@@ -97,6 +97,17 @@ export namespace Defines {
   export function render_resolution_index(w: number, h: number): number {
     return RENDER_RESOLUTION_PRESETS.findIndex((v) => v.w === w && v.h === h);
   }
+  /** 不超过给定像素尺寸的渲染分辨率预设（自动项始终保留） */
+  export function render_resolution_presets_within(
+    max_w: number,
+    max_h: number,
+  ): readonly IRenderResolutionPreset[] {
+    if (!(max_w > 0) || !(max_h > 0)) return RENDER_RESOLUTION_PRESETS;
+    return RENDER_RESOLUTION_PRESETS.filter(
+      (v) => !v.w || !v.h || (v.w <= max_w && v.h <= max_h),
+    );
+  }
+
   export function resolution_viewport(w: number, h: number): { w: number; h: number } | undefined {
     if (!(w > 0) || !(h > 0)) return undefined;
     return viewport_from_aspect(w / h);

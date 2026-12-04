@@ -9,4 +9,6 @@ export interface IWorldRenderer {
   set_view_size?(w: number, h: number): void;
   readonly w?: number;
   readonly h?: number;
+  readonly max_w?: number;
+  readonly max_h?: number;
 }

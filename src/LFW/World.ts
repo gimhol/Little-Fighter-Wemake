@@ -174,7 +174,16 @@ export class World {
       this.start_render();
     this.callbacks.call('on_settings_change', k as any, curr, prev, this)
   };
+  get max_render_w(): number { return this.renderer.max_w ?? 0 }
+  get max_render_h(): number { return this.renderer.max_h ?? 0 }
+
   apply_render_resolution(w: number, h: number): this {
+    const max_w = this.max_render_w;
+    const max_h = this.max_render_h;
+    if (max_w > 0 && max_h > 0 && w > 0 && h > 0 && (w > max_w || h > max_h)) {
+      w = 0;
+      h = 0;
+    }
     this.settings.render_w = w;
     this.settings.render_h = h;
     const viewport = Defines.resolution_viewport(w, h);

@@ -48,7 +48,10 @@ function set_sync_render(lfw: LFW, v: SyncRenderEnum) {
 }
 
 function step_render_resolution(lfw: LFW, current: number, dir: -1 | 1) {
-  const list = Defines.RENDER_RESOLUTION_PRESETS;
+  const list = Defines.render_resolution_presets_within(
+    lfw.world.max_render_w,
+    lfw.world.max_render_h,
+  );
   const next = list[(current + dir + list.length) % list.length];
   lfw.world.apply_render_resolution(next.w, next.h);
 }
@@ -210,7 +213,13 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
 
   const lang_index = Math.max(0, LANG_CODES.indexOf(lfw.canonical_lang()));
   const render_index = Math.max(0, RENDER_RATE_OPTIONS.indexOf(lfw.world.settings.sync_render));
-  const resolution_index = Math.max(0, Defines.render_resolution_index(lfw.world.settings.render_w, lfw.world.settings.render_h));
+  const resolution_presets = Defines.render_resolution_presets_within(
+    lfw.world.max_render_w,
+    lfw.world.max_render_h,
+  );
+  const resolution_index = Math.max(0, resolution_presets.findIndex(
+    (v) => v.w === lfw.world.settings.render_w && v.h === lfw.world.settings.render_h,
+  ));
   const conn = Ditto.Networking;
   const owner = !conn.room || conn.room.owner?.id === conn.client?.id;
 
@@ -411,7 +420,7 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
             <div className={csses.switcher}>
               <button className={csses.arrow} onClick={() => step_resolution(-1)}>◀</button>
               <div className={csses.switcher_label}>
-                {lfw.t(Defines.RENDER_RESOLUTION_PRESETS[resolution_index].label)}
+                {lfw.t(resolution_presets[resolution_index].label)}
               </div>
               <button className={csses.arrow} onClick={() => step_resolution(1)}>▶</button>
             </div>

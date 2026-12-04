@@ -55,7 +55,7 @@ export class MiscSettingsLogic extends UIComponent {
     this.lfw.sounds.callbacks.add(this.cbs)
     this.lfw.world.callbacks.add(this.cbs2)
     this.lfw.callbacks.add(this.cbs3)
-    this.render_resolution?.set_items(Defines.RENDER_RESOLUTION_PRESETS.map(v => v.label));
+    this.render_resolution?.set_items(this.resolution_presets().map(v => v.label));
     this.main_volume?.on_value_changed((_, s) => {
       this.lfw.sounds.set_volume(s.factor)
       this.lfw.sounds.play_preset('cancel')
@@ -106,7 +106,8 @@ export class MiscSettingsLogic extends UIComponent {
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
     this.render_resolution?.on_value_changed((v) => {
-      const preset = Defines.RENDER_RESOLUTION_PRESETS[v] ?? Defines.RENDER_RESOLUTION_PRESETS[0];
+      const presets = this.resolution_presets();
+      const preset = presets[v] ?? presets[0];
       this.world.apply_render_resolution(preset.w, preset.h);
       this.lfw.sounds.play_preset('ok')
     })
@@ -129,9 +130,17 @@ export class MiscSettingsLogic extends UIComponent {
     this.sync_render_resolution();
   }
 
+  protected resolution_presets() {
+    return Defines.render_resolution_presets_within(
+      this.world.max_render_w,
+      this.world.max_render_h,
+    );
+  }
+
   protected sync_render_resolution(): void {
     const { render_w, render_h } = this.world.settings;
-    const idx = Defines.render_resolution_index(render_w, render_h);
+    const idx = this.resolution_presets()
+      .findIndex(v => v.w === render_w && v.h === render_h);
     this.render_resolution?.set_value(idx < 0 ? 0 : idx);
   }
   override on_stop(): void {

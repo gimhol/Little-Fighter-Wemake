@@ -57,6 +57,12 @@ export class WorldRenderer implements IWorldRenderer {
   w: number = 0;
   /** 渲染像素高 */
   h: number = 0;
+  get max_w(): number {
+    return Math.round(window.innerWidth * (window.devicePixelRatio || 1));
+  }
+  get max_h(): number {
+    return Math.round(window.innerHeight * (window.devicePixelRatio || 1));
+  }
   protected _render_w: number = 0;
   protected _render_h: number = 0;
   indicators: number = 0;

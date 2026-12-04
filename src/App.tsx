@@ -488,6 +488,16 @@ function App() {
           lfw.world.settings.render_h = 0;
         }
       }
+      {
+        const max_w = lfw.world.max_render_w;
+        const max_h = lfw.world.max_render_h;
+        const { render_w, render_h } = lfw.world.settings;
+        if (max_w > 0 && max_h > 0 && render_w > 0 && render_h > 0 &&
+          (render_w > max_w || render_h > max_h)) {
+          lfw.world.settings.render_w = 0;
+          lfw.world.settings.render_h = 0;
+        }
+      }
       set_viewport(desired_viewport);
       _set_bg_id(lfw.world.stage.bg.id);
       const on_touchstart = () => set_app_state(d => {
