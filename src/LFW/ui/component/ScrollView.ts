@@ -22,10 +22,17 @@ export interface IScrollViewProps {
   /** 可选：关联的滚动条（SliderHandle 组件 id），会自动双向同步 */
   scrollbar?: SliderHandle;
   /**
-   * 可选：滚动条 thumb 节点（UINode）。
+   * 可选：滚动条轨道节点（UINode）。
    *
-   * 提供时 ScrollView 直接控制该节点的尺寸（轨道×视口/内容）与位置（随 factor），
-   * 并支持点击/拖拽轨道滚动；与 scrollbar（SliderHandle）二选一，优先本项。
+   * 提供时 ScrollView 把它当作滚动条整体：内容不足一屏时隐藏轨道，
+   * 可滚动时显示，并控制第一个子节点（thumb）的尺寸与位置。
+   * 与 scrollbar_thumb 二选一，优先本项。
+   */
+  scrollbar_track?: UINode;
+  /**
+   * 可选：单独指定滚动条 thumb 节点（UINode）。
+   *
+   * 仅在未配置 scrollbar_track 时使用；此时 thumb 的父节点被视为轨道。
    */
   scrollbar_thumb?: UINode;
   /** 是否允许鼠标拖拽内容滚动（默认 true） */
@@ -67,6 +74,7 @@ export class ScrollView extends UIComponent<IScrollViewProps, IScrollViewCallbac
     direction: { type: String, oneof: ["row", "col"], nullable: true },
     content: UINode,
     scrollbar: SliderHandle,
+    scrollbar_track: UINode,
     scrollbar_thumb: UINode,
     draggable: { type: Boolean, nullable: true },
     keyboard: { type: Boolean, nullable: true },
@@ -108,6 +116,7 @@ export class ScrollView extends UIComponent<IScrollViewProps, IScrollViewCallbac
   // 滚动条同步
   protected _last_slider_factor: number | null = null;
   protected _scrollbar: SliderHandle | undefined;
+  protected _sb_track: UINode | undefined;
   protected _sb_thumb: UINode | undefined;
   protected _sb_dragging = false;
   /** 拖动时指针相对 thumb 起始端的偏移（点中轨道时=len/2，使 thumb 居中于指针） */
@@ -140,22 +149,35 @@ export class ScrollView extends UIComponent<IScrollViewProps, IScrollViewCallbac
     this._offset = 0;
   }
 
-  /**
-   * 直接受控的滚动条 thumb 节点（跨子树，按 id 整树兜底查找并缓存）。
-   */
+  /** 滚动条轨道节点（跨子树按 id 查找并缓存） */
+  protected get scrollbar_track(): UINode | undefined {
+    if (this._sb_track) return this._sb_track;
+    const p = this.props.scrollbar_track;
+    if (p) return this._sb_track = p;
+    const raw = (this.props_holder as any).raw ?? {};
+    const id =
+      this.props_holder.str('scrollbar_track') ??
+      (typeof raw.scrollbar_track === 'string' ? raw.scrollbar_track : void 0);
+    if (!id) return void 0;
+    const found = this.node.root?.search_node(id) ?? this.lfw.ui?.search_node(id);
+    if (found) this._sb_track = found;
+    return found;
+  }
+
+  /** 滚动条 thumb 节点：优先显式配置，其次取轨道第一个子节点 */
   protected get scrollbar_thumb(): UINode | undefined {
     if (this._sb_thumb) return this._sb_thumb;
     const p = this.props.scrollbar_thumb;
     if (p) return this._sb_thumb = p;
+    const track = this.scrollbar_track;
+    if (track) return this._sb_thumb = track.children[0];
     const raw = (this.props_holder as any).raw ?? {};
-    // 兼容旧数据（可能没有 scrollbar_thumb 配置）：默认按约定 id 查找
     const id =
       this.props_holder.str('scrollbar_thumb') ??
       (typeof raw.scrollbar_thumb === 'string' ? raw.scrollbar_thumb : void 0) ??
-      'scroll_thumb';
-    const found =
-      this.node.root?.search_node(id) ??
-      this.lfw.ui?.search_node(id);
+      (this.props_holder.str('scrollbar') ? void 0 : 'scroll_thumb');
+    if (!id) return void 0;
+    const found = this.node.root?.search_node(id) ?? this.lfw.ui?.search_node(id);
     if (found) this._sb_thumb = found;
     return found;
   }
@@ -561,7 +583,17 @@ export class ScrollView extends UIComponent<IScrollViewProps, IScrollViewCallbac
   }
 
   protected sync_scrollbar(): void {
-    // 直接受控的 thumb 节点优先（尺寸+位置都由本组件负责，不依赖 SliderHandle）
+    // 轨道整体受控：无需滚动时整条隐藏，需要时再显示并同步 thumb
+    const track = this.scrollbar_track;
+    if (track) {
+      const show = this.max_scroll > 0;
+      if (track.self_visible !== show) track.set_visible(show);
+      if (!show) return;
+      const thumb = this.scrollbar_thumb;
+      if (thumb) this.sync_thumb(thumb);
+      return;
+    }
+    // 仅配置 thumb 的旧数据：轨道 = thumb.parent
     const thumb = this.scrollbar_thumb;
     if (thumb) {
       this.sync_thumb(thumb);
@@ -582,12 +614,12 @@ export class ScrollView extends UIComponent<IScrollViewProps, IScrollViewCallbac
     this._last_slider_factor = sb.factor;
 
     const sbt = sb.node;
-    const track = sbt.parent;
-    if (!track) return;
+    const slider_track = sbt.parent;
+    if (!slider_track) return;
     const view = this.is_col ? this.node.h : this.node.w;
     const m = this.max_scroll;
     if (!(view > 0)) return;
-    const track_len = this.is_col ? track.h : track.w;
+    const track_len = this.is_col ? slider_track.h : slider_track.w;
     if (!(track_len > 0)) return;
     const content_len = view + m;
     const ratio = content_len > 0 ? view / content_len : 1;
@@ -619,9 +651,9 @@ export class ScrollView extends UIComponent<IScrollViewProps, IScrollViewCallbac
     const min_len = Math.min(20, track_len);
     const len = Math.round(clamp(track_len * ratio, min_len, track_len));
     if (this.is_col) {
-      if (thumb.h !== len) thumb.resize(thumb.w, len);
+      if (thumb.w !== track.w || thumb.h !== len) thumb.resize(track.w, len);
     } else {
-      if (thumb.w !== len) thumb.resize(len, thumb.h);
+      if (thumb.w !== len || thumb.h !== track.h) thumb.resize(len, track.h);
     }
 
     // 位置：thumb 顶端 = 轨道顶端 + 行程 × factor

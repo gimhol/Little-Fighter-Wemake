@@ -1,0 +1,42 @@
+<node id="arrow_switcher_row" name="arrow_switcher_row" flex="display:flex; direction:row; align:stretch; gap:8; basis:36; padding:0,0,0,16">
+  <FocusBehavior/>
+  <HoverBehavior behavior="focus"/>
+  <Reachable args="misc_settings"/>
+
+  <node flex="basis:180; shrink:0" center="0.5,0.5">
+    <node id="prefix_label" center="0.5,0.5" i18n="$val:prefix">
+      <style font="18px Arial" fill_style="#5A73D6" text_align="left"/>
+    </node>
+  </node>
+
+  <node id="switcher_bar_node" flex="display:flex; direction:row; align:center; grow:1" color="#00000099">
+    <component cls="ArrowSwitcher">
+      <properties>
+        <string name="items">$val:items</string>
+        <string name="left">arrow_left</string>
+        <string name="right">arrow_right</string>
+        <string name="left_hl">arrow_left_hl</string>
+        <string name="right_hl">arrow_right_hl</string>
+        <string name="label">value_label</string>
+        <string name="responser">parent</string>
+        <string name="left_text">◀</string>
+        <string name="right_text">▶</string>
+      </properties>
+    </component>
+    <node id="arrow_left" size="40,36" center="0.5,0.5" flex="shrink:0">
+      <style font="18px Arial" fill_style="#5A73D6" text_align="left"/>
+      <node id="arrow_left_hl" center="0.5,0.5" opacity="0">
+        <style font="18px Arial" fill_style="white" text_align="left"/>
+      </node>
+    </node>
+    <node id="value_label" size="0,36" flex="grow:1" center="0.5,0.5">
+      <style font="18px Arial" fill_style="#FFFFFF" text_align="center"/>
+    </node>
+    <node id="arrow_right" size="40,36" center="0.5,0.5" flex="shrink:0">
+      <style font="18px Arial" fill_style="#5A73D6" text_align="right"/>
+      <node id="arrow_right_hl" center="0.5,0.5" opacity="0">
+        <style font="18px Arial" fill_style="white" text_align="right"/>
+      </node>
+    </node>
+  </node>
+</node>

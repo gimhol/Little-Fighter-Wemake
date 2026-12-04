@@ -1,0 +1,122 @@
+<node id="settings_misc" name="settings_misc" flex="display:flex; direction:row; align:stretch; gap:6; grow:1">
+  <ReachableGroup args="misc_settings,ud"/>
+  <MiscSettingsLogic/>
+
+  <node id="settings_view" flex="display:flex; direction:column; align:stretch; grow:1">
+    <component cls="ScrollView">
+      <properties>
+        <string name="direction">col</string>
+        <string name="content">settings_list</string>
+        <string name="scrollbar_track">settings_scrollbar</string>
+        <number name="step">41</number>
+      </properties>
+    </component>
+    <node id="settings_list" flex="display:flex; direction:column; align:stretch; gap:6; fit_h:true; shrink:0">
+      <node id="language_row" template="ui/arrow_switcher_row.ui.xml">
+        <values>
+          <string name="prefix">language</string>
+          <string name="items">lang.en,lang.zh-hans,lang.zh-hant,lang.de,lang.es,lang.fr,lang.hu,lang.it,lang.ja,lang.ko,lang.nl,lang.pl,lang.pt,lang.ro,lang.ru</string>
+        </values>
+      </node>
+      <node id="main_volume_row" template="ui/percentage_slider_row.ui.xml">
+        <values>
+          <string name="prefix">main_volume</string>
+        </values>
+      </node>
+      <node id="bgm_toggle_row" template="ui/switcher_row.ui.xml">
+        <values>
+          <string name="prefix">bgm</string>
+          <string name="item0">disable</string>
+          <string name="item1">enable</string>
+          <string name="items">disable,enable</string>
+        </values>
+      </node>
+      <node id="bgm_volume_row" template="ui/percentage_slider_row.ui.xml">
+        <values>
+          <string name="prefix">bgm_volume</string>
+        </values>
+      </node>
+      <node id="sfx_toggle_row" template="ui/switcher_row.ui.xml">
+        <values>
+          <string name="prefix">sfx</string>
+          <string name="item0">disable</string>
+          <string name="item1">enable</string>
+          <string name="items">disable,enable</string>
+        </values>
+      </node>
+      <node id="sfx_volume_row" template="ui/percentage_slider_row.ui.xml">
+        <values>
+          <string name="prefix">sfx_volume</string>
+        </values>
+      </node>
+      <node id="team_outline_row" template="ui/switcher_row.ui.xml">
+        <values>
+          <string name="prefix">team_outline</string>
+          <string name="item0">disable</string>
+          <string name="item1">enable</string>
+          <string name="items">disable,enable</string>
+        </values>
+      </node>
+      <node id="ups_row" template="ui/switcher_row.ui.xml">
+        <values>
+          <string name="prefix">UPS</string>
+          <string name="item0">30 UPS</string>
+          <string name="item1">60 UPS</string>
+          <string name="items">30 UPS,60 UPS</string>
+        </values>
+      </node>
+      <node id="ups_hint" i18n="ups_hint" center="0.5,0.5" flex="basis:22">
+        <style font="14px Arial" fill_style="#ff6666" text_align="center"/>
+      </node>
+      <node id="render_rate_row" template="ui/arrow_switcher_row.ui.xml">
+        <values>
+          <string name="prefix">render_fps</string>
+          <string name="items">sync_1,sync_2,sync_3,sync_4,sync_0</string>
+        </values>
+      </node>
+      <node id="render_fps_hint" i18n="render_fps_hint" center="0.5,0.5" flex="basis:38">
+        <style font="14px Arial" fill_style="#ff6666" text_align="center"/>
+      </node>
+      <node id="render_resolution_row" template="ui/arrow_switcher_row.ui.xml">
+        <values>
+          <string name="prefix">render_resolution</string>
+          <string name="items">render_resolution_auto,794×450 (16:9),1024×768 (4:3),1280×720 (16:9),1280×800 (16:10),1588×900 (16:9),1600×1200 (4:3),1920×1080 (16:9),1920×1200 (16:10),2560×1080 (21:9),2382×1350 (16:9),3440×1440 (21:9),3176×1800 (16:9)</string>
+        </values>
+      </node>
+      <node id="render_rate_row2" visible="false" template="ui/switcher_row.ui.xml">
+        <values>
+          <string name="prefix">render_fps</string>
+          <string name="item0">sync_1</string>
+          <string name="item1">sync_2</string>
+          <string name="item2">sync_3</string>
+          <string name="item3">sync_4</string>
+          <string name="item4">sync_0</string>
+          <string name="items">sync_1,sync_2,sync_3,sync_4,sync_0</string>
+        </values>
+      </node>
+      <node id="render_rate_row3" visible="false" template="ui/switcher_row.ui.xml">
+        <values>
+          <string name="prefix">render_fps</string>
+          <string name="item0">sync_1</string>
+          <string name="item1">sync_2</string>
+          <string name="item2">sync_3</string>
+          <string name="item3">sync_4</string>
+          <string name="item4">sync_0</string>
+          <string name="items">sync_1,sync_2,sync_3,sync_4,sync_0</string>
+        </values>
+      </node>
+      <node id="stats_visible_row" template="ui/switcher_row.ui.xml">
+        <values>
+          <string name="prefix">stats_visible</string>
+          <string name="item0">disable</string>
+          <string name="item1">enable</string>
+          <string name="items">disable,enable</string>
+        </values>
+      </node>
+    </node>
+  </node>
+
+  <node id="settings_scrollbar" flex="basis:10" color="#00000055" center="0.5,0.5">
+    <node id="scroll_thumb" size="10,287" color="white" center="0.5,0.5"/>
+  </node>
+</node>

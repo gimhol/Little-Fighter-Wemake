@@ -1,4 +1,4 @@
-<node id="settings" name="页面：设置页">
+<node id="settings" name="页面：设置页" px="true">
   <component cls="SettingsLogic">
     <properties>
       <string name="top_bar">settings_top_bar</string>
@@ -14,50 +14,49 @@
 
   <node template="builtin_data/launch/bg.ui.json" color="#00000033" opacity="0.9"/>
 
-  <node id="__center" size="794,450" alignment="left:left; right:right; top:top; bottom:bottom" flex="display:flex; direction:row; justify:center; align:center">
-    <node id="__design" size="794,450" center="0,0" flex="shrink:0">
-      <node pos="394,30" center="0.5,0" flex="display:flex; direction:column; fit:true; gap:10; align:center">
-        <node id="settings_top_bar" size="700,26" flex="display:flex; direction:row; justify:center; align:center; gap:20">
-          <Reachable args="misc_settings"/>
-          <FocusBehavior/>
-          <node id="btn_exit_settings" template="builtin_data/launch/main_text_button.ui.json">
-            <values>
-              <string name="text">exit_settings</string>
-            </values>
-            <actions>
-              <click action="pop_page"/>
-              <click action="sound" args="cancel"/>
-            </actions>
-          </node>
-          <node id="btn_misc_settings" template="builtin_data/launch/main_text_button.ui.json">
-            <values>
-              <string name="text">misc_settings</string>
-            </values>
-          </node>
-          <node id="btn_ctrl_settings_1p" template="builtin_data/launch/main_text_button.ui.json">
-            <values>
-              <string name="text">1P</string>
-            </values>
-          </node>
-          <node id="btn_ctrl_settings_2p" template="builtin_data/launch/main_text_button.ui.json">
-            <values>
-              <string name="text">2P</string>
-            </values>
-          </node>
-          <node id="btn_ctrl_settings_3p" template="builtin_data/launch/main_text_button.ui.json">
-            <values>
-              <string name="text">3P</string>
-            </values>
-          </node>
-          <node id="btn_ctrl_settings_4p" template="builtin_data/launch/main_text_button.ui.json">
-            <values>
-              <string name="text">4P</string>
-            </values>
-          </node>
-        </node>
-        <node id="misc_settings_node" template="ui/settings_misc.ui.json5"/>
-        <node id="ctrl_settings_node" template="ui/settings_ctrl.ui.json5" visible="false"/>
+  <node id="settings_frame" alignment="left:left; right:right; top:top; bottom:bottom" flex="display:flex; direction:column; align:stretch; gap:8; padding:14,16,27,16">
+    <node id="settings_top_bar" flex="display:flex; direction:row; justify:center; align:center; gap:16; basis:28">
+      <Reachable args="misc_settings"/>
+      <FocusBehavior/>
+      <node id="btn_exit_settings" template="builtin_data/launch/main_text_button.ui.json">
+        <values>
+          <string name="text">exit_settings</string>
+        </values>
+        <actions>
+          <click action="pop_page"/>
+          <click action="sound" args="cancel"/>
+        </actions>
       </node>
+      <node id="btn_misc_settings" template="builtin_data/launch/main_text_button.ui.json">
+        <values>
+          <string name="text">misc_settings</string>
+        </values>
+      </node>
+      <node id="btn_ctrl_settings_1p" template="builtin_data/launch/main_text_button.ui.json">
+        <values>
+          <string name="text">1P</string>
+        </values>
+      </node>
+      <node id="btn_ctrl_settings_2p" template="builtin_data/launch/main_text_button.ui.json">
+        <values>
+          <string name="text">2P</string>
+        </values>
+      </node>
+      <node id="btn_ctrl_settings_3p" template="builtin_data/launch/main_text_button.ui.json">
+        <values>
+          <string name="text">3P</string>
+        </values>
+      </node>
+      <node id="btn_ctrl_settings_4p" template="builtin_data/launch/main_text_button.ui.json">
+        <values>
+          <string name="text">4P</string>
+        </values>
+      </node>
+    </node>
+
+    <node id="settings_body" flex="display:flex; direction:row; align:stretch; gap:8; grow:1">
+      <node id="misc_settings_node" template="ui/settings_misc.ui.xml"/>
+      <node id="ctrl_settings_node" template="ui/settings_ctrl.ui.json5" visible="false" flex="display:flex; direction:row; justify:center; align:start; gap:20; grow:1"/>
     </node>
   </node>
 

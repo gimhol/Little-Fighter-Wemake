@@ -24,7 +24,7 @@ export class MiscSettingsLogic extends UIComponent {
   get sfx_toggle(): SliderHandle | undefined    /**/ { return this._anys.c ||= this.node.search_node("sfx_toggle_row")?.search_component(SliderHandle) }
   get sfx_volume(): SliderHandle | undefined    /**/ { return this._anys.d ||= this.node.search_node("sfx_volume_row")?.search_component(SliderHandle) }
   get team_outline(): SliderHandle | undefined  /**/ { return this._anys.e ||= this.node.search_node("team_outline_row")?.search_component(SliderHandle) }
-  get render_rate(): SliderHandle | undefined   /**/ { return this._anys.f ||= this.node.search_node("render_rate_row")?.search_component(SliderHandle) }
+  get render_rate(): ArrowSwitcher | undefined  /**/ { return this._anys.f ||= this.node.search_node("render_rate_row")?.search_component(ArrowSwitcher) }
   get main_volume(): SliderHandle | undefined   /**/ { return this._anys.g ||= this.node.search_node("main_volume_row")?.search_component(SliderHandle) }
   get ups(): SliderHandle | undefined           /**/ { return this._anys.h ||= this.node.search_node("ups_row")?.search_component(SliderHandle) }
   get lang_row(): ArrowSwitcher | undefined    /**/ { return this._anys.i ||= this.node.search_node("language_row")?.search_component(ArrowSwitcher) }
@@ -109,6 +109,8 @@ export class MiscSettingsLogic extends UIComponent {
       const presets = this.resolution_presets();
       const preset = presets[v] ?? presets[0];
       this.world.apply_render_resolution(preset.w, preset.h);
+      this.lfw.layers?.resize_follow_screen();
+      this.node.search_node('settings_frame')?.invalidate_flex();
       this.lfw.sounds.play_preset('ok')
     })
   }

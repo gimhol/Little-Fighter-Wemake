@@ -1,0 +1,29 @@
+<node id="percentage_slider_row" name="percentage_slider_row" flex="display:flex; direction:row; align:stretch; gap:8; basis:36; padding:0,0,0,16">
+  <FocusBehavior/>
+  <HoverBehavior behavior="focus"/>
+  <Reachable args="misc_settings"/>
+
+  <node flex="basis:180; shrink:0" center="0.5,0.5">
+    <node id="prefix_label" center="0.5,0.5" i18n="$val:prefix">
+      <style font="18px Arial" fill_style="#5A73D6"/>
+    </node>
+  </node>
+
+  <node id="slider_bar_node" flex="grow:1" color="#00000099" center="0.5,0.5">
+    <node id="slider_handle_node" size="40,36" color="white" center="0.5,0.5">
+      <component cls="SliderHandle">
+        <properties>
+          <number name="min">0</number>
+          <number name="max">100</number>
+          <number name="step">1</number>
+          <number name="precision">1</number>
+          <string name="responser">parent:1</string>
+          <string name="handle_label">handle_label</string>
+        </properties>
+      </component>
+      <node id="handle_label" center="0.5,0.5" i18n="0">
+        <style font="18px Arial" fill_style="black"/>
+      </node>
+    </node>
+  </node>
+</node>

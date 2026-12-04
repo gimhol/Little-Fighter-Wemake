@@ -34,6 +34,9 @@ export interface IFlexContainerInput {
   row_gap: number;
   col_gap: number;
   padding: TNodePadding;
+  /** 交叉轴是否由内容决定（fit）；未传时按内容处理，兼容旧行为 */
+  fit_w?: boolean;
+  fit_h?: boolean;
 }
 
 export interface IFlexItemOutput {
@@ -134,12 +137,17 @@ export function compute_flex_layout(
     for (const item of line.items) line.cross = Math.max(line.cross, cross_of(item));
   }
 
+  const cross_fit = is_row ? (container.fit_h ?? true) : (container.fit_w ?? true);
   let cross_free = cross_size - (
     lines.reduce((a, line) => a + line.cross, 0) + Math.max(0, lines.length - 1) * line_gap
   );
   let line_cursor = 0;
   let line_extra = 0;
-  if (container.align_content === "stretch") {
+  if (container.wrap === "nowrap" && !cross_fit) {
+    // 单行且交叉轴尺寸确定：行宽高就是容器内容区，stretch 子项应跟随容器收缩
+    for (const line of lines) line.cross = cross_size;
+    cross_free = 0;
+  } else if (container.align_content === "stretch") {
     const free = Math.max(0, cross_free);
     const total_cross = lines.reduce((a, line) => a + line.cross, 0);
     for (const line of lines) {
@@ -269,6 +277,8 @@ export function apply_flex_layout(node: UINode): void {
     row_gap: flex.row_gap,
     col_gap: flex.col_gap,
     padding: flex.padding,
+    fit_w: flex.fit_w,
+    fit_h: flex.fit_h,
   }, items);
 
   const origin_x = -node.cx * node.w + flex.padding[3];

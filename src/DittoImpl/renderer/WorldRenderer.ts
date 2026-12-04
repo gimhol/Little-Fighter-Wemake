@@ -48,6 +48,7 @@ export class WorldRenderer implements IWorldRenderer {
   protected _renderer?: WebGLRenderer;
   protected _css_renderer?: CSS2DRenderer;
   protected _canvas_ob = new MutationObserver(() => this.on_win_resize());
+  protected _canvas_resize_ob?: ResizeObserver;
   protected scene: Scene = new Scene();
   protected bg_scene = new Scene();
   protected fg_scene = new Scene();
@@ -474,6 +475,10 @@ export class WorldRenderer implements IWorldRenderer {
     if (canvas) {
       const { w, h } = this;
       this._canvas_ob.observe(canvas, { attributes: true, attributeFilter: ['style'] })
+      if (typeof ResizeObserver !== 'undefined' && !this._canvas_resize_ob) {
+        this._canvas_resize_ob = new ResizeObserver(() => this.on_win_resize());
+        this._canvas_resize_ob.observe(canvas);
+      }
       this._renderer = new WebGLRenderer({ canvas });
       this._renderer.setSize(w, h, false);
       this._css_renderer = new CSS2DRenderer();
@@ -483,6 +488,7 @@ export class WorldRenderer implements IWorldRenderer {
       this.cursor_render.set_canvas(canvas);
     } else {
       this._canvas_ob.disconnect()
+      this._canvas_resize_ob?.disconnect();
       this.cursor_render.set_canvas(null);
     }
   }
@@ -497,6 +503,7 @@ export class WorldRenderer implements IWorldRenderer {
     if (this._css_renderer) this._css_renderer?.domElement.remove()
     this.cursor_render.dispose()
     this._canvas_ob.disconnect()
+    this._canvas_resize_ob?.disconnect()
     this._renderer?.clear();
     this._renderer?.dispose();
     this._renderer = void 0;

@@ -148,6 +148,11 @@ export class UINodeRenderer implements IUINodeRenderer {
     dom.value = text
     dom.style.textAlign = component.node.style.text_align || 'left'
     dom.style.padding = '0 6px'
+    dom.style.margin = '0'
+    dom.style.display = 'block'
+    dom.style.width = '100%'
+    dom.style.height = '100%'
+    dom.style.minWidth = '0'
     dom.style.boxSizing = 'border-box'
     dom.onchange = () => component.text = dom.value
     dom.onkeydown = (e) => {

@@ -179,8 +179,8 @@ describe('控制设置分页', () => {
 
     const bar = collect(page).find(v => v.id === 'settings_top_bar');
     expect(bar).toBeTruthy();
-    expect(bar?.size).toEqual([700, 26]);
     expect(bar?.flex).toContain('justify:center');
+    expect(bar?.flex).toContain('basis:28');
     expect(has_class(bar, 'Reachable')).toBe(true);
     expect(has_class(bar, 'FocusBehavior')).toBe(true);
     expect((bar?.items ?? []).map(v => v.id)).toEqual([
@@ -193,13 +193,30 @@ describe('控制设置分页', () => {
     ]);
   });
 
+  it('设置列表把滚动条轨道交给 ScrollView 整体控制', () => {
+    const misc = read_xml('settings_misc.ui.xml');
+    const scroll = component_info(collect(misc).find(v => v.id === 'settings_view'));
+    expect(scroll?.properties?.scrollbar_track).toBe('settings_scrollbar');
+    const track = collect(misc).find(v => v.id === 'settings_scrollbar');
+    expect(track?.items?.some(v => v.id === 'scroll_thumb')).toBe(true);
+  });
+
+  it('帧率行使用箭头切换', () => {
+    const misc = read_xml('settings_misc.ui.xml');
+    const row = collect(misc).find(v => v.id === 'render_rate_row');
+    expect(row?.template).toBe('ui/arrow_switcher_row.ui.xml');
+    expect(row?.values?.items).toBe('sync_1,sync_2,sync_3,sync_4,sync_0');
+  });
+
   it('GitHub 项目地址封装为模板并对齐视窗右下角', () => {
     const link = read_xml('github_link.ui.xml');
     expect(link.px).toBe(true);
     expect(link.alignment).toEqual({ right: 'right', bottom: 'bottom', offset: { l: 0, r: -10, t: 0, b: -10 } });
     expect(collect(link).filter(v => v.i18n === 'goto_github_url').length).toBe(2);
     expect((page.items ?? []).some(v => v.template === 'ui/github_link.ui.xml')).toBe(true);
-    const design = collect(page).find(v => v.id === '__design');
-    expect((design?.items ?? []).some(v => v.template === 'ui/github_link.ui.xml')).toBe(false);
+    const frame = collect(page).find(v => v.id === 'settings_frame');
+    expect(frame?.flex).toContain('direction:column');
+    const body = collect(page).find(v => v.id === 'settings_body');
+    expect(body?.flex).toContain('grow:1');
   });
 });
