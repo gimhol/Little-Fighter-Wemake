@@ -13,7 +13,7 @@ export const WpointKindNames: Record<WPK, string> = {
   [WPK.Holded] /**/: "Holded",
   [WPK.Drop]   /**/: "Drop",
 };
-export const WpointKindDescriptions: Record<WPK, string> = {
+export const WpointKindDescs: Record<WPK, string> = {
   [WPK.None]   /**/: "None",
   [WPK.Bearer] /**/: "Bearer",
   [WPK.Holded] /**/: "Holded",
@@ -29,7 +29,7 @@ export function wpoint_kind_name(v: unknown): string {
   return WpointKindNames[v as WPK] || `unknown_` + v;
 }
 export function wpoint_kind_desc(v: unknown): string {
-  return WpointKindDescriptions[v as WPK] || `unknown_` + v;
+  return WpointKindDescs[v as WPK] || `unknown_` + v;
 }
 export function wpoint_kind_full_name(v: unknown): string {
   return `WpointKind.${wpoint_kind_name(v)}`
