@@ -2,6 +2,9 @@ import type { LFW } from "../LFW";
 import { is_num } from "../utils/type_check/is_num";
 import type { ICookedUIInfo } from "../loader/ui/ICookedUIInfo";
 import { UINode } from "./UINode";
+import { parse_alignment } from "./alignment";
+import { normalize_flex_style } from "./flex_style";
+import type { IPxLengths } from "./px_unit";
 import type { UILayer } from "./UILayer";
 import type { UIComponent } from "./component/UIComponent";
 
@@ -57,16 +60,14 @@ export class UINodeBuilder {
     node.touchable = info.touchable;
     node.opacity = info.opacity ?? 1;
     node.center.set(...info.center);
-    node.pos.set(...info.pos);
-    if (info.size) node.size.set(...info.size);
     node.stretchable = !info.size;
     node.follow_screen = info.follow_screen === true;
+    node.pos.set(...info.pos);
+    if (info.size) node.size.set(...info.size);
     node.set_alignment(info.alignment);
     node.scale.set(...info.scale);
     node.flex.assign(info.flex);
     if (info.style) node.style.assign(info.style);
-    if (info.i18n) node.set_i18n(info.i18n, info.txt_info);
-    else node.text = info.txt_info ?? null;
     node.image = info.img_info ?? null;
     node.color = info.color ?? '';
     node.outlineColor = info.outlineColor;
@@ -81,7 +82,29 @@ export class UINodeBuilder {
       node.backgroundAlpha = info.backgroundAlpha;
     if (typeof info.foregroundAlpha === 'number')
       node.foregroundAlpha = info.foregroundAlpha;
+
+    node.px = info.px;
+    if (node.px) node.set_px_lengths(UINodeBuilder.px_lengths_of(info));
+    if (info.i18n) node.set_i18n(info.i18n, node.px ? null : info.txt_info);
+    else if (node.px && info.txt_info) node.set_text(info.txt_info.text);
+    else node.text = info.txt_info ?? null;
+
     node.set_actions(info.actions);
     if (info.values) Object.assign(node.values, info.values);
+  }
+
+  protected static px_lengths_of(info: ICookedUIInfo): IPxLengths | undefined {
+    const ret: IPxLengths = {};
+    if (info.size && (info.size_declared || info.size_from_img))
+      ret.size = [info.size[0], info.size[1]];
+    if (info.pos_declared)
+      ret.pos = [info.pos[0], info.pos[1]];
+    const offset = parse_alignment(info.alignment)?.offset;
+    if (offset) ret.alignment = offset;
+    const flex = normalize_flex_style(info.flex);
+    if (flex) ret.flex = flex;
+    if (info.style) ret.style = info.style;
+    if (info.outlineWidth) ret.outline_width = info.outlineWidth;
+    return Object.keys(ret).length ? ret : void 0;
   }
 }

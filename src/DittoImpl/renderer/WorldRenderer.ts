@@ -53,14 +53,12 @@ export class WorldRenderer implements IWorldRenderer {
   protected fg_scene = new Scene();
   protected ui_bg_scene = new Scene();
   protected ui_fg_scene = new Scene();
-  protected renderer_w: number = 0;
-  protected renderer_h: number = 0;
+  /** 渲染像素宽 */
+  w: number = 0;
+  /** 渲染像素高 */
+  h: number = 0;
   protected _render_w: number = 0;
   protected _render_h: number = 0;
-  /** 渲染缓冲尺寸（LineMaterial.resolution 需要与之匹配，否则线宽错误） */
-  get renderer_size() {
-    return { w: this.renderer_w, h: this.renderer_h };
-  }
   indicators: number = 0;
 
   /** 实体分组复用缓冲（避免每帧 new） */
@@ -72,9 +70,10 @@ export class WorldRenderer implements IWorldRenderer {
   private cam_p1 = new Vector3()
 
   set_renderer_size(w: number, h: number): this {
-    this.renderer_w = w;
-    this.renderer_h = h;
+    this.w = w;
+    this.h = h;
     this._renderer?.setSize(w, h, false);
+    this.world.update_render_scale(w, h);
     return this;
   }
 
@@ -111,7 +110,7 @@ export class WorldRenderer implements IWorldRenderer {
 
   protected apply_render_resolution(): void {
     const { w, h } = this.resolve_render_size();
-    if (w === this.renderer_w && h === this.renderer_h) return;
+    if (w === this.w && h === this.h) return;
     this.set_renderer_size(w, h);
     this.cursor_render?.resize_render_target(w, h);
   }
@@ -462,10 +461,10 @@ export class WorldRenderer implements IWorldRenderer {
     }
     this._renderer = void 0;
     if (canvas) {
-      const { renderer_w, renderer_h } = this;
+      const { w, h } = this;
       this._canvas_ob.observe(canvas, { attributes: true, attributeFilter: ['style'] })
       this._renderer = new WebGLRenderer({ canvas });
-      this._renderer.setSize(renderer_w, renderer_h, false);
+      this._renderer.setSize(w, h, false);
       this._css_renderer = new CSS2DRenderer();
       this._css_renderer.domElement.className = csses.css_2d_renderer
       this.on_win_resize()

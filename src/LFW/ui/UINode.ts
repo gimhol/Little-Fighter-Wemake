@@ -15,6 +15,7 @@ import type { TUIActionPlace } from "./IUIInfo.dat";
 import type { IUIKeyEvent } from "./IUIKeyEvent";
 import { LFWPointerEvent } from "./LFWPointerEvent";
 import { Style } from "./Style";
+import { px_to_ui, scale_css_px, type IPxLengths } from "./px_unit";
 import type { IPopPageOpts, UILayer } from './UILayer';
 import { actor } from './action/Actor';
 import type { UIComponent } from './component/UIComponent';
@@ -81,6 +82,10 @@ export class UINode implements IDebugging {
   follow_screen: boolean = false;
   alignment: IAlignmentInfo | null = null;
   protected _alignment_done = false;
+  protected _px: boolean | null = null;
+  protected _px_lengths?: IPxLengths;
+  protected _px_scale?: [number, number];
+  protected _px_root_scale?: [number, number];
 
   get text(): TextInfo | null { return this._text; }
   set text(v: TextInfo | null) {
@@ -241,6 +246,10 @@ export class UINode implements IDebugging {
   set touchable(v: boolean | undefined | null) { this._touchable = v ?? null; }
   get local_only(): boolean { return this._local_only ?? this._parent?.local_only ?? false; }
   set local_only(v: boolean | undefined | null) { this._local_only = v ?? null; }
+
+  /** 本节点子树是否按渲染像素书写长度（继承父节点） */
+  get px(): boolean { return this._px ?? this._parent?.px ?? false; }
+  set px(v: boolean | undefined | null) { this._px = v ?? null; }
 
   get ignore_key(): boolean { return this._ignore_key; }
   set ignore_key(v: boolean) { this._ignore_key = v; }
@@ -411,6 +420,85 @@ export class UINode implements IDebugging {
     if (!this._parent?._applying_flex) this._parent?.invalidate_flex();
     return this;
   }
+
+  px_len(value: number, axis: "x" | "y" = "x"): number {
+    if (!this.px) return value;
+    const scale = axis === "x" ? this.lfw.world.render_scale_x : this.lfw.world.render_scale_y;
+    return px_to_ui(value, scale);
+  }
+
+  set_px_lengths(v: IPxLengths | undefined): this {
+    this._px_lengths = v;
+    this._px_scale = void 0;
+    return this.apply_px();
+  }
+
+  protected apply_px(
+    scale_x: number = this.lfw.world.render_scale_x,
+    scale_y: number = this.lfw.world.render_scale_y,
+  ): this {
+    const src = this._px_lengths;
+    if (!src) return this;
+    if (this._px_scale?.[0] === scale_x && this._px_scale?.[1] === scale_y) return this;
+    this._px_scale = [scale_x, scale_y];
+    const fx = scale_x > 0 ? 1 / scale_x : 1;
+    const fy = scale_y > 0 ? 1 / scale_y : 1;
+
+    if (src.pos) this.move_to(src.pos[0] * fx, src.pos[1] * fy, this.pos.z);
+    if (src.size) this.resize(src.size[0] * fx, src.size[1] * fy, this.size.z);
+
+    if (src.alignment) {
+      const offset = src.alignment;
+      const alignment = { ...(this.alignment ?? {}) };
+      alignment.offset = {
+        l: (offset.l ?? 0) * fx,
+        r: (offset.r ?? 0) * fx,
+        t: (offset.t ?? 0) * fy,
+        b: (offset.b ?? 0) * fy,
+      };
+      this.alignment = alignment;
+      this._alignment_done = false;
+    }
+
+    if (src.flex) {
+      const flex = src.flex;
+      const row_gap = Number(flex.row_gap) || 0;
+      const col_gap = Number(flex.col_gap) || 0;
+      if (row_gap) this.flex.row_gap = row_gap * fy;
+      if (col_gap) this.flex.col_gap = col_gap * fx;
+      const padding = Array.isArray(flex.padding) ? flex.padding : [];
+      if (padding.some((v) => v)) {
+        const [t = 0, r = 0, b = 0, l = 0] = padding;
+        this.flex.padding = [t * fy, r * fx, b * fy, l * fx];
+      }
+      if (typeof flex.basis === "number" && flex.basis) {
+        const direction = this.parent?.flex.direction ?? "row";
+        this.flex.basis = flex.basis * (direction.startsWith("row") ? fx : fy);
+      }
+    }
+
+    if (src.style) {
+      const style = src.style;
+      if (style.padding_t != null) this.style.padding_t = style.padding_t * fy;
+      if (style.padding_r != null) this.style.padding_r = style.padding_r * fx;
+      if (style.padding_b != null) this.style.padding_b = style.padding_b * fy;
+      if (style.padding_l != null) this.style.padding_l = style.padding_l * fx;
+      if (style.line_width != null) this.style.line_width = style.line_width * fx;
+      if (style.line_dash_offset != null) this.style.line_dash_offset = style.line_dash_offset * fx;
+      if (style.underline_width != null) this.style.underline_width = style.underline_width * fx;
+      if (style.shadow_blur != null) this.style.shadow_blur = style.shadow_blur * fx;
+      if (style.shadow_offset_x != null) this.style.shadow_offset_x = style.shadow_offset_x * fx;
+      if (style.shadow_offset_y != null) this.style.shadow_offset_y = style.shadow_offset_y * fy;
+      if (style.font != null) this.style.font = scale_css_px(style.font, fx);
+      if (style.letter_spacing != null) this.style.letter_spacing = scale_css_px(style.letter_spacing, fx);
+      if (style.word_spacing != null) this.style.word_spacing = scale_css_px(style.word_spacing, fx);
+    }
+
+    if (src.outline_width != null) this.outlineWidth = src.outline_width * fx;
+    if (this.text || this._i18n_key) this.refresh_lang_text();
+    return this;
+  }
+
   set_x(v: number): this { return this.move_to(v); }
   set_y(v: number): this { return this.move_to(void 0, v); }
   set_z(v: number): this { return this.move_to(void 0, void 0, v); }
@@ -840,7 +928,23 @@ export class UINode implements IDebugging {
     }
   }
 
+  /** flex 排版前从根节点重算整树的 px 长度 */
+  protected flush_px(scale_x?: number, scale_y?: number): void {
+    const sx = scale_x ?? this.lfw.world.render_scale_x;
+    const sy = scale_y ?? this.lfw.world.render_scale_y;
+    this.apply_px(sx, sy);
+    for (const child of this._children) child.flush_px(sx, sy);
+  }
+
   update(dt: number) {
+    if (this._root === this) {
+      const sx = this.lfw.world.render_scale_x;
+      const sy = this.lfw.world.render_scale_y;
+      if (this._px_root_scale?.[0] !== sx || this._px_root_scale?.[1] !== sy) {
+        this._px_root_scale = [sx, sy];
+        this.flush_px(sx, sy);
+      }
+    }
     this.flush_flex();
     if (this.alignment && !this._alignment_done) {
       if (apply_alignment(this, this.alignment) && this.alignment.once)

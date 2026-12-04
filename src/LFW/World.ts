@@ -39,6 +39,7 @@ import type { IWorldCallbacks } from "./IWorldCallbacks";
 import { LFW } from "./LFW";
 import { Settings } from "./Settings";
 import { Stage } from "./stage/Stage";
+import { pixel_scale } from "./ui/px_unit";
 import { Transform } from "./Transform";
 import { round_float } from './utils';
 import { NestedMultiMap } from './utils/container_help/nested_multi_map';
@@ -93,6 +94,9 @@ export class World {
   readonly camera: Camera;
   /** 这种相机位置控制感觉有点问题 */
   public renderer: IWorldRenderer;
+  /** 渲染像素 / UI 逻辑单位的缩放 */
+  protected _render_scale_x: number = 1;
+  protected _render_scale_y: number = 1;
 
   readonly transform: Transform = new Transform()
   readonly entity_map = new Map<string, Entity>();
@@ -156,14 +160,17 @@ export class World {
     }
   }
   on_dataset_change(k: string, curr: any, prev: any) {
-    if (k === 'screen_w' || k === 'screen_h')
+    if (k === 'screen_w' || k === 'screen_h') {
       this.renderer.set_view_size?.(this.dataset.screen_w, this.dataset.screen_h);
+      this.update_render_scale();
+    }
     this.callbacks.call('on_dataset_change', k as any, curr, prev, this)
   };
   on_settings_change(k: string, curr: any, prev: any) {
-    if (k === 'render_w' || k === 'render_h')
+    if (k === 'render_w' || k === 'render_h') {
       this.renderer.set_render_resolution?.(this.settings.render_w, this.settings.render_h);
-    else if (k === 'sync_render')
+      this.update_render_scale();
+    } else if (k === 'sync_render')
       this.start_render();
     this.callbacks.call('on_settings_change', k as any, curr, prev, this)
   };
@@ -179,6 +186,15 @@ export class World {
   }
   get view_w(): number { return this.dataset.screen_w }
   get view_h(): number { return this.dataset.screen_h }
+  get render_scale_x(): number { return this._render_scale_x }
+  get render_scale_y(): number { return this._render_scale_y }
+
+  /** 尺寸变化时重算渲染缩放 */
+  update_render_scale(w?: number, h?: number): this {
+    this._render_scale_x = pixel_scale(w ?? this.renderer?.w ?? 0, this.view_w);
+    this._render_scale_y = pixel_scale(h ?? this.renderer?.h ?? 0, this.view_h);
+    return this;
+  }
   ui_from_scene(sx: number, sy: number): { x: number; y: number } {
     return {
       x: (sx + 1) / 2 * this.view_w,
@@ -218,6 +234,7 @@ export class World {
     this.transform.set_scale(this._bg.zoom_x, this._bg.zoom_y, this._bg.zoom_z)
     this._stage = new Stage(this, Defines.VOID_STAGE);
     this.renderer = new Ditto.WorldRender(this);
+    this.update_render_scale();
     this.camera = new Camera(this);
     this.dataset.on_dataset_change = this.on_dataset_change.bind(this)
     this.settings.on_settings_change = this.on_settings_change.bind(this)

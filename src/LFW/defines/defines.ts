@@ -64,7 +64,7 @@ export namespace Defines {
     if (!Number.isFinite(aspect) || aspect < 0.5 || aspect > 4) return undefined;
     return aspect;
   }
-  /** 渲染分辨率预设（渲染缓冲的像素尺寸；w/h 都为 0 表示跟随画布显示尺寸） */
+  /** 渲染分辨率预设（渲染像素尺寸；w/h 都为 0 表示跟随画布显示尺寸） */
   export interface IRenderResolutionPreset {
     w: number;
     h: number;

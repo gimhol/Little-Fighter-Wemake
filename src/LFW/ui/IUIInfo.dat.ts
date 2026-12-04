@@ -58,6 +58,8 @@ export interface IUIInfo {
   visible?: boolean | string;
   disabled?: boolean | string;
   clips?: boolean | string;
+  /** 本节点子树的长度按渲染像素解释（未设置时继承父节点） */
+  px?: boolean | string;
 
   /**
    * 是否只响应本地玩家的指针事件

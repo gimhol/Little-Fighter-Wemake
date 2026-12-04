@@ -163,7 +163,7 @@ export class CursorRender {
       this._renderer = void 0;
     }
     if (!host || !host.parentElement) return;
-    const { w, h } = this.renderer.renderer_size;
+    const { w, h } = this.renderer;
     if (!w || !h) return;
     const canvas = this._canvas = document.createElement("canvas");
     canvas.className = csses.cursor_overlay;

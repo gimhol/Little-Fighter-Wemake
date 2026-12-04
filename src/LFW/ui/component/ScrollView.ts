@@ -115,14 +115,14 @@ export class ScrollView extends UIComponent<IScrollViewProps, IScrollViewCallbac
 
   get direction() { return this.props.direction ?? 'col'; }
   get is_col() { return this.direction === 'col'; }
-  get step() { return this.props.step ?? 40; }
+  get step() { return this.node.px_len(this.props.step ?? 40, this.is_col ? "y" : "x"); }
   get speed() { const v = this.props.speed; return v == null ? 0.4 : v; }
   get draggable() { return this.props.draggable !== false; }
   get keyboard() { return this.props.keyboard !== false; }
   get wheel_enabled() { return this.props.wheel !== false; }
   get wheel_speed() { return this.props.wheel_speed ?? 1; }
   get cull() { return this.props.cull === true; }
-  get drag_threshold() { return this.props.drag_threshold ?? 8; }
+  get drag_threshold() { return this.node.px_len(this.props.drag_threshold ?? 8, this.is_col ? "y" : "x"); }
   get follow_focus() { return this.props.follow_focus !== false; }
 
   /** 内容节点（被滚动的节点） */

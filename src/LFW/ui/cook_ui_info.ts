@@ -171,6 +171,9 @@ export async function cook_ui_info(
     scale: [0, 0, 0],
     center: [0, 0, 0],
     size: void 0,
+    size_declared: void 0,
+    size_from_img: void 0,
+    pos_declared: void 0,
     img_info: void 0,
     txt_info: void 0,
     items: void 0,
@@ -181,6 +184,7 @@ export async function cook_ui_info(
     visible: void 0,
     disabled: void 0,
     clips: void 0,
+    px: void 0,
     local_only: void 0,
     ignore_esc: void 0,
     touchable: void 0,
@@ -200,11 +204,13 @@ export async function cook_ui_info(
   ret.flex            /**/ = normalize_flex_style(raw.flex);
   ret.alignment = parse_alignment(raw.alignment);
   ret.pos             /**/ = read_nums(parse_nums(raw.pos), 3)
+  ret.pos_declared    /**/ = !!raw.pos;
   ret.scale           /**/ = read_nums(parse_nums(raw.scale), 3, 1)
   ret.center          /**/ = read_nums(parse_nums(raw.center), 3)
   ret.visible         /**/ = parse_boolean(raw.visible);
   ret.disabled        /**/ = parse_boolean(raw.disabled);
   ret.clips           /**/ = parse_boolean(raw.clips);
+  ret.px              /**/ = parse_boolean(raw.px);
   ret.local_only        /**/ = parse_boolean(raw.local_only);
   ret.ignore_esc        /**/ = parse_boolean(raw.ignore_esc);
   ret.touchable         /**/ = parse_boolean(raw.touchable);
@@ -291,12 +297,14 @@ export async function cook_ui_info(
   if (ret.i18n) ret.txt_info = lfw.images.measure_text(lfw.t(ret.i18n), ret.style)
 
   const img = ret.img_info || ret.txt_info;
+  ret.size_declared = !!raw.size;
   if (raw.size) {
     ret.size = read_nums(parse_nums(raw.size), 3)
   } else if (ret.img) {
     const w = ret.img.dw ?? ret.img.w ?? 0;
     const h = ret.img.dh ?? ret.img.h ?? 0;
     ret.size = [w, h, 0]
+    ret.size_from_img = true;
   } else if (!parent) {
     const { view_w, view_h } = lfw.world;
     ret.size = [view_w || Defines.SAFE_SCREEN_WIDTH, view_h || Defines.SAFE_SCREEN_HEIGHT, 0]

@@ -27,7 +27,11 @@ export interface ICookedUIInfo extends IUIInfo {
   txt_info?: TextInfo;
   style?: IStyle | null;
   size?: [number, number, number];
+  size_declared?: boolean;
+  size_from_img?: boolean;
+  pos_declared?: boolean;
   follow_screen?: boolean;
+  px?: boolean;
   img?: IUIImgInfo;
   values: { [x in string]?: any };
   component: IComponentInfo[];

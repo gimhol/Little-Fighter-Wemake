@@ -253,6 +253,8 @@ export function xml_to_ui_info(el: IXMLElement): IUIInfo {
   if (disabled != null) ret.disabled = disabled === 'true';
   const clips = attr('clips');
   if (clips != null) ret.clips = clips === 'true';
+  const px = attr('px');
+  if (px != null) ret.px = px === 'true' || px === '1';
   const local_only = attr('local_only');
   if (local_only != null) ret.local_only = local_only === 'true';
   const ignore_esc = attr('ignore_esc');

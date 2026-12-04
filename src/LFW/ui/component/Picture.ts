@@ -15,8 +15,14 @@ export class Picture extends UIComponent<IPictureProps> {
     height: { type: Number, nullable: true }
   }
   protected _img_loader = new UIImgLoader(() => this.node);
-  get width() { return this.props.width ?? this.node.w }
-  get height() { return this.props.height ?? this.node.h }
+  get width() {
+    const w = this.props.width;
+    return w == null ? this.node.w : this.node.px_len(w, "x");
+  }
+  get height() {
+    const h = this.props.height;
+    return h == null ? this.node.h : this.node.px_len(h, "y");
+  }
   get src(): string { return this.node.image?.src ?? ''; }
   set src(v: string) { this.set_src(v); }
   set width(w: number) { this.props.width = w }

@@ -65,7 +65,7 @@ export class BgLayerIndicator {
       transparent: true,
       depthWrite: false,
     });
-    const { w: rw, h: rh } = this.layer_render.bg_render.world_renderer.renderer_size;
+    const { w: rw, h: rh } = this.layer_render.bg_render.world_renderer;
     mat.resolution.set(rw, rh);
     const outline = new T.Line2(geo, mat);
     outline.name = `BgLayerIndicatorOutline:${name}`;

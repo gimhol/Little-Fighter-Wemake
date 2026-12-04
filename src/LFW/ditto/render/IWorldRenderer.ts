@@ -7,4 +7,6 @@ export interface IWorldRenderer {
   dispose(): void;
   set_render_resolution?(w: number, h: number): void;
   set_view_size?(w: number, h: number): void;
+  readonly w?: number;
+  readonly h?: number;
 }
