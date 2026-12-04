@@ -161,8 +161,8 @@ export class World {
   }
   on_dataset_change(k: string, curr: any, prev: any) {
     if (k === 'screen_w' || k === 'screen_h') {
-      this.renderer.set_view_size?.(this.dataset.screen_w, this.dataset.screen_h);
       this.update_render_scale();
+      this.renderer.set_view_size?.(this.dataset.screen_w, this.dataset.screen_h);
     }
     this.callbacks.call('on_dataset_change', k as any, curr, prev, this)
   };

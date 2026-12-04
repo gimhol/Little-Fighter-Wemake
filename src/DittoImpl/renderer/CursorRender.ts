@@ -65,6 +65,8 @@ interface ICursorView {
   rx: number;
   ry: number;
   shown: boolean;
+  w: number;
+  h: number;
 }
 
 export class CursorRender {
@@ -131,7 +133,7 @@ export class CursorRender {
     sprite.visible = false;
     this.container.add(sprite);
     const name = this.name_of(from);
-    view = { sprite, name, rx: 0, ry: 0, shown: false };
+    view = { sprite, name, rx: 0, ry: 0, shown: false, w: 0, h: 0 };
     this.apply_name(view, name);
     this._views.set(from, view);
     return view;
@@ -141,8 +143,17 @@ export class CursorRender {
     const material = view.sprite.material as SpriteMaterial;
     material.map?.dispose();
     material.map = new CanvasTexture(canvas);
-    view.sprite.scale.set(w, h, 1);
+    view.w = w;
+    view.h = h;
     view.sprite.center.set(TIP_X / w, (h - TIP_Y) / h);
+    this.sync_scale(view);
+  }
+  protected sync_scale(view: ICursorView): void {
+    const { render_scale_x: sx, render_scale_y: sy } = this.renderer.world;
+    view.sprite.scale.set(view.w / (sx || 1), view.h / (sy || 1), 1);
+  }
+  protected sync_scales(): void {
+    for (const view of this._views.values()) this.sync_scale(view);
   }
   protected cursor_alpha(from: string, cursor: IPointerCursor, now: number): number {
     if (cursor.hidden) return 0;
@@ -178,6 +189,7 @@ export class CursorRender {
   resize_render_target(w: number, h: number): void {
     this._renderer?.setSize(w, h, false);
     this.sync_overlay();
+    this.sync_scales();
   }
   set_view_size(w: number, h: number): void {
     const camera = this._camera;
@@ -186,6 +198,7 @@ export class CursorRender {
     camera.top = Math.max(1, h);
     camera.bottom = 0;
     camera.updateProjectionMatrix();
+    this.sync_scales();
   }
   sync_overlay(): void {
     const { _canvas: canvas, _host: host } = this;
