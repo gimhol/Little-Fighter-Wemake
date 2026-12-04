@@ -84,6 +84,7 @@ export const regist_components = () => {
     _.StageTitleText,
     _.StageTransitions,
     _.SummaryLogic,
+    _.SurvivalRankBoard,
     _.SwitcherHandle,
     _.TeamSituationText,
     _.Tests,

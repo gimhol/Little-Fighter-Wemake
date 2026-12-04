@@ -49,6 +49,11 @@
             {
               "id": "board_frame",
               "pos": "500, 0",
+              "component": [
+                {
+                  "cls": "SurvivalRankBoard"
+                }
+              ],
               "items": [
                 {
                   "id": "survival_rank_title",

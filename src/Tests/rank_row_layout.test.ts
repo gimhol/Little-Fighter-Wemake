@@ -5,7 +5,7 @@ import json5 from 'json5';
 /**
  * 生存排行准备页的榜单行布局。
  *
- * `GamePrepareLogic.render_rank_rows_text` 按 `row.children` 的下标取单元格
+ * `SurvivalRankBoard.render_rank_rows_text` 按 `row.children` 的下标取单元格
  * （0=名次、1=名字、2=角色、3=层数、4=提交时间），所以这里锁住列的顺序和边界，
  * 避免以后改布局时把时间列挪错位置或超出所在行。单人和双人两份页面都要改。
  */
@@ -13,6 +13,7 @@ interface IUINode {
   id?: string;
   pos?: string;
   size?: string;
+  component?: { cls?: string }[];
   items?: IUINode[];
 }
 
@@ -40,6 +41,11 @@ describe.each(ROW_FILES)('%s 的榜单行', file => {
 
   it('存在排行行', () => {
     expect(row).toBeTruthy();
+  });
+
+  it('榜单块由 SurvivalRankBoard 组件驱动', () => {
+    const board = find_node(root, 'board_frame');
+    expect((board?.component ?? []).map(v => v.cls)).toContain('SurvivalRankBoard');
   });
 
   it('列的顺序与 render_rank_rows_text 的下标一致（最后一列是提交时间）', () => {

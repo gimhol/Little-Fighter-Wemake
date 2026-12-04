@@ -70,6 +70,7 @@ export * from "./Sounds";
 export * from "./StageTitleText";
 export * from "./StageTransitions";
 export * from "./SummaryLogic";
+export * from "./SurvivalRankBoard";
 export * from "./TeamSituationText";
 export * from "./TextInput";
 export * from "./TiledImage";
