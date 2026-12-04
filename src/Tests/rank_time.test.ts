@@ -1,4 +1,4 @@
-import { rank_time_text } from '../rank_time';
+import { rank_time_text } from '../LFW/ui/component/rank_time';
 
 /** 本地时区的某个时刻（与 rank_time_text 的本地格式化口径一致） */
 const at = (y: number, m: number, d: number, h: number, mi: number, s: number) =>

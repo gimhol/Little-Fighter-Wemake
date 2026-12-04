@@ -14,6 +14,7 @@ export * from "./make_fighter_sum";
 export * from "./make_player_sum";
 export * from "./make_sum_info";
 export * from "./make_team_sum_info";
+export * from "./rank_time";
 export * from "./DemoModeLogic";
 export * from "./StageModeLogic";
 export * from "./VsModeLogic";
