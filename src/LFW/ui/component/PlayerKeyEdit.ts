@@ -67,7 +67,14 @@ export class PlayerKeyEdit extends PlayerKeyText {
   override update(): void {
     this.refresh_style();
   }
+  protected _font_size = -1;
   protected refresh_style() {
+    const font_size = this.node.px ? this.node.px_len(16) : 16;
+    if (this._font_size !== font_size) {
+      this._font_size = font_size;
+      this.node.style.font = `bold ${font_size}px Arial`;
+      this.node.refresh_text_layout();
+    }
     if (this.node.focused) {
       const blue = Math.floor(Date.now() / PlayerKeyEdit.BLINK_MS) % 2 === 0;
       this.node.style.fill_style = blue ? "#5555FF" : "white";
