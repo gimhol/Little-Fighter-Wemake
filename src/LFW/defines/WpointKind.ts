@@ -1,22 +1,36 @@
-
-export enum WpointKind {
-  None = 0,
-  Bearer = 1,
-  Holded = 2,
-  Drop = 3,
+export const WpointKind = {
+  None   /**/: 0,
+  Bearer /**/: 1,
+  Holded /**/: 2,
+  Drop   /**/: 3,
+} as const;
+export const WPK = WpointKind;
+export type WpointKind = (typeof WPK)[keyof typeof WPK];
+export type WPK = WpointKind;
+export const WpointKindNames: Record<WPK, string> = {
+  [WPK.None]   /**/: "None",
+  [WPK.Bearer] /**/: "Bearer",
+  [WPK.Holded] /**/: "Holded",
+  [WPK.Drop]   /**/: "Drop",
+};
+export const WpointKindDescriptions: Record<WPK, string> = {
+  [WPK.None]   /**/: "None",
+  [WPK.Bearer] /**/: "Bearer",
+  [WPK.Holded] /**/: "Holded",
+  [WPK.Drop]   /**/: "Drop",
+};
+export const AllWpointKinds: WPK[] = [
+  WPK.None,
+  WPK.Bearer,
+  WPK.Holded,
+  WPK.Drop,
+]
+export function wpoint_kind_name(v: unknown): string {
+  return WpointKindNames[v as WPK] || `unknown_` + v;
 }
-export const WP_K = WpointKind
-export type WP_K = WpointKind
-export const WpointKindDescriptions: Record<WpointKind, string> = {
-  [WpointKind.None]: "None",
-  [WpointKind.Bearer]: "Bearer",
-  [WpointKind.Holded]: "Holded",
-  [WpointKind.Drop]: "Drop",
+export function wpoint_kind_desc(v: unknown): string {
+  return WpointKindDescriptions[v as WPK] || `unknown_` + v;
 }
-export const wpoint_kind_name = (v: any) => WpointKind[v] ?? `unknown_${v}`;
-export const wpoint_kind_full_name = (v: any) => `WpointKind.${wpoint_kind_name(v)}`
-
-const descs: any = WpointKindDescriptions;
-for (const key in descs) {
-  descs[key] = descs[key] || wpoint_kind_full_name(key)
+export function wpoint_kind_full_name(v: unknown): string {
+  return `WpointKind.${wpoint_kind_name(v)}`
 }

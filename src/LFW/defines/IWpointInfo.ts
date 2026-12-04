@@ -1,6 +1,6 @@
+import { fields, flt, int, str, todo } from "../fields";
 import type { IQubePair } from "./IQubePair";
-import { WpointKind, WpointKindDescriptions } from "./WpointKind";
-import { todo, fields, flt, int, str } from "../fields";
+import { AllWpointKinds, wpoint_kind_desc, wpoint_kind_name, WpointKind } from "./WpointKind";
 
 export interface IWpointInfo {
   kind: number | WpointKind;
@@ -15,8 +15,6 @@ export interface IWpointInfo {
   __indicator_info?: IQubePair;
 }
 
-const ALL_WPOINT_KIND = Object.values(WpointKind).filter(v => typeof v === 'number') as number[];
-
 export function wpoint_info_new(): IWpointInfo {
   return {
     kind: WpointKind.None,
@@ -29,10 +27,10 @@ export function wpoint_info_new(): IWpointInfo {
 
 export const wpoint_info_fields = fields<IWpointInfo>({
   kind: int("类型", {
-    options: ALL_WPOINT_KIND.map(v => ({
+    options: AllWpointKinds.map(v => ({
       value: v,
-      label: WpointKind[v],
-      desc: (WpointKindDescriptions as Record<number, string>)[v] || "",
+      label: wpoint_kind_name(v),
+      desc: wpoint_kind_desc(v),
     })),
   }),
   x: int("X"),

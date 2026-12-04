@@ -4,6 +4,7 @@ import { take } from "./take";
 import { take_not_zero_num } from "./take_not_zero_num";
 
 export function cook_wpoint(unsure_wpoint: IWpointInfo, frame: IFrameInfo) {
+  void frame;
   const x = take(unsure_wpoint, "x");
   unsure_wpoint.x = x || 0
 
