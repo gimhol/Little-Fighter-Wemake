@@ -1,5 +1,4 @@
 import { Factory } from "../Factory";
-import { TerrainWorld } from "../terrain/TerrainWorld";
 import type { LFW } from "../LFW";
 import { World } from "../World";
 import { Callbacks } from "../base";
@@ -34,7 +33,8 @@ import { Ditto } from "../ditto";
 import { States } from "../state";
 import { ENTITY_STATES } from "../state/ENTITY_STATES";
 import { State_Base } from "../state/State_Base";
-import { abs, clamp, clamp_add, eqlt, find, is_num, max, min, pow, round, round_float } from "../utils";
+import { TerrainWorld } from "../terrain/TerrainWorld";
+import { abs, clamp, clamp_add, eqlt, find, is_num, max, min, pow, round_float as rf, round } from "../utils";
 import { Times } from "../utils/Times";
 import { cross_bounding } from "../utils/cross_bounding";
 import { is_f_num, is_positive, is_str } from "../utils/type_check";
@@ -305,7 +305,7 @@ export class Entity {
   get ghosted() { return this._ghosted }
   get reserve(): number { return this._reserve; }
   set reserve(v: number) {
-    v = round_float(v);
+    v = rf(v);
     const o = this._reserve;
     if (o === v) return;
     this._reserve = v;
@@ -316,16 +316,16 @@ export class Entity {
   get itr(): IItrInfo[] | undefined { return this.frame.itr; }
   get bdy(): IBdyInfo[] | undefined { return this.frame.bdy; }
   get toughness_resting_max(): number { return this._toughness_resting_max; }
-  set toughness_resting_max(v: number) { this._toughness_resting_max = round_float(v); }
+  set toughness_resting_max(v: number) { this._toughness_resting_max = rf(v); }
   get resting_max(): number { return this._resting_max ?? this.world.dataset.resting_max; }
-  set resting_max(v: number) { this._resting_max = round_float(v); }
+  set resting_max(v: number) { this._resting_max = rf(v); }
   get resting() { return this._resting; }
-  set resting(v: number) { this._resting = round_float(v); }
+  set resting(v: number) { this._resting = rf(v); }
   get fall_value(): number { return this._fall_value; }
   set fall_value(v: number) {
     const o = this._fall_value;
     if (o === v) return;
-    this._fall_value = round_float(v);
+    this._fall_value = rf(v);
     if (v < o) {
       this.resting = this.resting_max;
       this.toughness_resting = this.toughness_resting_max;
@@ -334,7 +334,7 @@ export class Entity {
 
   get toughness(): number { return this._toughness; }
   set toughness(v: number) {
-    v = round_float(v);
+    v = rf(v);
     if (v < 0) v = 0;
     const o = this._toughness;
     if (o === v) return;
@@ -343,32 +343,32 @@ export class Entity {
   }
 
   get toughness_max(): number { return this._toughness_max; }
-  set toughness_max(v: number) { this._toughness_max = round_float(v); }
+  set toughness_max(v: number) { this._toughness_max = rf(v); }
   get toughness_resting() { return this._toughness_resting; }
   set toughness_resting(v: number) {
-    v = round_float(v);
+    v = rf(v);
     const o = this._toughness_resting;
     if (o === v) return;
     this._toughness_resting = v;
   }
   get catch_time_max(): number { return this._catch_time_max ?? this.world.dataset.catch_time_max; }
-  set catch_time_max(v: number) { this._catch_time_max = round_float(v); }
+  set catch_time_max(v: number) { this._catch_time_max = rf(v); }
   get fall_value_max(): number { return this._fall_value_max ?? this.world.dataset.fall_value_max; }
-  set fall_value_max(v: number) { this._fall_value_max = round_float(v); }
+  set fall_value_max(v: number) { this._fall_value_max = rf(v); }
   get defend_value(): number { return this._defend_value; }
   set defend_value(v: number) {
     const o = this._defend_value;
     if (o === v) return;
-    this._defend_value = round_float(v);
+    this._defend_value = rf(v);
     if (v < o) {
       this.resting = this.resting_max;
       this.toughness_resting = this.toughness_resting_max;
     }
   }
   get defend_value_max(): number { return this._defend_value_max ?? this.world.dataset.defend_value_max }
-  set defend_value_max(v: number) { this._defend_value_max = round_float(v); }
+  set defend_value_max(v: number) { this._defend_value_max = rf(v); }
   get defend_ratio(): number { return this._defend_ratio ?? this.world.dataset.defend_ratio; }
-  set defend_ratio(v: number) { this._defend_ratio = round_float(v); }
+  set defend_ratio(v: number) { this._defend_ratio = rf(v); }
 
   get name(): string {
     if (this._name !== null)
@@ -392,7 +392,7 @@ export class Entity {
   set mp(v: number) {
     const o = this._mp;
     v = max(0, v)
-    v = round_float(v)
+    v = rf(v)
     if (o === v) return;
     this._mp = v
     if (v < o) summary_mgr.get(this.id).mp_usage += o - v;
@@ -408,7 +408,7 @@ export class Entity {
     return this._hp_r;
   }
   set hp_r(v: number) {
-    this._hp_r = round_float(max(0, v))
+    this._hp_r = rf(max(0, v))
   }
 
   get hp(): number {
@@ -417,7 +417,7 @@ export class Entity {
   set hp(v: number) {
     const o = this._hp;
     v = max(0, v)
-    v = round_float(v)
+    v = rf(v)
     if (o === v) return;
     this._hp = v;
     if (v < o) summary_mgr.get(this.id).hp_lost += o - v;
@@ -448,14 +448,14 @@ export class Entity {
     return this._mp_max ?? this.world.dataset.mp_max;
   }
   set mp_max(v: number) {
-    this._mp_max = round_float(max(0, v))
+    this._mp_max = rf(max(0, v))
   }
 
   get hp_max(): number {
     return this._hp_max ?? this.world.dataset.hp_max;
   }
   set hp_max(v: number) {
-    this._hp_max = round_float(max(0, v))
+    this._hp_max = rf(max(0, v))
   }
 
   /**
@@ -496,7 +496,7 @@ export class Entity {
     return this._blinking;
   }
   set blinking(v: number) {
-    this._blinking = round_float(max(0, v));
+    this._blinking = rf(max(0, v));
   }
 
   /**
@@ -509,7 +509,7 @@ export class Entity {
     return this._invisible;
   }
   set invisible(v: number) {
-    this._invisible = round_float(max(0, v));
+    this._invisible = rf(max(0, v));
   }
 
   /**
@@ -522,7 +522,7 @@ export class Entity {
     return this._invulnerable;
   }
   set invulnerable(v: number) {
-    this._invulnerable = round_float(max(0, v));
+    this._invulnerable = rf(max(0, v));
   }
 
   get bot_ignore(): number | undefined {
@@ -571,7 +571,7 @@ export class Entity {
   }
   set arest(v: number) {
     if (v == this._arest) return;
-    this._arest = round_float(v);
+    this._arest = rf(v);
   }
   get weight(): number {
     return this.data.base.weight ?? 1;
@@ -740,7 +740,7 @@ export class Entity {
     return this.set_catch_time(this._catch_time + value);
   }
   set_catch_time(value: number): this {
-    const v = round_float(value)
+    const v = rf(value)
     if (this._catch_time == v) return this;
     this._catch_time = clamp(v, 0, this.catch_time_max);
     return this;
@@ -1043,9 +1043,9 @@ export class Entity {
     if (vym == SpeedMode.Extra && acc_y) vy += acc_y;
     if (vzm == SpeedMode.Extra && acc_z) vz += acc_z;
 
-    this.prev_velocity.x = this.velocity.x = round_float(vx);
-    this.prev_velocity.y = this.velocity.y = round_float(vy);
-    this.prev_velocity.z = this.velocity.z = round_float(vz);
+    this.prev_velocity.x = this.velocity.x = rf(vx);
+    this.prev_velocity.y = this.velocity.y = rf(vy);
+    this.prev_velocity.z = this.velocity.z = rf(vz);
     switch (opoint.kind) {
       case OpointKind.Pick:
         emitter.drop_holding();
@@ -1120,10 +1120,10 @@ export class Entity {
   handle_velocity_decay(accx: number, accz: number = accx, factor: number = 1): void {
     let { x, z } = this.velocity;
     const { atom_time } = this.world.dataset;
-    x = round_float(x * pow(factor, atom_time));
-    z = round_float(z * pow(factor, atom_time));
-    accx = round_float(accx * atom_time);
-    accz = round_float(accz * atom_time);
+    x = rf(x * pow(factor, atom_time));
+    z = rf(z * pow(factor, atom_time));
+    accx = rf(accx * atom_time);
+    accz = rf(accz * atom_time);
     const { ctrl_x, ctrl_z } = this.frame;
     let { dvx = 0, dvz = 0 } = this;
     const { UD, LR } = this.ctrl;
@@ -1150,7 +1150,7 @@ export class Entity {
     if (this.bearer || this.catcher || this.shaking || this.motionless) return;
     const { gravity_enabled = true } = this.frame;
     if (this.position.y <= this.ground_y || !gravity_enabled) return;
-    this.velocity.y = round_float(
+    this.velocity.y = rf(
       this.velocity.y - this.gravity * this._atom_time,
     );
   }
@@ -1214,9 +1214,9 @@ export class Entity {
     const atom_time = this._atom_time;
 
     let { dvx, dvy, dvz } = vinfo;
-    if (dvx) dvx = round_float(dvx * this.dataset("fvx_f"));
-    if (dvy) dvy = round_float(dvy * this.dataset("fvy_f"));
-    if (dvz) dvz = round_float(dvz * this.dataset("fvz_f"));
+    if (dvx) dvx = rf(dvx * this.dataset("fvx_f"));
+    if (dvy) dvy = rf(dvy * this.dataset("fvy_f"));
+    if (dvz) dvz = rf(dvz * this.dataset("fvz_f"));
     const {
       vxm = SpeedMode.Default,
       vym = SpeedMode.AccTo,
@@ -1250,9 +1250,9 @@ export class Entity {
       dvz
     )
       acc_z = dvz;
-    if (acc_x) acc_x = round_float(acc_x * atom_time);
-    if (acc_y) acc_y = round_float(acc_y * atom_time);
-    if (acc_z) acc_z = round_float(acc_z * atom_time);
+    if (acc_x) acc_x = rf(acc_x * atom_time);
+    if (acc_y) acc_y = rf(acc_y * atom_time);
+    if (acc_z) acc_z = rf(acc_z * atom_time);
 
     let { x: vx, y: vy, z: vz } = this.velocity;
     const { UD, LR, jd } = this._ctrl;
@@ -1287,9 +1287,9 @@ export class Entity {
     else if (UD == 0 && SpeedCtrl.Disable == ctrl_z)
       vz = calc_v(vz, dvz, vzm, acc_z, 1);
 
-    this.velocity.x = round_float(vx);
-    this.velocity.y = round_float(vy);
-    this.velocity.z = round_float(vz);
+    this.velocity.x = rf(vx);
+    this.velocity.y = rf(vy);
+    this.velocity.z = rf(vz);
   }
 
   dismiss_fusion(frame_id: string): void {
@@ -1476,7 +1476,7 @@ export class Entity {
     let { hp_max: a, _hp: b } = this;
     if (a > 500) a = 500;
     if (b > 500) b = 500;
-    const value = 1 + round_float(
+    const value = 1 + rf(
       (a - min(r_ratio * b, a)) / 100,
     );
     this.mp = min(this.mp_max, this._mp + value);
@@ -1490,7 +1490,7 @@ export class Entity {
       fighter.position.set(x, y, z);
     }
     if (this.dismiss_time) {
-      this.dismiss_time = round_float(this.dismiss_time - this._atom_time);
+      this.dismiss_time = rf(this.dismiss_time - this._atom_time);
     }
 
     const should_dismiss =
@@ -1509,7 +1509,6 @@ export class Entity {
     if (this.lfw.mt.debugging)
       this.lfw.mt.case(`e_${this.id}_${this.name}_start`)
     this._atom_time = this.world.dataset.atom_time;
-    const rf = round_float;
     this._lifetime += this._atom_time;
     if (this.frame.facing) this.facing = this.handle_facing_flag(this.frame.facing)
     if (this.check_fusion_dismissing()) return;
@@ -1550,88 +1549,22 @@ export class Entity {
       this._blinking = rf(this._blinking - this._atom_time);
       if (this._blinking <= 0) {
         this._blinking = 0;
-        if (this._after_blink === FrameId.Gone) {
-          this.frame = GONE_FRAME_INFO;
-          this.arest = 0;
-        } else if (this._after_blink === FrameId.Respawn) {
-          this.hp = this.hp_r = this.hp_max;
-
-          let max_distance = Number.MAX_SAFE_INTEGER
-          let friend: Entity | undefined;
-          for (const e of this.world.puppets.values()) {
-            if (e.hp <= 0) continue;
-            const d =
-              abs(round(e.position.x - this.position.x)) +
-              abs(round(e.position.z - this.position.z));
-            if (d > max_distance) continue;
-            max_distance = d;
-            friend = e;
-          }
-          if (friend) {
-            this.lfw.mt.mark = 'u_1'
-            const x = this.lfw.mt.range(
-              max(round(friend.position.x - 100), this.world.stage.player_l),
-              min(round(friend.position.x + 100), this.world.stage.player_r)
-            )
-            this.lfw.mt.mark = 'u_2'
-            const z = this.lfw.mt.range(
-              min(round(friend.position.z - 100), this.world.stage.far),
-              max(round(friend.position.z + 100), this.world.stage.near)
-            )
-            this.set_position(x, 300, z)
-          } else {
-            this.set_position(null, 300)
-          }
-          this.enter_frame(Defines.NEXT_FRAME_AUTO)
-        }
+        this.on_blinking_end();
       }
     }
-    for (const pair of this._opoints) {
-      const [opoint, time] = pair
-      if (time === opoint.interval) {
-        this.apply_opoints([opoint])
-        pair[1] = 0;
-      } else {
-        pair[1] = time + 1;
-      }
-    }
+    this.update_ongoing_opoints();
     this.stat_recovering();
     this.toughness_recovering();
 
     this._state?.pre_update?.(this);
-    this._from_wait_block = true;
-    const wait_delta = this._state?.get_wait?.(this) ?? this._atom_time;
-    if (this.wait > 0) {
-      if (
-        this.motionless <= 0 &&
-        this.shaking <= 0 &&
-        !this.catcher &&
-        !this.bearer
-      ) {
-        this._motionless_ticks = 0;
-        this.wait = rf(this.wait - wait_delta)
-        if (this.wait < 0) this.wait = 0;
-      } else if (this.motionless > 0 && !this.catcher && !this.bearer) {
-        this._motionless_ticks = rf(this._motionless_ticks + this._atom_time)
-        if (this._motionless_ticks >= Entity.MotionlessWaitTicks) {
-          this._motionless_ticks = 0;
-          this.wait = rf(this.wait - wait_delta)
-          if (this.wait < 0) this.wait = 0;
-        }
-      }
-    } else if (this.frame.next) {
-      this.enter_frame(this.frame.next)
-    } else {
-      this.set_frame(this.find_auto_frame())
-    }
-    this._from_wait_block = false;
 
+    this.update_wait();
     const tick_atom_time = this._atom_time;
     const sub_steps =
       Number.isInteger(tick_atom_time) && tick_atom_time > 1 && tick_atom_time <= 8
         ? tick_atom_time
         : 1;
-    if (sub_steps > 1) this._atom_time = round_float(tick_atom_time / sub_steps);
+    if (sub_steps > 1) this._atom_time = rf(tick_atom_time / sub_steps);
     for (let i = 0; i < sub_steps; ++i) {
       this.handle_gravity();
       this.update_velocity(this.frame);
@@ -1675,9 +1608,92 @@ export class Entity {
       this.lfw.mt.case(`e_${this.id}_${this.name}_end`)
   }
 
+  on_blinking_end(): void {
+    switch (this._after_blink) {
+      case FrameId.Gone: {
+        this.frame = GONE_FRAME_INFO;
+        this.arest = 0;
+        break;
+      }
+      case FrameId.Respawn: {
+        this.hp = this.hp_r = this.hp_max;
+        let max_distance = Number.MAX_SAFE_INTEGER
+        let friend: Entity | undefined;
+        for (const e of this.world.puppets.values()) {
+          if (e.hp <= 0) continue;
+          const d =
+            abs(round(e.position.x - this.position.x)) +
+            abs(round(e.position.z - this.position.z));
+          if (d > max_distance) continue;
+          max_distance = d;
+          friend = e;
+        }
+        if (friend) {
+          this.lfw.mt.mark = 'u_1'
+          const x = this.lfw.mt.range(
+            max(round(friend.position.x - 100), this.world.stage.player_l),
+            min(round(friend.position.x + 100), this.world.stage.player_r)
+          )
+          this.lfw.mt.mark = 'u_2'
+          const z = this.lfw.mt.range(
+            min(round(friend.position.z - 100), this.world.stage.far),
+            max(round(friend.position.z + 100), this.world.stage.near)
+          )
+          this.set_position(x, 300, z)
+        } else {
+          this.set_position(null, 300)
+        }
+        this.enter_frame(Defines.NEXT_FRAME_AUTO)
+        break;
+      }
+    }
+  }
+
+  update_ongoing_opoints(): void {
+    const options = this._opoints;
+    for (let i = 0; i < options.length; i++) {
+      const pair = options[i];
+      const [opoint, time] = pair;
+      if (time !== opoint.interval) {
+        pair[1] = time + 1;
+        continue;
+      }
+      this.apply_opoints([pair[0]])
+      pair[1] = 0;
+    }
+  }
+
+  update_wait(): void {
+    this._from_wait_block = true;
+    const wait_delta = this._state?.get_wait?.(this) ?? this._atom_time;
+    if (this.wait > 0) {
+      if (
+        this.motionless <= 0 &&
+        this.shaking <= 0 &&
+        !this.catcher &&
+        !this.bearer
+      ) {
+        this._motionless_ticks = 0;
+        this.wait = rf(this.wait - wait_delta)
+        if (this.wait < 0) this.wait = 0;
+      } else if (this.motionless > 0 && !this.catcher && !this.bearer) {
+        this._motionless_ticks = rf(this._motionless_ticks + this._atom_time)
+        if (this._motionless_ticks >= Entity.MotionlessWaitTicks) {
+          this._motionless_ticks = 0;
+          this.wait = rf(this.wait - wait_delta)
+          if (this.wait < 0) this.wait = 0;
+        }
+      }
+    } else if (this.frame.next) {
+      this.enter_frame(this.frame.next)
+    } else {
+      this.set_frame(this.find_auto_frame())
+    }
+    this._from_wait_block = false;
+  }
+
   update_ghost(): void {
     this._atom_time = this.world.dataset.atom_time;
-    const rf = round_float;
     this._lifetime += this._atom_time;
     if (this.frame.facing) this.facing = this.handle_facing_flag(this.frame.facing)
     if (this.frame.hp) this.hp -= this.frame.hp * this._atom_time;
@@ -1708,7 +1724,7 @@ export class Entity {
       Number.isInteger(tick_atom_time) && tick_atom_time > 1 && tick_atom_time <= 8
         ? tick_atom_time
         : 1;
-    if (sub_steps > 1) this._atom_time = round_float(tick_atom_time / sub_steps);
+    if (sub_steps > 1) this._atom_time = rf(tick_atom_time / sub_steps);
     for (let i = 0; i < sub_steps; ++i) {
       this.handle_gravity();
       this.update_velocity(this.frame);
@@ -2054,7 +2070,7 @@ export class Entity {
     } = cross
     this.lfw.mt.mark = 'sp_1'
     const x = this.lfw.mt.range(l, r);
-    const y = 2 + round_float((b + t) / 2);
+    const y = 2 + rf((b + t) / 2);
     const z = max(f, n) + 3;
     return [x, y, z] as const;
   }
@@ -2369,17 +2385,17 @@ export class Entity {
   set_velocity(_x?: number | null, _y?: number | null, _z?: number | null) {
     // eslint-disable-next-line no-debugger
     if (is_f_num(_x) || is_f_num(_y) || is_f_num(_z)) debugger;
-    if (_x !== null && _x !== void 0) this.prev_velocity.x = this.velocity.x = round_float(_x)
-    if (_y !== null && _y !== void 0) this.prev_velocity.y = this.velocity.y = round_float(_y)
-    if (_z !== null && _z !== void 0) this.prev_velocity.z = this.velocity.z = round_float(_z)
+    if (_x !== null && _x !== void 0) this.prev_velocity.x = this.velocity.x = rf(_x)
+    if (_y !== null && _y !== void 0) this.prev_velocity.y = this.velocity.y = rf(_y)
+    if (_z !== null && _z !== void 0) this.prev_velocity.z = this.velocity.z = rf(_z)
     if (this.velocity.y > 0) this.leave_ground();
   }
   set_position(_x?: number | null, _y?: number | null, _z?: number | null) {
     // eslint-disable-next-line no-debugger
     if (is_f_num(_x) || is_f_num(_y) || is_f_num(_z)) debugger;
-    if (_x !== null && _x !== void 0) this.position.x = round_float(_x)
-    if (_y !== null && _y !== void 0) this.position.y = round_float(_y)
-    if (_z !== null && _z !== void 0) this.position.z = round_float(_z)
+    if (_x !== null && _x !== void 0) this.position.x = rf(_x)
+    if (_y !== null && _y !== void 0) this.position.y = rf(_y)
+    if (_z !== null && _z !== void 0) this.position.z = rf(_z)
     this.restrict();
     if (this.prev_position.x === Number.MIN_SAFE_INTEGER)
       this.prev_position.copy(this.position);
@@ -2391,9 +2407,9 @@ export class Entity {
     const moved_z = this.position.z !== z;
     this.terrain = terrain
     if (moved_x || moved_y || moved_z) {
-      this.position.x = round_float(x);
-      this.position.y = round_float(y);
-      this.position.z = round_float(z);
+      this.position.x = rf(x);
+      this.position.y = rf(y);
+      this.position.z = rf(z);
     }
     if (moved_x && this.frame.on_x_restrict)
       this.enter_frame(this.frame.on_x_restrict)
@@ -2412,7 +2428,7 @@ export class Entity {
   /** 离地 */
   leave_ground(): void {
     if (eqlt(this.position.y, this.ground_y))
-      this.position.y = round_float(this.ground_y + 0.1);
+      this.position.y = rf(this.ground_y + 0.1);
     this.is_on_ground = false;
   }
 
