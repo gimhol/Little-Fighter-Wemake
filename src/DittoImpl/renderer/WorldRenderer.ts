@@ -57,11 +57,14 @@ export class WorldRenderer implements IWorldRenderer {
   w: number = 0;
   /** 渲染像素高 */
   h: number = 0;
-  get max_w(): number {
-    return Math.round(window.innerWidth * (window.devicePixelRatio || 1));
-  }
-  get max_h(): number {
-    return Math.round(window.innerHeight * (window.devicePixelRatio || 1));
+  protected _max_w = 0;
+  protected _max_h = 0;
+  get max_w(): number { return this._max_w; }
+  get max_h(): number { return this._max_h; }
+  protected update_max_size(): void {
+    const dpr = window.devicePixelRatio || 1;
+    this._max_w = Math.round((window.screen?.width ?? window.innerWidth) * dpr);
+    this._max_h = Math.round((window.screen?.height ?? window.innerHeight) * dpr);
   }
   protected _render_w: number = 0;
   protected _render_h: number = 0;
@@ -144,6 +147,7 @@ export class WorldRenderer implements IWorldRenderer {
     return { w: Math.max(1, Math.round(screen_w * 4)), h: Math.max(1, Math.round(screen_h * 4)) };
   }
   on_win_resize = () => {
+    this.update_max_size();
     if (!this._css_renderer || !this._renderer) return;
     const styles = window.getComputedStyle(this._renderer.domElement)
     const w = parseInt(styles.width)
@@ -167,6 +171,7 @@ export class WorldRenderer implements IWorldRenderer {
 
     this.world = world;
     this.lfw = world.lfw;
+    this.update_max_size();
     const w = world.dataset.screen_w;
     const h = world.dataset.screen_h;
 
