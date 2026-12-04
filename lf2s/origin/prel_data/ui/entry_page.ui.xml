@@ -3,7 +3,7 @@
   <node template="builtin_data/launch/bg.ui.json" alignment="left:left; right:right; top:top; bottom:bottom"/>
   <node template="ui/bg_l_face.ui.json5" alignment="left:left; top:mid"/>
   <node template="ui/bg_r_face.ui.json5" alignment="right:right; top:mid"/>
-  <node template="builtin_data/launch/version_name.ui.json" pos="1,449,1" alignment="left:left; bottom:bottom; offset:l:1,b:-1"/>
+  <node template="builtin_data/launch/version_name.ui.xml" pos="1,449,1" alignment="left:left; bottom:bottom; offset:l:1,b:-1"/>
   <node template="builtin_data/launch/extra_zips.ui.json" pos="792,449,1" alignment="right:right; bottom:bottom; offset:r:-2,b:-1"/>
 
   <node id="entry_top" size="794,120" alignment="left:left; right:right; top:top" flex="display:flex; direction:row; justify:center; align:flex-start; padding:40,0,0,0">

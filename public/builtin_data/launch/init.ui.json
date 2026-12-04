@@ -28,7 +28,7 @@
       }
     },
     {
-      "template": "builtin_data/launch/version_name.ui.json",
+      "template": "builtin_data/launch/version_name.ui.xml",
       "alignment": {
         "left": "left",
         "bottom": "bottom",

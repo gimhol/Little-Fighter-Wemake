@@ -1,13 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import json5 from 'json5';
+import parse_xml, { type XmlParserElementNode } from 'xml-parser-xo';
+import type { IXMLElement } from '../LFW/ditto/xml/IXMLElement';
+import { xml_to_ui_info } from '../LFW/ui/xml_to_ui_info';
 
-type TComponentInfo = string | { cls?: string; properties?: Record<string, string> };
+type TComponentInfo = string | { cls?: string; args?: string[]; properties?: Record<string, string> };
 
 interface IUINode {
   id?: string;
   visible?: boolean;
   template?: string;
+  px?: boolean;
   size?: string;
   flex?: string;
   color?: string;
@@ -22,11 +26,68 @@ interface IUINode {
 const UI_DIR = join(__dirname, '..', '..', 'lf2s', 'origin', 'prel_data', 'ui');
 const read = (file: string): IUINode => json5.parse(readFileSync(join(UI_DIR, file), 'utf8')) as IUINode;
 
+class TestXmlElement {
+  constructor(
+    private readonly node: XmlParserElementNode,
+    private readonly _parent?: TestXmlElement,
+  ) { }
+  get tag(): string { return this.node.name; }
+  get parent(): TestXmlElement | undefined { return this._parent; }
+  get children(): TestXmlElement[] {
+    return (this.node.children ?? [])
+      .filter((c): c is XmlParserElementNode => c.type === 'Element')
+      .map(c => new TestXmlElement(c, this));
+  }
+  get attrs(): { name: string; value: string }[] {
+    return Object.entries(this.node.attributes ?? {}).map(([name, value]) => ({ name, value }));
+  }
+  get text(): string {
+    return (this.node.children ?? [])
+      .filter(c => c.type === 'Text' || c.type === 'CDATA')
+      .map(c => (c as { content: string }).content)
+      .join('');
+  }
+  attr(name: string): string | undefined { return this.node.attributes?.[name]; }
+  as_object(or?: object): object | undefined {
+    const ret: Record<string, unknown> = {};
+    for (const { name, value } of this.attrs) ret[name] = value;
+    for (const child of this.children) {
+      const key = child.attr('name');
+      if (key) ret[key] = value_of(child);
+    }
+    return Object.keys(ret).length ? ret : or;
+  }
+  action_str(): string {
+    const name = this.attr('action') || this.attr('name');
+    if (!name) return this.text;
+    const args = this.attr('args');
+    return args ? `${name}(${args})` : `${name}()`;
+  }
+}
+
+function value_of(el: TestXmlElement): unknown {
+  const text = el.text.trim();
+  switch (el.tag) {
+    case 'number': return Number(text);
+    case 'boolean': return text === 'true' || text === '1';
+    case 'string': return text;
+    case 'style': {
+      const ret: Record<string, string> = {};
+      for (const { name, value } of el.attrs) if (name !== 'name') ret[name] = value;
+      return ret;
+    }
+    default: return el.as_object({});
+  }
+}
+
+const read_xml = (file: string): IUINode => {
+  const root = parse_xml(readFileSync(join(UI_DIR, file), 'utf8')).root;
+  const info = xml_to_ui_info(new TestXmlElement(root) as unknown as IXMLElement);
+  return info as unknown as IUINode;
+};
+
 const has_class = (node: IUINode | undefined, cls: string): boolean =>
   (node?.component ?? []).some(v => typeof v === 'object' && v.cls === cls);
-
-const has_component_text = (node: IUINode | undefined, text: string): boolean =>
-  (node?.component ?? []).some(v => v === text);
 
 const component_info = (node: IUINode | undefined, index = 0) => {
   const info = node?.component?.[index];
@@ -43,7 +104,7 @@ function collect(root: IUINode | undefined, out: IUINode[] = []): IUINode[] {
 const TABS = ['1p', '2p', '3p', '4p'] as const;
 
 describe('控制设置分页', () => {
-  const page = read('settings_page.ui.json5');
+  const page = read_xml('settings_page.ui.xml');
   const ctrl = read('settings_ctrl.ui.json5');
 
   it('设置页声明了 4 个控制设置按钮及对应属性', () => {
@@ -118,9 +179,9 @@ describe('控制设置分页', () => {
 
     const bar = collect(page).find(v => v.id === 'settings_top_bar');
     expect(bar).toBeTruthy();
-    expect(bar?.size).toBe('700, 26');
+    expect(bar?.size).toEqual([700, 26]);
     expect(bar?.flex).toContain('justify:center');
-    expect(has_component_text(bar, 'Reachable(misc_settings)')).toBe(true);
+    expect(has_class(bar, 'Reachable')).toBe(true);
     expect(has_class(bar, 'FocusBehavior')).toBe(true);
     expect((bar?.items ?? []).map(v => v.id)).toEqual([
       'btn_exit_settings',
@@ -132,14 +193,13 @@ describe('控制设置分页', () => {
     ]);
   });
 
-  it('GitHub 项目地址对齐视窗右下角（不是居中设计框的右下角）', () => {
-    const links = collect(page).filter(v => v.i18n === 'goto_github_url');
-    expect(links.length).toBe(2);
-    for (const link of links) {
-      expect(link.alignment).toEqual({ right: 'right', bottom: 'bottom', offset: { r: -10, b: -10 } });
-    }
-    expect((page.items ?? []).some(v => v.i18n === 'goto_github_url')).toBe(true);
+  it('GitHub 项目地址封装为模板并对齐视窗右下角', () => {
+    const link = read_xml('github_link.ui.xml');
+    expect(link.px).toBe(true);
+    expect(link.alignment).toEqual({ right: 'right', bottom: 'bottom', offset: { l: 0, r: -10, t: 0, b: -10 } });
+    expect(collect(link).filter(v => v.i18n === 'goto_github_url').length).toBe(2);
+    expect((page.items ?? []).some(v => v.template === 'ui/github_link.ui.xml')).toBe(true);
     const design = collect(page).find(v => v.id === '__design');
-    expect((design?.items ?? []).some(v => v.i18n === 'goto_github_url')).toBe(false);
+    expect((design?.items ?? []).some(v => v.template === 'ui/github_link.ui.xml')).toBe(false);
   });
 });

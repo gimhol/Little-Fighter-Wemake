@@ -17,7 +17,7 @@
       alignment: { right: "right", top: "mid" },
     },
     {
-      template: "builtin_data/launch/version_name.ui.json",
+      template: "builtin_data/launch/version_name.ui.xml",
       pos: "1,449,1",
       alignment: { left: "left", bottom: "bottom", offset: { l: 1, b: -1 } },
     },

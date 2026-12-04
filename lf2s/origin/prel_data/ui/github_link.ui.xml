@@ -1,0 +1,13 @@
+<node id="github_link" px="true" center="1,1" alignment="right:right; bottom:bottom; offset:r:-10,b:-10">
+  <node i18n="goto_github_url" center="1,1">
+    <style fill_style="#5A73D6" underline_color="#5A73D6" underline_width="1" font="14px Arial"/>
+  </node>
+  <node i18n="goto_github_url" center="1,1">
+    <style fill_style="white" underline_color="white" underline_width="1" font="14px Arial"/>
+    <OpacityHover args="0,1"/>
+    <actions>
+      <click action="sound" args="ok"/>
+      <click action="link_to" args="https://github.com/gimhol/Little-Fighter-Wemake"/>
+    </actions>
+  </node>
+</node>

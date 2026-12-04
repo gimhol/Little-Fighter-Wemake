@@ -1,0 +1,65 @@
+<node id="settings" name="页面：设置页">
+  <component cls="SettingsLogic">
+    <properties>
+      <string name="top_bar">settings_top_bar</string>
+      <string name="btn_misc_settings">btn_misc_settings</string>
+      <string name="btn_ctrl_settings_1p">btn_ctrl_settings_1p</string>
+      <string name="btn_ctrl_settings_2p">btn_ctrl_settings_2p</string>
+      <string name="btn_ctrl_settings_3p">btn_ctrl_settings_3p</string>
+      <string name="btn_ctrl_settings_4p">btn_ctrl_settings_4p</string>
+      <string name="misc_settings_node">misc_settings_node</string>
+      <string name="ctrl_settings_node">ctrl_settings_node</string>
+    </properties>
+  </component>
+
+  <node template="builtin_data/launch/bg.ui.json" color="#00000033" opacity="0.9"/>
+
+  <node id="__center" size="794,450" alignment="left:left; right:right; top:top; bottom:bottom" flex="display:flex; direction:row; justify:center; align:center">
+    <node id="__design" size="794,450" center="0,0" flex="shrink:0">
+      <node pos="394,30" center="0.5,0" flex="display:flex; direction:column; fit:true; gap:10; align:center">
+        <node id="settings_top_bar" size="700,26" flex="display:flex; direction:row; justify:center; align:center; gap:20">
+          <Reachable args="misc_settings"/>
+          <FocusBehavior/>
+          <node id="btn_exit_settings" template="builtin_data/launch/main_text_button.ui.json">
+            <values>
+              <string name="text">exit_settings</string>
+            </values>
+            <actions>
+              <click action="pop_page"/>
+              <click action="sound" args="cancel"/>
+            </actions>
+          </node>
+          <node id="btn_misc_settings" template="builtin_data/launch/main_text_button.ui.json">
+            <values>
+              <string name="text">misc_settings</string>
+            </values>
+          </node>
+          <node id="btn_ctrl_settings_1p" template="builtin_data/launch/main_text_button.ui.json">
+            <values>
+              <string name="text">1P</string>
+            </values>
+          </node>
+          <node id="btn_ctrl_settings_2p" template="builtin_data/launch/main_text_button.ui.json">
+            <values>
+              <string name="text">2P</string>
+            </values>
+          </node>
+          <node id="btn_ctrl_settings_3p" template="builtin_data/launch/main_text_button.ui.json">
+            <values>
+              <string name="text">3P</string>
+            </values>
+          </node>
+          <node id="btn_ctrl_settings_4p" template="builtin_data/launch/main_text_button.ui.json">
+            <values>
+              <string name="text">4P</string>
+            </values>
+          </node>
+        </node>
+        <node id="misc_settings_node" template="ui/settings_misc.ui.json5"/>
+        <node id="ctrl_settings_node" template="ui/settings_ctrl.ui.json5" visible="false"/>
+      </node>
+    </node>
+  </node>
+
+  <node template="ui/github_link.ui.xml"/>
+</node>
