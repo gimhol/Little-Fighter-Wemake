@@ -1466,6 +1466,12 @@ export class Entity {
       return;
     this._mp_r_tick.max = this.dataset("mp_r_ticks");
     if (!this._mp_r_tick.add(this._atom_time)) return;
+    /*
+    TODO: 
+      按目前算法，血特别多时，MP恢复速度在很长时间都很慢，
+      游戏体验其实很差，再想想？
+        -Gim
+    */
     const r_ratio = this.dataset("mp_r_ratio");
     let { hp_max: a, _hp: b } = this;
     if (a > 500) a = 500;
