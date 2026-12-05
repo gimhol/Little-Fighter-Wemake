@@ -177,7 +177,7 @@ export default function EditorView(props: IEditorViewProps) {
     for (const key in zip.files) {
       let node = root;
       const parts = key.split('/');
-      const j = await zip.file(key)?.json().catch(v => void 0);
+      const j = await zip.file(key)?.json().catch(() => void 0);
       for (let part_idx = 0; part_idx < parts.length; part_idx++) {
         const part = parts[part_idx];
         const children = node.children = node.children || [];
@@ -233,7 +233,7 @@ export default function EditorView(props: IEditorViewProps) {
         />
       </Space.Broken>
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [editing_data, change_flag])
 
   const pic_list_view = useMemo(() => {
@@ -364,7 +364,7 @@ export default function EditorView(props: IEditorViewProps) {
           }
         }
       } else if (node.key.endsWith('.txt') || node.key.endsWith('.json')) {
-        zip?.file(node.key)?.text().then(r => {
+        zip?.file(node.key)?.text().then(() => {
           const editing_node = ref_editing_node.current;
           const editing_data = ref_editing_data.current;
           if (zip && editing_node && editing_data) {

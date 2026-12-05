@@ -50,7 +50,7 @@ export class State_Base {
   on_restrict(e: Entity, x: number, y: number, z: number): void {
     let vx: number | null = null;
     let vz: number | null = null;
-    let vy: number | null = null;
+    const vy: number | null = null;
     // 留点速度，方便贴着地形的角色能跳上高台
     if (!float_equal(x, e.position.x))
       vx = clamp(e.velocity.x, -MIN_V, MIN_V);

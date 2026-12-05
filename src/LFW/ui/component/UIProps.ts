@@ -9,6 +9,8 @@ import { isUINodeClass } from "../utils/isUINodeClass";
 import { read_nums } from "../utils/read_nums";
 import type { UIComponent } from "./UIComponent";
 
+ 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- 空标记接口，供后续扩展合并成员
 export interface IUIPropsCallback { }
 export class UIProps {
   readonly raw: { [x in string]?: any };
@@ -28,7 +30,7 @@ export class UIProps {
       return this.owner.node.parent?.lookup_node(value) ?? null
     }
     return null
-  }).instance_setter((value, clazz) => {
+  }).instance_setter(() => {
 
   })
   get errors() { return this.validator.errors }

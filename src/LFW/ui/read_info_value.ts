@@ -23,7 +23,7 @@ export interface ITypeJudger<C = unknown> {
   run(v: any): v is C;
 }
 /** @deprecated 如有条件，应当更精确的确认内部数据 */
-export function unsafe_is_object<T extends unknown>() {
+export function unsafe_is_object<T>() {
   return judger<T>((v: any): v is T => {
     return typeof v === 'object' && !Array.isArray(v);
   });

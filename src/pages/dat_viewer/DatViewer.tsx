@@ -67,7 +67,7 @@ export function DatViewer(props: IDatViewerProps) {
   const ref_container = useRef<HTMLDivElement>(null);
   const { context, workspace, set_container } = useWorkspaces({
     container: ref_container.current,
-    render: useCallback((slot: Slot, el: HTMLElement, idx: number) => {
+    render: useCallback((slot: Slot, _el: HTMLElement, _idx: number) => {
       switch (slot.id) {
         case 'files':
           return <FilesView files={files} onClick={on_click_file} />

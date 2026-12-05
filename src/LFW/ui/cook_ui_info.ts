@@ -79,7 +79,7 @@ export async function find_ui_template(
   }
   if (ret) return ret;
 
-  let path = template_name.startsWith('@/') ? template_name.replace('@/', 'builtin_data/launch/') : template_name;
+  const path = template_name.startsWith('@/') ? template_name.replace('@/', 'builtin_data/launch/') : template_name;
 
   const ui_exts = ['.ui.json5', '.ui.json', '.ui.xml'] as const;
   const hit_ext = ui_exts.find(ext => path.endsWith(ext));

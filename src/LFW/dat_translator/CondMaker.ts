@@ -48,6 +48,8 @@ export class CondMaker<V1 extends CondValue = CondValue, V2 extends CondValue = 
         `"||" / "&&" / "!" are reserved as logical separators and cannot be used as comparison operators.`
       );
   }
+   
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- 仅做运行时断言，具体签名由调用方保证
   private assert_fn(fn: unknown, where: string): asserts fn is Function {
     if (typeof fn !== 'function')
       throw new Error(
@@ -175,14 +177,14 @@ export class CondMaker<V1 extends CondValue = CondValue, V2 extends CondValue = 
   or(func: CondEdit<V1, V2>): this;
   or(v1: V1, op: CondBinOp, v2: V2): this;
   or(p1: V1 | CondEdit<V1, V2>, p2?: CondBinOp, p3?: V2): this {
-    this.parts.length && this.parts.push("||");
+    if (this.parts.length) this.parts.push("||");
     return this.add(p1, p2, p3);
   }
 
   and(func: CondEdit<V1, V2>): this;
   and(v1: V1, op: CondBinOp, v2: V2): this;
   and(p1: V1 | CondEdit<V1, V2>, p2?: CondBinOp, p3?: V2): this {
-    this.parts.length && this.parts.push("&&");
+    if (this.parts.length) this.parts.push("&&");
     return this.add(p1, p2, p3);
   }
 

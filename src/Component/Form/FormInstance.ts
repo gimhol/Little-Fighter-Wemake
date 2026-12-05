@@ -30,7 +30,7 @@ export class FormInstance<T extends object> {
     return this.value;
   }
 
-  validateField<K extends keyof T>(name: K) {
+  validateField<K extends keyof T>(_name: K) {
     // TODO
   }
 }

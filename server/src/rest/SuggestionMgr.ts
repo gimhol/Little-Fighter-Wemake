@@ -50,6 +50,8 @@ export interface ISuggestionList {
 }
 
 /** 控制符 / 零宽 / 方向控制：统一剔除，避免污染存储与后台展示 */
+ 
+// eslint-disable-next-line no-control-regex -- 需要匹配并剔除控制字符
 const CONTROL_PATTERN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200b-\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]/g;
 const SINGLE_LINE_PATTERN = /[\p{Cc}\u200b-\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]/gu;
 

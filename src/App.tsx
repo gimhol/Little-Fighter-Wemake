@@ -613,7 +613,7 @@ function App() {
       const s_2 = win_w / win_h;
       switch (app_state.render_size_mode) {
         case "fill":
-          // eslint-disable-next-line react-hooks/immutability
+           
           ele.style.width = win_w + "px";
           ele.style.height = win_h + "px";
           break;
@@ -733,7 +733,7 @@ function App() {
     const ele = ele_game_canvas;
     if (!ele) return;
     if (ui_id) {
-      // eslint-disable-next-line react-hooks/immutability
+       
       ele.style.transition = "opacity 1000ms";
       ele.style.opacity = "1";
     } else {
@@ -788,7 +788,7 @@ function App() {
         case "top": workspace.add("slot_1", "up", { id: "panel" }); break;
         case "bottom": workspace.add("slot_1", "down", { id: "panel" }); break;
       }
-      // eslint-disable-next-line react-hooks/immutability
+       
       workspace.root.keep = true
     }
     workspace.confirm()

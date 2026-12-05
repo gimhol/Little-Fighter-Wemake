@@ -8,9 +8,9 @@ const a_included_b = (a: any[], b: any[]) => {
   return !b.length || b.findIndex((i) => a.indexOf(i) < 0) === -1;
 };
 export const predicate_maps: Record<BinOp, (a: any, b: any) => boolean> = {
-  // eslint-disable-next-line eqeqeq
+   
   "==": (a, b) => a == b,
-  // eslint-disable-next-line eqeqeq
+   
   "!=": (a, b) => a != b,
   ">=": (a, b) => a >= b,
   "<=": (a, b) => a <= b,

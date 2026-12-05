@@ -12,7 +12,7 @@ export interface ITextAreaRef {
   value: string | undefined;
 }
 
-function _TextArea(props: ITextAreaProps, forwarded_Ref: React.ForwardedRef<ITextAreaRef>) {
+function TextAreaImpl(props: ITextAreaProps, forwarded_Ref: React.ForwardedRef<ITextAreaRef>) {
   const { onChange, className, variants, ..._p } = props
   const { className: classname } = useStyleBase(variants, styles.lfui_textarea, className)
   const ref_textarea = useRef<HTMLTextAreaElement>(null);
@@ -41,4 +41,4 @@ function _TextArea(props: ITextAreaProps, forwarded_Ref: React.ForwardedRef<ITex
 
   return <textarea {..._p} className={classname} onChange={e => onChange?.(e.target.value)} ref={ref_textarea} />;
 }
-export const TextArea = React.forwardRef<ITextAreaRef, ITextAreaProps>(_TextArea);
+export const TextArea = React.forwardRef<ITextAreaRef, ITextAreaProps>(TextAreaImpl);

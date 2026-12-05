@@ -11,7 +11,7 @@ export function EntityDataEditorView(props: IEntityDataEditorViewProps) {
   const { value, on_changed, ..._p } = props;
   const data = value;
   const Editor1 = useEditor(data!, { width: 80 })
-  const Editor2 = useEditor(data?.base!, { width: 80 })
+  const Editor2 = useEditor(data!.base, { width: 80 })
   if (!data) return;
   return (
     <Frame {..._p} label="实体数据">

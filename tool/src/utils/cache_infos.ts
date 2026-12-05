@@ -135,7 +135,7 @@ export class CacheInfos {
       src,
       dst,
       src_md5: "",
-      dst_md5: dst.map(v => "")
+      dst_md5: dst.map(() => "")
     }
   }
   set_raw_info(info: ICacheInfo): ICacheInfo {

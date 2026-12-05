@@ -1,7 +1,6 @@
 import type { BufferGeometry} from "../../_t";
 import { Mesh, MeshBasicMaterial } from "../../_t";
 import { get_static_plane_geometry } from "../GeometryKeeper";
-import { BLACK } from "../materials/OutlineMaterial";
 import { InstFactory, type Kind } from "../../../LFW/base/InstFactory";
 import { MaterialFactory, MaterialKind } from "./MaterialFactory";
 import { OutlineMesh } from "../meshs/OutlineMesh";
@@ -31,7 +30,7 @@ MeshFactory.register({
     ret.visible = false;
     return ret;
   },
-  reset: (c: Mesh) => { },
+  reset: (_c: Mesh) => { },
 })
 
 

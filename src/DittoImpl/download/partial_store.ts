@@ -151,7 +151,7 @@ class IdbStore implements IPartialStore {
     return rows.reduce((total, row) => total + row.size, 0);
   }
 
-  async open_writer(key: string, offset: number): Promise<IPartialWriter> {
+  async open_writer(key: string, _offset: number): Promise<IPartialWriter> {
     const rows = await db.partials.where("key").equals(key).toArray();
     let index = rows.reduce((next, row) => Math.max(next, row.index + 1), 0);
     let buffered = 0;
@@ -264,6 +264,7 @@ async function pick_store(): Promise<IPartialStore> {
   try {
     if (navigator.storage?.getDirectory) return new OpfsStore(await navigator.storage.getDirectory());
   } catch {
+    /* OPFS 不可用，回退到 IndexedDB */
   }
   try {
     if (typeof indexedDB !== "undefined") {
@@ -271,6 +272,7 @@ async function pick_store(): Promise<IPartialStore> {
       return new IdbStore();
     }
   } catch {
+    /* IndexedDB 不可用，回退到内存实现 */
   }
   return new MemoryStore();
 }

@@ -24,7 +24,7 @@ export class Context {
   broadcast<T extends MsgEnum, Resp extends IResp = IMsgRespMap[T]>(type: T, resp: TInfo<Resp>, ...excludes: Client[]) {
     for (const c of this.client_mgr.all)
       if (!excludes.some(v => v === c))
-        c.resp(type, '', resp).catch(e => { })
+        c.resp(type, '', resp).catch(() => { })
   }
   room(id: string): Room | null {
     for (const r of this.room_mgr.all)

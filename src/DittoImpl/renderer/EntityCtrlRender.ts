@@ -88,7 +88,7 @@ export class EntityCtrlRender {
     const min_x = this.world_renderer.camera.position.x + hw;
     const max_x = min_x + (world.dataset.screen_w / world.transform.scale_x) - 2 * hw;
     const _x = clamp(x, min_x, max_x);
-    let _y = round(25 + y + centery);
+    const _y = round(25 + y + centery);
     const _z = round(z);
 
     this.ctrl_node.position.set(_x, _y, _z);

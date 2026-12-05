@@ -27,7 +27,7 @@ export class I18N {
     if (typeof langs !== 'object') return;
     if (Array.isArray(langs)) return;
     for (const lang_name in langs) {
-      let new_words = langs[lang_name]
+      const new_words = langs[lang_name]
       if (typeof new_words === 'string') {
         this._alias_map.set(lang_name, new_words);
         continue;

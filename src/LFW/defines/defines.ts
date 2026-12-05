@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-namespace */
-/* eslint-disable @typescript-eslint/no-empty-object-type */
+ 
 import { round } from "../utils";
 import { CheatEnum } from "./CheatType";
 import { Difficulty } from "./Difficulty";

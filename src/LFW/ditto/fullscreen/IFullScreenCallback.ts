@@ -1,3 +1,3 @@
-export interface IFullScreenCallback<T extends any = any> {
+export interface IFullScreenCallback<T = any> {
   onChange?(target: T | null): void;
 }

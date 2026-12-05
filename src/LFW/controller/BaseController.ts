@@ -465,9 +465,9 @@ export class BaseController {
       for (const [seq, nf] of seqs) {
         if (!seq || !nf) continue;
         if (!this.sametime_keys_test(seq)) continue;
-        for (let k of seq) this.keys[k as GK]?.use();
+        for (const k of seq) this.keys[k as GK]?.use();
         if (result.fire(nf, this.time, 'd' + seq, 'seq')) {
-          for (let k of seq) this.keys[k as GK]?.use();
+          for (const k of seq) this.keys[k as GK]?.use();
           this._key_list = '';
           this._readable_key_list = ''
           return true;
@@ -482,7 +482,7 @@ export class BaseController {
         if (!seq || !nf) continue;
         if (!this.sequence_keys_test(seq)) continue;
         if (result.fire(nf, this.time, 'd' + seq, 'seq')) {
-          for (let k of seq) this.keys[k as GK]?.use();
+          for (const k of seq) this.keys[k as GK]?.use();
           this._key_list = '';
           this._readable_key_list = ''
           return true;
@@ -495,7 +495,7 @@ export class BaseController {
   sequence_keys_test(str: string): boolean {
     if (this._key_list[0] !== 'd') return false;
     for (let i = 0; i < str.length; i++) {
-      let actual_key = this._key_list[i + 1]
+      const actual_key = this._key_list[i + 1]
       let expected_key = str[i]
       if (expected_key === 'F')
         expected_key = this.entity.facing > 0 ? GK.R : GK.L

@@ -56,7 +56,7 @@ function direct_set_value(ele: HTMLInputElement | null, value: string | number |
   ele.dispatchEvent(ev);
 }
 
-function _Input(props: InputProps, forwarded_Ref: React.ForwardedRef<InputRef>) {
+function InputImpl(props: InputProps, forwarded_Ref: React.ForwardedRef<InputRef>) {
   const {
     className, prefix, suffix, clear_icon = <CircleCross hoverable />, style, clazz,
     clearable = false, onChange, variants, precision, size, styles: _styles,
@@ -64,7 +64,7 @@ function _Input(props: InputProps, forwarded_Ref: React.ForwardedRef<InputRef>) 
   } = props;
 
   // 合并 ConfigProvider 全局配置与组件 props
-  const { variants: mergedVariants, size: mergedSize } = useMergedConfig({ size, variants });
+  const { variants: mergedVariants } = useMergedConfig({ size, variants });
   const { className: cls_name } = useStyleBase(mergedVariants);
   const { type, step, min, max } = props;
   const need_steppers = !!(step && type === 'number' && !props.readOnly && !props.disabled);
@@ -174,7 +174,7 @@ function _Input(props: InputProps, forwarded_Ref: React.ForwardedRef<InputRef>) 
         height={5}
         viewBox="0, 0, 12, 5"
         onClick={() => add_step(1)}
-        onPointerDown={e => {
+        onPointerDown={() => {
           window.clearTimeout(ref_tid.current)
           window.clearInterval(ref_tid.current)
           ref_tid.current = window.setTimeout(() => {
@@ -204,7 +204,7 @@ function _Input(props: InputProps, forwarded_Ref: React.ForwardedRef<InputRef>) 
         height={5}
         viewBox="0, 0, 12, 5"
         onClick={() => add_step(-1)}
-        onPointerDown={e => {
+        onPointerDown={() => {
           window.clearTimeout(ref_tid.current)
           window.clearInterval(ref_tid.current)
           ref_tid.current = window.setTimeout(() => {
@@ -261,6 +261,6 @@ function _Input(props: InputProps, forwarded_Ref: React.ForwardedRef<InputRef>) 
 }
 
 export const Input = Object.assign(
-  React.forwardRef<InputRef, InputProps>(_Input) as React.FC<InputProps & React.RefAttributes<InputRef>>,
+  React.forwardRef<InputRef, InputProps>(InputImpl) as React.FC<InputProps & React.RefAttributes<InputRef>>,
   { Number: (() => null) as React.FC<InputNumberProps & React.RefAttributes<InputRef>> }
 )

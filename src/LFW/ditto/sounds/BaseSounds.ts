@@ -95,7 +95,7 @@ export class BaseSounds implements ISounds {
       this.unload(src)
 
       await this.load(src, src);
-    // eslint-disable-next-line no-constant-condition
+     
     } while (0)
       
     return this.play(src, x, y, z);

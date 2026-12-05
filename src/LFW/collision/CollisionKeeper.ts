@@ -82,7 +82,8 @@ export class CollisionKeeper {
           for (const bdy_kind of bdy_kind_list) {
             const k2 = pack_b(v_type, bdy_kind);
             const list = this.pair_map.get(k1, k2);
-            list ? list.push(entry) : this.pair_map.set(k1, k2, [entry]);
+            if (list) list.push(entry);
+            else this.pair_map.set(k1, k2, [entry]);
           }
         }
       }

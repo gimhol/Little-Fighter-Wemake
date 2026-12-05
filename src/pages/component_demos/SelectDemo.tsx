@@ -2,7 +2,6 @@ import Combine from "../../Component/Combine";
 import Frame from "../../Component/Frame";
 import { Select } from "../../Component/Select";
 import { Space } from "../../Component/Space";
-import Titled from "../../Component/Titled";
 const items: string[] = []
 for (let i = 0; i < 100; ++i) {
   items.push('option ' + i);

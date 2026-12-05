@@ -83,7 +83,7 @@ export class ZipGLTFLoader extends T.GLTFLoader {
       .catch(err => onError?.(err))
   }
 
-  override parseAsync(data: string | ArrayBuffer, path?: string): Promise<T.GLTF> {
+  override parseAsync(data: string | ArrayBuffer, _path?: string): Promise<T.GLTF> {
     return this.import_gltf(data)
   }
 

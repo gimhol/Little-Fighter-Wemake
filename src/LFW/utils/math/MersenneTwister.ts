@@ -84,7 +84,7 @@ export class MersenneTwister {
   // 生成下一组624个值
   private twist(): void {
     for (let i = 0; i < _n; i++) {
-      let x = (this._mt[i]! & this._upper_mask) | (this._mt[(i + 1) % _n]! & this._lower_mask);
+      const x = (this._mt[i]! & this._upper_mask) | (this._mt[(i + 1) % _n]! & this._lower_mask);
       let xA = x >>> 1;
       if (x % 2 !== 0) {
         xA ^= this._matrix;
@@ -120,7 +120,7 @@ export class MersenneTwister {
   }
 
   /** 生成[min, max)范围内的整数 */
-  public range(min: number, max: number, debugging = this.debugging): number {
+  public range(min: number, max: number, _debugging = this.debugging): number {
     if (min == max) return min;
     const ret = floor(this.float() * (max - min)) + min
     if (this.debugging) mt_cases.push(this.mark, 'range', min, max, ret)
@@ -128,7 +128,7 @@ export class MersenneTwister {
   }
 
   /**  */
-  public pick<T>(a: T | T[] | undefined, debugging = this.debugging): T | undefined {
+  public pick<T>(a: T | T[] | undefined, _debugging = this.debugging): T | undefined {
     if (!a) return void 0;
     if (!Array.isArray(a)) return a
     const index = this.range(0, a.length, false)
@@ -137,7 +137,7 @@ export class MersenneTwister {
   }
 
   /**  */
-  public take<T>(a: T | T[] | undefined, debugging = this.debugging): T | undefined {
+  public take<T>(a: T | T[] | undefined, _debugging = this.debugging): T | undefined {
     if (!a) return void 0;
     if (!Array.isArray(a)) return a
     const index = this.range(0, a.length, false)

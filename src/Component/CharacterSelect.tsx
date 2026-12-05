@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { LFW } from "../LFW";
-import { EntityGroup } from "../LFW/defines";
 import type { IEntityData } from "../LFW/defines/IEntityData";
 import { is_str } from "../LFW/utils/type_check";
 import Select, { type ISelectProps } from "./Select";

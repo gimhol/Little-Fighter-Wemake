@@ -35,7 +35,7 @@ export function read_body(raw: IncomingMessage, max_size: number): Promise<strin
 export function parse_body(text: string, content_type: string | undefined): unknown {
   if (!text) return void 0;
   const ct = `${content_type ?? ''}`.split(';')[0]!.trim().toLowerCase();
-  if (ct === 'application/json' || ct.endsWith('+json') || /^\s*[\[{]/.test(text)) {
+  if (ct === 'application/json' || ct.endsWith('+json') || /^\s*[[{]/.test(text)) {
     try {
       return JSON.parse(text);
     } catch (error) {

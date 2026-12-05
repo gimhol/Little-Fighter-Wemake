@@ -45,11 +45,6 @@ const arrayItemRemoveBtn: CSSProperties = {
 
 
 
-const sectionHeaderStyle: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-};
 
 type ArrayItemChange<T> = (item: T, index: number) => void;
 type ArrayItemRemove = (index: number) => void;
@@ -115,7 +110,7 @@ export function FrameInfoForm(props: IFrameInfoFormProps) {
         <Checkbox
           prefix='追踪'
           value={!!i_value.chase}
-          onChange={v => {
+          onChange={() => {
             const o_value = { ...i_value };
             if (o_value.chase) delete o_value.chase;
             else o_value.chase = chase_info_new();
@@ -130,7 +125,7 @@ export function FrameInfoForm(props: IFrameInfoFormProps) {
         <Checkbox
           prefix='武器点'
           value={!!i_value.wpoint}
-          onChange={v => {
+          onChange={() => {
             const o_value = { ...i_value };
             if (o_value.wpoint) delete o_value.wpoint;
             else o_value.wpoint = wpoint_info_new();
@@ -145,7 +140,7 @@ export function FrameInfoForm(props: IFrameInfoFormProps) {
         <Checkbox
           prefix='流血点'
           value={!!i_value.bpoint}
-          onChange={v => {
+          onChange={() => {
             const o_value = { ...i_value };
             if (o_value.bpoint) delete o_value.bpoint;
             else o_value.bpoint = bpoint_info_new();
@@ -160,7 +155,7 @@ export function FrameInfoForm(props: IFrameInfoFormProps) {
         <Checkbox
           prefix='抓取点'
           value={!!i_value.cpoint}
-          onChange={v => {
+          onChange={() => {
             const o_value = { ...i_value };
             if (o_value.cpoint) delete o_value.cpoint;
             else o_value.cpoint = cpoint_new();

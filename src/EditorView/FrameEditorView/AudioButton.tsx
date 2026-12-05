@@ -12,7 +12,7 @@ export function AudioButton(props: IAudioButtonProps) {
     zip.file(path)?.blob_url().then((url) => {
       const audio = new Audio(url);
       audio.play()
-    }).catch((e) => {
+    }).catch(() => {
     })
   }
   return (

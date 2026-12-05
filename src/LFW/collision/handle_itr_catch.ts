@@ -8,13 +8,13 @@ export function handle_itr_catch(c: Collision) {
 
   attacker.set_catch_time(attacker.catch_time_max);
   attacker.catching = victim;
-  itr.catchingact && attacker.enter_frame(itr.catchingact);
-  itr.catchingact || Ditto.warn(`[handle_itr_catch] catchingact got ${itr.catchingact}`);
+  if (itr.catchingact) attacker.enter_frame(itr.catchingact);
+  else Ditto.warn(`[handle_itr_catch] catchingact got ${itr.catchingact}`);
 
   victim.catcher = c.attacker;
   victim.resting = 0;
   victim.fall_value = victim.fall_value_max;
   victim.defend_value = victim.defend_value_max;
-  itr.caughtact && victim.enter_frame(itr.caughtact);
-  itr.caughtact || Ditto.warn(`[handle_itr_catch] caughtact got ${itr.caughtact}`);
+  if (itr.caughtact) victim.enter_frame(itr.caughtact);
+  else Ditto.warn(`[handle_itr_catch] caughtact got ${itr.caughtact}`);
 }

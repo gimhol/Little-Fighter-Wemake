@@ -15,7 +15,7 @@ function keep_precision(num: number, precision: number) {
   const base = 10 ** precision;
   return Math.round(num * base) / base;
 }
-function _InputNumber(props: InputNumberProps, forwarded_Ref: React.ForwardedRef<InputRef>) {
+function InputNumberImpl(props: InputNumberProps, forwarded_Ref: React.ForwardedRef<InputRef>) {
   const { onBlur, onChange, value, precision = -1, ..._p } = props;
   const ref_num = useRef<number | undefined>(value);
 
@@ -50,4 +50,4 @@ function _InputNumber(props: InputNumberProps, forwarded_Ref: React.ForwardedRef
       onBlur={_on_blur} />
   )
 }
-export const InputNumber: React.FC<InputNumberProps & React.RefAttributes<InputRef>> = React.forwardRef<InputRef, InputNumberProps>(_InputNumber);
+export const InputNumber: React.FC<InputNumberProps & React.RefAttributes<InputRef>> = React.forwardRef<InputRef, InputNumberProps>(InputNumberImpl);

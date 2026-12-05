@@ -32,7 +32,7 @@ export function list_writable_properties(prototype: any, ret: TProperty[] = []) 
         ret.push({ name, type: 'string', default_value, ...desc });
       if (typeof default_value === 'boolean')
         ret.push({ name, type: 'boolean', default_value, ...desc });
-    } catch (e) {
+    } catch {
       // ?
     }
   }

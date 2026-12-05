@@ -19,11 +19,11 @@ function split_path(path: string, suffix: string): [string, string, string] | un
 export function get_import_fallbacks(name: string): [string[], string] {
   const fallbacks = [name];
   let ppp: [string, string, string] | undefined
-  if (ppp =
+  if ((ppp =
     split_path(name, ".png") ||
     split_path(name, ".bmp") ||
     split_path(name, ".webp")
-  ) {
+  )) {
     fallbacks.unshift(...[
       ppp[0] + ppp[1] + "@4x.webp",
       ppp[0] + ppp[1] + "@4x.png",
@@ -48,11 +48,11 @@ export function get_import_fallbacks(name: string): [string[], string] {
     输入 a.wav
     输出 [a.mp3, a.wav.mp3, a.wav]
   */
-  if (
+  if ((
     ppp =
     split_path(name, ".wav") ||
     split_path(name, ".wma")
-  ) {
+  )) {
     fallbacks.unshift(
       ppp[0] + ppp[1] + '.mp3',
       ppp[0] + ppp[1] + ppp[2] + '.mp3',

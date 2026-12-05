@@ -121,7 +121,8 @@ function LoadingRenderer(props: ILoadingProps, fref: ForwardedRef<HTMLImageEleme
   useEffect(() => {
     logic.set_element(img)
     if (!logic.element) return;
-    loading ? logic.show() : logic.hide();
+    if (loading) logic.show();
+    else logic.hide();
   }, [loading, img]);
 
   const class_name = cns(className, big ? styles.loading_img_l : styles.loading_img_s)

@@ -140,7 +140,7 @@ export function ItrEditor(props: IItrEditorViewProps) {
   )
 }
 ItrEditor.genValue = (fn?: (edit: IItrInfo) => IItrInfo) => fn ? fn({ ...default_value }) : { ...default_value }
-export default function ItrEditorTestView(props: {}) {
+export default function ItrEditorTestView(_props: {}) {
   const [value, set_value] = useState<IItrInfo | undefined>(default_value)
   return (
     <Flex direction='column' gap={10}>

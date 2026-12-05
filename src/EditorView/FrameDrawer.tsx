@@ -1,4 +1,4 @@
-import { type IRect, Resizable, Shape, ShapeData } from "@fimagine/writeboard";
+import { Resizable, Shape, ShapeData } from "@fimagine/writeboard";
 import { type IBdyInfo, type ICpoint, type IFrameInfo, type IFramePic, type IItrInfo, type IOpointInfo, type IWpointInfo } from "../LFW/defines";
 import type { IEntityData } from "../LFW/defines/IEntityData";
 import type { IZip } from "../LFW/ditto";
@@ -41,12 +41,6 @@ export class FrameDrawer extends Shape<FrameDrawerData> {
     let t = 0;
     let r = 0;
     let b = 0;
-    const check_rect = ({ x, y, w, h }: IRect) => {
-      l = Math.min(x, l);
-      t = Math.min(y, t);
-      r = Math.max((x + w) - pic.w, r);
-      b = Math.max((y + h) - pic.h, b);
-    };
     const check_vec2 = ({ x = 0, y = 0 }: { x?: number, y?: number }) => {
       x -= 20;
       y -= 20

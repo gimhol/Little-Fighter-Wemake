@@ -31,7 +31,8 @@ export function match_all(
   let result: RegExpExecArray | null = regexp.exec(text);
   const results: RegExpExecArray[] = [];
   while (result) {
-    func ? func(result) : results.push(result);
+    if (func) func(result);
+    else results.push(result);
     result = regexp.exec(text);
   }
   if (!func) return results;

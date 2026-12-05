@@ -43,7 +43,7 @@ export function EntityInfoForm(props: IEntityInfoFormProps) {
         <Checkbox
           prefix='护甲'
           value={!!i_value.armor}
-          onChange={v => {
+          onChange={() => {
             const o_value = { ...i_value };
             if (o_value.armor) delete o_value.armor;
             else o_value.armor = armor_Info_new();
@@ -58,7 +58,7 @@ export function EntityInfoForm(props: IEntityInfoFormProps) {
         <Checkbox
           prefix='饮料'
           value={!!i_value.drink}
-          onChange={v => {
+          onChange={() => {
             const o_value = { ...i_value };
             if (o_value.drink) delete o_value.drink;
             else o_value.drink = drink_info_new();

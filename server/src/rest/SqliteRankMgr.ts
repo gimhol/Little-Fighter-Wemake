@@ -37,6 +37,8 @@ interface ISqliteModule {
 
 function load_sqlite(): ISqliteModule | undefined {
   try {
+     
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- node:sqlite 是可选的原生模块，必须惰性加载
     return require('node:sqlite') as ISqliteModule;
   } catch {
     return void 0;
@@ -146,7 +148,7 @@ export class SqliteRankMgr implements IRankStore {
     this._db.exec(SQL_CREATE_INDEX);
     this.migrate_groups();
     process.on('exit', () => {
-      try { this._db.close(); } catch { }
+      try { this._db.close(); } catch { /* 进程退出阶段，关闭失败可忽略 */ }
     });
   }
 

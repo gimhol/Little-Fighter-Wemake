@@ -158,13 +158,14 @@ function _wrong<T>(v: unknown, s: ISchema<T>, e: string[]) {
       if (s.string?.not_blank) return _abc('non-blank string')
       if (s.string?.not_empty) return _abc('non-empty string')
       return _abc('string')
-    case Number: case 'number': case "integer":
+    case Number: case 'number': case "integer": {
       const type = s.number?.int ? 'integer' : 'number';
       if (s.number?.nagetive) return _abc(`nagetive ${type}`);
       if (s.number?.positive) return _abc(`positive ${type}`);
       if (s.number?.positive == !1) return _abc(`non-positive ${type}`);
       if (s.number?.nagetive == !1) return _abc(`non-nagetive ${type}`);
       return _abc(type)
+    }
     case Array: case 'array':
       if (!s.items) {
         e.push(`items not set! ${s.path}`);

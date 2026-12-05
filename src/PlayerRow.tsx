@@ -142,7 +142,7 @@ export function PlayerRow(props: Props) {
             onChange={(v) => {
               set_oid(v)
               if (!puppet) return;
-              let _oid = v || lfw.datas.fighters[Math.floor(Math.random() * lfw.datas.fighters.length)]?.id
+              const _oid = v || lfw.datas.fighters[Math.floor(Math.random() * lfw.datas.fighters.length)]?.id
               if (!_oid) return;
               const data = lfw.datas.find_fighter(_oid)
               if (!data) return;

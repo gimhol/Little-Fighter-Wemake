@@ -34,7 +34,7 @@ export interface IBdyEditorViewProps {
   onRemove?(): void;
 }
 export function BdyEditor(props: IBdyEditorViewProps) {
-  const { label = 'bdy info', value, defaultValue = default_value, onRemove, onChange } = props;
+  const { label = 'bdy info', onRemove } = props;
   return (
     <Frame key={label} label={label} tabIndex={-1}>
       <Button style={{ position: 'absolute', right: 0, top: 0, border: 'none' }} onClick={onRemove}>
@@ -68,7 +68,7 @@ export function BdyEditor(props: IBdyEditorViewProps) {
     </Frame>
   )
 }
-export default function BdyEditorTestView(props: {}) {
+export default function BdyEditorTestView(_props: {}) {
   const [value, set_value] = useState<IBdyInfo | undefined>(default_value)
   return (
     <Flex direction='column' gap={10}>

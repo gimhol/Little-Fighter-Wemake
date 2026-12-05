@@ -531,7 +531,7 @@ export class BotController extends BaseController {
           return false; // 仅在Stay喝
         if (abs_dx > 100)
           return false; // 不喝太远的
-        // eslint-disable-next-line no-constant-condition
+         
       } while (0);
 
       if (e_state == StateEnum.Weapon_OnGround)
@@ -662,7 +662,7 @@ export class BotController extends BaseController {
           break;
       }
       return 0;
-      // eslint-disable-next-line no-constant-condition
+       
     } while (0);
 
 

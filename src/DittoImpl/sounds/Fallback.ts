@@ -145,7 +145,7 @@ export class __Fallback extends BaseSounds {
     this._r.set(name, url);
   }
 
-  override play(name: string, x?: number, y?: number, z?: number): string {
+  override play(name: string, _x?: number, _y?: number, _z?: number): string {
     const src_audio = this._r.get(name);
     if (!src_audio) return "";
     const audio = document.createElement("audio");

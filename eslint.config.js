@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'src/LFW/dist', 'native/build'] },
+  { ignores: ['dist', 'src/LFW/dist', 'native/build', 'release'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],
@@ -32,6 +32,32 @@ export default tseslint.config(
       ],
       "prefer-const": ["warn"],
       "no-debugger": ["warn"],
+      // 约定：以 `_` 开头的参数/变量表示“有意不使用”。
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+          destructuredArrayIgnorePattern: '^_',
+          ignoreRestSiblings: true,
+        },
+      ],
+      // `interface X extends Y {}` 是常用写法；`T extends {}`（非 nullish）在容器工具里大量使用，
+      // 换成 `object` 会改变语义，所以只对“无 extends 的空接口”保持报错。
+      '@typescript-eslint/no-empty-object-type': [
+        'error',
+        { allowInterfaces: 'with-single-extends', allowObjectTypes: 'always' },
+      ],
+      // do { … } while (0) / while (1) 是本仓库刻意的写法。
+      'no-constant-condition': ['error', { checkLoops: false }],
+      // react-hooks v7 新增的 React Compiler 系列规则：本仓库未启用 React Compiler，
+      // 且沿用了“渲染期写 ref”“就地修改编辑器数据”的既有模式，先保持 warn 可见。
+      'react-hooks/immutability': 'warn',
+      'react-hooks/refs': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/use-memo': 'warn',
+      'react-hooks/preserve-manual-memoization': 'warn',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

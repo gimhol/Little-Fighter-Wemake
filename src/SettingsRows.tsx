@@ -106,7 +106,7 @@ export default function SettingsRows(props: ISettingsRowsProps) {
   const [c_id, set_character_id] = useState<string>("");
   const [team, set_team] = useLocalString<string>("debug_bot_team", "");
   const [bot_ctrl, set_bot_ctrl] = useLocalString<string>("debug_bot_ctrl", "");
-  const [dwds, set_dwds] = useImmer<Partial<IWorldDataset>>({})
+  const [, set_dwds] = useImmer<Partial<IWorldDataset>>({})
   const [cwds, set_cwds] = useImmer<Partial<IWorldDataset>>({})
   const [ready, set_ready] = useState(false)
 
@@ -138,7 +138,7 @@ export default function SettingsRows(props: ISettingsRowsProps) {
 
   if (!lfw || visible === false) return <></>;
   const on_click_add_weapon = () => {
-    weapon_id ? lfw.weapons.add(weapon_id, rwn) : lfw.weapons.add_random(rwn);
+    if (weapon_id) lfw.weapons.add(weapon_id, rwn); else lfw.weapons.add_random(rwn);
   };
   const on_click_del_weapon = () => {
     lfw.weapons.all.forEach(v => v.hp = v.hp_r = 0)
@@ -220,7 +220,7 @@ export default function SettingsRows(props: ISettingsRowsProps) {
             parse={(i) => [i, Defines.DifficultyLabels[i]]}
           />
         </Titled>
-        <Button onClick={(v) => lfw.entities.del_all()}>清场</Button>
+        <Button onClick={() => lfw.entities.del_all()}>清场</Button>
       </Show.Div>
 
       <Show.Div

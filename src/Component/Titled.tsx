@@ -19,7 +19,7 @@ export interface ITitledProps extends IFlexProps {
 }
 export default function Titled(props: ITitledProps) {
   const { className, label, float_label, classNames: _c, children, styles: _s, ...p } = props;
-  const clz_name = classnames(styles.titled, !!label ? styles.has_label : styles.no_label, className)
+  const clz_name = classnames(styles.titled, label ? styles.has_label : styles.no_label, className)
   const lbl_clz_name = classnames(styles.label, _c?.label)
   const flbl_clz_name = classnames(styles.float_label, _c?.float_label)
   return (

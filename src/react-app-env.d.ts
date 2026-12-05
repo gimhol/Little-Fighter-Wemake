@@ -1,4 +1,6 @@
 /// <reference types="node" />
+ 
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- CRA/Vite 的类型入口约定
 /// <reference types="react" />
 /// <reference types="react-dom" />
 

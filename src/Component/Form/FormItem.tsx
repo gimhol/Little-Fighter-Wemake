@@ -15,6 +15,7 @@ export function FormItem<T extends object>(props: IFormItemProps<T>) {
 
   let field_value: any = null;
   if (!isValidElement(children) || !form || !name) {
+  // 缺少表单上下文或字段名时不做处理
   } else if (children.type === InputNumber || children.type === Input) {
     field_value = form.getFieldValue(name) ?? "";
   } else {

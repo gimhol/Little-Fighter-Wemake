@@ -19,6 +19,8 @@ export const Text = Object.assign(
   forwardRef<HTMLSpanElement, ITextProps>(_Text),
   { Strong }
 );
+ 
+// eslint-disable-next-line @typescript-eslint/no-namespace -- 用声明合并给 Text 组件挂类型别名 Text.UiSize
 export namespace Text {
   export type UiSize = 'ss' | 's' | 'm' | 'l';
 }

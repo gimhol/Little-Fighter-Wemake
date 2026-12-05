@@ -50,7 +50,7 @@ export interface ISpaceProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onCha
   stretchs?: boolean;
 }
 
-function _Space(props: ISpaceProps, forwarded_ref: ForwardedRef<HTMLDivElement>) {
+function SpaceImpl(props: ISpaceProps, forwarded_ref: ForwardedRef<HTMLDivElement>) {
   const {
     className,
     children,
@@ -92,7 +92,7 @@ function Item(props: ISpaceItemProps, forwarded_ref: ForwardedRef<HTMLDivElement
 }
 
 export const Space = Object.assign(
-  forwardRef<HTMLDivElement, ISpaceItemProps>(_Space),
+  forwardRef<HTMLDivElement, ISpaceItemProps>(SpaceImpl),
   {
     Item: forwardRef<HTMLDivElement, ISpaceItemProps>(Item),
     Broken: Broken

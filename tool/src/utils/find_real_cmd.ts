@@ -59,14 +59,14 @@ export function find_real_cmd(cmd: string, exact = false): string {
   }
 
   while (1) {
-    let current = trys.shift();
+    const current = trys.shift();
     if (!current) break;
     try {
       accessSync(current, R_OK);
       map.set(cmd, current);
       return current;
-    } catch { 
-      
+    } catch {
+      /* 不可读则继续尝试下一个候选 */
     }
   }
 

@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import device from "current-device";
-import React, { type Ref, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import type { IStyleProps } from "../StyleBase/IStyleProps";
 import { useStyleBase } from "../StyleBase/useStyleBase";
 import styles from "./style.module.scss";
@@ -18,7 +18,7 @@ export interface IButtonProps
   _ref?: React.Ref<HTMLButtonElement>;
   styles?: { inner?: React.CSSProperties };
 }
-export function _Button(props: IButtonProps, f_ref: React.ForwardedRef<HTMLButtonElement>) {
+export function ButtonImpl(props: IButtonProps, f_ref: React.ForwardedRef<HTMLButtonElement>) {
   const {
     shortcut,
     shortcutTarget = window,
@@ -63,10 +63,10 @@ export function _Button(props: IButtonProps, f_ref: React.ForwardedRef<HTMLButto
   );
 }
 
-_Button.default_class_name = styles.lfui_button;
+ButtonImpl.default_class_name = styles.lfui_button;
 
 
 export const Button = Object.assign(
-  React.forwardRef(_Button),
-  _Button
+  React.forwardRef(ButtonImpl),
+  ButtonImpl
 )

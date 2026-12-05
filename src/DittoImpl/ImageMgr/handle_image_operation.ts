@@ -26,7 +26,7 @@ export function handle_image_operation_crop(src: HTMLCanvasElement | HTMLImageEl
   return canvas;
 }
 export function handle_image_operation_resize(src: HTMLCanvasElement | HTMLImageElement, op: IImageOp_Resize): HTMLCanvasElement {
-  const { canvas, scale, src_w, src_h } = pre_job(src);
+  const { canvas, src_w, src_h } = pre_job(src);
   const dst_w = canvas.width = op.w > 0 ? op.w : src_w
   const dst_h = canvas.height = op.h > 0 ? op.h : src_h
   const dst_ctx = canvas.getContext('2d');

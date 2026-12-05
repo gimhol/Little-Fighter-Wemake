@@ -283,10 +283,6 @@ export function useEditor<O extends {}>(value: O, label_style: React.CSSProperti
           list?.splice(idx, 1);
           set_change_flags(v => v + 1);
         }
-        const on_blur = (idx: number, num: number | undefined) => {
-          (value as any)[field][idx] = num;
-          set_change_flags(v => v + 1);
-        }
         return (
           <Titled {...t_props(name ?? field)}>
             <Combine direction='column' style={{ flex: 1 }}>

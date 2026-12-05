@@ -53,7 +53,7 @@ export interface IDittoPack {
       opts?: IZipDownloadOpts,
     ): Promise<IDownloadedZip>;
   };
-  Sounds: new (...args: unknown[]) => ISounds;
+  Sounds: new (lfw: LFW) => ISounds;
   Keyboard: new (lfw: LFW, ...args: unknown[]) => IKeyboard;
   Pointings: new (...args: unknown[]) => IPointings;
   FullScreen: new (...args: unknown[]) => IFullScreen;

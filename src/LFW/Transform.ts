@@ -54,15 +54,14 @@ export class Transform implements ITransform {
   update(dt: number = 1): this {
     const d = this._d
     if (!this._smoothing) return this
-    const c = this
     const k = 1 - pow(1 - this._rate, dt)
-    this._x = round_float(c.x + (d.x - c.x) * k, 100)
-    this._y = round_float(c.y + (d.y - c.y) * k, 100)
-    this._z = round_float(c.z + (d.z - c.z) * k, 100)
-    this._rotation = wrap_angle(c.rotation + wrap_angle(d.rotation - c.rotation) * k)
-    this._scale_x = round_float(c.scale_x + (d.scale_x - c.scale_x) * k, 10000)
-    this._scale_y = round_float(c.scale_y + (d.scale_y - c.scale_y) * k, 10000)
-    this._scale_z = round_float(c.scale_z + (d.scale_z - c.scale_z) * k, 10000)
+    this._x = round_float(this.x + (d.x - this.x) * k, 100)
+    this._y = round_float(this.y + (d.y - this.y) * k, 100)
+    this._z = round_float(this.z + (d.z - this.z) * k, 100)
+    this._rotation = wrap_angle(this.rotation + wrap_angle(d.rotation - this.rotation) * k)
+    this._scale_x = round_float(this.scale_x + (d.scale_x - this.scale_x) * k, 10000)
+    this._scale_y = round_float(this.scale_y + (d.scale_y - this.scale_y) * k, 10000)
+    this._scale_z = round_float(this.scale_z + (d.scale_z - this.scale_z) * k, 10000)
     if (this.is_arrived()) {
       this._x = d.x
       this._y = d.y

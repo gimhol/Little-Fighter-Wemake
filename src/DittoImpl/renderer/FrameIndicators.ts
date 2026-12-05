@@ -173,9 +173,9 @@ export class FrameIndicators {
       }
       const indicator =
         this._indicators_map[name][i] ?? this._new_indicator(name, i);
-      let y = this._y + info.y;
-      let x = this._x + info.x;
-      let { w, h } = info;
+      const y = this._y + info.y;
+      const x = this._x + info.x;
+      const { w, h } = info;
       indicator.userData.info = info;
       indicator.position.set(x, y, this._z);
       indicator.scale.set(w, h, 1);
@@ -284,11 +284,11 @@ export class FrameIndicators {
 
     foreach(this._indicators_map, (indicators, name) => {
       if (name === 'ft') return;
-      foreach(indicators, (indicator, i) => {
+      foreach(indicators, (indicator, _i) => {
         const info = indicator.userData.info as IQube
-        let y = this._y + info.y;
-        let x = this._x + info.x;
-        let { w, h } = info;
+        const y = this._y + info.y;
+        const x = this._x + info.x;
+        const { w, h } = info;
         indicator.userData.info = info;
         indicator.position.set(x, y, this._z);
         indicator.scale.set(w, h, 1);

@@ -30,7 +30,7 @@ export function useWorkspaces(opts: IUseWorkspacesOpts) {
   useEffect(() => {
     if (!_container) return;
     const adpater = new DomAdapter(_container)
-    adpater.workspaces_rect = (ws) => {
+    adpater.workspaces_rect = () => {
       const r = _container.getBoundingClientRect();
       return { x: 0, y: 0, w: Math.ceil(r.width + 2), h: Math.ceil(r.height + 2) };
     }

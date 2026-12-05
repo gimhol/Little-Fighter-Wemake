@@ -1,7 +1,7 @@
 import type { NoEmitCallbacks } from "../../base/NoEmitCallbacks";
 import type { IFullScreenCallback } from "./IFullScreenCallback";
 
-export interface IFullScreen<T extends any = any> {
+export interface IFullScreen<T = any> {
   get callbacks(): NoEmitCallbacks<IFullScreenCallback<T>>;
   get is_fullscreen(): boolean;
   get target(): T | null;

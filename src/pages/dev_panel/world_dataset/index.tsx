@@ -92,7 +92,7 @@ export function WorldDatasetView(props: IWorldDatasetProps) {
       <Button disabled={!ready} onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        set_cwds((v) => v = { ...new WorldDataset(true) })
+        set_cwds(() => ({ ...new WorldDataset(true) }))
       }}>
         Reset
       </Button>

@@ -53,11 +53,12 @@ export class ImageMgr implements IImageMgr {
     const vaild_operations = operations?.filter(v => {
       switch (v.type) {
         case "mask": return true;
-        case "crop":
+        case "crop": {
           const errors: string[] = []
           const ok = validate_ui_img_operation_crop(v, errors);
           if (errors.length) console.warn(errors)
           return ok
+        }
         case "resize":
           if (!is_positive_int(v.w)) return false
           if (!is_positive_int(v.h)) return false

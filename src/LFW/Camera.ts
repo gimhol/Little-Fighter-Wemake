@@ -57,8 +57,8 @@ export class Camera {
       const { cam_l, cam_r } = stage;
       const min_cam_x = cam_l;
       const max_cam_x = max(min_cam_x, cam_r - view_w);
-      let max_vx_ratio = 50;
-      let acc_x_ratio = 1;
+      const max_vx_ratio = 50;
+      const acc_x_ratio = 1;
       this.destination.x = clamp(this._dested?.x ?? this.destination.x, min_cam_x, max_cam_x);
       if (this.position.x < min_cam_x || this.position.x > max_cam_x) {
         this.velocity.x = 0;
@@ -94,8 +94,8 @@ export class Camera {
         break;
       }
       const { far } = this.world.stage;
-      let max_vy_ratio = 50;
-      let acc_y_ratio = 1;
+      const max_vy_ratio = 50;
+      const acc_y_ratio = 1;
       const cam_y = this._dested?.y ?? this.destination.y;
       // 高地图：纵向可移动范围 = 世界高度 - 可见高度（世界比屏幕高多少，就能往上移多少）；
       // 普通/老地图：沿用 -0.5*far（经典数据里 far 承载了纵向范围），保持原行为

@@ -124,7 +124,7 @@ export class EntityRenderer implements IEntityRenderer {
       this.update_position()
     const { entity, holder } = this
     if (!holder) {
-      entity.lifetime === 0 && (df = 1);
+      if (entity.lifetime === 0) df = 1;
       this.position.lerpVectors(this.p0, this.p1, df)
     } else {
       this.position.copy(this.p1);
