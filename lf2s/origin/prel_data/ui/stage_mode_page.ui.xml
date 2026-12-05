@@ -1,0 +1,72 @@
+<node name="页面：闯关模式" id="stage_mode_page">
+  <template color="rgb(0, 0, 0)" size="20,20" pos="0,0,2" name="shutter_item"/>
+  <component cls="SummaryLogic"/>
+  <component cls="StageModeLogic"/>
+  <component cls="WeaponRain">
+    <properties>
+      <string name="groups">StageWeapon</string>
+    </properties>
+  </component>
+  <actions stop="remove_all_entities(),destory_stage()"/>
+  <node id="__center" size="794,450" flex="display:flex; direction:row; justify:center; align:center">
+    <alignment left="left" right="right" top="top" bottom="bottom"/>
+    <node id="__design" size="794,450" center="0,0" flex="shrink:0">
+      <node template="ui/center_pause_label.ui.json5"/>
+      <node pos="0, 10" template="ui/fighter_stat_s_x8.ui.json5">
+        <component cls="HideWhenDialoging"/>
+      </node>
+      <node pos="0, 20" template="ui/fn_key_counts_row.ui.json5"/>
+      <node template="ui/gogogo.ui.json5"/>
+      <node template="ui/gogogo_loop.ui.json5"/>
+      <node template="ui/dialog_bottom_long.ui.json5"/>
+      <node center="0.5,0.5" pos="397, 225" outlineColor="#005A8E" outlineWidth="5" outlineAlpha="1">
+        <component cls="StageTitleShow"/>
+        <style font="46px &quot;Arial Black&quot;, Arial"/>
+      </node>
+      <node id="score_board" template="ui/score_board.ui.json5" visible="false"/>
+    </node>
+  </node>
+  <node>
+    <component cls="Jalousie">
+      <properties>
+        <string name="direction">column</string>
+        <string name="align">stretch</string>
+        <boolean name="open">true</boolean>
+        <boolean name="end">true</boolean>
+      </properties>
+    </component>
+    <alignment left="left" right="right" top="top" bottom="bottom"/>
+    <node count="30" template="shutter_item"/>
+  </node>
+  <node center="0,1" outlineColor="#005A8E" outlineWidth="1" outlineAlpha="1">
+    <component cls="TeamSituationText" args="1"/>
+    <component cls="HideWhenDialoging"/>
+    <style fill_style="white" font="12px Arial" line_width="1"/>
+    <alignment left="left" bottom="bottom"/>
+  </node>
+  <node center="1,1" outlineColor="#460000" outlineWidth="1" outlineAlpha="1">
+    <component cls="TeamSituationText"/>
+    <component cls="HideWhenDialoging"/>
+    <style fill_style="white" font="12px Arial" line_width="1"/>
+    <alignment right="right" bottom="bottom"/>
+  </node>
+  <node center="0,0" outlineColor="#333333" outlineWidth="1" outlineAlpha="1">
+    <component cls="PrefixAndDifficultyText" args="Stage mode"/>
+    <style fill_style="white" font="12px Arial" line_width="1"/>
+    <alignment left="left" top="top"/>
+  </node>
+  <node center="0,0" outlineColor="#333333" outlineWidth="1" outlineAlpha="1">
+    <component cls="StageTitleText"/>
+    <component cls="HideWhenDialoging"/>
+    <style fill_style="white" font="12px Arial" line_width="1" padding_t="2"/>
+    <alignment left="mid" top="top"/>
+  </node>
+  <node id="survival_rank_hint_mods" i18n="survival.not_counted_mods" visible="false" center="0,1" outlineColor="#005A8E" outlineWidth="1" outlineAlpha="1">
+    <style fill_style="#ff6666" font="12px Arial" text_align="center"/>
+    <alignment left="mid" bottom="bottom"/>
+  </node>
+  <node id="survival_rank_hint_cheat" i18n="survival.not_counted_cheat" visible="false" center="0,1" outlineColor="#005A8E" outlineWidth="1" outlineAlpha="1">
+    <style fill_style="#ff6666" font="12px Arial" text_align="center"/>
+    <alignment left="mid" bottom="bottom" offset="b:-18"/>
+  </node>
+</node>

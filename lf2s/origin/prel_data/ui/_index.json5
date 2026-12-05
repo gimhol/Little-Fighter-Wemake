@@ -46,7 +46,7 @@
   "ui/settings_ctrl.ui.json5",
   "ui/settings_misc.ui.xml",
   "ui/settings_page.ui.xml",
-  "ui/stage_mode_page.ui.json5",
+  "ui/stage_mode_page.ui.xml",
   "ui/stage_mode_prepare_page.ui.json5",
   "ui/test_cases_page.ui.json5",
   "ui/vs_mode_page.ui.xml",
