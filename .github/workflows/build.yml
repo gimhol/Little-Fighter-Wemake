@@ -83,6 +83,11 @@ jobs:
           if (-not ($has_ff -and $has_magick)) { throw "ffmpeg / magick 未就绪" }
           Write-Host "ffmpeg / magick OK"
 
+
+
+      - name: Lint (type-only imports)
+        run: npm run lint:type-imports
+
       - name: Build tool
         run: npm run build:tool
 

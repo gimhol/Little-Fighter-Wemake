@@ -12,6 +12,7 @@
     "start": "vite --profile",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "lint:type-imports": "eslint . --config eslint.type-imports.config.js",
     "preview": "vite preview",
     "test": "jest",
     "___build___": "___build___",
