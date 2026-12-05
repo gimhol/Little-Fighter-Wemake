@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, Tray, clipboard, ipcMain, nativeImage, shell } from "electron";
+import { app, BrowserWindow, Menu, Tray, clipboard, ipcMain, nativeImage, powerSaveBlocker, shell } from "electron";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { appendFileSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -834,6 +834,7 @@ async function main() {
   app_dir = app.getAppPath();
   data_dir = app.isPackaged ? dirname(process.execPath) : app_dir;
   setup_log(data_dir);
+  try { powerSaveBlocker.start("prevent-display-sleep"); } catch (e) { log("powerSaveBlocker 启动失败", e); }
   ADMIN_TOKEN = load_admin_token();
   SERVER_STATE.base_port = Number(args["server-port"] ?? DEFAULT_SERVER_PORT);
   SERVER_STATE.port = SERVER_STATE.base_port;

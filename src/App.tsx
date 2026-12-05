@@ -38,6 +38,7 @@ import { Defines } from "./LFW/defines/defines";
 import { Ditto, type IZip } from "./LFW/ditto";
 import type { IUIInfo } from "./LFW/ui/IUIInfo.dat";
 import { range } from "./LFW/utils/math/range";
+import { screen_wake_lock } from "./screen_wake_lock";
 import { Loading } from "./LoadingImg";
 import { Log } from "./Log";
 import { install_chat_hotkey } from "./Net/chat_hotkey";
@@ -287,6 +288,17 @@ function App() {
     if (!lfw) return;
     lfw.world.dataset.bg_flags = bg_flags;
   }, [bg_flags]);
+
+  useEffect(() => {
+    void screen_wake_lock.enable();
+    window.addEventListener("pointerdown", screen_wake_lock.retry);
+    window.addEventListener("keydown", screen_wake_lock.retry);
+    return () => {
+      window.removeEventListener("pointerdown", screen_wake_lock.retry);
+      window.removeEventListener("keydown", screen_wake_lock.retry);
+      void screen_wake_lock.disable();
+    };
+  }, []);
 
   const toggle_fullscreen = useCallback(() => {
     if (fullscreen.is_fullscreen) fullscreen.exit();
