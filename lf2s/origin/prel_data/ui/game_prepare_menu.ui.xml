@@ -1,0 +1,76 @@
+<node id="menu" name="UI: 游戏准备菜单" pos="10,10,1" center="0,0" flex="display:flex; direction:column; align:center; gap:5; padding:10,20,10,20; fit:true">
+  <img path="!sprite/frame@4x.png">
+    <nine_patch f_w="72" f_h="72" l_w="28" t_h="28" r_w="28" b_h="28"/>
+  </img>
+
+  <component cls="ReachableGroup" args="menu,ud,menu"/>
+
+  <node id="btn_fight" template="builtin_data/launch/menu_text_button.ui.json">
+    <values text="game_prepare_menu.fight"/>
+    <component cls="Reachable" args="menu"/>
+    <actions click="broadcast(start_game),sound(ok)"/>
+  </node>
+
+  <node id="btn_reset_all" template="builtin_data/launch/menu_text_button.ui.json">
+    <values text="game_prepare_menu.reset_all"/>
+    <component cls="Reachable" args="menu"/>
+    <actions click="broadcast(reset_gpl),sound(ok)"/>
+  </node>
+
+  <node id="btn_update_random" auto_focus="true" template="builtin_data/launch/menu_text_button.ui.json">
+    <values text="game_prepare_menu.reset_random"/>
+    <component cls="Reachable" args="menu"/>
+    <actions click="broadcast(update_random),sound(ok)"/>
+  </node>
+
+  <node id="background_row" flex="display:flex; direction:row; align:center; gap:3; fit:true">
+    <node id="btn_switch_bg" template="builtin_data/launch/menu_text_button.ui.json">
+      <values text="game_prepare_menu.background"/>
+      <component cls="Reachable" args="menu"/>
+      <actions click="broadcast(switch_background),sound(ok)" mclick="broadcast(reset_background),sound(ok)" rclick="broadcast(switch_background_r),sound(ok)"/>
+    </node>
+
+    <node id="background_text_bg" size="119,21" color="black" center="0.5,0.5">
+      <node id="background_name_text" pos="0,0" center="0.5,0.5" i18n="">
+        <style fill_style="#9b9bff" font="16px Arial"/>
+        <component id="BackgroundSwitcher" cls="BackgroundSwitcher"/>
+      </node>
+    </node>
+  </node>
+
+  <node id="stage_row" flex="display:flex; direction:row; align:center; gap:3; fit:true">
+    <node id="btn_switch_stage" template="builtin_data/launch/menu_text_button.ui.json">
+      <values text="game_prepare_menu.stage"/>
+      <component cls="Reachable" args="menu"/>
+      <actions click="broadcast(switch_stage),sound(ok)" rclick="broadcast(switch_stage_r),sound(ok)"/>
+    </node>
+
+    <node id="stage_text_bg" size="63,21" color="black" center="0.5,0.5">
+      <node id="stage_name_text" pos="0,0" center="0.5,0.5" i18n="">
+        <style fill_style="#9b9bff" font="16px Arial"/>
+        <component id="StageSwitcher" cls="StageSwitcher"/>
+      </node>
+    </node>
+  </node>
+
+  <node id="difficulty_row" flex="display:flex; direction:row; align:center; gap:3; fit:true">
+    <node id="btn_difficulty" template="builtin_data/launch/menu_text_button.ui.json">
+      <values text="game_prepare_menu.difficulty"/>
+      <component cls="Reachable" args="menu"/>
+      <actions click="switch_difficulty(),sound(ok)" rclick="switch_difficulty(-1),sound(ok)"/>
+    </node>
+
+    <node id="difficulty_text_bg" size="60,21" color="black" center="0.5,0.5">
+      <node id="difficulty_text" pos="0,0" center="0.5,0.5" i18n="">
+        <style fill_style="#9b9bff" font="16px Arial"/>
+        <component cls="difficulty_text"/>
+      </node>
+    </node>
+  </node>
+
+  <node id="btn_exit" template="builtin_data/launch/menu_text_button.ui.json">
+    <values text="game_prepare_menu.exit"/>
+    <component cls="Reachable" args="menu"/>
+    <actions click="pop_page(),sound(cancel)"/>
+  </node>
+</node>

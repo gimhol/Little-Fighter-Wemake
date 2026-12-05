@@ -40,7 +40,7 @@
             },
             {
               "id": "game_settings_menu",
-              "template": "ui/game_prepare_menu.ui.json5",
+              "template": "ui/game_prepare_menu.ui.xml",
               "visible": false
             },
             {

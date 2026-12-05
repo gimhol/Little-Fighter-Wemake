@@ -24,7 +24,7 @@
   "ui/fighter_stat_s.ui.json5",
   "ui/fighter_stat_s_x8.ui.json5",
   "ui/fn_key_counts_row.ui.json5",
-  "ui/game_prepare_menu.ui.json5",
+  "ui/game_prepare_menu.ui.xml",
   "ui/github_link.ui.xml",
   "ui/gogogo.ui.json5",
   "ui/gogogo_loop.ui.json5",
