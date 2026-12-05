@@ -63,7 +63,8 @@ export class UINodeBuilder {
     node.stretchable = !info.size;
     node.follow_screen = info.follow_screen === true;
     node.pos.set(...info.pos);
-    if (info.size) node.size.set(...info.size);
+    node.set_max(info.max_w ?? 0, info.max_h ?? 0);
+    if (info.size) node.resize(...info.size);
     node.set_alignment(info.alignment);
     node.scale.set(...info.scale);
     node.flex.assign(info.flex);
@@ -97,6 +98,8 @@ export class UINodeBuilder {
     const ret: IPxLengths = {};
     if (info.size && (info.size_declared || info.size_from_img))
       ret.size = [info.size[0], info.size[1]];
+    if (info.max_w != null || info.max_h != null)
+      ret.max = [info.max_w ?? 0, info.max_h ?? 0];
     if (info.pos_declared)
       ret.pos = [info.pos[0], info.pos[1]];
     const offset = parse_alignment(info.alignment)?.offset;

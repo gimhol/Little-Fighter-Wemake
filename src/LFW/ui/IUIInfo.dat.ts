@@ -55,6 +55,8 @@ export interface IUIInfo {
   center?: number[] | string;
   scale?: number[] | string;
   size?: number[] | string;
+  max_w?: number | string;
+  max_h?: number | string;
   visible?: boolean | string;
   disabled?: boolean | string;
   clips?: boolean | string;

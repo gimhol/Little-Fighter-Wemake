@@ -29,6 +29,8 @@ export interface ICookedUIInfo extends IUIInfo {
   size?: [number, number, number];
   size_declared?: boolean;
   size_from_img?: boolean;
+  max_w?: number;
+  max_h?: number;
   pos_declared?: boolean;
   follow_screen?: boolean;
   px?: boolean;

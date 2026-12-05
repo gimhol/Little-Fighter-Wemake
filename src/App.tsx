@@ -25,13 +25,13 @@ import Titled from "./Component/Titled";
 import { VerticalSlider } from "./Component/VerticalSlider";
 import { DanmuPanel } from "./DanmuPanel";
 import { DevStatsView } from "./DevStatsView";
-import type { __Pointings} from "./DittoImpl";
+import type { __Pointings } from "./DittoImpl";
 import { md5 } from "./DittoImpl";
 import { BG_INDICATINGS, ENTITY_INDICATINGS } from "./DittoImpl/renderer/INDICATINGS";
 import type { WorldRenderer } from "./DittoImpl/renderer/WorldRenderer";
 import EditorView from "./EditorView";
 import GamePad from "./GamePad";
-import { Difficulty, type ISettings, type IWorldDataset, LFW, Settings, WorldDataset } from "./LFW";
+import { Difficulty, LFW, Settings, WorldDataset, type ISettings, type IWorldDataset } from "./LFW";
 import { CheatEnum, CtrlDevice } from "./LFW/defines";
 import { CMD } from "./LFW/defines/CMD";
 import { Defines } from "./LFW/defines/defines";
@@ -40,6 +40,7 @@ import type { IUIInfo } from "./LFW/ui/IUIInfo.dat";
 import { range } from "./LFW/utils/math/range";
 import { Loading } from "./LoadingImg";
 import { Log } from "./Log";
+import { install_chat_hotkey } from "./Net/chat_hotkey";
 import { NetSettings } from "./NetSettings";
 import * as Paths from "./Paths";
 import { PlayerRow } from "./PlayerRow";
@@ -65,7 +66,6 @@ import img_btn_3_2 from "./assets/btn_3_2.png";
 import img_btn_3_3 from "./assets/btn_3_3.png";
 import img_btn_4_3 from "./assets/btn_4_3.png";
 import { install_danmu_bridge_if_requested } from "./danmu_bridge";
-import { install_chat_hotkey } from "./Net/chat_hotkey";
 import { load_desktop_mods } from "./desktop_mods";
 import { useForage } from "./hooks/useForage";
 import i18n, { react_lang_code } from "./i18n";
@@ -977,64 +977,6 @@ function App() {
         >
           ✕
         </Button>
-      </div>
-      <div className={csses.settings_row}>
-        <Combine>
-          <ToggleButton
-            onChange={(v) => lfw?.sounds.set_muted(v)}
-            value={app_state.muted} >
-            <>音量</>
-            <>静音</>
-          </ToggleButton>
-          <Show show={!app_state.muted}>
-            <InputNumber
-              precision={0}
-              min={0}
-              max={100}
-              step={1}
-              value={Math.ceil(app_state.volume * 100)}
-              onChange={(e) =>
-                lfw?.sounds.set_volume(e! / 100)
-              }
-            />
-          </Show>
-          <ToggleButton
-            onChange={(v) => lfw?.sounds.set_bgm_muted(v)}
-            value={app_state.bgm_muted}>
-            <>音乐</>
-            <>音乐(已禁用)</>
-          </ToggleButton>
-          <Show show={!app_state.bgm_muted}>
-            <InputNumber
-              precision={0}
-              min={0}
-              max={100}
-              step={1}
-              value={Math.ceil(app_state.bgm_volume * 100)}
-              onChange={(e) =>
-                lfw?.sounds.set_bgm_volume(e! / 100)
-              }
-            />
-          </Show>
-          <ToggleButton
-            onChange={(v) => lfw?.sounds.set_sound_muted(v)}
-            value={app_state.sound_muted}>
-            <>音效</>
-            <>音效(已禁用)</>
-          </ToggleButton>
-          <Show show={!app_state.sound_muted}>
-            <InputNumber
-              precision={0}
-              min={0}
-              max={100}
-              step={1}
-              value={Math.ceil(app_state.sound_volume * 100)}
-              onChange={(e) =>
-                lfw?.sounds.set_sound_volume(e! / 100)
-              }
-            />
-          </Show>
-        </Combine>
       </div>
       <div className={csses.settings_row}>
         <Select

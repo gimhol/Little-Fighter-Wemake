@@ -21,6 +21,8 @@ export interface IFlexItemInput {
   align_self: TNodeAlignSelf;
   order: number;
   stretchable: boolean;
+  max_width?: number;
+  max_height?: number;
 }
 
 export interface IFlexContainerInput {
@@ -89,6 +91,14 @@ export function compute_flex_layout(
   const base_of = (item: IFlexItemInput): number =>
     item.basis === "auto" ? (is_row ? item.width : item.height) : Math.max(0, item.basis);
   const cross_of = (item: IFlexItemInput): number => (is_row ? item.height : item.width);
+  const max_main_of = (item: IFlexItemInput): number => {
+    const v = is_row ? item.max_width : item.max_height;
+    return v && v > 0 ? v : Infinity;
+  };
+  const max_cross_of = (item: IFlexItemInput): number => {
+    const v = is_row ? item.max_height : item.max_width;
+    return v && v > 0 ? v : Infinity;
+  };
 
   const lines: ILine[] = [];
   const push_line = (line_items: IFlexItemInput[]): void => {
@@ -123,7 +133,28 @@ export function compute_flex_layout(
     if (free > EPSILON) {
       const grow_sum = line.items.reduce((a, item) => a + item.grow, 0);
       if (grow_sum > 0) {
-        for (let i = 0; i < count; i++) line.main[i] += free * line.items[i].grow / grow_sum;
+        let remaining = free;
+        for (let pass = 0; pass < count && remaining > EPSILON; pass++) {
+          let weight = 0;
+          for (let i = 0; i < count; i++) {
+            const item = line.items[i];
+            if (item.grow > 0 && line.main[i] < max_main_of(item)) weight += item.grow;
+          }
+          if (weight <= 0) break;
+          let consumed = 0;
+          for (let i = 0; i < count; i++) {
+            const item = line.items[i];
+            if (item.grow <= 0) continue;
+            const room = max_main_of(item) - line.main[i];
+            if (room <= EPSILON) continue;
+            const add = Math.min(remaining * item.grow / weight, room);
+            if (add <= 0) continue;
+            line.main[i] += add;
+            consumed += add;
+          }
+          if (consumed <= EPSILON) break;
+          remaining -= consumed;
+        }
       }
     } else if (free < -EPSILON) {
       const shrink_sum = line.items.reduce((a, item, i) => a + item.shrink * line.base[i], 0);
@@ -134,7 +165,14 @@ export function compute_flex_layout(
         }
       }
     }
-    for (const item of line.items) line.cross = Math.max(line.cross, cross_of(item));
+    for (let i = 0; i < count; i++) {
+      const max = max_main_of(line.items[i]);
+      if (line.main[i] > max) line.main[i] = max;
+    }
+    for (const item of line.items) line.cross = Math.max(
+      line.cross,
+      Math.min(cross_of(item), max_cross_of(item))
+    );
   }
 
   const cross_fit = is_row ? (container.fit_h ?? true) : (container.fit_w ?? true);
@@ -200,7 +238,9 @@ export function compute_flex_layout(
       const item = line.items[i];
       const self = item.align_self === "auto" ? container.align : item.align_self;
       const stretch = self === "stretch" && item.stretchable;
-      const cross_len = stretch ? line.cross : cross_of(item);
+      const cross_len = stretch
+        ? Math.min(line.cross, max_cross_of(item))
+        : Math.min(cross_of(item), max_cross_of(item));
       const cross_offset = self === "flex-end"
         ? line.cross - cross_len
         : self === "center"
@@ -241,6 +281,8 @@ export function apply_flex_layout(node: UINode): void {
       align_self: child.flex.align_self,
       order: child.flex.order,
       stretchable: (is_stretchable(child) || child.flex.stretch_force) && !fits_cross,
+      max_width: child.max_w,
+      max_height: child.max_h,
     });
     targets.push(child);
   }

@@ -62,6 +62,8 @@ export class UINode implements IDebugging {
   protected _clip_children = false;
   protected _touchable: boolean | null = null;
   protected _opacity = 1;
+  protected _max_w = 0;
+  protected _max_h = 0;
 
   readonly pos: IVector3 = new D.Vector3();
   readonly scale: IVector3 = new D.Vector3(1, 1, 1)
@@ -301,6 +303,11 @@ export class UINode implements IDebugging {
   get h(): number { return this.size.y; }
   set w(v: number) { this.set_w(v); }
   set h(v: number) { this.set_h(v); }
+
+  get max_w(): number { return this._max_w; }
+  set max_w(v: number) { this.set_max_w(v); }
+  get max_h(): number { return this._max_h; }
+  set max_h(v: number) { this.set_max_h(v); }
   get x(): number { return this.pos.x; }
   get y(): number { return this.pos.y; }
   get z(): number { return this.pos.z; }
@@ -405,11 +412,26 @@ export class UINode implements IDebugging {
   set_opacity(v: number): this { this._opacity = v; return this; }
   set_w(v: number): this { return this.resize(v, this.h); }
   set_h(v: number): this { return this.resize(this.w, v); }
+
+  set_max_w(v: number): this { return this.set_max(v, this._max_h); }
+  set_max_h(v: number): this { return this.set_max(this._max_w, v); }
+
+  set_max(w: number, h: number): this {
+    const mw = w > 0 ? round_float(w) : 0;
+    const mh = h > 0 ? round_float(h) : 0;
+    if (mw === this._max_w && mh === this._max_h) return this;
+    this._max_w = mw;
+    this._max_h = mh;
+    return this.resize(this.w, this.h);
+  }
+
   resize(
     x: number = this.size.x,
     y: number = this.size.y,
     z: number = this.size.z
   ): this {
+    if (this._max_w > 0 && x > this._max_w) x = this._max_w;
+    if (this._max_h > 0 && y > this._max_h) y = this._max_h;
     this.size.x = round_float(x);
     this.size.y = round_float(y);
     this.size.z = round_float(z);
@@ -446,6 +468,7 @@ export class UINode implements IDebugging {
     const fy = scale_y > 0 ? 1 / scale_y : 1;
 
     if (src.pos) this.move_to(src.pos[0] * fx, src.pos[1] * fy, this.pos.z);
+    if (src.max) this.set_max(src.max[0] * fx, src.max[1] * fy);
     if (src.size) this.resize(src.size[0] * fx, src.size[1] * fy, this.size.z);
 
     if (src.alignment) {

@@ -173,6 +173,8 @@ export async function cook_ui_info(
     size: void 0,
     size_declared: void 0,
     size_from_img: void 0,
+    max_w: void 0,
+    max_h: void 0,
     pos_declared: void 0,
     img_info: void 0,
     txt_info: void 0,
@@ -224,6 +226,8 @@ export async function cook_ui_info(
   ret.outlineColor    /**/ = parse_str(raw.outlineColor) ?? void 0;
   ret.outlineWidth    /**/ = parse_num(raw.outlineWidth);
   ret.outlineAlpha    /**/ = parse_num(raw.outlineAlpha);
+  ret.max_w           /**/ = parse_num(raw.max_w);
+  ret.max_h           /**/ = parse_num(raw.max_h);
   ret.i18n            /**/ = parse_str(raw.i18n) ?? void 0;
   ret.style           /**/ = parse_ui_value(ret, unsafe_is_object<IStyle>(), raw.style) ?? void 0
 

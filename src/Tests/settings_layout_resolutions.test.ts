@@ -174,7 +174,7 @@ test('视口尺寸变化后重新布局', async () => {
   const view = find(root, 'settings_view')!;
   const list = find(root, 'settings_list')!;
   const scrollbar = find(root, 'settings_scrollbar')!;
-  expect(frame.w).toBeCloseTo(794, 0);
+  expect(frame.w).toBeCloseTo(750, 0);
   expect(frame.h).toBeCloseTo(596, 0);
   expect(body.geo.right).toBeLessThanOrEqual(frame.geo.right + 1);
   expect(scrollbar.geo.right).toBeLessThanOrEqual(frame.geo.right + 1);
@@ -192,7 +192,7 @@ test('设置页在各渲染分辨率下都放得下', async () => {
     const list = find(root, 'settings_list')!;
     const top = find(root, 'settings_top_bar')!;
 
-    expect(frame.w).toBeCloseTo(c.view.w, 0);
+    expect(frame.w).toBeCloseTo(Math.min(c.view.w, 750 / c.scale.x), 0);
     expect(frame.h).toBeCloseTo(c.view.h, 0);
     expect(viewNode.h).toBeCloseTo(body.h, 0);
     expect(list.w).toBeCloseTo(viewNode.w, 0);

@@ -269,6 +269,10 @@ export function xml_to_ui_info(el: IXMLElement): IUIInfo {
   if (olWidth != null) ret.outlineWidth = Number(olWidth);
   const olAlpha = attr('outlineAlpha');
   if (olAlpha != null) ret.outlineAlpha = Number(olAlpha);
+  const maxW = attr('max_w');
+  if (maxW != null) ret.max_w = Number(maxW);
+  const maxH = attr('max_h');
+  if (maxH != null) ret.max_h = Number(maxH);
 
   // children
   const items: (IUIInfo | string)[] = [];

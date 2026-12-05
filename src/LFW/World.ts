@@ -627,6 +627,7 @@ export class World {
 
   protected update_ui() {
     const { layers } = this.lfw;
+    layers?.resize_follow_screen();
     const uidt = round_float(16.66666 * this.dataset.atom_time);
     for (let i = layers.length - 1; i >= 0; i--) {
       const layer = layers.at(i);

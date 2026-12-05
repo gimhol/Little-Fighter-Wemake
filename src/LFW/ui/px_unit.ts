@@ -24,6 +24,7 @@ export function scale_css_px(value: string | undefined, factor: number): string 
 export interface IPxLengths {
   pos?: [number, number];
   size?: [number, number];
+  max?: [number, number];
   alignment?: IAlignmentInfo["offset"];
   flex?: IFlexStyleData;
   style?: IStyle;
