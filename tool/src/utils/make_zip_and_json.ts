@@ -98,14 +98,18 @@ export async function make_zip_and_json(
 
 
   try {
-    const buf = await fs.readFile(join(out_dir, "index.json5"));
-    const raw = JSON5.parse(buf.toString())
-    if ('title' in raw && typeof raw.title == 'string') inf.title = raw.title
-    if ('desc' in raw && typeof raw.desc == 'string') inf.description = raw.desc
-    if ('description' in raw && typeof raw.description == 'string') inf.description = raw.description
-    if ('author' in raw && typeof raw.author == 'string') inf.author = raw.author
+    const buf =
+      await fs.readFile(join(src_dir, "index.json5")).catch(() => null) ||
+      await fs.readFile(join(src_dir, "index.json")).catch(() => null);
+    if (buf) {
+      const raw: object = JSON5.parse(buf.toString())
+      if ('title' in raw && typeof raw.title == 'string') inf.title = raw.title
+      if ('desc' in raw && typeof raw.desc == 'string') inf.description = raw.desc
+      if ('description' in raw && typeof raw.description == 'string') inf.description = raw.description
+      if ('author' in raw && typeof raw.author == 'string') inf.author = raw.author
+    }
   } catch (e) {
-    console.warn(e)
+    console.warn(`[make_zip_and_json] invalid info file in '${src_dir}':`, e)
   }
   await write_file(inf_path, JSON.stringify(inf));
 }
