@@ -24,8 +24,8 @@ import type { IZipDownloadOpts } from './zip/IZipDownloadOpts';
 import type { INetworking } from "./networking";
 
 export interface IJSON5 {
-  parse<T = any>(text: string): T;
-  stringify(value: any): string;
+  parse<T = unknown>(text: string): T;
+  stringify(value: unknown): string;
 }
 
 export interface IDitto extends IDittoPack {
@@ -53,10 +53,10 @@ export interface IDittoPack {
       opts?: IZipDownloadOpts,
     ): Promise<IDownloadedZip>;
   };
-  Sounds: new (...args: any[]) => ISounds;
-  Keyboard: new (lfw: LFW, ...args: any[]) => IKeyboard;
-  Pointings: new (...args: any[]) => IPointings;
-  FullScreen: new (...args: any[]) => IFullScreen;
+  Sounds: new (...args: unknown[]) => ISounds;
+  Keyboard: new (lfw: LFW, ...args: unknown[]) => IKeyboard;
+  Pointings: new (...args: unknown[]) => IPointings;
+  FullScreen: new (...args: unknown[]) => IFullScreen;
   Importer: IImporter;
   Cache: ICache;
   Vector3: new (x?: number, y?: number, z?: number) => IVector3;
@@ -67,10 +67,10 @@ export interface IDittoPack {
   UIInputHandle: new (lfw: LFW) => IUIInputHandle;
   Networking: INetworking;
   XML: IXML;
-  warn(...args: any[]): unknown;
-  error(...args: any[]): unknown;
-  Log(...args: any[]): unknown;
-  debug(...args: any[]): unknown;
+  warn(...args: unknown[]): unknown;
+  error(...args: unknown[]): unknown;
+  Log(...args: unknown[]): unknown;
+  debug(...args: unknown[]): unknown;
   DEV: boolean;
   /** 是否运行在桌面壳（Wails/Electron）中 */
   IsDesktop: boolean;
