@@ -122,9 +122,9 @@ export interface ISounds {
    *
    * @param {string} name 声音名
    * @param {string} src 声音源
-   * @returns {Promise<any>}
+   * @returns {Promise<unknown>}
    */
-  load(name: string, src: string): Promise<any>;
+  load(name: string, src: string): Promise<unknown>;
 
   /**
    * 对应名称声音是否存在

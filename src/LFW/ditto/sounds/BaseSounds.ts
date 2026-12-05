@@ -19,29 +19,30 @@ export class BaseSounds implements ISounds {
   bgm_volume(): number {
     return 0;
   }
-  set_bgm_volume(v: number): void { }
+  set_bgm_volume(v: number): void { void v; }
   sound_volume(): number {
     return 0;
   }
-  set_sound_volume(v: number): void { }
+  set_sound_volume(v: number): void { void v; }
   bgm_muted(): boolean {
     return true;
   }
-  set_bgm_muted(v: boolean): void { }
+  set_bgm_muted(v: boolean): void { void v; }
   sound_muted(): boolean {
     return true;
   }
-  set_sound_muted(v: boolean): void { }
+  set_sound_muted(v: boolean): void { void v; }
   muted(): boolean {
     return true;
   }
-  set_muted(v: boolean): void { }
+  set_muted(v: boolean): void { void v; }
   volume(): number {
     return 0;
   }
-  set_volume(v: number): void { }
+  set_volume(v: number): void { void v; }
 
   has(name: string): boolean {
+    void name;
     return false;
   }
   stop_bgm(): void { }
@@ -49,15 +50,24 @@ export class BaseSounds implements ISounds {
     return null;
   }
   play_bgm(name: string): () => void {
+    void name;
     return () => void 0;
   }
-  load(name: string, src: string): Promise<any> {
+  load(name: string, src: string): Promise<unknown> {
+    void name;
+    void src;
     return Promise.reject(new Error(BaseSounds.name));
   }
   play(name: string, x?: number, y?: number, z?: number): string {
+    void name;
+    void x;
+    void y;
+    void z;
     return "";
   }
-  stop(id: string): void { }
+  stop(id: string): void {
+    void id;
+  }
   dispose(): void {
     this._callbacks.clear()
   }
@@ -67,6 +77,8 @@ export class BaseSounds implements ISounds {
     y?: number,
     z?: number,
   ): Promise<string> {
+
+
     do {
       if (!this.has(src)) {
         // 不存在，加载便是
@@ -74,20 +86,21 @@ export class BaseSounds implements ISounds {
         break;
       }
       const { file, origin } = this.lfw.zips.find([src], false).at(0) || {}
+      
       // 非本地存在资源，说明来自网络，不必重载
-      if (!file || !origin) break;
-
       // 判断是否来源是否产生了变化
-      if (this.get_origin(src) === origin) break;
+      if (!file || !origin || this.get_origin(src) === origin) break;
 
       // 可能后面又有新数据包加载覆盖了，重新加载之
       this.unload(src)
 
       await this.load(src, src);
+    // eslint-disable-next-line no-constant-condition
     } while (0)
-
+      
     return this.play(src, x, y, z);
   }
+
   play_preset(t: string, x?: number, y?: number, z?: number): void {
     switch (t) {
       case "cancel":
@@ -109,6 +122,6 @@ export class BaseSounds implements ISounds {
     return this._origins[name];
   }
   unload(name: string): void {
-
+    void name;
   }
 }
