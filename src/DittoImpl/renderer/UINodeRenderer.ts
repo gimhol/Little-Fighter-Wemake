@@ -1,5 +1,6 @@
-import { parse_rgba, TextInfo } from "@/LFW";
-import { ImageInfo } from "@/LFW/ditto/image/ImageInfo";
+import type { TextInfo } from "@/LFW";
+import { parse_rgba } from "@/LFW";
+import type { ImageInfo } from "@/LFW/ditto/image/ImageInfo";
 import type { IUINodeRenderer } from "@/LFW/ditto/render/IUINodeRenderer";
 import { TextInput } from "@/LFW/ui/component/TextInput";
 import type { INinePatch, IUIImgInfo } from "@/LFW/ui/IUIImgInfo.dat";

@@ -2,7 +2,7 @@ import { CMD } from "../../defines/CMD";
 import { Defines, EntityGroup, OID, type IEntityData } from "../../defines";
 import { TeamEnum as TE } from "../../defines/TeamEnum";
 import { is_fighter, type IEntityCallbacks } from "../../entity";
-import { Entity } from "../../entity/Entity";
+import type { Entity } from "../../entity/Entity";
 import type { ISummaryCallbacks } from "../../entity/Summary";
 import { summary_mgr } from "../../entity/SummaryMgr";
 import { JoinQueue, pick_join_team, type IEntrant } from "../../helper/JoinQueue";

@@ -1,7 +1,7 @@
 import { KeyStatus } from "./controller/KeyStatus";
 import { GK } from "./defines/GameKey";
-import { LFW } from "./LFW";
-import { World } from "./World";
+import type { LFW } from "./LFW";
+import type { World } from "./World";
 
 export class Keys {
   readonly lfw: LFW;

@@ -1,5 +1,5 @@
-import { ActionType } from "./ActionType";
-import { HitFlag } from "../HitFlag";
+import type { ActionType } from "./ActionType";
+import type { HitFlag } from "../HitFlag";
 import type { IAction_Base } from "./IAction_Base";
 
 export interface IAction_ABuff extends IAction_Base {

@@ -1,5 +1,5 @@
-import { UIComponent } from "./component/UIComponent";
-import { LFWPointerEvent } from "./LFWPointerEvent";
+import type { UIComponent } from "./component/UIComponent";
+import type { LFWPointerEvent } from "./LFWPointerEvent";
 import type { UINode } from "./UINode";
 export interface IUICallback {
   on_click?(e: LFWPointerEvent): void;

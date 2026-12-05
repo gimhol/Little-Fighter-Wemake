@@ -1,6 +1,6 @@
 import { summary_mgr } from "../../entity/SummaryMgr";
 import { round } from "../../utils/math/base";
-import { Style } from "../Style";
+import type { Style } from "../Style";
 import { PlayerScore } from "./PlayerScore";
 import { UIComponent } from "./UIComponent";
 export class PlayerScoreCell extends UIComponent {

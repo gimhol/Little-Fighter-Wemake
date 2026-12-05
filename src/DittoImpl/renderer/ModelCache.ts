@@ -1,5 +1,6 @@
 import type { LFW } from "@/LFW";
-import { AnimationClip, Mesh, MeshBasicMaterial, Object3D } from "../_t";
+import type { AnimationClip, Mesh, MeshBasicMaterial} from "../_t";
+import { Object3D } from "../_t";
 import { ZipGLTFLoader } from "./GLTFZipLoader";
 
 export interface IModelCacheEntry {

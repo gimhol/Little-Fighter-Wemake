@@ -1,5 +1,5 @@
 import type { IAction_Base } from "./IAction_Base";
-import { ActionType } from "./ActionType";
+import type { ActionType } from "./ActionType";
 import type { IVector3Like } from "../IVector3Like";
 
 /**

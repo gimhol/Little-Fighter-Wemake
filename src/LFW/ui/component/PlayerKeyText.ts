@@ -1,5 +1,5 @@
 import { Defines, type IPropsMeta } from "../../defines";
-import { GameKey } from "../../defines/GameKey";
+import type { GameKey } from "../../defines/GameKey";
 import { UIComponent } from "./UIComponent";
 
 interface IPlayerKeyTextProps {

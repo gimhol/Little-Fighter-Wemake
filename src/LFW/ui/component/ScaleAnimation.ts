@@ -1,4 +1,5 @@
-import { Animation, Delay, Easing, Sequence } from "../../animation";
+import type { Animation} from "../../animation";
+import { Delay, Easing, Sequence } from "../../animation";
 import type { IVector3 } from '../../defines/IVector3';
 import { ease_linearity } from "../../utils/easing/ease_linearity";
 import { UIComponent } from "./UIComponent";

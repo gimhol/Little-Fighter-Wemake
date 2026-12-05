@@ -1,5 +1,5 @@
-import { UINode } from "../../UINode";
-import { CharMenuLogic } from "./CharMenuLogic";
+import type { UINode } from "../../UINode";
+import type { CharMenuLogic } from "./CharMenuLogic";
 import { CharMenuState } from "./CharMenuState";
 import { CharMenuState_Base } from "./CharMenuState_Base";
 

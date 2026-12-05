@@ -1,6 +1,7 @@
 
+import type { BotVal} from "../../defines";
 import {
-  BotStateEnum, BotVal, Defines, EntityVal, GK, GameKey, type IBotAction
+  BotStateEnum, Defines, EntityVal, GK, GameKey, type IBotAction
 } from "../../defines";
 import { CondMaker } from "../CondMaker";
 import { DESIRE_RATIO } from "./constants";

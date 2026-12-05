@@ -1,4 +1,4 @@
-import { PlayerInfo } from "../../PlayerInfo";
+import type { PlayerInfo } from "../../PlayerInfo";
 import { UIComponent } from "./UIComponent";
 
 export class Players extends UIComponent {

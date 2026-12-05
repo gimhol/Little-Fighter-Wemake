@@ -1,5 +1,5 @@
 import { TerrainEnum, terrain_info_new, type ITerrainInfo } from "../LFW/defines";
-import { TerrainReachability } from "../LFW/terrain/TerrainReachability";
+import type { TerrainReachability } from "../LFW/terrain/TerrainReachability";
 import { TerrainWorld } from "../LFW/terrain/TerrainWorld";
 
 function seg(patch: Partial<ITerrainInfo>): ITerrainInfo {

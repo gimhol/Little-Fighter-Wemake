@@ -2,7 +2,7 @@ import type { ImageInfo } from "../ditto/image/ImageInfo";
 import { Times } from "../utils/Times";
 import type { IUIImgInfo } from "./IUIImgInfo.dat";
 import { ui_load_img } from "./ui_load_img";
-import { UINode } from "./UINode";
+import type { UINode } from "./UINode";
 type OutOfDateError = Error & {
   __is_out_of_date_error: boolean;
   texture: ImageInfo | undefined;

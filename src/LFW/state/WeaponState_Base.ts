@@ -1,4 +1,5 @@
-import { Defines, type IFrameInfo, type IVector3, SE, WT } from "../defines";
+import type { WT } from "../defines";
+import { Defines, type IFrameInfo, type IVector3, SE } from "../defines";
 import type { Entity } from "../entity/Entity";
 import { round_float } from "../utils";
 import { State_Base } from "./State_Base";

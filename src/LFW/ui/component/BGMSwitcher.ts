@@ -1,5 +1,5 @@
 import { loop_offset } from "../../utils/container_help/loop_offset";
-import { LFWPointerEvent } from "../LFWPointerEvent";
+import type { LFWPointerEvent } from "../LFWPointerEvent";
 import { UIComponent } from "./UIComponent";
 
 export class BGMSwitcher extends UIComponent {

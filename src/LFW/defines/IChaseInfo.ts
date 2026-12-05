@@ -1,6 +1,9 @@
-import { ALL_CHASE_LOST, CHASE_LOST_DESC_MAP, CHASE_LOST_LABEL_MAP, ChaseLost } from "./ChaseLost";
-import { ALL_CHASE_STRATEGY, CHASE_STRATEGY_DESC_MAP, CHASE_STRATEGY_LABEL_MAP, ChaseStrategy } from "./ChaseStrategy";
-import { ALL_HIT_FLAG, HIT_FLAG_DESC_MAP, HIT_FLAG_NAME_MAP, HitFlag } from "./HitFlag";
+import type { ChaseLost } from "./ChaseLost";
+import { ALL_CHASE_LOST, CHASE_LOST_DESC_MAP, CHASE_LOST_LABEL_MAP } from "./ChaseLost";
+import type { ChaseStrategy } from "./ChaseStrategy";
+import { ALL_CHASE_STRATEGY, CHASE_STRATEGY_DESC_MAP, CHASE_STRATEGY_LABEL_MAP } from "./ChaseStrategy";
+import type { HitFlag } from "./HitFlag";
+import { ALL_HIT_FLAG, HIT_FLAG_DESC_MAP, HIT_FLAG_NAME_MAP } from "./HitFlag";
 import { fields, flt, int, obj } from "../fields";
 
 export interface IChaseOvershoot {

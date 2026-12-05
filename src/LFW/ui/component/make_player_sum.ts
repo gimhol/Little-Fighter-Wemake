@@ -1,4 +1,4 @@
-import { Entity } from "../../entity";
+import type { Entity } from "../../entity";
 import type { IPlayerSumInfo } from "./IFighterSumInfo";
 import { make_fighter_sum } from "./make_fighter_sum";
 

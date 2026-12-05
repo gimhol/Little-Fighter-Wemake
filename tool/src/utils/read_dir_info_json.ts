@@ -2,7 +2,7 @@ import fs from "fs/promises";
 import { join } from "path/posix";
 import { is_file } from "./is_file";
 import { info } from "./log";
-import { IDirInfo } from "./make_zip_and_json";
+import type { IDirInfo } from "./make_zip_and_json";
 
 export async function read_dir_info_json(path: string): Promise<IDirInfo> {
   const info_file = join(path, `__info.json`).replace(/\\/g, "/");

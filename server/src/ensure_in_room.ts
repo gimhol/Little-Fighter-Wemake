@@ -1,6 +1,6 @@
-import { Client } from './Client';
+import type { Client } from './Client';
 import { ErrCode } from './Net';
-import { TReq } from './Net';
+import type { TReq } from './Net';
 
 /**
  * 检查客户端是否在房间内，若客户端不在任何房间，将向客户端回应：错误码ErrCode.NotInRoom

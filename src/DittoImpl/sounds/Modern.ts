@@ -4,7 +4,7 @@ import { CMD } from "@/LFW/defines/CMD";
 import { Ditto } from "@/LFW/ditto";
 import { BaseSounds } from "@/LFW/ditto/sounds/BaseSounds";
 import { Randoming } from "@/LFW/helper/Randoming";
-import { LFW } from "@/LFW/LFW";
+import type { LFW } from "@/LFW/LFW";
 import { abs, max } from "@/LFW/utils/math/base";
 import { clamp } from "@/LFW/utils/math/clamp";
 import { float_equal } from "@/LFW/utils/math/float_equal";

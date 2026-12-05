@@ -1,4 +1,5 @@
-import { BotStateEnum, BotVal, Defines, EntityVal, type IBotAction, type LGK } from "../../defines";
+import type { BotVal} from "../../defines";
+import { BotStateEnum, Defines, EntityVal, type IBotAction, type LGK } from "../../defines";
 import { CondMaker } from "../CondMaker";
 import { DESIRE_RATIO } from "./constants";
 import type { IEditBotActionFunc } from "./IEditBotAction";

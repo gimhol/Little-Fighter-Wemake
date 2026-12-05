@@ -1,9 +1,9 @@
 import type { ImageOperation } from "../ditto/image/IImageMgr";
 import type { IImageOp_Crop } from "../ditto/image/IImageOp_Crop";
 import type { IImageOp_Flip } from "../ditto/image/IImageOp_Flip";
-import { ImageInfo } from "../ditto/image/ImageInfo";
+import type { ImageInfo } from "../ditto/image/ImageInfo";
 import { Ditto } from "../ditto/Instance";
-import { LFW } from "../LFW";
+import type { LFW } from "../LFW";
 import type { IUIImgInfo } from "./IUIImgInfo.dat";
 import { validate_ui_img_info } from "./utils/validate_ui_img_info";
 

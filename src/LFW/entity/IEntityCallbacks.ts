@@ -1,4 +1,4 @@
-import { BaseController } from "../controller";
+import type { BaseController } from "../controller";
 import type { IEntityData } from "../defines";
 import type { Entity } from "./Entity";
 

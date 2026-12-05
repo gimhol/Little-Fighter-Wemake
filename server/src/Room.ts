@@ -5,8 +5,7 @@ import type { Client } from './Client';
 import type { Context } from "./Context";
 import { resolve_sync } from './recommend_sync';
 import { next_msg_seq } from './handle_req_chat';
-import {
-  ErrCode,
+import type {
   IBotEvent,
   IMsgRespMap,
   IReqAbandon,
@@ -30,8 +29,11 @@ import {
   IRespRejoinFrames,
   IRespRoomStart,
   IRespRoomSync,
-  IRespTick,
-  MsgEnum, NetSyncMode, RoomSyncMode, SystemPlayerInfo, TInfo
+  IRespTick, NetSyncMode, RoomSyncMode, TInfo
+} from "./Net";
+import {
+  ErrCode,
+  MsgEnum, SystemPlayerInfo
 } from "./Net";
 import { random_str } from './random_str';
 let room_id = 0;

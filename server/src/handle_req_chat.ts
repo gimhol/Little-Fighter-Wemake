@@ -1,7 +1,8 @@
 import type { Client } from './Client';
 import { ensure_in_room } from './ensure_in_room';
 import { ensure_player_info } from './ensure_player_info';
-import { ErrCode, IReqChat, IRespChat, TInfo } from './Net';
+import type { IReqChat, IRespChat, TInfo } from './Net';
+import { ErrCode } from './Net';
 
 export let msg_seq = Date.now();
 

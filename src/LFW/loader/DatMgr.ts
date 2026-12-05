@@ -1,5 +1,5 @@
 import { Factory } from "../Factory";
-import { LFW } from "../LFW";
+import type { LFW } from "../LFW";
 import { BotController } from "../bot/BotController";
 import { BallController } from "../controller/BallController";
 import { xml_2_data_lists } from "../dat_translator/xml/xml_to_data_lists";

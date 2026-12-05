@@ -1,4 +1,4 @@
-import { Entity } from "../entity";
+import type { Entity } from "../entity";
 import { box_gap_xz } from "../helper/manhattan_xz";
 
 export class NearestTargets {

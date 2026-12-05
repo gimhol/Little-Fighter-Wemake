@@ -1,4 +1,5 @@
-import { Color, type ColorRepresentation, ShaderMaterial, Texture, Vector4 } from "../../_t";
+import type { Color, Texture} from "../../_t";
+import { type ColorRepresentation, ShaderMaterial, Vector4 } from "../../_t";
 import { MaterialFactory, MaterialKind } from "../factory/MaterialFactory";
 import { Shaders } from "../shader";
 import { BLACK, type IUIClipRect } from "./OutlineMaterial";

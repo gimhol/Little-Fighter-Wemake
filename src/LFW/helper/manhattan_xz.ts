@@ -1,4 +1,4 @@
-import { Entity } from "../entity";
+import type { Entity } from "../entity";
 import { abs, max, round_float } from "../utils";
 /**
  * 获取两实体在XZ平面上的曼哈顿距离

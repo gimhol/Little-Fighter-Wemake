@@ -1,7 +1,7 @@
 import { Callbacks } from "../base";
-import { LFW } from "../LFW";
+import type { LFW } from "../LFW";
 import { is_str } from '../utils/type_check/is_str';
-import { UINode } from "./UINode";
+import type { UINode } from "./UINode";
 import { UINodeBuilder } from "./UINodeBuilder";
 
 export interface IUILayersCallback {

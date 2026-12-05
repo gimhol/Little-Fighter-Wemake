@@ -1,11 +1,11 @@
 import { Factory } from "../Factory";
 import type { LFW } from "../LFW";
-import { World } from "../World";
+import type { World } from "../World";
 import { Callbacks } from "../base";
-import { Buff } from "../buff/Buff";
+import type { Buff } from "../buff/Buff";
 import type { Collision } from "../collision/Collision";
 import { collision_clone } from "../collision/Collision";
-import { BaseController } from "../controller/BaseController";
+import type { BaseController } from "../controller/BaseController";
 import { InvalidController } from "../controller/InvalidController";
 import {
   Defines,
@@ -30,9 +30,9 @@ import {
 import type { ITerrainInfo } from "../defines/ITerrainInfo";
 import type { IWorldDataset } from "../defines/IWorldDataset";
 import { Ditto } from "../ditto";
-import { States } from "../state";
+import type { States } from "../state";
 import { ENTITY_STATES } from "../state/ENTITY_STATES";
-import { State_Base } from "../state/State_Base";
+import type { State_Base } from "../state/State_Base";
 import { TerrainWorld } from "../terrain/TerrainWorld";
 import { abs, clamp, clamp_add, eqlt, find, is_num, max, min, pow, round_float as rf, round } from "../utils";
 import { Times } from "../utils/Times";

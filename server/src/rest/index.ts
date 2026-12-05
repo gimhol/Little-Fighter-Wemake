@@ -4,7 +4,7 @@ import type { Server as HttpsServer } from 'node:https';
 import { resolve, dirname } from 'node:path';
 import { to_list, to_num, to_str } from '../config';
 import type { Context } from '../Context';
-import { AuthMgr } from './AuthMgr';
+import type { AuthMgr } from './AuthMgr';
 import type { TTokenList } from './AuthMgr';
 import { DEFAULT_RANKS_FILE, RankMgr } from './RankMgr';
 import type { IRankStore } from './IRankStore';

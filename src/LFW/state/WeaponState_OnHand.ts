@@ -1,4 +1,4 @@
-import { Entity } from "../entity";
+import type { Entity } from "../entity";
 import { max } from "../utils";
 import { WeaponState_Base } from "./WeaponState_Base";
 

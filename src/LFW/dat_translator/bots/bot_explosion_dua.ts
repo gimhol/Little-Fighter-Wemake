@@ -1,5 +1,6 @@
+import type { BotVal} from "../../defines";
 import {
-  BotStateEnum, BotVal, Defines, EntityVal, GK, type IBotAction
+  BotStateEnum, Defines, EntityVal, GK, type IBotAction
 } from "../../defines";
 import { pow } from "../../utils";
 import { CondMaker } from "../CondMaker";

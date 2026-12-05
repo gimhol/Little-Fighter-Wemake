@@ -1,4 +1,5 @@
-import { type IBotData, type IEntityData, StateEnum } from "../../defines";
+import type { StateEnum } from "../../defines";
+import { type IBotData, type IEntityData } from "../../defines";
 import type { IBotAction } from "../../defines/IBotAction";
 import type { IBotDataSet } from "../../defines/IBotDataSet";
 import { find } from "../../utils/container_help/find";

@@ -1,5 +1,5 @@
 
-import { Entity } from "../entity/Entity";
+import type { Entity } from "../entity/Entity";
 import { is_ball } from "../entity/type_check";
 import { ObjectsHelper } from "./EntitiesHelper";
 

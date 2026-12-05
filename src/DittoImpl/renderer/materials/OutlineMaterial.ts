@@ -1,4 +1,5 @@
-import { Color, type ColorRepresentation, ShaderMaterial, Texture, Vector4 } from "../../_t";
+import type { Texture} from "../../_t";
+import { Color, type ColorRepresentation, ShaderMaterial, Vector4 } from "../../_t";
 import { MaterialFactory, MaterialKind } from "../factory/MaterialFactory";
 import { Shaders } from "../shader";
 export const BLACK = new Color("#000000");

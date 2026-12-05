@@ -1,4 +1,4 @@
-import { GK } from "../defines";
+import type { GK } from "../defines";
 import type { IUIKeyEvent } from "./IUIKeyEvent";
 import { LFWUIEvent } from "./LFWUIEvent";
 

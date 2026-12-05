@@ -1,8 +1,8 @@
 import type { IDialogInfo } from "../../defines/IDialogInfo";
 import type { IWorldCallbacks } from "../../IWorldCallbacks";
-import { Stage } from "../../stage";
+import type { Stage } from "../../stage";
 import type { IStageCallbacks } from "../../stage/IStageCallbacks";
-import { UIComponent } from "./UIComponent";
+import type { UIComponent } from "./UIComponent";
 
 export class StageDialogListener {
   readonly owner: UIComponent;

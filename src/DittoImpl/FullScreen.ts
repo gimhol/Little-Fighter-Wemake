@@ -1,5 +1,5 @@
 import { Callbacks } from "../LFW/base/Callbacks";
-import { NoEmitCallbacks } from "../LFW/base/NoEmitCallbacks";
+import type { NoEmitCallbacks } from "../LFW/base/NoEmitCallbacks";
 import { is_false } from "../LFW/utils/type_check";
 import type { IFullScreen } from "../LFW/ditto/fullscreen/IFullScreen";
 import type { IFullScreenCallback } from "../LFW/ditto/fullscreen/IFullScreenCallback";

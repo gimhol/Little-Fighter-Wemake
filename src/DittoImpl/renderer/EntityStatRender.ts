@@ -7,7 +7,7 @@ import { round } from "@/LFW/utils";
 import * as T from "../_t";
 import { Bar } from "./Bar";
 import type { EntityRenderer } from "./EntityRenderer";
-import { WorldRenderer } from "./WorldRenderer";
+import type { WorldRenderer } from "./WorldRenderer";
 import { TextMesh } from "./meshs/TextMesh";
 
 const BAR_W = 40;

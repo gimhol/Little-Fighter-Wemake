@@ -1,6 +1,6 @@
 import fs from "fs/promises";
 import { join } from "path/posix";
-import { IDirInfo } from "./make_zip_and_json";
+import type { IDirInfo } from "./make_zip_and_json";
 import { read_dir_info_json } from "./read_dir_info_json";
 
 export async function read_full_dir_info_json(path: string): Promise<IDirInfo> {

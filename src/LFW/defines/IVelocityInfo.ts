@@ -1,4 +1,4 @@
-import { SpeedCtrl } from "./SpeedCtrl";
+import type { SpeedCtrl } from "./SpeedCtrl";
 import type { SpeedMode } from "./SpeedMode";
 import { fields, flt, int } from "../fields";
 

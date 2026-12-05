@@ -1,4 +1,4 @@
-import * as T from "../_t";
+import type * as T from "../_t";
 
 export const INDICATORS_INFO: {
   [x in string]?: T.LineMaterialParameters;

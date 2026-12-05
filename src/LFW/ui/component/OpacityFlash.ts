@@ -1,5 +1,5 @@
 import { Delay, Easing, Sequence } from "../../animation";
-import { Animation } from "../../animation/Animation";
+import type { Animation } from "../../animation/Animation";
 import type { IPropsMeta } from "../../defines/ISchema";
 import { ease_linearity } from "../../utils/easing/ease_linearity";
 import type { IPlayable } from "./IPlayable";

@@ -1,5 +1,6 @@
-import { clamp, Entity, get_team_outline_color, get_team_text_color, round } from "@/LFW";
-import { WorldRenderer } from "./WorldRenderer";
+import type { Entity} from "@/LFW";
+import { clamp, get_team_outline_color, get_team_text_color, round } from "@/LFW";
+import type { WorldRenderer } from "./WorldRenderer";
 import { TextMesh } from "./meshs/TextMesh";
 import type { EntityRenderer } from "./EntityRenderer";
 

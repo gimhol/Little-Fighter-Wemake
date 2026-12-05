@@ -1,5 +1,5 @@
 import { ImageInfo } from "@/LFW/ditto/image/ImageInfo";
-import * as T from "./_t";
+import type * as T from "./_t";
 
 export class RImageInfo extends ImageInfo<T.Texture> {
   // 注意：不再 clone texture。clip 走 ShaderMaterial uniforms（不修改 texture 属性），

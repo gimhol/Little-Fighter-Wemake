@@ -2,7 +2,7 @@ import { Callbacks } from './base/Callbacks';
 import { FPS } from './base/FPS';
 import { Ticker } from './base/Ticker';
 import { Background } from "./bg/Background";
-import { Buff } from "./buff/Buff";
+import type { Buff } from "./buff/Buff";
 import { Camera } from './Camera';
 import { CMDS } from './cmds';
 import { type Collision, collision_get } from "./collision/Collision";
@@ -25,8 +25,9 @@ import {
 import { SyncRenderEnum } from "./defines/SyncRenderEnum";
 import { Ditto } from './ditto/Instance';
 import type { IWorldRenderer } from "./ditto/render/IWorldRenderer";
+import type {
+  Entity} from "./entity";
 import {
-  Entity,
   is_ball,
   is_ball_ctrl,
   is_bot_ctrl,
@@ -36,7 +37,7 @@ import {
 } from "./entity";
 import { TerrainWorld } from "./terrain/TerrainWorld";
 import type { IWorldCallbacks } from "./IWorldCallbacks";
-import { LFW } from "./LFW";
+import type { LFW } from "./LFW";
 import { Settings } from "./Settings";
 import { Stage } from "./stage/Stage";
 import { pixel_scale } from "./ui/px_unit";

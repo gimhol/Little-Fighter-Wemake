@@ -1,6 +1,6 @@
-import { Client } from './Client';
+import type { Client } from './Client';
 import { ErrCode } from './Net';
-import { TReq } from './Net';
+import type { TReq } from './Net';
 
 /**
  * 客户端是否为房主，若客户端不为房主，将向客户端回应：错误码ErrCode.NotRoomOwner

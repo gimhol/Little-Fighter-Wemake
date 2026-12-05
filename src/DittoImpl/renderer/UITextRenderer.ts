@@ -3,7 +3,7 @@ import type { IStyle } from "@/LFW/defines/IStyle";
 import { Style } from "@/LFW/ui/Style";
 import { round } from "@/LFW/utils";
 import { TextMesh } from "./meshs/TextMesh";
-import { UINodeRenderer } from "./UINodeRenderer";
+import type { UINodeRenderer } from "./UINodeRenderer";
 
 export class UITextRenderer {
   mesh: TextMesh;

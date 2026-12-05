@@ -9,15 +9,16 @@ import { Input } from "./Component/Input";
 import Select from "./Component/Select";
 import TeamSelect from "./Component/TeamSelect";
 import Titled from "./Component/Titled";
-import { BaseController, Entity, TeamEnum } from "./LFW";
+import type { BaseController, Entity} from "./LFW";
+import { TeamEnum } from "./LFW";
 import { DummyEnum } from "./LFW/bot/DummyEnum";
 import { LocalController } from "./LFW/controller/LocalController";
 import { CMD } from "./LFW/defines/CMD";
-import { GameKey } from "./LFW/defines/GameKey";
+import type { GameKey } from "./LFW/defines/GameKey";
 import { is_bot_ctrl } from "./LFW/entity/type_check";
-import { LFW } from "./LFW";
+import type { LFW } from "./LFW";
 
-import { PlayerInfo } from "./LFW/PlayerInfo";
+import type { PlayerInfo } from "./LFW/PlayerInfo";
 import { useCallbacks } from "./pages/network/useCallbacks";
 const key_names: Record<GameKey, string> = {
   U: "上", D: "下", L: "左", R: "右", a: "攻", j: "跳", d: "防",

@@ -1,4 +1,5 @@
-import { dat_index_fields, dat_index_new, DatTypeEnum, type IDatIndex } from "../../defines/IDatIndex";
+import type { DatTypeEnum} from "../../defines/IDatIndex";
+import { dat_index_fields, dat_index_new, type IDatIndex } from "../../defines/IDatIndex";
 import type { IXML } from "../../ditto/xml/IXML";
 import type { IXMLElement } from "../../ditto/xml/IXMLElement";
 import { reorder_fields } from "../../fields";

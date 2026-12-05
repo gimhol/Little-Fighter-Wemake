@@ -1,4 +1,4 @@
-import { BotController } from "../bot/BotController";
+import type { BotController } from "../bot/BotController";
 import { ATTCKING_STATES } from "../defines";
 import { BotVal } from "../defines/BotVal";
 import type { IValGetter, IValGetterGetter } from "../defines/IExpression";

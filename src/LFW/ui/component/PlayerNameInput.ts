@@ -1,4 +1,4 @@
-import { PlayerInfo } from "../../PlayerInfo";
+import type { PlayerInfo } from "../../PlayerInfo";
 import { TextInput } from "./TextInput";
 
 export class PlayerNameInput extends TextInput {

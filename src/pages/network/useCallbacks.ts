@@ -1,4 +1,4 @@
-import { NoEmitCallbacks } from "@/LFW";
+import type { NoEmitCallbacks } from "@/LFW";
 import { type DependencyList, useEffect, useRef } from "react";
 
 

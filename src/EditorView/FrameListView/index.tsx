@@ -1,4 +1,5 @@
-import { Board, type IFactory } from "@fimagine/writeboard";
+import type { Board} from "@fimagine/writeboard";
+import { type IFactory } from "@fimagine/writeboard";
 import VirtualList from "rc-virtual-list";
 import { useRef } from "react";
 import { Input } from "../../Component/Input";
@@ -8,7 +9,8 @@ import type { IFrameInfo } from "@/LFW/defines";
 import type { IEntityData } from "@/LFW/defines/IEntityData";
 import type { IZip } from "@/LFW/ditto";
 import { EditorShapeEnum } from "../EditorShapeEnum";
-import { FrameDrawer, FrameDrawerData } from "../FrameDrawer";
+import type { FrameDrawerData } from "../FrameDrawer";
+import { FrameDrawer } from "../FrameDrawer";
 import { WorkspaceColumnView } from "../WorkspaceColumnView";
 import styles from "./styles.module.scss";
 export interface IFrameListViewProps {

@@ -2,7 +2,7 @@ import type { IPointingEvent } from "./LFW/ditto/pointings";
 import type { IUIInputHandle } from "./LFW/ditto/ui/IEventHandle";
 import { Ditto } from "./LFW/ditto/Instance";
 import type { LFW } from "./LFW/LFW";
-import { UINode } from "./LFW/ui/UINode";
+import type { UINode } from "./LFW/ui/UINode";
 import { get_ui_snapshot, type IUISnapshotItem } from "./DittoImpl/renderer/HeadlessUINodeRenderer";
 
 /**

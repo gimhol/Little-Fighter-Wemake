@@ -1,7 +1,7 @@
 import type { IStagePhaseInfo } from "../../defines";
 import type { IWorldCallbacks } from "../../IWorldCallbacks";
 import type { IStageCallbacks } from "../../stage/IStageCallbacks";
-import { Stage } from "../../stage";
+import type { Stage } from "../../stage";
 import { UIComponent } from "./UIComponent";
 
 export class StageTitleText extends UIComponent {

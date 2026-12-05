@@ -1,5 +1,5 @@
 import { Callbacks } from "./Callbacks";
-import { NoEmitCallbacks } from "./NoEmitCallbacks";
+import type { NoEmitCallbacks } from "./NoEmitCallbacks";
 import type { IFSMSnapshot } from "./IFSMSnapshot";
 
 export interface IState<K extends string | number = string | number> {

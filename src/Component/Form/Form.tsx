@@ -3,7 +3,7 @@ import {
   type PropsWithChildren,
   type ReactElement
 } from "react";
-import { FormInstance } from "./FormInstance";
+import type { FormInstance } from "./FormInstance";
 import { FormItem, type IFormItemProps } from "./FormItem";
 import { useForm } from "./useForm";
 

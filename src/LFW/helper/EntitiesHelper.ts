@@ -1,7 +1,7 @@
 import type { IEntityData } from "../defines";
 import { TeamEnum } from "../defines/TeamEnum";
-import { Entity } from "../entity/Entity";
-import { LFW } from "../LFW";
+import type { Entity } from "../entity/Entity";
+import type { LFW } from "../LFW";
 import { Randoming } from "./Randoming";
 
 export class ObjectsHelper {

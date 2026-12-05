@@ -1,15 +1,17 @@
-import http from 'node:http';
-import net from 'node:net';
+import type http from 'node:http';
+import type net from 'node:net';
 import type { RawData, WebSocket } from 'ws';
 import type { IClientInfo } from '../../src/LFW/ditto/networking/IClientInfo';
 import type { Context } from './Context';
 import { clamp_nickname } from './nickname';
-import {
-  ErrCode,
+import type {
   IJob,
   IMsgReqMap, IMsgRespMap,
-  IReq, IResp, ISendOpts,
-  MsgEnum, req_timeout_error, req_unknown_error, TInfo, TReq, TResp
+  IReq, IResp, ISendOpts, TInfo, TReq, TResp
+} from "./Net.js";
+import {
+  ErrCode,
+  MsgEnum, req_timeout_error, req_unknown_error
 } from "./Net.js";
 import { Room } from './Room';
 import { ensure_admin_info } from './ensure_admin_info';

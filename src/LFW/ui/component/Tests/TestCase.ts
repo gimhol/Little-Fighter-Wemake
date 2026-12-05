@@ -1,7 +1,7 @@
 import type { IState } from "../../../base";
 import { CMD } from "../../../defines/CMD";
 import { OID } from "../../../defines/OID";
-import { Entity } from "../../../entity";
+import type { Entity } from "../../../entity";
 import { cos, sin } from "../../../utils/math/base";
 import { round_float } from "../../../utils/math/round_float";
 import { ActionDirector } from "../../../director/ActionDirector";

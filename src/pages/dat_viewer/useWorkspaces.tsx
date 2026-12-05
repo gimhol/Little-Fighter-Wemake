@@ -2,7 +2,8 @@ import { type Key, type ReactNode, useEffect, useMemo, useState } from "react";
 import ReactDOM from "react-dom";
 import { DomAdapter, Styling } from "splittings-dom/dist/es/splittings-dom";
 import "splittings-dom/dist/es/splittings-dom.css";
-import { Slot, Workspaces } from "splittings/dist/es/splittings";
+import type { Slot} from "splittings/dist/es/splittings";
+import { Workspaces } from "splittings/dist/es/splittings";
 
 
 export interface IUseWorkspacesOpts {

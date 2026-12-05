@@ -1,6 +1,6 @@
 import { cos, round } from '../../utils/math/base';
 import { CMD } from "../../defines/CMD";
-import { Entity } from "../../entity";
+import type { Entity } from "../../entity";
 import { UIComponent } from "./UIComponent";
 /**
  * 按键的相机控制

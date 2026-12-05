@@ -1,4 +1,5 @@
-import { Board, FactoryEnum, Gaia, ToolEnum } from "@fimagine/writeboard";
+import type { Board} from "@fimagine/writeboard";
+import { FactoryEnum, Gaia, ToolEnum } from "@fimagine/writeboard";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DomAdapter } from "splittings-dom/dist/es/splittings-dom";
@@ -20,7 +21,7 @@ import type { IEntityData } from "../LFW/defines/IEntityData";
 import type { ILegacyPictureInfo } from "../LFW/defines/ILegacyPictureInfo";
 import { Ditto, type IZip } from "../LFW/ditto";
 import type { ILFWCallback } from "../LFW/ILFWCallback";
-import { LFW } from "../LFW";
+import type { LFW } from "../LFW";
 import { traversal } from "../LFW/utils/container_help/traversal";
 import { is_num } from "../LFW/utils/type_check";
 import { open_file } from "../Utils/open_file";

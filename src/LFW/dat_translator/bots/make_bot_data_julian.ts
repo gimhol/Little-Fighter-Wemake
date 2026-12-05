@@ -1,4 +1,5 @@
-import { BotVal, Defines, EntityVal, GK, OID, StateEnum } from "../../defines";
+import type { BotVal} from "../../defines";
+import { Defines, EntityVal, GK, OID, StateEnum } from "../../defines";
 import { CondMaker } from "../CondMaker";
 import { bot_ball_dfj } from "./bot_ball_dfj";
 import { bot_chasing_action } from "./bot_chasing_action";

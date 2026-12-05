@@ -5,8 +5,8 @@ import type { IUIInputHandle } from "@/LFW/ditto/ui/IEventHandle";
 import type { LFW } from "@/LFW/LFW";
 import { UINode } from "@/LFW/ui/UINode";
 import * as T from "../_t";
-import { UINodeRenderer } from "../renderer/UINodeRenderer";
-import { WorldRenderer } from "../renderer/WorldRenderer";
+import type { UINodeRenderer } from "../renderer/UINodeRenderer";
+import type { WorldRenderer } from "../renderer/WorldRenderer";
 interface IIntersection {
   extra: UINode;
   point: T.Vector3;

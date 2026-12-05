@@ -1,4 +1,4 @@
-import { BotStateEnum } from "./BotStateEnum";
+import type { BotStateEnum } from "./BotStateEnum";
 import type { LGK } from "./GameKey";
 import type { IBotRay } from "./IBotRay";
 import type { IExpression } from "./IExpression";

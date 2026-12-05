@@ -1,7 +1,7 @@
 
 import type { IState } from "../../base/FSM";
 import { GK, StateEnum, type LGK } from "../../defines";
-import { BotStateEnum } from "../../defines/BotStateEnum";
+import type { BotStateEnum } from "../../defines/BotStateEnum";
 import type { Difficulty } from "../../defines/Difficulty";
 import type { Entity } from "../../entity/Entity";
 import type { Stage } from "../../stage/Stage";

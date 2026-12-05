@@ -1,4 +1,4 @@
-import { ActionType } from "./ActionType";
+import type { ActionType } from "./ActionType";
 import type { IAction_Base } from "./IAction_Base";
 import type { IAction_NextFrame } from "./IAction_NextFrame";
 import type { TNextFrame } from "../INextFrame";

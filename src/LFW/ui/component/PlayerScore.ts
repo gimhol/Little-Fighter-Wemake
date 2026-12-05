@@ -1,5 +1,5 @@
 import { is_fighter } from "../../entity";
-import { Entity } from "../../entity/Entity";
+import type { Entity } from "../../entity/Entity";
 import { UIComponent } from "./UIComponent";
 
 export class PlayerScore extends UIComponent {

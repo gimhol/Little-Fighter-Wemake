@@ -1,4 +1,4 @@
-import { EntityEnum } from "./EntityEnum";
+import type { EntityEnum } from "./EntityEnum";
 import type { IBgData } from "./IBgData";
 import type { IEntityData } from "./IEntityData";
 

@@ -4,7 +4,7 @@ import { parase_indexes } from "@/LFW/dat_translator/parase_indexes";
 import type { IDataLists } from "@/LFW/defines";
 import json5 from "json5";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Slot } from "splittings/dist/es/splittings";
+import type { Slot } from "splittings/dist/es/splittings";
 import { Button } from "../../Component/Buttons/Button";
 import { Flex } from "../../Component/Flex";
 import Frame from "../../Component/Frame";

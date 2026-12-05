@@ -1,4 +1,5 @@
-import { Mesh, BufferGeometry } from "three";
+import type { BufferGeometry } from "three";
+import { Mesh } from "three";
 import { OutlineMaterial } from "../materials";
 import { MaterialFactory, MaterialKind } from "../factory/MaterialFactory";
 import { get_static_plane_geometry } from "../GeometryKeeper";

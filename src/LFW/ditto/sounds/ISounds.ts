@@ -1,5 +1,5 @@
 import type { NoEmitCallbacks } from "../../base/NoEmitCallbacks";
-import { Defines } from "../../defines";
+import type { Defines } from "../../defines";
 import type { ISoundsCallback } from "./ISoundsCallback";
 
 export interface ISounds {

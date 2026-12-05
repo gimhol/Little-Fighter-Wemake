@@ -1,5 +1,5 @@
-import { CtrlDevice } from "./CtrlDevice";
-import { GK } from "./GameKey";
+import type { CtrlDevice } from "./CtrlDevice";
+import type { GK } from "./GameKey";
 import { todo, fields, int, str } from "../fields";
 
 export interface IPurePlayerInfo {

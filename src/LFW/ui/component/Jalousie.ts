@@ -1,8 +1,8 @@
 import { Easing, Sequence } from "../../animation";
-import { Animation } from "../../animation/Animation";
+import type { Animation } from "../../animation/Animation";
 import { Sine } from "../../animation/Sine";
 import { Ditto } from "../../ditto";
-import { LFWPointerEvent } from "../LFWPointerEvent";
+import type { LFWPointerEvent } from "../LFWPointerEvent";
 import type { IUICompnentCallbacks } from "./IUICompnentCallbacks";
 import { UIComponent } from "./UIComponent";
 export interface IJalousieCallbacks extends IUICompnentCallbacks {

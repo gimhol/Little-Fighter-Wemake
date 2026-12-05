@@ -3,7 +3,7 @@ import { Defines } from "../defines/defines";
 import { Ditto } from "../ditto";
 import { ImportError } from "../ditto/importer/ImportError";
 import { Factory } from "../Factory";
-import { LFW } from "../LFW";
+import type { LFW } from "../LFW";
 import { floor } from '../utils/math/base';
 import { is_num_arr } from '../utils/type_check/is_num';
 import { is_str } from '../utils/type_check/is_str';

@@ -1,4 +1,4 @@
-import { Entity } from "../entity";
+import type { Entity } from "../entity";
 import type { Unsafe } from "../utils";
 import { manhattan_xz } from "./manhattan_xz";
 

@@ -1,6 +1,6 @@
-import { Client } from './Client';
+import type { Client } from './Client';
 import { ErrCode } from './Net';
-import { TReq } from './Net';
+import type { TReq } from './Net';
 
 /**
  * 客户端是否已Register，若客户端未Register，将向客户端回应：错误码ErrCode.NotRegister

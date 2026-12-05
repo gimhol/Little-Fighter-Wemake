@@ -1,4 +1,5 @@
-import { BufferGeometry, Mesh, MeshBasicMaterial } from "../../_t";
+import type { BufferGeometry} from "../../_t";
+import { Mesh, MeshBasicMaterial } from "../../_t";
 import { get_static_plane_geometry } from "../GeometryKeeper";
 import { BLACK } from "../materials/OutlineMaterial";
 import { InstFactory, type Kind } from "../../../LFW/base/InstFactory";

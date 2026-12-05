@@ -1,4 +1,5 @@
-import { BufferGeometry, PlaneGeometry } from "../_t";
+import type { BufferGeometry} from "../_t";
+import { PlaneGeometry } from "../_t";
 import { Keeper } from "./Keeper";
 import { type INinePatchGeometryParams, NinePatchGeometry } from "./NinePatchGeometry";
 

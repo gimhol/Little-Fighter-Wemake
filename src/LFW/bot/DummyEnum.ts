@@ -1,5 +1,5 @@
 import { GK, StateEnum } from "../defines";
-import { BotController } from "./BotController";
+import type { BotController } from "./BotController";
 export enum DummyEnum {
   None = '',
   LockAtMid_Stand = "1",

@@ -1,7 +1,8 @@
 import { Buff_Healing } from "../../buff/Buff_Healing";
 import { Buff_MpHealing } from "../../buff/Buff_MpHealing";
 import { Defines, T_E, type IPropsMeta } from "../../defines";
-import { Entity, is_bot_ctrl } from "../../entity";
+import type { Entity} from "../../entity";
+import { is_bot_ctrl } from "../../entity";
 import { clamp } from "../../utils/math/clamp";
 import { UINode } from "../UINode";
 import { Picture } from "./Picture";

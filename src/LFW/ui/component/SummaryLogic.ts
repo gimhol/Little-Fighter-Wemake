@@ -1,6 +1,7 @@
 import type { ISummaryCallbacks } from "../../entity/Summary";
 import { summary_mgr } from "../../entity/SummaryMgr";
-import { Entity, type IEntityCallbacks, is_fighter } from "../../entity";
+import type { Entity} from "../../entity";
+import { type IEntityCallbacks, is_fighter } from "../../entity";
 import type { IWorldCallbacks } from "../../IWorldCallbacks";
 import { max } from '../../utils/math/base';
 import { Times } from '../../utils/Times';

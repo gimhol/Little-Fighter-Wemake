@@ -1,5 +1,5 @@
 import { is_independent } from "../defines/TeamEnum";
-import { Entity } from "./Entity";
+import type { Entity } from "./Entity";
 import { Summary } from "./Summary";
 import { is_fighter } from "./type_check";
 

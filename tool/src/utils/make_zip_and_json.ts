@@ -2,7 +2,7 @@ import fs from "fs/promises";
 import JSON5 from "json5";
 import { join } from "path";
 import { Defines } from "../../../src/LFW/defines/defines";
-import { IBaseZipInfo } from "../../../src/LFW/defines/IFullGameZipInfo";
+import type { IBaseZipInfo } from "../../../src/LFW/defines/IFullGameZipInfo";
 import { file_md5_str } from "./file_md5_str";
 import { is_dir } from "./is_dir";
 import { log } from "./log";

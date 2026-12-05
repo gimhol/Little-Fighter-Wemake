@@ -12,7 +12,7 @@ import { CMD, CMD_NAMES } from "./defines/CMD";
 import { AGK } from './defines/GameKey';
 import type { IGameZipInfo } from "./defines/IFullGameZipInfo";
 import * as I from "./ditto";
-import { Entity } from './entity/Entity';
+import type { Entity } from './entity/Entity';
 import { is_ball_data, is_bot_ctrl, is_entity_data, is_fighter, is_fighter_data, is_human_ctrl, is_weapon_data } from './entity/type_check';
 import { Factory } from "./Factory";
 import * as Helper from "./helper";

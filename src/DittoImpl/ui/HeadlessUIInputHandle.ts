@@ -3,7 +3,7 @@ import { CMD } from "@/LFW/defines/CMD";
 import type { IPointingEvent } from "@/LFW/ditto/pointings";
 import type { IUIInputHandle } from "@/LFW/ditto/ui/IEventHandle";
 import type { LFW } from "@/LFW/LFW";
-import { UINode } from "@/LFW/ui/UINode";
+import type { UINode } from "@/LFW/ui/UINode";
 import { node_path } from "./UIInputHandle";
 import type { WorldRenderer } from "../renderer/WorldRenderer";
 

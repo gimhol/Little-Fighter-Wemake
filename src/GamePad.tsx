@@ -2,9 +2,10 @@ import cns from "classnames";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useImmer } from "use-immer";
-import { __Keyboard } from "./DittoImpl";
+import type { __Keyboard } from "./DittoImpl";
 import csses from "./GamePad.module.scss";
-import { LFW, pow } from "./LFW";
+import type { LFW} from "./LFW";
+import { pow } from "./LFW";
 import { GameKey as GK } from "./LFW/defines/GameKey";
 
 export interface IGamePadProps extends React.HTMLAttributes<HTMLDivElement> {

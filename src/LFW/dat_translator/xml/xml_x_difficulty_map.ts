@@ -1,4 +1,5 @@
-import { Difficulty, DifficultyList } from "../../defines/Difficulty";
+import type { Difficulty} from "../../defines/Difficulty";
+import { DifficultyList } from "../../defines/Difficulty";
 import type { IXMLElement } from "../../ditto/xml";
 
 export type DifficultyMap<T> = { [x in Difficulty]?: T }

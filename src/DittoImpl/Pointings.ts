@@ -1,5 +1,5 @@
 import { Callbacks } from "../LFW/base/Callbacks";
-import { NoEmitCallbacks } from "../LFW/base/NoEmitCallbacks";
+import type { NoEmitCallbacks } from "../LFW/base/NoEmitCallbacks";
 import { Defines } from "../LFW/defines/defines";
 import type { IPointings, IPointingsCallback } from "../LFW/ditto";
 import { __PointingEvent } from "./__PointingEvent";

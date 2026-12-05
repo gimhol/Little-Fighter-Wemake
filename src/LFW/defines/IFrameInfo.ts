@@ -1,7 +1,9 @@
 import { todo, bool, fields, flt, int, map, obj, str } from "../fields";
 import { make_schema } from "../utils/schema";
-import { ALL_FACING_FLAG, FACING_FLAG_DESC_MAP, FACING_FLAG_LABEL_MAP, FacingFlag } from "./FacingFlag";
-import { ALL_FRAME_BEHAVIOR, FRAME_BEHAVIOR_DESC_MAP, FRAME_BEHAVIOR_LABEL_MAP, FrameBehavior } from "./FrameBehavior";
+import type { FacingFlag } from "./FacingFlag";
+import { ALL_FACING_FLAG, FACING_FLAG_DESC_MAP, FACING_FLAG_LABEL_MAP } from "./FacingFlag";
+import type { FrameBehavior } from "./FrameBehavior";
+import { ALL_FRAME_BEHAVIOR, FRAME_BEHAVIOR_DESC_MAP, FRAME_BEHAVIOR_LABEL_MAP } from "./FrameBehavior";
 import { bdy_info_fields, type IBdyInfo } from "./IBdyInfo";
 import { bpoint_info_fields, type IBpointInfo } from "./IBpointInfo";
 import { chase_info_fields, type IChaseInfo } from "./IChaseInfo";

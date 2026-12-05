@@ -1,7 +1,7 @@
 import type { IBotAction } from "./IBotAction";
 import type { IBotDataSet } from "./IBotDataSet";
 import type { IFrameInfo } from "./IFrameInfo";
-import { StateEnum } from "./StateEnum";
+import type { StateEnum } from "./StateEnum";
 
 /**
  * BOT数据

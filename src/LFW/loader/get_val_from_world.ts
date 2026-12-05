@@ -1,6 +1,6 @@
-import { WorldVal } from "../defines/WorldVal";
+import type { WorldVal } from "../defines/WorldVal";
 import type { IValGetterGetter, IValGetter } from "../defines/IExpression";
-import { World } from "../World";
+import type { World } from "../World";
 import { get_val_from_lf2 } from "./get_val_from_lf2";
 
 export const get_val_from_world: IValGetterGetter<World> = (

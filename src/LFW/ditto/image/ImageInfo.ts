@@ -1,7 +1,7 @@
 import type { IPicture } from "../../defines/IPicture";
-import { MagnificationTextureFilter } from "../../defines/MagnificationTextureFilter";
-import { MinificationTextureFilter } from "../../defines/MinificationTextureFilter";
-import { TextureWrapping } from "../../defines/TextureWrapping";
+import type { MagnificationTextureFilter } from "../../defines/MagnificationTextureFilter";
+import type { MinificationTextureFilter } from "../../defines/MinificationTextureFilter";
+import type { TextureWrapping } from "../../defines/TextureWrapping";
 import type { IImageInfo } from "./IImageInfo";
 
 export class ImageInfo<T = any> implements IImageInfo {

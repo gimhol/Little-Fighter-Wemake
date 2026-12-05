@@ -1,4 +1,4 @@
-import { Keys } from "../../Keys";
+import type { Keys } from "../../Keys";
 import { Callbacks } from "../../base";
 import { type IDebugging, make_debugging } from "../../base/Debugging";
 import type { IPropsMeta, IVector3 } from "../../defines";
@@ -7,7 +7,7 @@ import { is_num } from '../../utils/type_check/is_num';
 import type { IComponentInfo } from "../IComponentInfo";
 import type { IUIInfo } from "../IUIInfo.dat";
 import type { IUIKeyEvent } from "../IUIKeyEvent";
-import { LFWPointerEvent } from "../LFWPointerEvent";
+import type { LFWPointerEvent } from "../LFWPointerEvent";
 import type { UINode } from "../UINode";
 import type { IUICompnentCallbacks } from "./IUICompnentCallbacks";
 import { UIProps } from "./UIProps";

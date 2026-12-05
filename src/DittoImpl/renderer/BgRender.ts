@@ -2,9 +2,9 @@ import type { Background } from "@/LFW/bg/Background";
 import type { World } from "@/LFW/World";
 import { Ditto } from "@/LFW/ditto";
 import * as T from "../_t";
-import { Object3D } from "../_t";
+import type { Object3D } from "../_t";
 import { BgLayerRender } from "./BgLayerRender";
-import { WorldRenderer } from "./WorldRenderer";
+import type { WorldRenderer } from "./WorldRenderer";
 
 export class BgRender {
   readonly world_renderer: WorldRenderer

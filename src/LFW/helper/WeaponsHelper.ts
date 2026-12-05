@@ -1,5 +1,5 @@
 import type { IEntityData } from "../defines/IEntityData";
-import { Entity } from "../entity/Entity";
+import type { Entity } from "../entity/Entity";
 import { is_weapon } from "../entity/type_check";
 import { ObjectsHelper } from "./EntitiesHelper";
 import { Randoming } from "./Randoming";

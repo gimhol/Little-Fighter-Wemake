@@ -1,8 +1,8 @@
 import { CMD } from "@/LFW/defines/CMD";
 import { CtrlDevice } from "@/LFW/defines/CtrlDevice";
-import { LFW } from "../LFW";
+import type { LFW } from "../LFW";
 import { Callbacks } from "../LFW/base/Callbacks";
-import { NoEmitCallbacks } from "../LFW/base/NoEmitCallbacks";
+import type { NoEmitCallbacks } from "../LFW/base/NoEmitCallbacks";
 import type { IKeyboard } from "../LFW/ditto/keyboard/IKeyboard";
 import type { IKeyboardCallback } from "../LFW/ditto/keyboard/IKeyboardCallback";
 import type { IKeyEvent } from "../LFW/ditto/keyboard/IKeyEvent";

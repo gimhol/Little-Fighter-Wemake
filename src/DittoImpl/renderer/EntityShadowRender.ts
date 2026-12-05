@@ -1,6 +1,8 @@
 
-import { clamp, Ditto, LFW, min, World, type Entity } from "@/LFW";
-import { BufferGeometry, Mesh, MeshBasicMaterial, Texture, Vector3 } from "../_t";
+import type { LFW, World} from "@/LFW";
+import { clamp, Ditto, min, type Entity } from "@/LFW";
+import type { BufferGeometry, Texture} from "../_t";
+import { Mesh, MeshBasicMaterial, Vector3 } from "../_t";
 import type { EntityRenderer } from "./EntityRenderer";
 import { get_static_plane_geometry } from "./GeometryKeeper";
 import type { WorldRenderer } from "./WorldRenderer";

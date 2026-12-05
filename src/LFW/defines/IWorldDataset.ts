@@ -1,7 +1,7 @@
 import { todo, fields, flt, int, str } from "../fields";
 import { make_schema } from "../utils/schema";
 import { CheatEnum } from "./CheatType";
-import { Difficulty } from "./Difficulty";
+import type { Difficulty } from "./Difficulty";
 import type { ISchemaMeta } from "./ISchema";
 
 export interface IWorldDataset {

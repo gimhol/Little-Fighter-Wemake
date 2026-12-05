@@ -1,7 +1,7 @@
 import { CheatEnum, is_survival_rank_mode, ItrKind, WeaponEnum } from "../defines";
 import { E_Val } from "../defines/EntityVal";
 import type { IValGetter, IValGetterGetter } from "../defines/IExpression";
-import { Entity } from "../entity/Entity";
+import type { Entity } from "../entity/Entity";
 import { is_ball, is_fighter, is_weapon } from "../entity/type_check";
 import { find } from "../utils/container_help";
 import { clamp, round } from "../utils/math";

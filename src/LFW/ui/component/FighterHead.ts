@@ -1,5 +1,5 @@
 import { Defines } from "../../defines/defines";
-import { PlayerInfo } from "../../PlayerInfo";
+import type { PlayerInfo } from "../../PlayerInfo";
 import { Picture } from './Picture';
 
 /**

@@ -7,7 +7,7 @@ import type { IEntityData } from "./defines/IEntityData";
 import { Ditto } from "./ditto/Instance";
 import type { Entity } from "./entity/Entity";
 import type { LFW } from "./LFW";
-import { States } from "./state/States";
+import type { States } from "./state/States";
 import type { UIComponent } from "./ui/component/UIComponent";
 import type { IComponentInfo } from "./ui/IComponentInfo";
 import type { UINode } from "./ui/UINode";

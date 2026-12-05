@@ -1,5 +1,5 @@
 import { todo, fields, flt, int, str } from "../fields";
-import { Difficulty } from "./Difficulty";
+import type { Difficulty } from "./Difficulty";
 
 export interface IStageObjectInfo {
   /** 物件ID的生成方式（TODO: 待实现） */

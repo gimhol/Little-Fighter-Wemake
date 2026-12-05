@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import csses from "./BgScrollerView.module.scss";
 import { Button } from "./Component/Buttons/Button";
-import { CMD, floor, LFW, max, min } from "./LFW";
+import type { LFW} from "./LFW";
+import { CMD, floor, max, min } from "./LFW";
 import { Defines } from "./LFW/defines/defines";
 import { useCallbacks } from "./pages/network/useCallbacks";
 

@@ -1,5 +1,5 @@
 import { InstFactory, type Kind } from "../../../LFW/base/InstFactory";
-import { Material } from "../../_t";
+import type { Material } from "../../_t";
 export enum MaterialKind {
   Invalid = 0,
   Outline = 'Outline',

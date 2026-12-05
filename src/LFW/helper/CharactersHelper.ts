@@ -1,6 +1,6 @@
 
 import type { IEntityData } from "../defines";
-import { Entity } from "../entity/Entity";
+import type { Entity } from "../entity/Entity";
 import { is_fighter } from "../entity/type_check";
 import { ObjectsHelper } from "./EntitiesHelper";
 

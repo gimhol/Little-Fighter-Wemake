@@ -2,7 +2,7 @@ import { existsSync } from "fs";
 import { mkdir } from "fs/promises"
 import { join } from "path/posix";
 import { Defines } from "../../src/LFW/defines";
-import { IGameZipInfo } from "../../src/LFW/defines/IFullGameZipInfo";
+import type { IGameZipInfo } from "../../src/LFW/defines/IFullGameZipInfo";
 import { conf } from "./conf";
 import { debug, info } from "./utils/log";
 import { write_file } from "./utils/write_file";

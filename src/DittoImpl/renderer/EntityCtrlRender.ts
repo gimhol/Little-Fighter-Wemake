@@ -4,7 +4,7 @@ import * as T from "../_t";
 import { BAR_BG_W } from "./EntityStatRender";
 import { ENTITY_INDICATINGS } from "./INDICATINGS";
 import { TextMesh } from "./meshs";
-import { WorldRenderer } from "./WorldRenderer";
+import type { WorldRenderer } from "./WorldRenderer";
 import type { EntityRenderer } from "./EntityRenderer";
 
 export class EntityCtrlRender {

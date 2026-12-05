@@ -1,4 +1,4 @@
-import { __Pointings } from "@/DittoImpl";
+import type { __Pointings } from "@/DittoImpl";
 import type { OrthographicCamera } from "@/DittoImpl/_t";
 import type { WorldRenderer } from "@/DittoImpl/renderer/WorldRenderer";
 import type { LFW } from "@/LFW";
