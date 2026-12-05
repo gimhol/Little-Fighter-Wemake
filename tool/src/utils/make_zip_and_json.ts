@@ -25,7 +25,7 @@ export interface IZipFileInfo extends IBaseZipInfo {
   md5: string;
   time: string;
   type: string;
-  info?: { [x in string]?: any };
+  info?: IDirInfo;
   version: number;
 }
 /**
@@ -70,7 +70,9 @@ export async function make_zip_and_json(
       paths.push('ui/' + name)
     }
     return write_obj_file(layout_index_file, paths)
-  }).catch(e => { })
+  }).catch(e => { 
+    void e;
+  })
 
   if (!(await is_dir(src_dir)))
     throw new Error("[make_zip_and_json] src_dir " + src_dir + " is not dir");

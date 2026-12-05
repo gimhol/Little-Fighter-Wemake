@@ -164,9 +164,9 @@ export abstract class LFWNetworkDriver {
     const { dataset } = lfw.world;
     this._applying_dataset = true;
     for (const key of world_dataset_fields.keys()) {
-      const value = (incoming as any)[key];
+      const value = incoming[key];
       if (typeof value !== 'undefined')
-        (dataset as any)[key] = value;
+        dataset[key] = value;
     }
     this._applying_dataset = false;
   }

@@ -29,7 +29,7 @@ enum CMDEnum {
   PICK = 'pick'
 }
 
-async function main(): Promise<any> {
+async function main(): Promise<unknown> {
   const argv_2 = process.argv[2]
   switch (argv_2) {
     case CMDEnum.VERSION:
@@ -109,6 +109,7 @@ async function main(): Promise<any> {
         await make_prel_zip();
         await make_full_zip();
       } else {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         log(`unknown cmd, should be one of those: [${Object.keys(CMDEnum).map(k => (CMDEnum as any)[k]).join(', ')}]`)
         show_main_usage();
       }
