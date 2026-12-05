@@ -1,6 +1,7 @@
 {
   "id": "survival_char_menu_2p",
   "name": "UI: 生存排行角色选择(双人)",
+  "size": "794,450",
   "component": [
     {
       "id": "CharMenuLogic",

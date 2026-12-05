@@ -195,41 +195,38 @@
                 }
               ],
               "center": "0,1"
-            },
-            {
-              "component": [
-                {
-                  "id": "jalousie",
-                  "cls": "Jalousie",
-                  "properties": {
-                    "direction": "column",
-                    "align": "stretch",
-                    "open": true,
-                    "end": true
-                  }
-                },
-                {
-                  "cls": "Alignment",
-                  "properties": {
-                    "left": "left",
-                    "right": "right",
-                    "top": "top",
-                    "bottom": "bottom"
-                  }
-                }
-              ],
-              "items": [
-                {
-                  "count": 50,
-                  "template": "shutter_item"
-                }
-              ]
             }
           ],
           "flex": "shrink:0"
         }
       ]
-    }
+    },
+    {
+      "component": [
+        {
+          "id": "jalousie",
+          "cls": "Jalousie",
+          "properties": {
+            "direction": "column",
+            "align": "stretch",
+            "open": true,
+            "end": true
+          }
+        }
+      ],
+      "items": [
+        {
+          "count": 50,
+          "template": "shutter_item"
+        }
+      ],
+      "alignment": {
+        "left": "left",
+        "right": "right",
+        "top": "top",
+        "bottom": "bottom"
+      }
+    },
   ],
   "actions": {
     "stop": [

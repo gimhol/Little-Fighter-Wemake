@@ -1,6 +1,7 @@
 {
   "id": "char_menu",
   "name": "UI: 八人框",
+  "size": "794,450",
   "component": [
     {
       "id": "CharMenuLogic",

@@ -111,34 +111,6 @@
               }
             },
             {
-              "component": [
-                {
-                  "cls": "Jalousie",
-                  "properties": {
-                    "direction": "column",
-                    "align": "stretch",
-                    "open": true,
-                    "end": true
-                  }
-                },
-                {
-                  "cls": "Alignment",
-                  "properties": {
-                    "left": "left",
-                    "right": "right",
-                    "top": "top",
-                    "bottom": "bottom"
-                  }
-                }
-              ],
-              "items": [
-                {
-                  "count": 30,
-                  "template": "shutter_item"
-                }
-              ]
-            },
-            {
               "id": "score_board",
               "template": "ui/score_board.ui.json5",
               "visible": false
@@ -171,7 +143,32 @@
           "flex": "shrink:0"
         }
       ]
-    }
+    },
+    {
+      "component": [
+        {
+          "cls": "Jalousie",
+          "properties": {
+            "direction": "column",
+            "align": "stretch",
+            "open": true,
+            "end": true
+          }
+        }
+      ],
+      "items": [
+        {
+          "count": 30,
+          "template": "shutter_item"
+        }
+      ],
+      "alignment": {
+        "left": "left",
+        "right": "right",
+        "top": "top",
+        "bottom": "bottom"
+      }
+    },
   ],
   "templates": {
     "shutter_item": {

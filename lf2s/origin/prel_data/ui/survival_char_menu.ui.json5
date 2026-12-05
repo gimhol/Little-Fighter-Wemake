@@ -1,6 +1,7 @@
 {
   "id": "survival_char_menu",
   "name": "UI: 生存排行角色选择(单人)",
+  "size": "794,450",
   "component": [
     {
       "id": "CharMenuLogic",

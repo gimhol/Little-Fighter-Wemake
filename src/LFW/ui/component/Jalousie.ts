@@ -22,7 +22,6 @@ export class Jalousie extends UIComponent<unknown, IJalousieCallbacks> {
   }
 
   override on_start() {
-    this.sync_screen_rect();
     this.apply_layout();
     const open = this.props_holder.bool('open') ?? this.bool(1);
     const end = this.props_holder.bool('end') ?? this.bool(2);
@@ -30,7 +29,6 @@ export class Jalousie extends UIComponent<unknown, IJalousieCallbacks> {
     else this._anim.start(open)
   }
   override on_resume(): void {
-    this.sync_screen_rect();
     this.apply_layout();
   }
   protected apply_layout(): void {
@@ -41,27 +39,15 @@ export class Jalousie extends UIComponent<unknown, IJalousieCallbacks> {
     flex.row_gap = 0;
     flex.col_gap = 0;
     for (const child of this.node.children) {
+      child.flex.grow = 1;
       child.flex.shrink = 0;
       child.flex.stretch_force = true;
     }
     this.node.invalidate_flex();
     this.node.flush_flex();
   }
-  protected sync_screen_rect(): void {
-    const root = this.node.root;
-    if (!root.w || !root.h) return;
-    const { x: cx, y: cy } = this.node.center;
-    this.node.move_to_global(
-      root.global_pos.x + cx * root.w,
-      root.global_pos.y + cy * root.h,
-      this.node.global_pos.z,
-    );
-    this.node.resize(root.w, root.h);
-  }
   get open(): boolean { return this._anim.reverse; }
   set open(v: boolean) { this._anim.start(v); }
-  get w(): number { return this.node.root.w }
-  get h(): number { return this.node.root.h }
 
   override on_click(e: LFWPointerEvent): void {
     super.on_click?.(e)
