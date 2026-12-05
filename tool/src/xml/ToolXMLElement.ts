@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { XMLBuilder } from "fast-xml-parser";
 import type { BaseValue, IXMLElement, Voidable } from "../../../src/LFW/ditto/xml/IXMLElement";
 
