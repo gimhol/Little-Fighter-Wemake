@@ -1,8 +1,6 @@
 import { XMLBuilder } from "fast-xml-parser";
 import type { BaseValue, IXMLElement, Voidable } from "../../../src/LFW/ditto/xml/IXMLElement";
 
-const VALUE_TAGS = new Set(['number', 'boolean', 'object', 'array', 'string', 'value']);
-
 /**
  * LF2 工具使用的 XML 元素实现
  *
@@ -268,6 +266,7 @@ export class ToolXMLElement implements IXMLElement {
   get_str_arr(name: string, or: string[]): string[];
   get_str_arr(name: string, or?: string[]): string[] | undefined;
   get_str_arr(name: string, or?: string[]): string[] | undefined {
+    void or;
     let ret: string[] | undefined;
     const a = this.children_by_tag(name).map(v => v.as_string())
     const b = this.strs_attr(name)
@@ -302,6 +301,7 @@ export class ToolXMLElement implements IXMLElement {
   get_num_arr(name: string, or: number[]): number[];
   get_num_arr(name: string, or?: number[]): number[] | undefined;
   get_num_arr(name: string, or?: number[]): number[] | undefined {
+    void or;
     let ret: number[] | undefined;
     const a = this.children_by_tag(name).map(v => v.as_number())
     const b = this.nums_attr(name)

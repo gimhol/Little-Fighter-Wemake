@@ -9,9 +9,10 @@ interface ICacheInfo {
   src_md5: string,
   dst_md5: string[],
 }
-function is_cache_info(v: any): v is ICacheInfo {
+function is_cache_info(v: unknown): v is ICacheInfo {
   if (!v) return false;
-  const { src, dst, src_md5, dst_md5 } = v;
+  if (typeof v !== 'object') return false;
+  const { src, dst, src_md5, dst_md5 } = v as Record<keyof ICacheInfo, unknown>;
   if (typeof src !== 'string') return false;
   if (typeof src_md5 !== 'string') return false;
   if (!Array.isArray(dst)) return false;
@@ -100,11 +101,12 @@ export class CacheInfos {
         return JSON5.parse(r);
       })
       .catch((e) => {
+        console.warn(`CacheInfos::create failed`, e)
         return {};
       });
     return new CacheInfos(path, raw_obj, salt);
   }
-  protected constructor(cache_infos_path: string, raw: any, salt: string) {
+  protected constructor(cache_infos_path: string, raw: unknown, salt: string) {
     this.salt = salt;
     this.cache_infos_path = cache_infos_path;
     this.raw = raw;

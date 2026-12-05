@@ -43,7 +43,7 @@ export async function make_full_zip() {
   }
   const index_path = join(TMP_FULL_DIR, 'index.json5');
   const index_str = JSON.stringify(index_info);
-  await mkdir(TMP_FULL_DIR, { recursive: true }).catch(e => null);
+  await mkdir(TMP_FULL_DIR, { recursive: true }).catch();
   await write_file(index_path, index_str);
 
   const full_zip_path = join(OUT_DIR, OUT_FULL_NAME);

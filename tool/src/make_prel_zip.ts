@@ -21,8 +21,9 @@ export async function make_prel_zip() {
   if (!TMP_PREL_DIR)
     return log(`'${TMP_PREL_DIR}' will not be created, because 'TMP_PREL_DIR' is not set in '${CONF_FILE}'.`)
 
-  await fs.rm(TMP_PREL_DIR, { recursive: true }).catch(e => { })
-  await fs.cp(IN_PREL_DIR, TMP_PREL_DIR, { recursive: true, force: true, errorOnExist: false }).catch(e => { })
+  await fs.rm(TMP_PREL_DIR, { recursive: true }).catch()
+  await fs.cp(IN_PREL_DIR, TMP_PREL_DIR, { recursive: true, force: true, errorOnExist: false }).catch()
+
   const info: IPrelZipInfo = {
     type: "PREL",
     title: "Little Fighter Wemake Prel Zip",
@@ -42,7 +43,7 @@ export async function make_prel_zip() {
       if ('author' in raw && typeof raw.author == 'string') info.author = raw.author;
     }
   } catch (e) {
-    console.error(e)
+    console.warn(e)
   }
   await write_file(join(TMP_PREL_DIR, "index.json5"), JSON.stringify(info))
   await make_zip_and_json(TMP_PREL_DIR, OUT_DIR, OUT_PREL_NAME, (inf) => {

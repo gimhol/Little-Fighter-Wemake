@@ -68,7 +68,7 @@ export async function make_data() {
   }
   for (const src_path of ress.directories) {
     const dst_path = src_path.replace(IN_LF2_DIR, TMP_DAT_DIR);
-    await fs.mkdir(dst_path, { recursive: true }).catch((_) => void 0);
+    await fs.mkdir(dst_path, { recursive: true }).catch()
   }
 
   const pic_list_map = new Map<string, ILegacyPictureInfo[]>();

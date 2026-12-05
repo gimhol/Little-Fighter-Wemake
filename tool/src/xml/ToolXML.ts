@@ -1,6 +1,5 @@
-import type { IXMLElement } from "../../../src/LFW/ditto/xml/IXMLElement";
-import { ToolXMLElement } from "./ToolXMLElement";
 import { XMLParser } from "fast-xml-parser";
+import { ToolXMLElement } from "./ToolXMLElement";
 
 export class ToolXML {
   private _parser = new XMLParser({

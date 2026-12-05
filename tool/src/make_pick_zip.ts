@@ -14,7 +14,7 @@ async function read_json<T>(src: string) {
   return JSON5.parse<T>(text);
 }
 
-async function write_json<T>(dst: string, outputs: any) {
+async function write_json(dst: string, outputs: unknown) {
   info('write_json: ' + dst)
   await mkdir(dirname(dst), { recursive: true })
   await writeFile(dst, JSON5.stringify(outputs, { space: 2, quote: '"' }))
@@ -110,22 +110,22 @@ export async function make_pick_zip() {
       ...Object.keys(data.frames).reduce<string[]>((r, k) => {
         const frame = data.frames[k];
         arraying(frame.sound).forEach(v => r.push(v));
-        arraying(frame.on_dead).forEach(v => arraying(v?.sounds).forEach(v => r.push(v)))
-        arraying(frame.on_exhaustion).forEach(v => arraying(v?.sounds).forEach(v => r.push(v)))
-        arraying(frame.on_landing).forEach(v => arraying(v?.sounds).forEach(v => r.push(v)))
+        arraying(frame.on_dead).forEach(v => arraying(v?.sound).forEach(v => r.push(v)))
+        arraying(frame.on_exhaustion).forEach(v => arraying(v?.sound).forEach(v => r.push(v)))
+        arraying(frame.on_landing).forEach(v => arraying(v?.sound).forEach(v => r.push(v)))
         const { hit, hold, key_down, key_up, seqs } = frame;
         const hithold: { [x in string]?: TNextFrame } = Object.assign({}, hit, hold, key_down, key_up, seqs)
-        children(hithold).map(arraying).forEach(v => v.forEach(v => arraying(v?.sounds).forEach(v => r.push(v))))
+        children(hithold).map(arraying).forEach(v => v.forEach(v => arraying(v?.sound).forEach(v => r.push(v))))
         frame.itr?.forEach(v => v.actions?.forEach(v => {
           if (
-            v.type === ActionType.A_Sound ||
-            v.type === ActionType.V_Sound
+            v.type === ActionType.A_SOUND ||
+            v.type === ActionType.V_SOUND
           ) v.data.path.map(v => r.push(v))
         }))
         frame.bdy?.forEach(v => v.actions?.forEach(v => {
           if (
-            v.type === ActionType.A_Sound ||
-            v.type === ActionType.V_Sound
+            v.type === ActionType.A_SOUND ||
+            v.type === ActionType.V_SOUND
           ) v.data.path.map(v => r.push(v))
         }))
         return r
@@ -133,8 +133,8 @@ export async function make_pick_zip() {
       ...children(data.itr_prefabs).reduce<string[]>((r, v) => {
         v.actions?.forEach(v => {
           if (
-            v.type === ActionType.A_Sound ||
-            v.type === ActionType.V_Sound
+            v.type === ActionType.A_SOUND ||
+            v.type === ActionType.V_SOUND
           ) v.data.path.map(v => r.push(v))
         })
         return r;
@@ -142,18 +142,18 @@ export async function make_pick_zip() {
       ...children(data.bdy_prefabs).reduce<string[]>((r, v) => {
         v.actions?.forEach(v => {
           if (
-            v.type === ActionType.A_Sound ||
-            v.type === ActionType.V_Sound
+            v.type === ActionType.A_SOUND ||
+            v.type === ActionType.V_SOUND
           ) v.data.path.map(v => r.push(v))
         })
         return r;
       }, []),
       ...arraying(data.on_dead).reduce<string[]>((r, v) => {
-        arraying(v?.sounds).forEach(v => r.push(v))
+        arraying(v?.sound).forEach(v => r.push(v))
         return r;
       }, []),
       ...arraying(data.on_exhaustion).reduce<string[]>((r, v) => {
-        arraying(v?.sounds).forEach(v => r.push(v))
+        arraying(v?.sound).forEach(v => r.push(v))
         return r;
       }, []),
     )

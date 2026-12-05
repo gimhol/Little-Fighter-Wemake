@@ -52,12 +52,13 @@ async function main(): Promise<any> {
       await make_prel_zip();
       await make_full_zip();
       return;
-    case CMDEnum.DAT_2_TXT:
+    case CMDEnum.DAT_2_TXT: {
       const { IN_LF2_DIR, TMP_TXT_DIR } = conf();
       if (!IN_LF2_DIR) return log("Failed! because 'IN_LF2_DIR' is not set in 'conf file'.")
       if (!TMP_TXT_DIR) return log("Failed! because 'TMP_TXT_DIR' is not set in 'conf file'.")
       return data_2_txt(IN_LF2_DIR, TMP_TXT_DIR);
-    case CMDEnum.PRINT_CONF:
+    }
+    case CMDEnum.PRINT_CONF: {
       const json = {
         description: "You can copy it into json file. or run 'lf2w-tool print-conf > conf.json' to write it into 'conf.json'",
         ...make_conf()
@@ -65,6 +66,7 @@ async function main(): Promise<any> {
       delete json.CONF_FILE;
       log(JSON.stringify(json, null, 2))
       return;
+    }
     case CMDEnum.PICK:
       return await make_pick_zip();
     case CMDEnum.HELP:

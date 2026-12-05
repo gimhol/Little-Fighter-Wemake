@@ -105,11 +105,11 @@ export interface IConf {
    */
   OUT_TYPE?: string;
 }
-interface IClazz<C extends Object = {}, V extends Object = {}> {
-  new(...args: any): C;
+interface IClazz<C extends object = object, V extends object = object> {
+  new(...args: unknown[]): C;
   valueOf(): V
 }
-interface IArgInfo<C extends Object = {}, T extends IClazz<C> = IClazz<C>> {
+interface IArgInfo<C extends object = object, T extends IClazz<C> = IClazz<C>> {
   key: keyof IConf;
   alias?: string[];
   type: T,
@@ -235,7 +235,7 @@ function read_conf(file?: string, handle_new_conf?: (conf: IConf) => void): ICon
       accessSync(conf_file, constants.R_OK)
       conf.CONF_FILE = resolve(conf_file)
     } catch (e) {
-      Logger.debug(`Cannot access "${conf_file}".`)
+      Logger.debug(`Cannot access "${conf_file}".`, e)
     }
   }
 
@@ -248,6 +248,7 @@ function read_conf(file?: string, handle_new_conf?: (conf: IConf) => void): ICon
     accessSync(conf.CONF_FILE, constants.R_OK)
     conf_file_exists = true
   } catch (e) {
+    Logger.debug(`Cannot access "${conf.CONF_FILE}".`, e)
   }
 
   // 配置文件不存在，生成个默认的，方便用户填写
