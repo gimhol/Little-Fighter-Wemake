@@ -170,6 +170,11 @@ export class World {
   on_settings_change(k: string, curr: any, prev: any) {
     if (k === 'render_w' || k === 'render_h') {
       this.renderer.set_render_resolution?.(this.settings.render_w, this.settings.render_h);
+      const viewport = Defines.resolution_viewport(this.settings.render_w, this.settings.render_h);
+      if (viewport) {
+        this.dataset.screen_w = viewport.w;
+        this.dataset.screen_h = viewport.h;
+      }
       this.update_render_scale();
     } else if (k === 'sync_render')
       this.start_render();
@@ -187,11 +192,6 @@ export class World {
     }
     this.settings.render_w = w;
     this.settings.render_h = h;
-    const viewport = Defines.resolution_viewport(w, h);
-    if (viewport) {
-      this.dataset.screen_w = viewport.w;
-      this.dataset.screen_h = viewport.h;
-    }
     return this;
   }
   get view_w(): number { return this.dataset.screen_w }

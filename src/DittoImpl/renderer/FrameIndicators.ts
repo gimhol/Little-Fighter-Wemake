@@ -6,6 +6,7 @@ import { foreach } from "@/LFW/utils/container_help/foreach";
 import * as T from "../_t";
 import { ENTITY_INDICATINGS } from "./INDICATINGS";
 import { INDICATORS_INFO } from "./INDICATORS_INFO";
+import { apply_debug_line_resolution, make_debug_line_material, sync_debug_lines_resolution } from "./debug_line";
 import type { EntityRenderer } from "./EntityRenderer";
 const line_geometry = new T.LineGeometry();
 const line_vertices = new Float32Array([
@@ -66,6 +67,8 @@ export class FrameIndicators {
   private _prev_frame?: IFrameInfo;
   private _prev_face?: number;
   private _overlay_style?: boolean;
+  private _res_w: number = 0;
+  private _res_h: number = 0;
 
   get body() {
     return (this._entity.renderer as EntityRenderer).body;
@@ -93,6 +96,34 @@ export class FrameIndicators {
     throw new Error("Method not implemented.");
   }
 
+  private _new_material(mp: T.LineMaterialParameters | undefined): T.LineMaterial {
+    const mat = make_debug_line_material({ ...mp });
+    this._apply_material_resolution(mat);
+    return mat;
+  }
+
+  private _apply_material_resolution(mat: T.LineMaterial): void {
+    const r = this._entity.world.renderer;
+    const w = r?.real_w ?? r?.w ?? 0;
+    const h = r?.real_h ?? r?.h ?? 0;
+    this._res_w = w;
+    this._res_h = h;
+    apply_debug_line_resolution(mat, w, h);
+  }
+
+  private _sync_resolution(): void {
+    const r = this._entity.world.renderer;
+    const w = r?.real_w ?? r?.w ?? 0;
+    const h = r?.real_h ?? r?.h ?? 0;
+    if (!(w > 0) || !(h > 0)) return;
+    if (this._res_w === w && this._res_h === h) return;
+    this._res_w = w;
+    this._res_h = h;
+    foreach(this._indicators_map, (list) => {
+      foreach(list, (obj) => sync_debug_lines_resolution(obj, w, h));
+    });
+  }
+
   protected _new_indicator(k: keyof typeof this._indicators_map, idx: number) {
     let mp = INDICATORS_INFO[k]
     if (idx == 2 && k == 'ft') {
@@ -100,7 +131,7 @@ export class FrameIndicators {
     }
     const ret = new T.Line2(
       line_geometry,
-      new T.LineMaterial(mp),
+      this._new_material(mp),
     )
     this._indicators_map[k][idx] = ret;
     this.body.add(ret);
@@ -202,7 +233,7 @@ export class FrameIndicators {
     const ground_ty = this._entity.ground_y - this._z / 2;
 
     const mp = INDICATORS_INFO.ft!;
-    const ft_mat = new T.LineMaterial({ ...mp, linewidth: 4 });
+    const ft_mat = this._new_material({ ...mp, linewidth: 3 });
 
     // 脚点：小十字。`LineGeometry.setPositions` 把点当成折线依次相连，
     // 横竖四个端点写在一起会被连成箭头，所以拆成两根独立的线。
@@ -219,7 +250,7 @@ export class FrameIndicators {
     // 竖线：脚点 → 地面
     const vline_geo = new T.LineGeometry();
     vline_geo.setPositions([0, 0, 0, 0, -1, 0]);
-    const vline = new T.Line2(vline_geo, new T.LineMaterial({ ...mp, linewidth: 2 }));
+    const vline = new T.Line2(vline_geo, this._new_material({ ...mp, linewidth: 1 }));
     vline.position.set(foot_x, foot_y, foot_z);
     vline.scale.set(1, foot_y - ground_ty, 1);
 
@@ -237,7 +268,7 @@ export class FrameIndicators {
     }
     const circle_geo = new T.LineGeometry();
     circle_geo.setPositions(cp);
-    const circle = new T.Line2(circle_geo, new T.LineMaterial({ ...mp, linewidth: 2 }));
+    const circle = new T.Line2(circle_geo, this._new_material({ ...mp, linewidth: 1 }));
     circle.position.set(foot_x, ground_ty, foot_z);
     circle.scale.set(1, 0.5, 1);
 
@@ -298,6 +329,7 @@ export class FrameIndicators {
 
   render() {
     this._sync_line_style();
+    this._sync_resolution();
     if (this._flags) {
       const { x: game_x, y: game_y, z: game_z } = this._entity.position;
       this._x = game_x;

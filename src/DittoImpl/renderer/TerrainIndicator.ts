@@ -1,6 +1,7 @@
 import type { Background } from "@/LFW/bg/Background";
 import { TerrainEnum, type ITerrainInfo } from "@/LFW/defines/ITerrainInfo";
 import * as T from "../_t";
+import { apply_debug_line_resolution, make_debug_line_material, sync_debug_lines_resolution } from "./debug_line";
 import type { WorldRenderer } from "./WorldRenderer";
 
 const TERRAIN_COLORS: Record<number, number> = {
@@ -13,6 +14,8 @@ export class TerrainIndicator {
   readonly world_renderer: WorldRenderer;
   protected bg: Background | null = null;
   protected groups: T.Object3D[] = [];
+  protected _res_w = 0;
+  protected _res_h = 0;
   visible: boolean = true;
 
   constructor(world_renderer: WorldRenderer) {
@@ -21,6 +24,25 @@ export class TerrainIndicator {
 
   get overlay_node() {
     return this.world_renderer.overlay_node;
+  }
+
+  private _line_material(color: number, linewidth: number): T.LineMaterial {
+    const mat = make_debug_line_material({ color, linewidth });
+    const w = this.world_renderer.real_w;
+    const h = this.world_renderer.real_h;
+    this._res_w = w;
+    this._res_h = h;
+    apply_debug_line_resolution(mat, w, h);
+    return mat;
+  }
+
+  private _sync_resolution(): void {
+    const w = this.world_renderer.real_w;
+    const h = this.world_renderer.real_h;
+    if (this._res_w === w && this._res_h === h) return;
+    this._res_w = w;
+    this._res_h = h;
+    for (const g of this.groups) sync_debug_lines_resolution(g, w, h);
   }
 
   set_visible(v: boolean): void {
@@ -88,7 +110,7 @@ export class TerrainIndicator {
         v[6], v[7], v[8], v[9], v[10], v[11],
         v[9], v[10], v[11], v[0], v[1], v[2],
       ]);
-      const line = new T.Line2(line_geo, new T.LineMaterial({ color, linewidth: 4 }));
+      const line = new T.Line2(line_geo, this._line_material(color, 4));
 
       // 高度线：从四角垂直到 y=0
       const hline_geo = new T.LineGeometry();
@@ -98,7 +120,7 @@ export class TerrainIndicator {
         v[6], v[7], v[8], seg.x2, -seg.z2 / 2, seg.z2,
         v[9], v[10], v[11], seg.x1, -seg.z2 / 2, seg.z2,
       ]);
-      const hline = new T.Line2(hline_geo, new T.LineMaterial({ color: 0xffffff, linewidth: 1 }));
+      const hline = new T.Line2(hline_geo, this._line_material(0xffffff, 1));
 
       const group = new T.Object3D();
       group.name = `TerrainIndicator:${seg.id ?? seg.name ?? 'unnamed'}`;
@@ -119,6 +141,8 @@ export class TerrainIndicator {
     if (bg !== this.bg) {
       this.bg = bg;
       this.rebuild();
+    } else {
+      this._sync_resolution();
     }
   }
 

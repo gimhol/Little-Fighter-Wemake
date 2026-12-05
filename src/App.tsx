@@ -137,9 +137,6 @@ const init_app_state = () => ({
   show_bg_scroll: false,
   showing_panel: "" as showing_panel,
   dev_ui_open: false,
-  cheat_1: false,
-  cheat_2: false,
-  cheat_3: false,
   muted: false,
   bgm_muted: false,
   sound_muted: false,
@@ -217,9 +214,6 @@ function App() {
     key: 'app_state', version: app_state_version, init: init_app_state,
     preprocess: v => {
       if (v.show_stats === void 0) v.show_stats = !!(v as any).show_fps;
-      v.cheat_1 = false;
-      v.cheat_2 = false;
-      v.cheat_3 = false;
       return v;
     }
   })
@@ -294,12 +288,6 @@ function App() {
     lfw.world.dataset.bg_flags = bg_flags;
   }, [bg_flags]);
 
-  const [fast_forward, set_fast_forward] = useState(false);
-  useEffect(() => {
-    if (!lfw) return;
-    lfw.world.dataset.playrate = fast_forward ? 100 : 1;
-  }, [fast_forward]);
-
   const toggle_fullscreen = useCallback(() => {
     if (fullscreen.is_fullscreen) fullscreen.exit();
     else fullscreen.enter(document.body.parentElement!);
@@ -364,15 +352,9 @@ function App() {
     },
     on_cheat_changed: (cheat_name, enabled) => {
       switch (cheat_name) {
-        case CheatEnum.LF2_NET:
-          set_app_state(d => { d.cheat_1 = enabled })
-          break;
-        case CheatEnum.HERO_FT:
-          set_app_state(d => { d.cheat_2 = enabled })
-          break;
         case CheatEnum.GIM_INK:
           set_app_state(d => {
-            d.cheat_3 = d.dev_ui_open = d.show_stats = enabled
+            d.dev_ui_open = enabled
           })
           break;
       }
@@ -477,18 +459,7 @@ function App() {
       lfw.sounds.set_sound_volume(app_state.sound_volume);
       Object.assign(lfw.world.dataset, world_dataset);
       Object.assign(lfw.world.settings, world_settings);
-      // 视口以建实例时传入的尺寸为准（`?aspect=` 覆盖 / 存档值），并让 UI 居中于安全区
-      lfw.world.dataset.screen_w = desired_viewport.w;
-      lfw.world.dataset.screen_h = desired_viewport.h;
-      if (aspect_override) {
-        const { render_w, render_h } = lfw.world.settings;
-        const view_aspect = desired_viewport.w / desired_viewport.h;
-        if (render_w > 0 && render_h > 0 &&
-          Math.abs(render_w / render_h - view_aspect) / view_aspect > 0.01) {
-          lfw.world.settings.render_w = 0;
-          lfw.world.settings.render_h = 0;
-        }
-      }
+      // 超出屏幕上限的固定分辨率退回自动
       {
         const max_w = lfw.world.max_render_w;
         const max_h = lfw.world.max_render_h;
@@ -499,7 +470,30 @@ function App() {
           lfw.world.settings.render_h = 0;
         }
       }
-      set_viewport(desired_viewport);
+      if (aspect_override) {
+        const { render_w, render_h } = lfw.world.settings;
+        const view_aspect = desired_viewport.w / desired_viewport.h;
+        if (render_w > 0 && render_h > 0 &&
+          Math.abs(render_w / render_h - view_aspect) / view_aspect > 0.01) {
+          lfw.world.settings.render_w = 0;
+          lfw.world.settings.render_h = 0;
+        }
+      }
+      // 上面可能把分辨率退回自动，同步给 React 侧（fill_window 依赖它）
+      set_world_settings(d => {
+        d.render_w = lfw.world.settings.render_w;
+        d.render_h = lfw.world.settings.render_h;
+      });
+      // 自动分辨率：视口取存档/安全区，之后由父 div 宽高比接管；
+      // 固定分辨率：视口已由 on_settings_change 按所选分辨率的比例设置
+      {
+        const { render_w, render_h } = lfw.world.settings;
+        if (!(render_w > 0 && render_h > 0)) {
+          lfw.world.dataset.screen_w = desired_viewport.w;
+          lfw.world.dataset.screen_h = desired_viewport.h;
+        }
+      }
+      set_viewport({ w: lfw.world.dataset.screen_w, h: lfw.world.dataset.screen_h });
       _set_bg_id(lfw.world.stage.bg.id);
       const on_touchstart = () => set_app_state(d => {
         d.touchpad_enabled = true;
@@ -596,15 +590,15 @@ function App() {
     const screen_h = viewport.h;
     const on_resize = () => {
       const { width, height } = contaner.getBoundingClientRect()
-      const win_w = Math.max(Math.floor(width), document.documentElement.clientWidth);
-      const win_h = Math.max(Math.floor(height), document.documentElement.clientHeight);
+      if (!(width > 0) || !(height > 0)) return;
+      const win_w = Math.floor(width);
+      const win_h = Math.floor(height);
       if (fill_window) {
-        Object.assign(ele.style, {
-          width: win_w + "px",
-          height: win_h + "px",
-          left: "0px",
-          top: "0px",
-        })
+        // 画布跟随父 div（CSS 里就是 100%），不写内联像素尺寸
+        ele.style.width = "";
+        ele.style.height = "";
+        ele.style.left = "";
+        ele.style.top = "";
         return;
       }
       let view_w = win_w;
@@ -613,7 +607,7 @@ function App() {
       const s_2 = win_w / win_h;
       switch (app_state.render_size_mode) {
         case "fill":
-           
+
           ele.style.width = win_w + "px";
           ele.style.height = win_h + "px";
           break;
@@ -675,6 +669,7 @@ function App() {
   ]);
 
   useEffect(() => {
+    // 自动分辨率时逻辑视口跟随父 div 的宽高比；固定分辨率时由分辨率决定
     if (!fill_window) return;
     const el = ele_game_canvas?.parentElement ?? game_cell;
     if (!el) return;
@@ -726,14 +721,12 @@ function App() {
   useShortcut("F10", overlay_open, () => lfw?.push_cmd(CMD.F10));
   useShortcut("F11", overlay_open, () => toggle_fullscreen());
   useShortcut("ctrl+F1", overlay_open, () => lfw?.is_cheat(CheatEnum.GIM_INK) && set_app_state(d => { d.dev_ui_open = !d.dev_ui_open }));
-  useShortcut("ctrl+F3", overlay_open, () => lfw?.is_cheat(CheatEnum.GIM_INK) && set_app_state(d => {
-    d.show_stats = !d.show_stats;
-  }));
+  useShortcut("ctrl+F3", overlay_open, () => lfw?.is_cheat(CheatEnum.GIM_INK) && set_app_state(d => { d.show_stats = !d.show_stats }));
   useEffect(() => {
     const ele = ele_game_canvas;
     if (!ele) return;
     if (ui_id) {
-       
+
       ele.style.transition = "opacity 1000ms";
       ele.style.opacity = "1";
     } else {
@@ -788,7 +781,7 @@ function App() {
         case "top": workspace.add("slot_1", "up", { id: "panel" }); break;
         case "bottom": workspace.add("slot_1", "down", { id: "panel" }); break;
       }
-       
+
       workspace.root.keep = true
     }
     workspace.confirm()
@@ -1113,13 +1106,6 @@ function App() {
             <>BG_SCROLLER</>
             <>BG_SCROLLER ✓</>
           </ToggleButton>
-          <ToggleButton
-            onClick={toggle_fullscreen}
-            value={fullscreen.is_fullscreen}
-          >
-            <>全屏</>
-            <>全屏 ✓</>
-          </ToggleButton>
         </Combine>
       </div>
       <div className={csses.settings_row}>
@@ -1184,24 +1170,6 @@ function App() {
             items={touch_pad_player_items}
             parse={i => [i.value, i.label]}
             onChange={(v) => set_app_state(d => { d.touchpad = v! })} />
-          <ToggleButton
-            onChange={() => lfw?.set_cheat(CheatEnum.LF2_NET)}
-            value={app_state.cheat_1}>
-            <>LF2_NET</>
-            <>LF2_NET✓</>
-          </ToggleButton>
-          <ToggleButton
-            onChange={() => lfw?.set_cheat(CheatEnum.HERO_FT)}
-            value={app_state.cheat_2}>
-            <>HERO_FT</>
-            <>HERO_FT✓</>
-          </ToggleButton>
-          <ToggleButton
-            onChange={() => lfw?.set_cheat(CheatEnum.GIM_INK)}
-            value={app_state.cheat_3}>
-            <>GIM_INK</>
-            <>GIM_INK✓</>
-          </ToggleButton>
         </Combine>
       </div>
       <Show show={app_state.showing_panel === "player"}>

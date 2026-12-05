@@ -55,10 +55,14 @@ export class WorldRenderer implements IWorldRenderer {
   protected fg_scene = new Scene();
   protected ui_bg_scene = new Scene();
   protected ui_fg_scene = new Scene();
-  /** 渲染像素宽 */
   w: number = 0;
-  /** 渲染像素高 */
   h: number = 0;
+  protected _real_w = 0;
+  protected _real_h = 0;
+  /** 画布实际显示宽（缓存值，随 on_win_resize 更新） */
+  get real_w(): number { return this._real_w || this.w; }
+  /** 画布实际显示高（缓存值） */
+  get real_h(): number { return this._real_h || this.h; }
   protected _max_w = 0;
   protected _max_h = 0;
   get max_w(): number { return this._max_w; }
@@ -132,7 +136,13 @@ export class WorldRenderer implements IWorldRenderer {
     const { screen_w, screen_h } = this.world.dataset;
     const sw = Math.max(1, screen_w);
     const sh = Math.max(1, screen_h);
-    if (qw > 0 && qh > 0) return { w: qw, h: qh };
+    if (qw > 0 && qh > 0) {
+      // 分辨率只决定像素密度：画布跟随父 div、视口跟随 div 宽高比，
+      // 所以这里按视口比例取「不超过所选分辨率」的最大尺寸，避免画面被拉伸
+      const s = Math.min(qw / sw, qh / sh);
+      if (!(s > 0)) return { w: qw, h: qh };
+      return { w: Math.max(1, Math.round(sw * s)), h: Math.max(1, Math.round(sh * s)) };
+    }
     if (qw > 0) return { w: qw, h: Math.max(1, Math.round((qw * sh) / sw)) };
     if (qh > 0) return { w: Math.max(1, Math.round((qh * sw) / sh)), h: qh };
     return this.resolve_auto_render_size();
@@ -152,8 +162,11 @@ export class WorldRenderer implements IWorldRenderer {
     this.update_max_size();
     if (!this._css_renderer || !this._renderer) return;
     const styles = window.getComputedStyle(this._renderer.domElement)
-    const w = parseInt(styles.width)
-    const h = parseInt(styles.height)
+    const rect = this._renderer.domElement.getBoundingClientRect()
+    const w = Math.round(rect.width) || parseInt(styles.width)
+    const h = Math.round(rect.height) || parseInt(styles.height)
+    if (w > 0) this._real_w = w;
+    if (h > 0) this._real_h = h;
     const view_w = Math.max(1, this.world.view_w)
     const scale = w / view_w
     this._css_renderer.setSize(w / scale, h / scale)

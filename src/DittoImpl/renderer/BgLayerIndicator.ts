@@ -1,6 +1,7 @@
 import * as T from "../_t";
 import { TextMesh } from "./meshs/TextMesh";
 import type { BgLayerRender } from "./BgLayerRender";
+import { apply_debug_line_resolution, make_debug_line_material, sync_debug_lines_resolution } from "./debug_line";
 
 const OUTLINE_COLOR = 0x00ffff;
 const OUTLINE_WIDTH = 4;
@@ -15,6 +16,8 @@ export class BgLayerIndicator {
   protected label: TextMesh | null = null;
   protected pos_label: TextMesh | null = null;
   protected readonly _vec = new T.Vector3();
+  protected _res_w = 0;
+  protected _res_h = 0;
   visible = false;
 
   constructor(layer_render: BgLayerRender, index: number = 0) {
@@ -58,15 +61,17 @@ export class BgLayerIndicator {
       w, -h, 10, 0, -h, 10,
       0, -h, 10, 0, 0, 10,
     ]);
-    const mat = new T.LineMaterial({
+    const mat = make_debug_line_material({
       color: OUTLINE_COLOR,
       linewidth: OUTLINE_WIDTH,
       depthTest: false,
       transparent: true,
       depthWrite: false,
     });
-    const { w: rw, h: rh } = this.layer_render.bg_render.world_renderer;
-    mat.resolution.set(rw, rh);
+    const { real_w, real_h } = this.layer_render.bg_render.world_renderer;
+    this._res_w = real_w;
+    this._res_h = real_h;
+    apply_debug_line_resolution(mat, real_w, real_h);
     const outline = new T.Line2(geo, mat);
     outline.name = `BgLayerIndicatorOutline:${name}`;
     outline.renderOrder = 100;
@@ -96,6 +101,12 @@ export class BgLayerIndicator {
   update(): void {
     const pos_label = this.pos_label;
     if (!this.visible || !pos_label) return;
+    const { real_w, real_h } = this.layer_render.bg_render.world_renderer;
+    if ((this._res_w !== real_w || this._res_h !== real_h) && this.outline) {
+      this._res_w = real_w;
+      this._res_h = real_h;
+      sync_debug_lines_resolution(this.outline, real_w, real_h);
+    }
     const text = this._pos_text();
     if (pos_label.text !== text)
       void pos_label.set_text(this.layer_render.layer.bg.world.lfw, text);
