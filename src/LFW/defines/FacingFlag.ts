@@ -88,12 +88,14 @@ export enum FacingFlag {
    * 与随持有自己的同向
    * 当未被抓住，则保持原样
    */
+  // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
   SameAsBearer = 4,
 
   /**
    * 与随持有自己的反向
    * 当未被抓住，则保持原样
    */
+  // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
   OpposingBearer = 5,
 }
 

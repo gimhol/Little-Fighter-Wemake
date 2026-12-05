@@ -23,7 +23,7 @@ export function make_stage_info_list(full_str: string): IStageInfo[] {
     stage_info.phases = phases;
     const r1 = take_blocks(stage_str, "<phase>", "<phase_end>")
     stage_str = r1.remains
-    for (let phase_str of r1.blocks) {
+    for (const phase_str of r1.blocks) {
       const phase_info = stage_phase_info_new();
       for (let line of phase_str.trim().split("\n")) {
         line = line.trim();

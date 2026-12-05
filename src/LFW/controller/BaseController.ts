@@ -296,8 +296,8 @@ export class BaseController {
     this._time.add()
     const me = this.entity;
     const { facing } = me;
-    let F = facing === 1 ? GK.R : GK.L;
-    let B = facing === 1 ? GK.L : GK.R;
+    const F = facing === 1 ? GK.R : GK.L;
+    const B = facing === 1 ? GK.L : GK.R;
     if (this.queue.length) {
       let key_downs = '';
       for (const [status, gk, force] of this.queue) {

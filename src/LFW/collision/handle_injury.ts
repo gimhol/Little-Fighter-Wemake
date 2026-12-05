@@ -7,7 +7,7 @@ import { is_fighter } from "../entity/type_check";
 import { round } from "../utils";
 
 export function handle_injury(c: Collision, scale = 1, keep_toughness = false) {
-  let { itr, victim, attacker } = c;
+  const { itr, victim, attacker } = c;
   if (!itr.injury) return;
   const injury = round(itr.injury * scale);
   if (!injury) return
