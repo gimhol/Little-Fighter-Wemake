@@ -163,10 +163,12 @@ export abstract class LFWNetworkDriver {
     if (!incoming) return;
     const { dataset } = lfw.world;
     this._applying_dataset = true;
+    // TODO: 这样的实现真是“一塌糊涂” -Gim
     for (const key of world_dataset_fields.keys()) {
       const value = incoming[key];
       if (typeof value !== 'undefined')
-        dataset[key] = value;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (dataset as any)[key] = value;
     }
     this._applying_dataset = false;
   }
