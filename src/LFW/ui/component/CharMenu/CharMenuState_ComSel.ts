@@ -18,7 +18,7 @@ export class CharMenuState_ComSel extends CharMenuState_Base {
   }
   get com_count(): number {
     let count = 0;
-    for (const [v, s] of this.owner.players)
+    for (const [v] of this.owner.players)
       if (v.is_com)
         ++count;
     return count

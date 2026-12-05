@@ -12,12 +12,12 @@ export interface IIntegerPickerCallbacks extends IUICompnentCallbacks {
   on_max_changed?(curr: number, prev: number, self: IntegerPicker): void
   on_val_changed?(curr: number, prev: number, self: IntegerPicker): void
 }
-export class IntegerPicker extends UIComponent<{}, IIntegerPickerCallbacks> {
+export class IntegerPicker extends UIComponent<object, IIntegerPickerCallbacks> {
   static override readonly TAGS: string[] = ["IntegerPicker"];
   protected _min: number = MIN;
   protected _max: number = MAX;
   protected _val: number = this._min;
-  protected _triggers: Set<String> = new Set();
+  protected _triggers: Set<string> = new Set();
   get val(): number { return this._val }
   set val(v: number) { this.set_val(v) }
   get min(): number { return this._min }

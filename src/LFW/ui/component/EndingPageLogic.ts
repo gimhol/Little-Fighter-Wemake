@@ -45,9 +45,11 @@ export class EndingPageLogic extends UIComponent<IEndingPageLogicProps> {
     this.props.jalousie?.callbacks.del(this.jalousie_cbs)
   }
   override on_click(e: IUIPointerEvent): void {
+    void e;
     if (this.props.jalousie?.anim.done) this.props.jalousie.open = !this.props.jalousie.open
   }
   override on_key_down(e: IUIKeyEvent): void {
+    void e;
     if (this.props.jalousie?.anim.done) this.props.jalousie.open = !this.props.jalousie.open
   }
   on_jalousie_anim_end(j: Jalousie): void {

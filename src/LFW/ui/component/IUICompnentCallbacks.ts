@@ -1,2 +1,1 @@
-export interface IUICompnentCallbacks {
-}
+export type IUICompnentCallbacks = object

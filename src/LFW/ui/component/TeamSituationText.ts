@@ -44,13 +44,14 @@ export class TeamSituationText extends UIComponent {
   }
 
   override update(dt: number): void {
+    void dt;
     if (this.world.game_time % 30 === 0) this.rr();
   }
 
   private rr() {
     if (!this._sum) return;
-    let text = `Man: ${this._sum.lives}　HP: ${max(0, floor(this._sum.hp))}`;
-    if (this._sum.reserve) text += `　Reserve: ${this._sum.reserve}`;
+    let text = `Man: ${this._sum.lives} HP: ${max(0, floor(this._sum.hp))}`;
+    if (this._sum.reserve) text += ` Reserve: ${this._sum.reserve}`;
     if (this._text == text && this._color === this._team_color) return;
     this._text = text;
     this._color = this._team_color;

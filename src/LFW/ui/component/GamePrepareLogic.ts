@@ -196,7 +196,6 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
       const { fighter: fighter_data } = slot_info;
       if (!fighter_data) {
         Ditto.warn(`[${GamePrepareLogic.TAG}::start_game] failed to create fighter. figher data: ${fighter_data}`);
-        debugger;
         continue;
       }
       const fighter = is_com ?
@@ -204,7 +203,6 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
         this.lfw.factory.create_entity_with_player(player.id, this.world, fighter_data)
       if (!fighter) {
         Ditto.warn(`[${GamePrepareLogic.TAG}::start_game] failed to create fighter. figher data: ${fighter_data}`);
-        debugger;
         continue;
       }
       fighter.team = slot_info.team || this.lfw.new_team;
