@@ -1,4 +1,4 @@
-import { type IBdyInfo, ActionType, C_Val, E_E, HitFlag, I_K, ItrEffect, S_E } from "../defines";
+import { type IBdyInfo, ActionType, C_Val, E_E, HitFlag, I_K, S_E } from "../defines";
 import type { IBdyInfoContext } from "../loader/IEntityDataContext";
 import { CondMaker } from "./CondMaker";
 import { EditBdy } from "./EditBdy";

@@ -24,9 +24,9 @@ import { ui_action_clone, type IUIAction } from "./IUIAction";
 
 export class UINode implements IDebugging {
   static readonly TAG: string = 'UINode';
-  debug!: (_0: string, ..._1: any[]) => void;
-  warn!: (_0: string, ..._1: any[]) => void;
-  log!: (_0: string, ..._1: any[]) => void;
+  debug!: (_0: string, ..._1: unknown[]) => void;
+  warn!: (_0: string, ..._1: unknown[]) => void;
+  log!: (_0: string, ..._1: unknown[]) => void;
   readonly lfw: LFW;
 
   /** 渲染器需要的图片描述（裁剪/平铺/九宫格参数） */

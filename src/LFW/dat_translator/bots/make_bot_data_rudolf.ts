@@ -14,13 +14,13 @@ export function make_bot_data_rudolf(): BotMaker {
     r_desire_max: 3000,
   }).set_actions(
     // d>a_1
-    bot_ball_dfa(100, void 0, 120, 300)((a, c) => {
+    bot_ball_dfa(100, void 0, 120, 300)((a) => {
       a.action_id = 'd>a_1'
       a.e_ray![0].max_d = 40000;
       return a;
     }),
     // d>a_2
-    bot_ball_dfa(100, void 0, 300, 500)((a, c) => {
+    bot_ball_dfa(100, void 0, 300, 500)((a) => {
       a.action_id = 'd>a_2'
       a.e_ray![0].max_d = 160000;
       return a;

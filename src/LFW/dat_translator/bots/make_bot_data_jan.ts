@@ -10,7 +10,7 @@ export function make_bot_data_jan(): BotMaker {
     bot_explosion_dua(150, void 0, 50, 400, 160000),
 
     // d^j
-    bot_explosion_duj(200, void 0, 0, 10000)((a, c) => {
+    bot_explosion_duj(200, void 0, 0, 10000)((a) => {
       return a
     }),
 

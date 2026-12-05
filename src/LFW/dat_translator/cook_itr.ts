@@ -7,7 +7,7 @@ import { take_not_zero_num } from "./take_not_zero_num";
 import { take_positive_num } from "./take_positive_num";
 
 export function cook_itr(itr?: Partial<IItrInfo>, frame?: IFrameInfo) {
-
+  void frame;
   if (!itr) return;
   itr.vrest = take_positive_num(itr, "vrest", n => 2 * n)
   itr.arest = take_positive_num(itr, "arest", n => 2 * n)

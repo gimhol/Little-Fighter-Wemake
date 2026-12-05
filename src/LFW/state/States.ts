@@ -12,12 +12,12 @@ export class States {
   }
 
   set(key: number | string, value: State_Base) {
-    if (this.map.has(key)) debugger;
+    // if (this.map.has(key)) debugger;
     this.map.set(key, value);
   }
   add(...values: State_Base[]): this {
     for (const value of values) {
-      if (this.map.has(value.state)) debugger;
+      // if (this.map.has(value.state)) debugger;
       this.map.set(value.state, value);
     }
     return this;
