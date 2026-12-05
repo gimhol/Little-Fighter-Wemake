@@ -11,7 +11,9 @@ export interface IXMLElement {
   get tag(): string;
   /** 子元素列表 */
   get children(): IXMLElement[];
-  /** 属性列表 */
+  /**
+   * 属性列表（元素自身属性 + `<attrs>` 子元素合并后的有效属性，元素自身优先）
+   */
   get attrs(): { name: string; value: string; }[];
   /** 文本内容 */
   get text(): string;
@@ -20,13 +22,17 @@ export interface IXMLElement {
 
   /**
    * 获取属性原始字符串值
+   *
+   * 元素自身属性优先；没有时取子元素 `<attrs>` 上的同名属性（多个 `<attrs>` 后者覆盖前者）。
+   * 因此 `<frame id="1" wait="3"/>` 与 `<frame id="1"><attrs wait="3"/></frame>` 等价。
+   *
    * @param {string} name - 属性名
    * @return {string | undefined}
    */
   attr(name: string): string | undefined;
 
   /**
-   * 删除属性
+   * 删除元素自身属性（不影响 `<attrs>` 子元素里的同名属性）
    * @param {string} name - 属性名
    */
   del_attr(name: string): void;
@@ -85,7 +91,7 @@ export interface IXMLElement {
   nums_attr_soft(name: string, sep?: string): Voidable<number>[] | undefined;
 
   /**
-   * 设置属性原始值，value 为 Voidable 时删除属性
+   * 设置属性原始值，value 为 Voidable 时删除属性（只影响元素自身属性）
    * @param {string}          name  - 属性名
    * @param {Voidable<string>} value - 值
    */
@@ -229,7 +235,7 @@ export interface IXMLElement {
   remove_all(): void;
 
   /**
-   * 是否存在指定属性
+   * 是否存在指定属性（含 `<attrs>` 子元素里的属性）
    * @param {string} name - 属性名
    * @return {boolean}
    */

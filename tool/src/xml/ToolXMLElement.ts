@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { XMLBuilder } from "fast-xml-parser";
+import { append_attrs_child, attrs_child_attr } from "../../../src/LFW/ditto/xml/attrs";
 import type { BaseValue, IXMLElement, Voidable } from "../../../src/LFW/ditto/xml/IXMLElement";
 
 /**
@@ -22,13 +23,17 @@ export class ToolXMLElement implements IXMLElement {
 
   get text(): string { return this._text; }
   get children(): ToolXMLElement[] { return this._children; }
-  get attrs(): { name: string; value: string }[] { return this._attrs; }
+  get attrs(): { name: string; value: string }[] {
+    const ret = [...this._attrs];
+    append_attrs_child(this, ret);
+    return ret;
+  }
   get parent(): ToolXMLElement | undefined { return this._parent ?? undefined; }
 
   constructor(tag: string) { this.tag = tag; }
 
   attr(name: string): string | undefined {
-    return this._attrs.find(a => a.name === name)?.value;
+    return this._attrs.find(a => a.name === name)?.value ?? attrs_child_attr(this, name);
   }
 
   del_attr(name: string): void {
@@ -133,8 +138,9 @@ export class ToolXMLElement implements IXMLElement {
   as_object(or?: object): object | undefined;
   as_object(or?: object): object | undefined {
     const ret: Record<string, any> = {};
-    for (const attr of this._attrs) ret[attr.name] = attr.value;
+    for (const attr of this.attrs) ret[attr.name] = attr.value;
     for (const child of this._children) {
+      if (child.tag === 'attrs') continue;
       const key = child.attr('name') || child.tag;
       if (key) ret[key] = child.as_value();
     }
@@ -217,7 +223,7 @@ export class ToolXMLElement implements IXMLElement {
   }
 
   has_attr(name: string): boolean {
-    return this._attrs.some(a => a.name === name);
+    return this.attr(name) != null;
   }
 
   set_text(text: string): void {

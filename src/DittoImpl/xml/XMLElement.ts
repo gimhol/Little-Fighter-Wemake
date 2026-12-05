@@ -1,4 +1,5 @@
 import format from 'xml-formatter';
+import { append_attrs_child, attrs_child_attr } from "../../LFW/ditto/xml/attrs";
 import type { BaseValue, IXMLElement, Voidable } from "../../LFW/ditto/xml/IXMLElement";
 export class XMLElement implements IXMLElement {
   readonly inner: Element;
@@ -22,6 +23,7 @@ export class XMLElement implements IXMLElement {
       const a = map.item(i)!;
       ret.push({ name: a.name, value: a.value });
     }
+    append_attrs_child(this, ret);
     return ret;
   }
   constructor(inner: Element) {
@@ -34,7 +36,7 @@ export class XMLElement implements IXMLElement {
   }
 
   attr(name: string): string | undefined {
-    return this.inner.getAttribute(name) ?? undefined;
+    return this.inner.getAttribute(name) ?? attrs_child_attr(this, name);
   }
   set_attr(name: string, value: Voidable<BaseValue | BaseValue[]>, sep: string = ','): void {
     if (value === void 0 || value === null)
@@ -149,6 +151,7 @@ export class XMLElement implements IXMLElement {
       ret[attr.name] = attr.value;
     }
     for (const child of this.children) {
+      if (child.tag === 'attrs') continue;
       const key = child.attr('name') || child.tag;
       if (key) ret[key] = child.as_value();
     }
@@ -220,7 +223,7 @@ export class XMLElement implements IXMLElement {
   }
 
   has_attr(name: string): boolean {
-    return this.inner.hasAttribute(name);
+    return this.attr(name) != null;
   }
 
   set_text(text: string): void {
