@@ -1,0 +1,91 @@
+<node name="页面：DEMO模式" id="demo_mode_page">
+  <template color="rgb(0, 0, 0)" size="10,10" pos="0,0,2" name="shutter_item"/>
+  <component cls="DemoModeLogic">
+    <properties>
+      <string name="focus_prefix">curr_focus_prefix</string>
+      <string name="focus_on">focus_text_node</string>
+      <string name="cam_ctrl">cam_ctrl</string>
+      <string name="score_board">score_board</string>
+      <string name="situation_name">situation_name</string>
+      <string name="focus_text_node">focus_text_node</string>
+      <string name="jalousie">jalousie</string>
+      <string name="gogogo">play_gogogo</string>
+      <string name="gogogo_loop">play_gogogo_loop</string>
+    </properties>
+  </component>
+  <component cls="CameraCtrl" id="cam_ctrl"/>
+  <component cls="WeaponRain"/>
+  <actions stop="remove_all_entities(),destory_stage()"/>
+  <node id="__center" size="794,450" flex="display:flex; direction:row; justify:center; align:center">
+    <alignment left="left" right="right" top="top" bottom="bottom"/>
+    <node id="__design" size="794,450" center="0,0" flex="shrink:0">
+      <node pos="0,0,5" visible="false" template="ui/player_keys_hints.ui.json5"/>
+      <node id="demo_play_link" i18n="Click here to visit &amp; play it: https://lf.gim.ink" outlineColor="#005A8E" outlineWidth="1" outlineAlpha="1" center="0.5, 0" pos="400, 0">
+        <style underline_color="white" underline_width="1" font="9px Arial"/>
+        <actions click="sound(ok),link_to(https://lf.gim.ink)"/>
+      </node>
+      <node template="ui/center_pause_label.ui.json5"/>
+      <node template="ui/fighter_stat_s_x8.ui.json5"/>
+      <node template="ui/gogogo.ui.json5"/>
+      <node template="ui/gogogo_loop.ui.json5"/>
+      <node pos="397,10" center="0.5,0">
+        <component cls="StageTitleText"/>
+        <style fill_style="white" font="12px Arial" line_width="1" padding_t="2"/>
+      </node>
+      <node visible="true" i18n="DEMO" outlineColor="#005A8E" outlineWidth="4" outlineAlpha="1" center="0.5,0.5" pos="397, 225">
+        <component cls="PauseHandling">
+          <properties>
+            <boolean name="reverse">true</boolean>
+          </properties>
+        </component>
+        <style fill_style="white" font="24px &quot;Arial Black&quot;, Arial"/>
+      </node>
+      <node id="score_board" template="ui/score_board.ui.json5" visible="false"/>
+    </node>
+  </node>
+  <node>
+    <component cls="Jalousie" id="jalousie">
+      <properties>
+        <string name="direction">column</string>
+        <string name="align">stretch</string>
+        <boolean name="open">true</boolean>
+        <boolean name="end">true</boolean>
+      </properties>
+    </component>
+    <alignment left="left" right="right" top="top" bottom="bottom"/>
+    <node count="50" template="shutter_item"/>
+  </node>
+  <node i18n="None" outlineColor="#005A8E" outlineWidth="1" outlineAlpha="1" center="0,0" pos="0,0" id="situation_name">
+    <style fill_style="white" font="9px Arial"/>
+  </node>
+  <node i18n="demo_cam_ctrl" outlineColor="#005A8E" outlineWidth="1" outlineAlpha="1" center="1,1">
+    <component cls="Alignment">
+      <properties>
+        <string name="right">right</string>
+        <string name="bottom">bottom</string>
+      </properties>
+    </component>
+    <style fill_style="white" font="9px Arial"/>
+  </node>
+  <node id="curr_focus_prefix" i18n="curr_focus" outlineColor="#005A8E" outlineWidth="1" outlineAlpha="1" center="0,1">
+    <component cls="Alignment">
+      <properties>
+        <string name="left">left</string>
+        <string name="bottom">bottom</string>
+      </properties>
+    </component>
+    <style fill_style="white" font="9px Arial"/>
+  </node>
+  <node id="focus_text_node" i18n="" outlineColor="#005A8E" outlineWidth="1" outlineAlpha="1" center="0,1">
+    <component cls="Alignment">
+      <properties>
+        <string name="left">right</string>
+        <string name="bottom">bottom</string>
+        <followed name="followed">
+          <string name="l">id:curr_focus_prefix</string>
+        </followed>
+      </properties>
+    </component>
+    <style fill_style="white" font="9px Arial"/>
+  </node>
+</node>

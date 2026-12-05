@@ -13,7 +13,7 @@
   "ui/danmu_game_page.ui.json5",
   "ui/danmu_game_teams8_page.ui.json5",
   "ui/demo_loading_page.ui.json5",
-  "ui/demo_mode_page.ui.json5",
+  "ui/demo_mode_page.ui.xml",
   "ui/dialog_bottom_long.ui.json5",
   "ui/dialog_bottom_right.ui.json5",
   "ui/ending_page.ui.json5",
