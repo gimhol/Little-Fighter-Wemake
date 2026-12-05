@@ -119,7 +119,7 @@
     {
       i18n: "Template(com)",
       outlineColor: "#005A8E",
-      outlineWidth: 2,
+      outlineWidth: 1,
       outlineAlpha: 1,
       style: {
         fill_style: "white",

@@ -65,6 +65,9 @@
                 "StageTitleText()",
                 "HideWhenDialoging()"
               ],
+              "outlineColor": "#005A8E",
+              "outlineWidth": 1,
+              "outlineAlpha": 1,
               "style": {
                 "fill_style": "white",
                 "font": "12px Arial",
@@ -73,71 +76,9 @@
               }
             },
             {
-              "pos": "0,10",
-              "center": "0,0",
-              "component": [
-                "TeamSituationText(1)",
-                "HideWhenDialoging()"
-              ],
-              "style": {
-                "fill_style": "white",
-                "font": "12px Arial",
-                "line_width": 1
-              }
-            },
-            {
-              "pos": "794,10",
-              "center": "1,0",
-              "component": [
-                "TeamSituationText()",
-                "HideWhenDialoging()"
-              ],
-              "style": {
-                "fill_style": "white",
-                "font": "12px Arial",
-                "line_width": 1
-              }
-            },
-            {
-              "pos": "794,450",
-              "center": "1,1",
-              "component": [
-                "PrefixAndDifficultyText(Stage mode)"
-              ],
-              "style": {
-                "fill_style": "white",
-                "font": "12px Arial",
-                "line_width": 1
-              }
-            },
-            {
               "id": "score_board",
               "template": "ui/score_board.ui.json5",
               "visible": false
-            },
-            {
-              "id": "survival_rank_hint_mods",
-              "pos": "0,450",
-              "center": "0,1",
-              "visible": false,
-              "i18n": "survival.not_counted_mods",
-              "style": {
-                "fill_style": "#ff6666",
-                "font": "16px Arial",
-                "text_align": "left"
-              }
-            },
-            {
-              "id": "survival_rank_hint_cheat",
-              "pos": "0,430",
-              "center": "0,1",
-              "visible": false,
-              "i18n": "survival.not_counted_cheat",
-              "style": {
-                "fill_style": "#ff6666",
-                "font": "16px Arial",
-                "text_align": "left"
-              }
             }
           ],
           "flex": "shrink:0"
@@ -167,6 +108,101 @@
         "right": "right",
         "top": "top",
         "bottom": "bottom"
+      }
+    },
+    {
+      "center": "0,1",
+      "component": [
+        "TeamSituationText(1)",
+        "HideWhenDialoging()"
+      ],
+      "outlineColor": "#005A8E",
+      "outlineWidth": 1,
+      "outlineAlpha": 1,
+      "style": {
+        "fill_style": "white",
+        "font": "12px Arial",
+        "line_width": 1
+      },
+      "alignment": {
+        "left": "left",
+        "bottom": "bottom"
+      }
+    },
+    {
+      "center": "1,1",
+      "component": [
+        "TeamSituationText()",
+        "HideWhenDialoging()"
+      ],
+      "outlineColor": "#460000",
+      "outlineWidth": 1,
+      "outlineAlpha": 1,
+      "style": {
+        "fill_style": "white",
+        "font": "12px Arial",
+        "line_width": 1
+      },
+      "alignment": {
+        "right": "right",
+        "bottom": "bottom"
+      }
+    },
+    {
+      "center": "0,0",
+      "component": [
+        "PrefixAndDifficultyText(Stage mode)"
+      ],
+      "outlineColor": "#333333",
+      "outlineWidth": 1,
+      "outlineAlpha": 1,
+      "style": {
+        "fill_style": "white",
+        "font": "12px Arial",
+        "line_width": 1
+      },
+      "alignment": {
+        "left": "left",
+        "top": "top"
+      }
+    },
+    {
+      "id": "survival_rank_hint_mods",
+      "i18n": "survival.not_counted_mods",
+      "visible": false,
+      "center": "0,1",
+      "outlineColor": "#005A8E",
+      "outlineWidth": 1,
+      "outlineAlpha": 1,
+      "style": {
+        "fill_style": "#ff6666",
+        "font": "12px Arial",
+        "text_align": "center"
+      },
+      "alignment": {
+        "left": "mid",
+        "bottom": "bottom"
+      }
+    },
+    {
+      "id": "survival_rank_hint_cheat",
+      "i18n": "survival.not_counted_cheat",
+      "visible": false,
+      "center": "0,1",
+      "outlineColor": "#005A8E",
+      "outlineWidth": 1,
+      "outlineAlpha": 1,
+      "style": {
+        "fill_style": "#ff6666",
+        "font": "12px Arial",
+        "text_align": "center"
+      },
+      "alignment": {
+        "left": "mid",
+        "bottom": "bottom",
+        "offset": {
+          "b": -18
+        }
       }
     },
   ],
