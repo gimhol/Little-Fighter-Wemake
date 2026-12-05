@@ -43,6 +43,12 @@ export class TextMaterial extends ShaderMaterial {
         coverStength: { value: 0 },
         gray: { value: 0 },
         keepout: { value: true },
+        /** 距离场贴图（可选）；存在时描边走 SDF，效果是真描边 */
+        sdf: { value: void 0 },
+        /** 是否启用 SDF 描边 */
+        useSdf: { value: 0 },
+        /** SDF 编码范围（纹理像素） */
+        sdfSpread: { value: 16 },
         /** 是否启用裁剪（本节点祖先中 overflow:hidden 视口的矩形交集） */
         clipEnabled: { value: 0 },
         /** 裁剪矩形（世界坐标，x0,y0,x1,y1） */
@@ -81,6 +87,8 @@ export class TextMaterial extends ShaderMaterial {
     c.uniforms.coverStength.value = 0
     c.uniforms.gray.value = 0
     c.uniforms.keepout.value = true
+    c.sdf = void 0;
+    c.useSdf = 0;
     c.uniforms.clipEnabled.value = 0
     c.uniforms.clipRect.value.set(0, 0, 0, 0)
   }
@@ -104,6 +112,15 @@ export class TextMaterial extends ShaderMaterial {
 
   get outlineWidth(): number { return this.uniforms.outlineWidth.value }
   set outlineWidth(v: number) { this.uniforms.outlineWidth.value = v }
+
+  get sdf(): Texture | undefined { return this.uniforms.sdf.value }
+  set sdf(v: Texture | undefined) { this.uniforms.sdf.value = v }
+
+  get useSdf(): number { return this.uniforms.useSdf.value }
+  set useSdf(v: number) { this.uniforms.useSdf.value = v }
+
+  get sdfSpread(): number { return this.uniforms.sdfSpread.value }
+  set sdfSpread(v: number) { this.uniforms.sdfSpread.value = v }
 
   get alpha(): number { return this.uniforms.opacity.value ?? 1 }
   set alpha(v: number) { this.uniforms.opacity.value = v }

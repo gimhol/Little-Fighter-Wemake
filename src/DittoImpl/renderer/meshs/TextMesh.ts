@@ -3,12 +3,100 @@ import { parse_rgba } from "@/LFW";
 import type { IStyle } from "@/LFW/defines/IStyle";
 import { max, round } from "@/LFW/utils";
 import type { BufferGeometry } from "three";
-import { CanvasTexture, Mesh } from "three";
+import { CanvasTexture, DataTexture, LinearFilter, Mesh, RGBAFormat, UnsignedByteType } from "three";
 import { MaterialFactory, MaterialKind, MeshFactory } from "../factory";
 import { get_static_plane_geometry } from "../GeometryKeeper";
 import { BLACK, TextMaterial } from "../materials";
 
 const TEXT_GEOMETRY = get_static_plane_geometry(1, 1);
+
+function make_text_texture(canvas: HTMLCanvasElement): CanvasTexture {
+  const ret = new CanvasTexture(canvas);
+  ret.minFilter = LinearFilter;
+  ret.magFilter = LinearFilter;
+  ret.generateMipmaps = false;
+  return ret;
+}
+
+/** SDF 编码范围（纹理像素）：距离 ∈ [-SPREAD, +SPREAD] 映射到 0~255 */
+const SDF_SPREAD = 16;
+
+/** 两遍 chamfer 距离变换（近似欧氏距离，误差 <2%） */
+function chamfer(seed: Uint8Array, w: number, h: number): Float32Array {
+  const INF = 1e6;
+  const D1 = 1;
+  const D2 = 1.41421356;
+  const d = new Float32Array(w * h);
+  for (let i = 0; i < d.length; i++) d[i] = seed[i] ? 0 : INF;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      let v = d[i];
+      if (v === 0) continue;
+      if (x > 0) v = Math.min(v, d[i - 1] + D1);
+      if (y > 0) {
+        v = Math.min(v, d[i - w] + D1);
+        if (x > 0) v = Math.min(v, d[i - w - 1] + D2);
+        if (x < w - 1) v = Math.min(v, d[i - w + 1] + D2);
+      }
+      d[i] = v;
+    }
+  }
+  for (let y = h - 1; y >= 0; y--) {
+    for (let x = w - 1; x >= 0; x--) {
+      const i = y * w + x;
+      let v = d[i];
+      if (v === 0) continue;
+      if (x < w - 1) v = Math.min(v, d[i + 1] + D1);
+      if (y < h - 1) {
+        v = Math.min(v, d[i + w] + D1);
+        if (x < w - 1) v = Math.min(v, d[i + w + 1] + D2);
+        if (x > 0) v = Math.min(v, d[i + w - 1] + D2);
+      }
+      d[i] = v;
+    }
+  }
+  return d;
+}
+
+/**
+ * 由画布 alpha 生成有符号距离场贴图。
+ *
+ * 编码：r 通道 = (0.5 + sd / (2 * SDF_SPREAD)) * 255，sd 单位是纹理像素，字形内部为负。
+ * shader 里据此可以画任意宽度/颜色的真描边，且不需要重烘焙。
+ */
+function build_sdf_texture(ctx: CanvasRenderingContext2D, w: number, h: number): DataTexture {
+  const img = ctx.getImageData(0, 0, w, h).data;
+  const inside = new Uint8Array(w * h);
+  const outside = new Uint8Array(w * h);
+  let any = false;
+  for (let i = 0, n = w * h; i < n; i++) {
+    const is_in = img[i * 4 + 3] >= 128 ? 1 : 0;
+    inside[i] = is_in;
+    outside[i] = is_in ? 0 : 1;
+    if (is_in) any = true;
+  }
+  const data = new Uint8Array(w * h * 4);
+  if (any) {
+    const d_out = chamfer(inside, w, h);
+    const d_in = chamfer(outside, w, h);
+    for (let i = 0, n = w * h; i < n; i++) {
+      const sd = inside[i] ? -d_in[i] : d_out[i];
+      const v = Math.max(0, Math.min(255, Math.round(255 * (0.5 + sd / (2 * SDF_SPREAD)))));
+      data[i * 4] = v;
+      data[i * 4 + 1] = v;
+      data[i * 4 + 2] = v;
+      data[i * 4 + 3] = 255;
+    }
+  }
+  const tex = new DataTexture(data, w, h, RGBAFormat, UnsignedByteType);
+  tex.flipY = true;
+  tex.minFilter = LinearFilter;
+  tex.magFilter = LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
 const DEFAULT_FONT_SIZE = 9;
 const DEFAULT_FONT = `${DEFAULT_FONT_SIZE}px Arial`;
 const DEFAULT_SUPERSAMPLE = 2;
@@ -69,6 +157,9 @@ function apply_text_style(style: IStyle, ctx: CanvasRenderingContext2D, s: numbe
   ctx.fillStyle = style.fill_style ?? "white";
   ctx.strokeStyle = style.stroke_style ?? "";
   ctx.lineWidth = style.line_width ?? 0;
+  ctx.lineJoin = (style.line_join ?? "round") as CanvasLineJoin;
+  ctx.lineCap = (style.line_cap ?? "round") as CanvasLineCap;
+  if (style.miter_limit != null) ctx.miterLimit = style.miter_limit;
   ctx.textAlign = (style.text_align ?? "left") as CanvasTextAlign;
   ctx.shadowColor = style.shadow_color ?? "";
   ctx.shadowBlur = style.shadow_color ? (style.shadow_blur ?? 0) * s : 0;
@@ -108,7 +199,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     super(TEXT_GEOMETRY, m);
     this._canvas = document.createElement('canvas');
     this._ctx = this._canvas.getContext('2d')!;
-    this._texture = new CanvasTexture(this._canvas);
+    this._texture = make_text_texture(this._canvas);
     this.material.texture = this._texture;
   }
 
@@ -130,13 +221,15 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     const canvas = document.createElement('canvas');
     this._canvas = canvas;
     this._ctx = canvas.getContext('2d')!;
-    this._texture = new CanvasTexture(canvas);
+    this._texture = make_text_texture(canvas);
     this.material.texture = this._texture;
     this.material.mixStrength = 0;
     this.material.mixColor = BLACK;
     this.material.outlineAlpha = 0;
     this.material.outlineWidth = 0;
     this.material.outlineColor = BLACK;
+    this.material.sdf = void 0;
+    this.material.useSdf = 0;
   }
 
   get text(): string { return this._text; }
@@ -226,7 +319,25 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
   protected _bake(): void {
     this._draw_text();
     this.material.texture = this._texture;
+    this._rebuild_sdf();
     this.material.needsUpdate = true;
+  }
+
+  /** 由当前画布 alpha 重建距离场（每次重烘焙贴图后调用；描边宽度/颜色变化不需要） */
+  protected _rebuild_sdf(): void {
+    const { _canvas, _ctx } = this;
+    const w = _canvas.width;
+    const h = _canvas.height;
+    if (!w || !h || !this._text) {
+      this.material.sdf = void 0;
+      this.material.useSdf = 0;
+      return;
+    }
+    const old = this.material.sdf;
+    this.material.sdf = build_sdf_texture(_ctx, w, h);
+    this.material.sdfSpread = SDF_SPREAD;
+    this.material.useSdf = 1;
+    old?.dispose();
   }
 
   protected _draw_text(): void {
@@ -277,7 +388,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
       _canvas.width = cw;
       _canvas.height = ch;
       this._texture.dispose();
-      this._texture = new CanvasTexture(_canvas);
+      this._texture = make_text_texture(_canvas);
     }
 
     _ctx.font = font;
@@ -332,7 +443,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
       _canvas.width = cw;
       _canvas.height = ch;
       this._texture.dispose();
-      this._texture = new CanvasTexture(_canvas);
+      this._texture = make_text_texture(_canvas);
       // 画布尺寸变化会重置状态，需重新应用样式
       apply_text_style(style, _ctx, scale);
     }
@@ -348,8 +459,8 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
       apply_text_style(style, _ctx, scale);
       if (nf) _ctx.fillStyle = fill;
       for (const { x, y, t } of lines) {
-        if (nf) _ctx.fillText(t, padding_l + x, padding_t + y);
         if (ns) _ctx.strokeText(t, padding_l + x, padding_t + y);
+        if (nf) _ctx.fillText(t, padding_l + x, padding_t + y);
       }
       draw_underline(style, _ctx, lines);
     }

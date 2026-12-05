@@ -47,6 +47,13 @@ uniform float coverStength;
 /** 色 */
 uniform vec3 coverColor;
 
+/** 距离场贴图（r 通道 = 0.5 + sd/(2*spread)） */
+uniform sampler2D sdf;
+/** 是否启用 SDF 描边 */
+uniform float useSdf;
+/** SDF 编码范围（纹理像素） */
+uniform float sdfSpread;
+
 /** 是否启用裁剪（overflow:hidden） */
 uniform float clipEnabled;
 
@@ -118,6 +125,21 @@ void main() {
   /* 无需描边时，仅处理颜色 */
   if(outlineAlpha <= 0.0 || outlineWidth <= 0.0) {
     gl_FragColor = apply(color);
+    return;
+  }
+
+  if(useSdf > 0.5) {
+    float sd = (texture2D(sdf, uv).r - 0.5) * 2.0 * sdfSpread;
+    float aa = 1.0;
+    float face = 1.0 - smoothstep(-aa, aa, sd);
+    float outer = 1.0 - smoothstep(outlineWidth - aa, outlineWidth + aa, sd);
+    float ring = clamp(outer - face, 0.0, 1.0);
+    vec4 base = apply(color);
+    if(ring <= 0.001) {
+      gl_FragColor = base;
+      return;
+    }
+    gl_FragColor = bgfg(gamma_correct(outlineColor), outlineAlpha * opacity * ring, base.rgb, base.a);
     return;
   }
 
