@@ -119,7 +119,8 @@ export interface Collision extends ICollisionInits, ICollisionSnapshot {
 }
 
 export function collision_new(o: Readonly<ICollisionInits>): Collision {
-  let { attacker: a, victim: v, aframe, bframe, itr, bdy, itr_index, bdy_index } = o;
+  let { itr, itr_index } = o;
+  const { attacker: a, victim: v, aframe, bframe, bdy, bdy_index } = o;
   const world = a.world;
   const ax = a.position.x;
   const ay = a.position.y;

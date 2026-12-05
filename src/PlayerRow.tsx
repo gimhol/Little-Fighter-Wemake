@@ -36,6 +36,7 @@ export function PlayerRow(props: Props) {
     lfw, info, visible = true, touch_pad_on, on_click_toggle_touch_pad,
   } = props;
 
+  const { t } = useTranslation()
   const [keys, set_keys] = useState<Record<GameKey, string>>(info.keys);
   const [name, set_name] = useState<string>(info.name);
   const [editing_key, set_editing_key] = useState<GameKey | undefined>();
@@ -117,7 +118,6 @@ export function PlayerRow(props: Props) {
       ...(team ? [`--team=${team}`] : []),
     );
   }
-  const { t } = useTranslation()
   return (
     <div className={styles.settings_row}>
       <Titled float_label={t('Player $1').replace('$1', info.id)}>

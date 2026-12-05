@@ -20,11 +20,11 @@ export enum DummyEnum {
   LockAtMid_dUj_auto = "16",
   LockAtMid_dDa_auto = "17",
   LockAtMid_dDj_auto = "18",
-  LockAtMid_dLa_auto = "18",
-  LockAtMid_dLj_auto = "19",
-  LockAtMid_dRa_auto = "20",
-  LockAtMid_dRj_auto = "21",
-  LockAtMid_dja_auto = "22"
+  LockAtMid_dLa_auto = "19",
+  LockAtMid_dLj_auto = "20",
+  LockAtMid_dRa_auto = "21",
+  LockAtMid_dRj_auto = "22",
+  LockAtMid_dja_auto = "23"
 }
 export const dummy_updaters: Record<DummyEnum, IDummyUpdater | undefined> = {
   [DummyEnum.None]: {
@@ -37,7 +37,7 @@ export const dummy_updaters: Record<DummyEnum, IDummyUpdater | undefined> = {
   },
   [DummyEnum.LockAtMid_Defend]: {
     update: (self) => {
-      const keys = [GK.d]
+      const keys = [GK.d];
       const h = self.lock_when_stand_and_rest();
       if (h) self.key_down(...keys).key_up(...keys);
     }
@@ -62,70 +62,71 @@ export const dummy_updaters: Record<DummyEnum, IDummyUpdater | undefined> = {
   },
   [DummyEnum.AvoidEnemyAllTheTime]: {
     update: (self) => {
+      void self;
       // self.avoid_enemy();
     }
   },
   [DummyEnum.LockAtMid_dUa]: {
     update: (self) => {
-      const keys = [GK.d, GK.U, GK.a]
+      const keys = [GK.d, GK.U, GK.a];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys)
+      if (h) self.key_down(...keys).key_up(...keys);
     }
   },
   [DummyEnum.LockAtMid_dUj]: {
     update: (self) => {
-      const keys = [GK.d, GK.U, GK.j]
+      const keys = [GK.d, GK.U, GK.j];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys)
+      if (h) self.key_down(...keys).key_up(...keys);
     }
   },
   [DummyEnum.LockAtMid_dDa]: {
     update: (self) => {
-      const keys = [GK.d, GK.D, GK.a]
+      const keys = [GK.d, GK.D, GK.a];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys)
+      if (h) self.key_down(...keys).key_up(...keys);
     }
   },
   [DummyEnum.LockAtMid_dDj]: {
     update: (self) => {
-      const keys = [GK.d, GK.D, GK.j]
+      const keys = [GK.d, GK.D, GK.j];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys)
+      if (h) self.key_down(...keys).key_up(...keys);
     }
   },
   [DummyEnum.LockAtMid_dLa]: {
     update: (self) => {
-      const keys = [GK.d, GK.L, GK.a]
+      const keys = [GK.d, GK.L, GK.a];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys)
+      if (h) self.key_down(...keys).key_up(...keys);
     }
   },
   [DummyEnum.LockAtMid_dLj]: {
     update: (self) => {
-      const keys = [GK.d, GK.L, GK.j]
+      const keys = [GK.d, GK.L, GK.j];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys)
+      if (h) self.key_down(...keys).key_up(...keys);
     }
   },
   [DummyEnum.LockAtMid_dRa]: {
     update: (self) => {
-      const keys = [GK.d, GK.R, GK.a]
+      const keys = [GK.d, GK.R, GK.a];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys)
+      if (h) self.key_down(...keys).key_up(...keys);
     }
   },
   [DummyEnum.LockAtMid_dRj]: {
     update: (self) => {
-      const keys = [GK.d, GK.L, GK.j]
+      const keys = [GK.d, GK.L, GK.j];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys)
+      if (h) self.key_down(...keys).key_up(...keys);
     }
   },
   [DummyEnum.LockAtMid_dja]: {
     update: (self) => {
-      const keys = [GK.d, GK.j, GK.a]
+      const keys = [GK.d, GK.j, GK.a];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys)
+      if (h) self.key_down(...keys).key_up(...keys);
     }
   },
   [DummyEnum.LockAtMid_dUa_auto]: undefined,
@@ -135,7 +136,8 @@ export const dummy_updaters: Record<DummyEnum, IDummyUpdater | undefined> = {
   [DummyEnum.LockAtMid_dLj_auto]: undefined,
   [DummyEnum.LockAtMid_dRa_auto]: undefined,
   [DummyEnum.LockAtMid_dRj_auto]: undefined,
-  [DummyEnum.LockAtMid_dja_auto]: undefined
+  [DummyEnum.LockAtMid_dja_auto]: undefined,
+  [DummyEnum.LockAtMid_dLa_auto]: undefined
 }
 export interface IDummyUpdater {
   update(self: BotController): void

@@ -169,7 +169,7 @@ export abstract class Buff {
 
   private _del(id: string): boolean {
     let fast = 0, slow = 0
-    let len = this._victims.length
+    const len = this._victims.length
     for (; fast < len; ++fast) {
       if (slow < fast) this._victims[slow] = this._victims[fast]
       if (this._victims[fast] === id) continue;

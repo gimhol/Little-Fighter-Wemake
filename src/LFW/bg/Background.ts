@@ -53,7 +53,8 @@ export class Background {
   private _layer_data_index = 0;
   private add_layer(info: IBgLayerInfo) {
     const data_index = this._layer_data_index++;
-    let { x, loop = 0 } = info;
+    let { x } = info;
+    const { loop = 0 } = info;
     if (loop <= 0) {
       this._layers.push(new Layer(this, info, data_index))
       return;

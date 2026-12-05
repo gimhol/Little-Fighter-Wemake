@@ -1,6 +1,6 @@
 import { Expression } from "@/LFW/base/Expression";
 
-const expression_result_pairs: [1 | 0, string, any][] = [
+const expression_result_pairs: [1 | 0, string, unknown][] = [
   [0, "!(1==1)&&!(1!=1)", false],
   [0, "(1==1)&1==2", false],
   [0, "(1==1)&1==1", true],
@@ -59,7 +59,7 @@ for (const [ig, str, result] of expression_result_pairs) {
 }
 
 test(`expression case`, () => {
-  const exp = new Expression<any>("v==0", (ww) => (input, word, op) => {
+  const exp = new Expression<unknown>("v==0", (ww) => (input, word, op) => {
     console.log(ww)
     expect(input).toBe('input');
     expect(op).toBe('==');
@@ -71,7 +71,7 @@ test(`expression case`, () => {
 })
 
 test(`expression case`, () => {
-  const exp = new Expression<any>("a==0&&b==1", (ww) => (input, word, op) => {
+  const exp = new Expression<unknown>("a==0&&b==1", (ww) => (input, word, op) => {
     void ww;
     void input;
     void op;

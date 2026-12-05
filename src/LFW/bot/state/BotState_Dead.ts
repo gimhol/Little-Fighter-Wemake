@@ -8,6 +8,7 @@ export class BotState_Dead extends BotState_Base {
     this.c.key_up(...AGK);
   }
   override update(dt: number): BSE | undefined {
+    void dt;
     if (this.me.hp > 0) return BSE.Idle;
   }
 }
