@@ -162,7 +162,7 @@ export function make_weapon_special(data: IEntityData) {
       data.base.group = ensure(data.base.group, EntityGroup.VsWeapon);
       data.base.drink = {
         mp_h_total: 750,
-        mp_h_value: 12,
+        mp_h_value: 6,
         mp_h_ticks: 1,
       }
       break;
