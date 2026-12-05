@@ -32,7 +32,6 @@ export * from "./fixed_float";
 export * from "./float_scaling_bdy";
 export * from "./float_scaling_entity";
 export * from "./float_scaling_itr";
-export * from "./float_scaling_qube";
 export * from "./get_the_next";
 export * from "./hit_next_frame";
 export * from "./make_ball_data";

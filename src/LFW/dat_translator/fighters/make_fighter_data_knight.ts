@@ -1,4 +1,4 @@
-import { ArmorEnum, Defines, type IEntityData } from "../../defines";
+import { ArmorEnum, type IEntityData } from "../../defines";
 /**
  *
  * @todo

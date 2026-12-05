@@ -1,5 +1,5 @@
-import { FrameId, Defines, FacingFlag, type INextFrame } from "../defines";
-import { cook_next_frame_cost as cook_next_frame_cost } from "./cook_next_frame_cost";
+import { Defines, FacingFlag, type INextFrame } from "../defines";
+import { cook_next_frame_cost } from "./cook_next_frame_cost";
 
 export const get_next_frame_by_raw_id = (
   id: number | string,

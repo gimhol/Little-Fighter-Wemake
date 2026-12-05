@@ -1,6 +1,5 @@
-import { OID as OID } from "../../defines/OID";
-import { FacingFlag as FF } from "../../defines/FacingFlag";
 import type { IFrameInfo } from "../../defines/IFrameInfo";
+import { OID } from "../../defines/OID";
 import { OpointKind } from "../../defines/OpointKind";
 import { OpointMultiEnum } from "../../defines/OpointMultiEnum";
 import { OpointSpreading } from "../../defines/OpointSpreading";

@@ -9,6 +9,7 @@ import { take_not_zero_num } from "./take_not_zero_num";
 import { take_num } from "./take_num";
 
 export function cook_cpoint(cpoint: ICpoint, frame: IFrameInfo): void {
+  void frame;
   cpoint.x = take_not_zero_num(cpoint, "x");
   cpoint.y = take_not_zero_num(cpoint, "y");
   cpoint.z = take_not_zero_num(cpoint, "z");

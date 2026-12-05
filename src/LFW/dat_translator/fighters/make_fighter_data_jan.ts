@@ -1,4 +1,4 @@
-import { Defines, type IEntityData } from "../../defines";
+import { type IEntityData } from "../../defines";
 
 export function make_fighter_data_jan(data: IEntityData) {
   if (data.base.files) {

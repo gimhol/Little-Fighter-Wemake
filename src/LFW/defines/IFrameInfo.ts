@@ -320,6 +320,7 @@ export interface IFrameInfo extends IVelocityInfo {
   __hit_ground_itrs?: IItrInfo[];
   /** 加载时生成，当bdy存在on_hit_ground，会加到此 */
   __hit_ground_bdys?: IBdyInfo[];
+  __ERROR__?: unknown;
 }
 
 export function frame_info_new(): IFrameInfo {
@@ -444,6 +445,7 @@ export const frame_info_fields = fields<IFrameInfo>({
   __aabb_z2: todo,
   __hit_ground_itrs: todo,
   __hit_ground_bdys: todo,
+  __ERROR__: todo,
 });
 
 export const Schema_IFrameInfo = make_schema<IFrameInfo>({
@@ -474,35 +476,35 @@ export const Schema_IFrameInfo = make_schema<IFrameInfo>({
     bot_ignore: { type: 'number', oneof: [0, 1], nullable: true },
     no_shadow: { type: 'number', oneof: [0, 1], nullable: true },
     jump_flag: { type: 'number', oneof: [0, 1], nullable: true },
-    pic: { type: Schema_IFramePic.type, nullable: true },// TODO!
+    pic: { type: Schema_IFramePic.type, nullable: true }, // TODO!
     pics: { type: 'array', items: Schema_IFramePic, nullable: true },
     model: { type: Schema_IFrameModel.type, nullable: true },
-    next: { type: 'object' },// TODO!
+    next: { type: 'object' }, // TODO!
     width: { type: 'number' },
     height: { type: 'number' },
-    hold: { type: 'object', nullable: true },// TODO!
-    hit: { type: 'object', nullable: true },// TODO!
-    key_down: { type: 'object', nullable: true },// TODO!
-    key_up: { type: 'object', nullable: true },// TODO!
-    seqs: { type: 'object', nullable: true },// TODO!
+    hold: { type: 'object', nullable: true }, // TODO!
+    hit: { type: 'object', nullable: true }, // TODO!
+    key_down: { type: 'object', nullable: true }, // TODO!
+    key_up: { type: 'object', nullable: true }, // TODO!
+    seqs: { type: 'object', nullable: true }, // TODO!
     bdy: { type: 'array', nullable: true, items: { type: 'object' } }, // TODO!
     itr: { type: 'array', nullable: true, items: { type: 'object' } }, // TODO!
-    wpoint: { type: 'object', nullable: true },// TODO!
-    bpoint: { type: 'object', nullable: true },// TODO!
-    opoint: { type: 'array', nullable: true, items: { type: 'object' } },// TODO!
-    cpoint: { type: 'object', nullable: true },// TODO!
-    on_dead: { type: 'object', nullable: true },// TODO!
-    on_exhaustion: { type: 'object', nullable: true },// TODO!
-    on_sudden_death: { type: 'object', nullable: true },// TODO!
-    on_landing: { type: 'object', nullable: true },// TODO!
-    on_caught_end: { type: 'object', nullable: true },// TODO!
-    on_leave_ground: { type: 'object', nullable: true },// TODO!
-    on_restrict: { type: 'object', nullable: true },// TODO!
-    on_x_restrict: { type: 'object', nullable: true },// TODO!
-    on_y_restrict: { type: 'object', nullable: true },// TODO!
-    on_z_restrict: { type: 'object', nullable: true },// TODO!
+    wpoint: { type: 'object', nullable: true }, // TODO!
+    bpoint: { type: 'object', nullable: true }, // TODO!
+    opoint: { type: 'array', nullable: true, items: { type: 'object' } }, // TODO!
+    cpoint: { type: 'object', nullable: true }, // TODO!
+    on_dead: { type: 'object', nullable: true }, // TODO!
+    on_exhaustion: { type: 'object', nullable: true }, // TODO!
+    on_sudden_death: { type: 'object', nullable: true }, // TODO!
+    on_landing: { type: 'object', nullable: true }, // TODO!
+    on_caught_end: { type: 'object', nullable: true }, // TODO!
+    on_leave_ground: { type: 'object', nullable: true }, // TODO!
+    on_restrict: { type: 'object', nullable: true }, // TODO!
+    on_x_restrict: { type: 'object', nullable: true }, // TODO!
+    on_y_restrict: { type: 'object', nullable: true }, // TODO!
+    on_z_restrict: { type: 'object', nullable: true }, // TODO!
     behavior: { type: 'number', nullable: true },
-    chase: { type: 'object', nullable: true },// TODO!
+    chase: { type: 'object', nullable: true }, // TODO!
     gravity_enabled: { type: 'boolean', nullable: true },
     broadcasts: { type: 'array', nullable: true, items: { type: 'string' } },
     facing: { type: 'number', nullable: true },
@@ -526,7 +528,8 @@ export const Schema_IFrameInfo = make_schema<IFrameInfo>({
     __seq_map: { type: 'object', nullable: true },
     __hit_ground_itrs: { type: 'object', nullable: true },
     __hit_ground_bdys: { type: 'object', nullable: true },
-    ...Schema_IWorldDataset_Partial.properties!
+    __ERROR__: { type: 'object', nullable: true },
+    ...Schema_IWorldDataset_Partial.properties!,
   },
 });
 

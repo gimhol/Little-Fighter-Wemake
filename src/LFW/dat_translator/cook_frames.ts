@@ -66,6 +66,7 @@ export function cook_frames(ctx: IDatContext): Record<string, IFrameInfo> {
     const cpoint_list = r6.sections;
     _content = r6.remains;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const fields: any = {};
     for (const [name, value] of match_colon_value(_content))
       fields[name] = to_num(value) ?? value;
@@ -83,7 +84,7 @@ export function cook_frames(ctx: IDatContext): Record<string, IFrameInfo> {
       pic -= row * col;
     }
 
-    let error: any;
+    let error: unknown;
     if (entity_pic_info) {
       const { id, row, cell_w, cell_h } = entity_pic_info;
       frame_pic_info = {
@@ -128,9 +129,9 @@ export function cook_frames(ctx: IDatContext): Record<string, IFrameInfo> {
     if (bpoint_list.length) frame.bpoint = bpoint_list[0]
 
     const state_name = StateEnum[frame.state!]
-    if (state_name) (frame as any).state_name = `StateEnum.${state_name}`
+    if (state_name) frame.state_name = `StateEnum.${state_name}`
 
-    if (error) (frame as any).__ERROR__ = error;
+    if (error) frame.__ERROR__ = error;
     if (
       (raw_next >= 1100 && raw_next <= 1299) ||
       (raw_next <= -1100 && raw_next >= -1299)
@@ -207,7 +208,7 @@ export function cook_frames(ctx: IDatContext): Record<string, IFrameInfo> {
   return frames;
 }
 
-function cook_dvxyz(v: any): [SpeedMode?, number?, SpeedCtrl?] {
+function cook_dvxyz(v: unknown): [SpeedMode?, number?, SpeedCtrl?] {
   if (!not_zero_num(v)) return [void 0, void 0]
   if (v === 550) return [SpeedMode.Fixed, 0, SpeedCtrl.None] as const;
   return [void 0, round_float(v)] as const;
