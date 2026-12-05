@@ -1062,24 +1062,6 @@ function App() {
       </div>
       <div className={csses.settings_row}>
         <Combine>
-          <ToggleButton
-            value={paused}
-            onClick={() => lfw?.push_cmd(CMD.F1)}>
-            <>游戏暂停</>
-            <>游戏暂停✓</>
-          </ToggleButton>
-          <Button onClick={() => lfw?.push_cmd(CMD.F2)}>
-            更新一帧
-          </Button>
-          <ToggleButton
-            value={fast_forward}
-            onClick={() => set_fast_forward(!fast_forward)}
-          >
-            <>不限速度</>
-            <>不限速度✓</>
-          </ToggleButton>
-        </Combine>
-        <Combine>
           {
             Object.keys(ENTITY_INDICATINGS).map(k => {
               const num = ENTITY_INDICATINGS[k as keyof typeof ENTITY_INDICATINGS]
