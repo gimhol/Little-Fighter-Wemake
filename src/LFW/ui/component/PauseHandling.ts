@@ -9,6 +9,7 @@ export class PauseHandling extends UIComponent<IPauseHandlingProps> {
     reverse: Boolean
   }
   override update(dt: number): void {
+    void dt;
     const { paused } = this.world;
     this.node.visible = this.props?.reverse ? !paused : paused
   }

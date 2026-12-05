@@ -35,14 +35,11 @@ export function useFloating(opts: IUseFloatingOpts) {
     if (!responsers?.length) return
     let offset_x = 0;
     let offset_y = 0;
-    let prev_rect = target.getBoundingClientRect();
     let working = false;
     let reach_max_x = false;
     let reach_max_y = false;
     let percent_x = 0;
     let percent_y = 0;
-    let stable_x = 0;
-    let stable_y = 0;
     let visible = is_show()
 
     // ===== 拉伸（四边 + 四角）=====
@@ -99,16 +96,12 @@ export function useFloating(opts: IUseFloatingOpts) {
       target.style.width = width + 'px';
       target.style.height = height + 'px';
       target.style.bottom = target.style.right = 'unset';
-      // 拉伸会触发 on_target_resize（ResizeObserver），同步稳定坐标避免被拉回
-      stable_x = left;
-      stable_y = top;
       const max_x2 = Math.max(0, window.innerWidth - width);
       const max_y2 = Math.max(0, window.innerHeight - height);
       reach_max_x = left >= max_x2;
       reach_max_y = top >= max_y2;
       percent_x = max_x2 ? left / max_x2 : 0;
       percent_y = max_y2 ? top / max_y2 : 0;
-      prev_rect = target.getBoundingClientRect();
       update_handles();
     };
     const resize_pointerup = () => {
@@ -195,7 +188,8 @@ export function useFloating(opts: IUseFloatingOpts) {
     const init = () => {
       if (!visible) return;
       const rect = target.getBoundingClientRect()
-      let { x, y, width, height } = rect;
+      let { x, y } = rect;
+      const { width, height } = rect;
       [x, y] = clamp_to_screen(x, y, width, height);
       const max_x = Math.max(0, window.innerWidth - width);
       const max_y = Math.max(0, window.innerHeight - height);
@@ -206,9 +200,6 @@ export function useFloating(opts: IUseFloatingOpts) {
       target.style.left = (x) + 'px';
       target.style.top = (y) + 'px';
       target.style.bottom = target.style.right = 'unset';
-      stable_x = x;
-      stable_y = y;
-      prev_rect = rect;
       update_handles();
     }
     const pointerdown = (e: PointerEvent) => {
@@ -220,7 +211,6 @@ export function useFloating(opts: IUseFloatingOpts) {
       document.addEventListener('pointermove', pointermove);
       document.addEventListener('pointerup', pointerup);
       document.addEventListener('pointercancel', pointerup);
-      prev_rect = target.getBoundingClientRect();
       working = true
     };
     const pointermove = (e: PointerEvent) => {
@@ -235,12 +225,10 @@ export function useFloating(opts: IUseFloatingOpts) {
       target.style.left = (x) + 'px';
       target.style.top = (y) + 'px';
       target.style.bottom = target.style.right = 'unset'
-      stable_x = x;
-      stable_y = y;
-      prev_rect = target.getBoundingClientRect();
       update_handles();
     };
     const pointerup = (e: PointerEvent) => {
+      void e;
       document.removeEventListener('pointermove', pointermove);
       document.removeEventListener('pointerup', pointerup);
       document.removeEventListener('pointercancel', pointerup);
@@ -275,9 +263,6 @@ export function useFloating(opts: IUseFloatingOpts) {
       target.style.left = (x) + 'px';
       target.style.top = (y) + 'px';
       target.style.bottom = target.style.right = 'unset';
-      stable_x = x;
-      stable_y = y;
-      prev_rect = target.getBoundingClientRect();
       update_handles();
     }
 
@@ -291,8 +276,6 @@ export function useFloating(opts: IUseFloatingOpts) {
         target.style.left = (x) + 'px';
         target.style.top = (y) + 'px';
         target.style.bottom = target.style.right = 'unset';
-        stable_x = x;
-        stable_y = y;
         const max_x = Math.max(0, window.innerWidth - rect.width);
         const max_y = Math.max(0, window.innerHeight - rect.height);
         reach_max_x = x >= max_x;
@@ -300,7 +283,6 @@ export function useFloating(opts: IUseFloatingOpts) {
         percent_x = max_x ? x / max_x : 0;
         percent_y = max_y ? y / max_y : 0;
       }
-      prev_rect = target.getBoundingClientRect();
       update_handles();
     }
 

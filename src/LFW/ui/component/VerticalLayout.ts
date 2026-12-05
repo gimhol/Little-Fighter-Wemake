@@ -7,6 +7,7 @@ export class VerticalLayout extends UIComponent {
     return this.num(0) || 0
   }
   override update(dt: number): void {
+    void dt;
     let max_w = 0;
     let max_h = 0;
 

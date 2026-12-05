@@ -7,6 +7,7 @@ export class FitChildren extends UIComponent {
     this.apply()
   }
   override update(dt: number): void {
+    void dt;
     this.apply()
   }
   apply() {

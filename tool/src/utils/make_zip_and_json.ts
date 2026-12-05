@@ -70,9 +70,7 @@ export async function make_zip_and_json(
       paths.push('ui/' + name)
     }
     return write_obj_file(layout_index_file, paths)
-  }).catch(e => { 
-    void e;
-  })
+  }).catch(() => 0)
 
   if (!(await is_dir(src_dir)))
     throw new Error("[make_zip_and_json] src_dir " + src_dir + " is not dir");

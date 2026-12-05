@@ -71,8 +71,12 @@ test(`expression case`, () => {
 })
 
 test(`expression case`, () => {
-  const exp = new Expression<any>("a==0&&b==1", (ww) => (input, word, op) => word)
-  exp.children[0].before
+  const exp = new Expression<any>("a==0&&b==1", (ww) => (input, word, op) => {
+    void ww;
+    void input;
+    void op;
+    return word
+  })
   expect(exp.children[0].before).toBe('')
   expect(exp.children[0].text).toBe('a==0')
   expect(exp.children[1].before).toBe('&')

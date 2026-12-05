@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Checkbox } from "../../Component/Checkbox";
 import Frame from "../../Component/Frame";
 import { Space } from "../../Component/Space";
-import Titled from "../../Component/Titled";
 
 export default function CheckboxDemo() {
   const [checked, setChecked] = useState(false);

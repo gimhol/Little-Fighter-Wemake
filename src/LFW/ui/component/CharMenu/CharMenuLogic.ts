@@ -188,6 +188,7 @@ export class CharMenuLogic extends UIComponent<ICharMenuLogicProps> {
   update_random() {
     this.ensure_randoming();
     for (const [_, state] of this.players) {
+      void _;
       if (!state.random) continue;
       state.fighter = this._randoming?.get() ?? null
     }
@@ -401,6 +402,7 @@ export class CharMenuLogic extends UIComponent<ICharMenuLogicProps> {
 
     let com: PlayerInfo | null = null
     for (const [_, p] of this.lfw.players) {
+      void _;
       if (!p.is_com) continue;
       if (p.is_com && this.players.has(p)) continue;
       com = p;

@@ -77,7 +77,7 @@ export async function convert_whole_image(
   if (!real_cmd) return;
   await log_magick_once(real_cmd);
   const dst_path = get_dst_path(out_dir, src_dir, src_path);
-  await fs.rm(dst_path, { recursive: true, force: true }).catch((e) => void 0);
+  await fs.rm(dst_path, { recursive: true, force: true }).catch(() => void 0);
   info("Convert image", src_path, "=>\n    "+ dst_path);
   await exec_cmd(
     real_cmd,

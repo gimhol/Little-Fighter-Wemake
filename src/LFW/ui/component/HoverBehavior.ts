@@ -14,7 +14,9 @@ export class HoverBehavior extends UIComponent<IHoverBehaviorProps> {
       (owner: HoverBehavior) => {
         owner.node.focused = true
       },
-      (owner: HoverBehavior) => { },
+      (owner: HoverBehavior) => { 
+        void owner;
+      },
     ]]
   ]);
   get behavior(): string { return this.props.behavior?.trim().toLowerCase() || 'default'; }
