@@ -138,7 +138,7 @@
     <button id="refresh">刷新</button>
   </header>
 
-  <main>
+  <main id="main" hidden>
     <div id="status" class="status"></div>
     <div id="hint" class="hint"></div>
     <section id="cards" class="cards"></section>
@@ -347,6 +347,28 @@
       }
 
       function set_hint(text) { $("hint").textContent = text || ""; }
+
+      function set_main_visible(visible) { $("main").hidden = !visible; }
+
+      /** 没有管理员 token 时，页面不展示任何服务器信息 */
+      function clear_view() {
+        state.rooms = [];
+        state.clients = [];
+        state.history = [];
+        state.stats = null;
+        ["cards", "rooms", "clients", "history", "tokens", "ranks", "suggestions", "routes"].forEach(function (id) {
+          $(id).innerHTML = "";
+        });
+        ["ver", "rooms-empty", "clients-empty", "history-empty", "tokens-empty", "suggestions-empty",
+          "ranks-empty", "rank-info", "history-info", "suggestion-info"].forEach(function (id) {
+            $(id).textContent = "";
+          });
+        var rank_type = $("rank-type");
+        rank_type.innerHTML = '<option value="">选择排行类型…</option>';
+        rank_type.removeAttribute("data-sig");
+        set_status("", "");
+        set_hint("");
+      }
 
       function fmt_duration(ms) {
         if (!isFinite(ms) || ms < 0) return "-";
@@ -624,14 +646,7 @@
       }
 
       function refresh_admin() {
-        if (!state.token) {
-          render_clients(null);
-          render_history(null);
-          render_tokens(null);
-          render_suggestions(null);
-          set_hint("未填写管理员 token：只显示公开信息（房间 / 排行 / 统计）。token 由服务器的 --admin-token / ADMIN_TOKEN 指定。");
-          return Promise.resolve();
-        }
+        if (!state.token) return Promise.resolve();
         return Promise.all([
           api("/api/system"),
           api("/api/clients"),
@@ -678,6 +693,12 @@
       }
 
       function refresh() {
+        if (!state.token) {
+          clear_view();
+          set_main_visible(false);
+          return Promise.resolve();
+        }
+        set_main_visible(true);
         set_status("", "加载中…");
         return refresh_public().then(function () {
           return refresh_admin();

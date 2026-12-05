@@ -37,6 +37,25 @@ export const DEFAULT_MAX_BODY_SIZE = 1024 * 1024;
 
 export type TRestServer = HttpServer | HttpsServer;
 
+/** 允许浏览器直接打开的路径（管理页本身就是给人用浏览器看的） */
+const BROWSER_OPEN_PATHS = new Set(['/admin', '/admin/']);
+
+/**
+ * 判断请求是不是浏览器的“导航”（地址栏、点链接、新标签页、iframe）。
+ *
+ * 浏览器导航会带 `sec-fetch-mode: navigate` / `sec-fetch-dest: document`；
+ * 而页面里的 fetch/XHR（`cors`/`empty`）、WebSocket、curl、游戏客户端都不带这些值。
+ * 老浏览器不发 Sec-Fetch-*，退化成看 `accept` 是否在要 HTML。
+ */
+function is_browser_navigation(raw: IncomingMessage): boolean {
+  const headers = raw.headers;
+  const mode = `${headers['sec-fetch-mode'] ?? ''}`;
+  const dest = `${headers['sec-fetch-dest'] ?? ''}`;
+  if (mode === 'navigate' || dest === 'document' || dest === 'iframe') return true;
+  if (!mode && !dest) return `${headers['accept'] ?? ''}`.includes('text/html');
+  return false;
+}
+
 export interface IRestOptions {
   admin_tokens?: TTokenList | TTokenList[];
   max_body_size?: number;
@@ -97,6 +116,12 @@ export class Rest {
     const { path, query } = split_url(raw.url);
     let route_path = '-';
     try {
+      // 浏览器直接打开 `/`、`/api`、`/api/stats` 之类一律回空 404，不泄露接口和版本信息；
+      // 程序请求（游戏客户端、curl、页面内 fetch）不带 navigate/document，照常放行。
+      if (!BROWSER_OPEN_PATHS.has(path) && is_browser_navigation(raw)) {
+        res.status(404).end();
+        return;
+      }
       if (method !== 'OPTIONS') {
         const { route, params, allowed } = this.router.match(method === 'HEAD' ? 'GET' : method, path);
         if (!route) {
