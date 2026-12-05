@@ -231,7 +231,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   }
 
   protected __id = 100;
-  protected __team = Number(D.TeamEnum.Max);
+  protected __team = 9;
   protected _disposed: boolean = false;
   protected _loading: boolean = false;
   protected _playable: boolean = false;
@@ -350,7 +350,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   readonly pointings: I.IPointings;
 
   reset_new_team() {
-    this.__team = Number(D.TeamEnum.Max);
+    this.__team = Number(9);
     return this;
   }
 

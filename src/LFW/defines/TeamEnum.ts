@@ -7,8 +7,7 @@ export enum TeamEnum {
   Team_5 = "5",
   Team_6 = "6",
   Team_7 = "7",
-  Team_8 = "8",
-  Max = '8',
+  Team_8 = "8"
 }
 export const TeamEnumDescriptions: Record<TeamEnum, string> = {
   [TeamEnum.Independent]: "",
