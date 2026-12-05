@@ -105,7 +105,7 @@ export async function make_zip_and_json(
     if ('description' in raw && typeof raw.description == 'string') inf.description = raw.description
     if ('author' in raw && typeof raw.author == 'string') inf.author = raw.author
   } catch (e) {
-
+    console.warn(e)
   }
   await write_file(inf_path, JSON.stringify(inf));
 }

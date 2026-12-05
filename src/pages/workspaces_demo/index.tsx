@@ -37,7 +37,7 @@ export default function WorkspacesDemo() {
               draggable
               label={slot.id + ' ' + slot.weight.toFixed(3) + ' ' + slot.min_size.w + 'x' + slot.min_size.h}
               onDragStart={(e) => dragging = (e.target as HTMLElement).parentElement}
-              onDragEnd={(e) => dragging = null}
+              onDragEnd={() => dragging = null}
               onDragEnter={(e) => {
                 dropping = (e.target as HTMLElement).parentElement
                 if (dropping === dragging) dropping = null

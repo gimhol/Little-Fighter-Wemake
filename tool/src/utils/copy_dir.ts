@@ -5,7 +5,7 @@ import { track_output } from "./output_tracker";
 
 export async function copy_dir(src_dir_path: string, dst_dir_path: string) {
   const file_names = await fs.readdir(src_dir_path);
-  await fs.mkdir(dst_dir_path).catch((_) => 0);
+  await fs.mkdir(dst_dir_path).catch(() => 0);
   for (const file_name of file_names) {
     const src_path = path.join(src_dir_path, file_name);
     const dst_path = path.join(dst_dir_path, file_name);

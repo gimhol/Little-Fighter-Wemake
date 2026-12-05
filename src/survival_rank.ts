@@ -36,7 +36,7 @@ function get_bili_nickname(): string {
 }
 function set_bili_nickname(name: string) {
   if (!name || name === get_bili_nickname()) return
-  try { localStorage.setItem(BILI_NICKNAME_KEY, name) } catch { }
+  try { localStorage.setItem(BILI_NICKNAME_KEY, name) } catch (e) { console.warn(e) }
 }
 
 /** B站当前 Toy 内的用户标识（toyOpenId）：仅本机缓存 + 随旁路记录上报，不对外暴露 */
@@ -46,7 +46,7 @@ function get_bili_open_id(): string {
 }
 function set_bili_open_id(id: string) {
   if (!id || id === get_bili_open_id()) return
-  try { localStorage.setItem(BILI_OPEN_ID_KEY, id) } catch { }
+  try { localStorage.setItem(BILI_OPEN_ID_KEY, id) } catch (e) { console.warn(e) }
 }
 
 let bili_profile_requested = false
@@ -72,7 +72,7 @@ function request_bili_profile_once(lfw: LFW) {
 const BILI_LAST_CHARS_KEY = 'survival_bili_last_chars'
 interface IBiliLastChars { score: number; fighter: string; player: string; fighter2: string; player2: string; two: boolean }
 function save_bili_last_chars(v: IBiliLastChars) {
-  try { localStorage.setItem(BILI_LAST_CHARS_KEY, JSON.stringify(v)) } catch { }
+  try { localStorage.setItem(BILI_LAST_CHARS_KEY, JSON.stringify(v)) } catch (e) { console.warn(e) }
 }
 function get_bili_last_chars(): IBiliLastChars | null {
   try {
@@ -95,7 +95,7 @@ function get_bili_applied_name(): string {
 }
 function set_bili_applied_name(name: string) {
   if (!name || name === get_bili_applied_name()) return
-  try { localStorage.setItem(BILI_APPLIED_NAME_KEY, name) } catch { }
+  try { localStorage.setItem(BILI_APPLIED_NAME_KEY, name) } catch (e) { console.warn(e) }
 }
 
 /** B站环境：Player1 的名字默认跟随 B站昵称；玩家手动改过则不再覆盖 */

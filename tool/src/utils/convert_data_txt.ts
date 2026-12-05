@@ -19,13 +19,14 @@ export async function convert_data_txt(src_dir: string, out_dir: string, index_f
   try {
     accessSync(index_file, R_OK)
   } catch (e) {
+    void e;
     const message = [
       `data.txt not found, path:`,
       `"${index_file}"\n`,
       "Will try to create it for you, please edit it and retry again."
     ].join('\n    ')
     warn(message)
-    try { mkdirSync(`${src_dir}/data`, { recursive: true }) } catch (e) { }
+    try { mkdirSync(`${src_dir}/data`, { recursive: true }) } catch (e) { void e }
     writeFileSync(index_file, `
 [NOT_READY] Please remove this line after the editing or LF2W-TOOL will not use this file.
 <object>

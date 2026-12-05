@@ -10,7 +10,7 @@ function readable(p: string): boolean {
   try {
     accessSync(p, R_OK);
     return true;
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -65,7 +65,9 @@ export function find_real_cmd(cmd: string, exact = false): string {
       accessSync(current, R_OK);
       map.set(cmd, current);
       return current;
-    } catch (e) { }
+    } catch { 
+      
+    }
   }
 
   map.set(cmd, '');

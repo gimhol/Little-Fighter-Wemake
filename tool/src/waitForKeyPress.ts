@@ -8,7 +8,7 @@ export function waitForKeyPress() {
   });
   info('Press any key to exit...');
 
-  rl.on('keypress', (str, key) => {
+  rl.on('keypress', () => {
     rl.close();
     process.exit(0);
   });
