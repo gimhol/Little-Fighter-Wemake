@@ -14,9 +14,8 @@ export class WrapContent<P extends IWrapContentProps, C extends IUICompnentCallb
     wrapWidth: { type: Boolean, nullable: true },
   }
   override on_resume(): void { this.apply(); }
-  override update(dt: number): void { this.apply(); }
+  override update(dt: number): void { void dt; this.apply(); }
   apply() {
-    const { wrapHeight, wrapWidth } = this.props
     const { children } = this.node;
     let min_left: number = 0;
     let min_top: number = 0;

@@ -5,7 +5,7 @@ import { normalize } from "../utils/math/normalize";
 import type { Collision } from "./Collision";
 
 export function handle_itr_kind_whirlwind(c: Collision) {
-  const { attacker, victim, world } = c;
+  const { attacker, victim } = c;
   if (is_ball(victim)) return;
 
   let { x: vx, y: vy, z: vz } = victim.velocity;

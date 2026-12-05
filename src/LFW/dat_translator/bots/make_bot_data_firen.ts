@@ -1,4 +1,4 @@
-import { BotVal, GameKey as GK, type IEntityData, OID } from "../../defines";
+import { BotVal, GameKey as GK, OID } from "../../defines";
 import { range } from "../../utils";
 import { bot_ball_continuation } from "./bot_ball_continuation";
 import { bot_ball_dfa } from "./bot_ball_dfa";

@@ -1,6 +1,6 @@
-import type { BotVal} from "../../defines";
+import type { BotVal } from "../../defines";
 import {
-  BotStateEnum, Defines, EntityVal, GK, type IBotAction
+  BotStateEnum, Defines, EntityVal, GK
 } from "../../defines";
 import { pow } from "../../utils";
 import { CondMaker } from "../CondMaker";
@@ -19,7 +19,7 @@ const ID = 'd^a' as const
  * @param {number} [min_x=-120] 后方距离 
  * @param {number} [max_x=120] 前方距离
  * @param {number} [z_len=120] Z轴范围
- * @return {IBotAction}
+ * @return {IEditBotActionFunc}
  */
 export function bot_explosion_dua(
   min_mp: number,

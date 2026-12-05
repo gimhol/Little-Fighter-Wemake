@@ -1,4 +1,4 @@
-import { ActionType, Defines, EntityGroup, HitFlag, type IAction_VBuff, type IEntityData } from "../../defines";
+import { ActionType, EntityGroup, HitFlag, type IAction_VBuff, type IEntityData } from "../../defines";
 import { ensure, traversal } from "../../utils";
 
 /**

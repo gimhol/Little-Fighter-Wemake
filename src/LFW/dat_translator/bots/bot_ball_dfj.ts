@@ -1,4 +1,4 @@
-import { GK, type IBotAction } from "../../defines";
+import { GK } from "../../defines";
 import { bot_front_test } from "./bot_front_test";
 import { DESIRE_RATIO_X_2 } from "./constants";
 import type { IEditBotActionFunc } from "./IEditBotAction";
@@ -13,7 +13,7 @@ const ID = 'd>j' as const
  * @param {number} [min_x=120] 最小x，与敌人x距离小于此值将不会触发
  * @param {number} [max_x] 最大x，与敌人x距离大于此值将不会触发
  * @param {number} [zable] 
- * @return {IBotAction}
+ * @return {IEditBotActionFunc}
  */
 export function bot_ball_dfj(
   min_mp: number,

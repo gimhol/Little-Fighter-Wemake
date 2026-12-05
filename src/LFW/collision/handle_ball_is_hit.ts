@@ -5,7 +5,7 @@ import { handle_stiffness } from "./handle_stiffness";
 
 
 export function handle_ball_is_hit_a(collision: Collision): void {
-  const { victim, attacker, itr, a_cube, b_cube, aframe } = collision;
+  const { victim, attacker, itr, a_cube, b_cube } = collision;
   handle_rest(collision);
   handle_stiffness(collision);
   if (itr.bdefend && itr.bdefend >= Defines.DEFAULT_FORCE_BREAK_DEFEND_VALUE) {

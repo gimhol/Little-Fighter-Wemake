@@ -16,14 +16,14 @@ export function make_bot_data_henry(): BotMaker {
     // d>j
     bot_ball_dfj(200, void 0, 120, 1000, 0.3),
     // dja_1
-    bot_ball_dfj(150, void 0, 120, 300)((a, c) => {
+    bot_ball_dfj(150, void 0, 120, 300)((a) => {
       a.action_id = 'dja_1'
       a.keys = [GK.d, GK.j, GK.a]
       a.e_ray![0].max_d = 40000;
       return a;
     }),
     // dja_2
-    bot_ball_dfj(150, void 0, 300, 500)((a, c) => {
+    bot_ball_dfj(150, void 0, 300, 500)((a) => {
       a.action_id = 'dja_2'
       a.keys = [GK.d, GK.j, GK.a]
       a.e_ray![0].max_d = 160000;

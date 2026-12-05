@@ -7,7 +7,7 @@ import { traversal } from "../../utils/container_help/traversal";
 
 export class BotMaker {
   static makers = new Map<string, () => BotMaker>();
-  static warn: (...args: any) => unknown = () => { };
+  static warn: (...args: unknown[]) => unknown = () => { };
   static register(oid: string, func: () => BotMaker) {
     this.makers.set(oid, func);
   }
@@ -57,7 +57,7 @@ export class BotMaker {
     traversal(states, (states, action_ids) => {
       const state_ids = ('' + states).split(',')
       for (const state_id of state_ids) {
-        const exists = !!find(entity.frames, ([_, frame]) => state_id == '' + frame.state);
+        const exists = !!find(entity.frames, ([_, frame]) => { void _; return state_id == '' + frame.state });
         if (!exists) BotMaker.warn(`[BotBuilder::check] state "${state_id}" is not used in any frames in entity: "${entity.id}(${entity.base.name})" .`)
       }
       if (!action_ids?.length) {
