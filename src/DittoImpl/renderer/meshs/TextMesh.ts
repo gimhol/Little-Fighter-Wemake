@@ -65,7 +65,7 @@ function chamfer(seed: Uint8Array, w: number, h: number): Float32Array {
  * 编码：r 通道 = (0.5 + sd / (2 * SDF_SPREAD)) * 255，sd 单位是纹理像素，字形内部为负。
  * shader 里据此可以画任意宽度/颜色的真描边，且不需要重烘焙。
  */
-function build_sdf_texture(ctx: CanvasRenderingContext2D, w: number, h: number): DataTexture {
+function build_sdf_texture(ctx: CanvasRenderingContext2D, w: number, h: number, spread: number = SDF_SPREAD): DataTexture {
   const img = ctx.getImageData(0, 0, w, h).data;
   const inside = new Uint8Array(w * h);
   const outside = new Uint8Array(w * h);
@@ -82,7 +82,7 @@ function build_sdf_texture(ctx: CanvasRenderingContext2D, w: number, h: number):
     const d_in = chamfer(outside, w, h);
     for (let i = 0, n = w * h; i < n; i++) {
       const sd = inside[i] ? -d_in[i] : d_out[i];
-      const v = Math.max(0, Math.min(255, Math.round(255 * (0.5 + sd / (2 * SDF_SPREAD)))));
+      const v = Math.max(0, Math.min(255, Math.round(255 * (0.5 + sd / (2 * spread)))));
       data[i * 4] = v;
       data[i * 4 + 1] = v;
       data[i * 4 + 2] = v;
@@ -334,14 +334,32 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
       return;
     }
     const old = this.material.sdf;
-    this.material.sdf = build_sdf_texture(_ctx, w, h);
-    this.material.sdfSpread = SDF_SPREAD;
+    const outline_texels = Math.max(0, this.material.outlineWidth);
+    const spread = Math.max(SDF_SPREAD, Math.ceil(outline_texels) + 4);
+    this.material.sdf = build_sdf_texture(_ctx, w, h, spread);
+    this.material.sdfSpread = spread;
     this.material.useSdf = 1;
     old?.dispose();
   }
 
-  protected _draw_text(): void {
-    if (Object.keys(this._style).length > 0) {
+  /**
+   * 描边要在贴图里留出足够边距（逻辑单位），否则描边带会被画布边缘截断，
+   * SDF 距离饱和后整块 quad 都会被当成描边（表现为一片纯色）。
+   */
+  protected _style_with_outline_padding(style: IStyle): IStyle {
+    const need = this._outline_width > 0 ? this._outline_width + 1 : 0;
+    if (need <= 0) return style;
+    const pad = (v: number | undefined) => Math.max(v ?? 0, need);
+    return {
+      ...style,
+      padding_l: pad(style.padding_l),
+      padding_r: pad(style.padding_r),
+      padding_t: pad(style.padding_t),
+      padding_b: pad(style.padding_b),
+    };
+  }
+
+  protected _draw_text(): void {    if (Object.keys(this._style).length > 0) {
       this._draw_styled();
     } else {
       this._draw_plain();
@@ -379,8 +397,10 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     this._text_w = tw / s;
     this._text_h = th / s;
 
-    const pad = this._has_stroke ? s : 0;
-    this.material.outlineWidth = pad;
+    const stroke_w = this._has_stroke ? s : 0;
+    const pad = stroke_w * 2;
+
+    this.material.outlineWidth = stroke_w;
     const cw = tw + 2 * pad;
     const ch = th + 2 * pad;
 
@@ -427,12 +447,13 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
 
     const style = this._style;
     const scale = Math.max(style.scale ?? 1, this._supersample());
-    const { padding_l = 0, padding_t = 0 } = style;
+    const draw_style = this._style_with_outline_padding(style);
+    const { padding_l = 0, padding_t = 0 } = draw_style;
 
     _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
-    apply_text_style(style, _ctx, scale);
+    apply_text_style(draw_style, _ctx, scale);
 
-    const [lines, w, h] = split_text_to_lines(text, _ctx, style);
+    const [lines, w, h] = split_text_to_lines(text, _ctx, draw_style);
     this._text_w = w;
     this._text_h = h;
 
@@ -445,24 +466,24 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
       this._texture.dispose();
       this._texture = make_text_texture(_canvas);
       // 画布尺寸变化会重置状态，需重新应用样式
-      apply_text_style(style, _ctx, scale);
+      apply_text_style(draw_style, _ctx, scale);
     }
 
     _ctx.save();
     _ctx.scale(scale, scale);
 
-    const fill = style.fill_style ?? 'white';
-    const nf = need_fill(style);
-    const ns = need_stroke(style);
+    const fill = draw_style.fill_style ?? 'white';
+    const nf = need_fill(draw_style);
+    const ns = need_stroke(draw_style);
 
     if (nf || ns) {
-      apply_text_style(style, _ctx, scale);
+      apply_text_style(draw_style, _ctx, scale);
       if (nf) _ctx.fillStyle = fill;
       for (const { x, y, t } of lines) {
         if (ns) _ctx.strokeText(t, padding_l + x, padding_t + y);
         if (nf) _ctx.fillText(t, padding_l + x, padding_t + y);
       }
-      draw_underline(style, _ctx, lines);
+      draw_underline(draw_style, _ctx, lines);
     }
 
     _ctx.restore();
