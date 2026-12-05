@@ -10,7 +10,7 @@ import { xml_x_entity_data } from "../../../src/LFW/dat_translator/xml/xml_x_ent
 import { xml_from_stage_info } from "../../../src/LFW/dat_translator/xml/xml_from_stage_info";
 import { XML } from "../xml/ToolXML";
 
-export async function write_obj_file(dst_path: string, content: any) {
+export async function write_obj_file(dst_path: string, content: unknown) {
   track_output(dst_path);
   let file_content: string;
   if (dst_path.endsWith('.xml')) {
@@ -24,6 +24,7 @@ export async function write_obj_file(dst_path: string, content: any) {
   return await write_file(dst_path, file_content);
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function obj_to_xml(dst_path: string, content: any): string {
   if (dst_path.endsWith('.bg.xml') && content && content.type === 'background') {
     return xml_x_bg_data(XML, content as IBgData).stringify();

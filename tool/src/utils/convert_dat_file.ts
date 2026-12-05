@@ -21,7 +21,8 @@ export interface IConvertDatContext {
 export async function convert_dat_file(
   ctx: IConvertDatContext,
 ): Promise<IRet> {
-  let { out_dir, src_path, dst_path, indexes } = ctx;
+  let { out_dir, dst_path } = ctx;
+  const { src_path, indexes } = ctx;
   debug(`convert_dat_file(
   out_dir = ${JSON.stringify(out_dir)},
   src_path = ${JSON.stringify(src_path)}, 

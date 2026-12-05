@@ -1,17 +1,17 @@
 let __verbose = true;
-export function debug(...any: any[]) {
+export function debug(...any: unknown[]) {
   if (__verbose) return console.debug(`\x1b[90m[D]`, ...any, '\x1b[0m');
 }
-export function log(...any: any[]) {
+export function log(...any: unknown[]) {
   return console.log(`[I]`, ...any);
 }
-export function info(...any: any[]) {
+export function info(...any: unknown[]) {
   return console.log(`[I]`, ...any);
 }
-export function error(...any: any[]) {
+export function error(...any: unknown[]) {
   return console.error(`\x1b[31m[E]`, ...any, '\x1b[0m');
 }
-export function warn(...any: any[]) {
+export function warn(...any: unknown[]) {
   return console.warn(`\x1b[33m[W]`, ...any, '\x1b[0m');
 }
 export class Logger {
