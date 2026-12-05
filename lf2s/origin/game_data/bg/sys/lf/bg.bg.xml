@@ -1,0 +1,13 @@
+<background id="bg_2">
+  <base name="Lion Forest" shadow="bg/sys/lf/s.png" group="regular,classic" bound="0,3200,-370,-90" shadowsize="37,9" />
+
+  <layer file="bg/sys/lf/forests.png" absolute="1" x="0" y="422" z="-10" width="1600" height="0" w="1600" h="0" />
+  <layer file="bg/sys/lf/forestm1n2.png" x="0" y="403" z="-9" width="1100" height="0" w="1100" h="0" />
+  <layer file="bg/sys/lf/forestm3.png" x="0" y="380" z="-7" width="1400" height="0" w="1400" h="0" />
+  <layer file="bg/sys/lf/forestm4.png" x="1216" y="395" z="-6" width="1400" height="0" w="1400" h="0" />
+  <layer file="bg/sys/lf/forestt.png" x="0" y="351" z="-5" width="2900" height="0" w="2900" h="0" loop="253" />
+  <layer color="rgb(16,79,16)" absolute="1" x="0" y="194" z="-4" width="794" height="172" w="794" h="172" />
+  <layer file="bg/sys/lf/land1.png" x="0" y="194" z="-3" width="2950" height="0" w="2950" h="0" loop="520" />
+  <layer file="bg/sys/lf/land2.png" x="300" y="165" z="-2" width="3070" height="0" w="3070" h="0" loop="530" />
+  <layer file="bg/sys/lf/land4.png" x="600" y="130" z="-1" width="3200" height="0" w="3200" h="0" loop="570" />
+</background>

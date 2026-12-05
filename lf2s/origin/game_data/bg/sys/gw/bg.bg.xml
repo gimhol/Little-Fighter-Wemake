@@ -1,0 +1,11 @@
+<background id="bg_5">
+  <base name="The Great Wall" shadow="bg/sys/gw/s.png" group="regular,classic" bound="0,2400,-448,-146" shadowsize="37,9" />
+
+  <layer file="bg/sys/gw/sky.png" absolute="1" x="0" y="422" z="-7" width="1600" height="0" w="1600" h="0" />
+  <layer file="bg/sys/gw/hill1.png" x="0" y="408" z="-6" width="1204" height="0" w="1204" h="0" />
+  <layer file="bg/sys/gw/hill2.png" x="800" y="408" z="-5" width="1204" height="0" w="1204" h="0" />
+  <layer file="bg/sys/gw/road1.png" x="0" y="379" z="-4" width="2330" height="0" w="2330" h="0" />
+  <layer file="bg/sys/gw/road2.png" x="235" y="294" z="-3" width="2400" height="0" w="2400" h="0" loop="93" />
+  <layer color="rgb(154,110,90)" absolute="1" x="0" y="226" z="-2" width="794" height="157" w="794" h="157" />
+  <layer file="bg/sys/gw/road3.png" x="0" y="69" z="-1" width="2600" height="0" w="2600" h="0" loop="104" />
+</background>

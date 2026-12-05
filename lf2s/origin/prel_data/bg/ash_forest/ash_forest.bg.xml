@@ -1,0 +1,38 @@
+<background id="ash_forest">
+  <!--
+    灰烬森林：布局参考狮子森林（game_data/bg/sys/lf/bg.bg.json5，id=bg_2），
+    资产同源，区别在于：
+
+    · forests（远景林）：用 800 宽的灰调图代替狮子森林的 1600 宽底图
+    · forestm1 / forestm2：狮子森林是一张 1100 宽的 forestm1n2，这里拆成 800 + 300 两段
+      （parallax 仍按 1100 的 world 宽度算，和狮子森林一致）
+    · 天空色层：狮子森林是 rgb(16,79,16) 的绿，这里换成 #979797 的灰
+    · 新增 ash_drop：整屏飘落灰烬，uv_loop 平铺 + offsetAnim 缓慢位移，opacity 0.5
+
+    · `group="hidden"`：不出现在随机背景列表里，由关卡指定 id 使用
+    · 图片层的绘制尺寸取 `dw/dh ?? 源图尺寸`，所以 `w/h` 不需要写（狮子森林里写了是历史遗留）
+  -->
+  <base
+    name="Ash Forest"
+    shadow="bg/ash_forest/s.png"
+    group="hidden"
+    bound="0,3200,-370,-90"
+    shadowsize="37,9" />
+
+  <layer file="bg/ash_forest/forests.png"  x="0"    y="422" z="-10" width="800" />
+  <layer file="bg/ash_forest/forestm1.png" x="0"    y="403" z="-9"  width="1100" />
+  <layer file="bg/ash_forest/forestm2.png" x="800"  y="403" z="-8"  width="1100" />
+  <layer file="bg/ash_forest/forestm3.png" x="0"    y="380" z="-7"  width="1400" />
+  <layer file="bg/ash_forest/forestm4.png" x="1216" y="395" z="-6"  width="1400" />
+  <layer file="bg/ash_forest/forestt.png"  x="0"    y="351" z="-5"  width="2900" loop="253" />
+
+  <layer color="#979797" absolute="1" x="0" y="194" z="-4" width="794" height="172" width_percent="100" />
+
+  <layer file="bg/ash_forest/land1.png" x="0"   y="194" z="-3" width="2950" loop="520" />
+  <layer file="bg/ash_forest/land2.png" x="300" y="165" z="-2" width="3070" loop="530" />
+  <layer file="bg/ash_forest/land4.png" x="600" y="130" z="-1" width="3200" loop="570" />
+
+  <layer file="bg/ash_forest/ash_drop.png" x="0" y="422" z="1"
+    width="794" height="450" dw="794" dh="450"
+    uv_loop="1" offsetAnimX="10" offsetAnimY="10" opacity="0.5" />
+</background>
