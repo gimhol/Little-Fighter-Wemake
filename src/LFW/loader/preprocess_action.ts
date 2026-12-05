@@ -6,7 +6,7 @@ import { is_non_blank_str } from "../utils";
 import { get_val_geter_from_collision } from "./get_val_from_collision";
 import { preprocess_next_frame } from "./preprocess_next_frame";
 
-export function preprocess_action(lfw: LFW, action: TAction, jobs: Promise<void>[]): TAction {
+export function preprocess_action(lfw: LFW, action: TAction, jobs: Promise<unknown>[]): TAction {
   action.tester = action.test ? new Expression(
     action.test, get_val_geter_from_collision
   ) : void 0
