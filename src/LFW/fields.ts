@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 export interface IBaseField<T extends object, V = unknown> {
   /** 字段名 */
   key: keyof T;

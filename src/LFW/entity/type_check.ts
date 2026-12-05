@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Entity } from "./Entity";
 import type { BotController } from "../bot/BotController";
 import type { BallController } from "../controller/BallController";

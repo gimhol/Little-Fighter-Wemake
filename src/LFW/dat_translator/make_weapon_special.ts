@@ -74,7 +74,7 @@ export function make_weapon_special(data: IEntityData) {
           delete frame.itr
           return;
         }
-        foreach(frame.itr, (itr, idx) => {
+        foreach(frame.itr, (itr) => {
           if (handled.has(itr)) throw new Error('already handle!')
           handled.add(itr)
           itr.actions = ensure(itr.actions, {

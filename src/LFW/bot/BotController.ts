@@ -8,6 +8,7 @@ import {
   BSE,
   Defines as D,
   Difficulty,
+  DIFFICULTY_MAX,
   GK,
   type IBotAction, type IBotData,
   type IVector2Like,
@@ -18,7 +19,7 @@ import {
   WT
 } from "../defines";
 import { Ditto } from "../ditto";
-import type { Entity} from "../entity";
+import type { Entity } from "../entity";
 import { is_ball, is_fighter, is_human_ctrl, is_weapon } from "../entity";
 import { closer_one } from "../helper";
 import { box_gap_xz } from "../helper/manhattan_xz";
@@ -35,8 +36,8 @@ import { BotState_Idle } from './state/BotState_Idle';
 import { BotState_Lying } from './state/BotState_Lying';
 import { BotState_Picking } from './state/BotState_Picking';
 import { BotState_StageEnd } from "./state/BotState_StageEnd";
-import { is_ray_hit } from "./utils/is_ray_hit";
 import { BotTerrain, step_probe_new } from "./terrain/BotTerrain";
+import { is_ray_hit } from "./utils/is_ray_hit";
 
 export enum BotBehavior {
   Stay = 'Stay',
@@ -1008,7 +1009,7 @@ export class BotController extends BaseController {
 
   action_desire(mark: string): number {
     let ret = this.desire(mark); // 默认action设置的desire是crazy的好了。
-    for (let i = Difficulty.MAX - this.difficulty; i > 0; --i) {
+    for (let i = DIFFICULTY_MAX - this.difficulty; i > 0; --i) {
       this.lfw.mt.mark = mark;
       ret += this.lfw.mt.range(0, ret);
     }

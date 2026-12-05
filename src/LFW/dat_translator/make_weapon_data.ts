@@ -1,4 +1,4 @@
-import { FrameId, Defines, FrameBehavior, SpeedMode, WeaponEnum } from "../defines";
+import { Defines, FrameBehavior, SpeedMode, WeaponEnum } from "../defines";
 import { EntityEnum } from "../defines/EntityEnum";
 import type { IDatContext } from "../defines/IDatContext";
 import type { IEntityData } from "../defines/IEntityData";
