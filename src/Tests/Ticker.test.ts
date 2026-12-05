@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { Ticker } from "../LFW/base/Ticker";
 import { Ditto } from "../LFW/ditto/Instance";
 

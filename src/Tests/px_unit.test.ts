@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 // UINode 的运行时依赖会经由 action/Actor 反向引用 LFW 入口，形成循环；
 // 测试里用轻量 LFW 占位打断循环，只验证节点构建与单位换算。
 jest.mock("../LFW", () => ({

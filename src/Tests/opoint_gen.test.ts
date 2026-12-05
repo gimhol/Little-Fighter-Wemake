@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import type { Entity } from "../LFW";
 import { make_buring_smoke } from "../LFW/dat_translator/make_buring_smoke";
 import { make_fb_bat_chase_start } from "../LFW/dat_translator/frame_behavior/make_fb_bat_chase_start";

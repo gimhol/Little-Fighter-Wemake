@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { apply_alignment, normalize_alignment, parse_alignment, parse_offset, parse_percent } from "../LFW/ui/alignment";
 import type { IXMLElement } from "../LFW/ditto/xml/IXMLElement";
 import { xml_to_ui_info } from "../LFW/ui/xml_to_ui_info";

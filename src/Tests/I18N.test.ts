@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { I18N } from "@/LFW/I18N"
 
 test(`I18N loop-pointing 1`, () => {

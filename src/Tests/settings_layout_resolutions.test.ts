@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 jest.mock("../LFW", () => ({
   LFW: class LFW {
     static readonly ZIPS: string[] = [];

@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import type { ISchema } from "../LFW/defines/ISchema";
 import { SchemaValidator } from "../LFW/utils/schema/validate_schema";
 

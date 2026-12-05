@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { merge_ui_template } from "../LFW/ui/cook_ui_info";
 
 describe("merge_ui_template", () => {
