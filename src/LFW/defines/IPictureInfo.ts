@@ -1,5 +1,5 @@
 
-import { todo, fields, int, str } from "../fields";
+import { fields, int, str } from "../fields";
 
 export interface IPictureInfo {
   /**

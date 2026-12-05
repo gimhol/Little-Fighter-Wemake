@@ -182,7 +182,7 @@ class Inner {
       }
     })
   }
-  
+
   private check_cancelled() {
     if (this.cancelled) throw new Error("cancelled");
   }
@@ -253,7 +253,7 @@ class Inner {
       const raw = await this.lfw.resources.import_json<IBotData>(file, true)
         .then(r => {
           return r.data
-        }).catch(e => {
+        }).catch(() => {
           Ditto.warn(`FAILED TO LOAD BOT DATA: ${file}`);
           return undefined
         });
@@ -303,7 +303,7 @@ class Inner {
         throw new Error(`fail to load obj: ${file}, reason: ${e}`)
       }
     }
-    for (const { id, file, skipped } of data.backgrounds) {
+    for (const { file, skipped } of data.backgrounds) {
       loaded++;
       if (skipped) continue;
       if (this.cancelled) throw new Error("cancelled");
@@ -327,7 +327,7 @@ class Inner {
         ? xml_to_stage_info_list((await this.lfw.resources.import_xml(stage_file.file, true)).data)
         : await this.lfw.resources.import_json<IStageInfo[]>(stage_file.file, true)
           .then(r => r.data)
-          .catch(e => { Ditto.warn(`FAILED TO LOAD STATE: ${stage_file.file}`); return [] as IStageInfo[] });
+          .catch(() => { Ditto.warn(`FAILED TO LOAD STATE: ${stage_file.file}`); return [] as IStageInfo[] });
       if (this.cancelled) throw new Error("cancelled");
       for (const stage of stage_datas) {
         stages.push(preprocess_stage(stage))

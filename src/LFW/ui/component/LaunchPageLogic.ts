@@ -109,7 +109,7 @@ export class LaunchPage extends UIComponent<ILaunchPageProps> {
 
         }
       },
-      update: (dt) => {
+      update: () => {
         if (this._prel_loaded && this.props.long_text.find_component(OpacityAnimation)!.done)
           return Status.GoToEntry
       }
@@ -118,7 +118,7 @@ export class LaunchPage extends UIComponent<ILaunchPageProps> {
       enter: () => {
         this.lfw.sounds.play_bgm("bgm/main.wma.mp3");
       },
-      update: (dt) => {
+      update: () => {
         if (this.props.long_text.find_component(OpacityAnimation)!.done) {
           this.node.layer?.set({ id: this.props.entry });
           return Status.End
@@ -126,7 +126,7 @@ export class LaunchPage extends UIComponent<ILaunchPageProps> {
       }
     }, {
       key: Status.End,
-      update: (dt) => { }
+      update: () => { }
     })
   }
   protected on_prel_loaded() {
@@ -162,6 +162,7 @@ export class LaunchPage extends UIComponent<ILaunchPageProps> {
     // e.stop_immediate_propagation()
   }
   override on_click(e: IUIPointerEvent): void {
+    void e;
     this.debug('on_click')
     this.on_tap()
     // e.stop_immediate_propagation()

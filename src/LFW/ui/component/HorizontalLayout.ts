@@ -4,6 +4,7 @@ import { UIComponent } from "./UIComponent";
 export class HorizontalLayout extends UIComponent {
   static override readonly TAGS: string[] = ["HorizontalLayout"];
   override update(dt: number): void {
+    void dt;
     let w = 0;
     let h = 0;
     for (const l of this.node.children) {

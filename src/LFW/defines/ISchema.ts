@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 export interface IClazz<C = unknown, A extends any[] = any[]> {
   new(...args: A): C

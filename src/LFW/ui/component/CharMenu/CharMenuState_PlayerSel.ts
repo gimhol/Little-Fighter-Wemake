@@ -29,6 +29,7 @@ export class CharMenuState_PlayerSel extends CharMenuState_Base {
     this.owner.update_slots();
   }
   override update(dt: number): void | CharMenuState | undefined {
+    void dt;
     const { players } = this.owner
     // 生存排行（无设置菜单、人数固定）：人数不够时不进入倒计时
     const gpl = this.owner.node.root.search_component(GamePrepareLogic)

@@ -14,8 +14,12 @@ export class CharMenuState_Base implements Required<ICharMenuState> {
     this.owner = owner;
     this.lfw = owner.lfw;
   }
-  on_key_down(e: IUIKeyEvent): void { }
-  update(dt: number): void | CharMenuState | undefined { }
+  on_key_down(e: IUIKeyEvent): void {
+    void e;
+  }
+  update(dt: number): void | CharMenuState | undefined {
+    void dt;
+  }
   enter(): void { }
   leave(): void { }
 }

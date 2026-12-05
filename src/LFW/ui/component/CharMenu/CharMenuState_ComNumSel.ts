@@ -40,6 +40,7 @@ export class CharMenuState_ComNumSel extends CharMenuState_Base {
     this.com_num = -1;
   }
   override update(dt: number) {
+    void dt;
     if (!this.how_many_coms?.visible) return CharMenuState.GameSetting;
     if (this.com_num > 0) this.owner.fsm.use(CharMenuState.ComSel)
     if (this.com_num == 0) this.owner.fsm.use(CharMenuState.GameSetting)
