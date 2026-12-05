@@ -1,7 +1,7 @@
 import { SpeedMode } from "../defines/SpeedMode";
 import { SE } from "../defines/StateEnum";
 import { calc_v } from "../entity/calc_v";
-import { Entity } from "../entity/Entity";
+import type { Entity } from "../entity/Entity";
 import { CharacterState_Base } from "./CharacterState_Base";
 
 /** 

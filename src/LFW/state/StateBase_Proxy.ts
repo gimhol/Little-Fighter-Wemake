@@ -1,5 +1,5 @@
 import type { IFrameInfo } from "../defines";
-import { Entity } from "../entity/Entity";
+import type { Entity } from "../entity/Entity";
 import { is_ball, is_fighter, is_weapon } from "../entity/type_check";
 import { BallState_Base } from "./BallState_Base";
 import { CharacterState_Base } from "./CharacterState_Base";

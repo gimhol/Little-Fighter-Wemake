@@ -1,6 +1,6 @@
 import { StateEnum } from "../defines/StateEnum";
 import { WeaponEnum } from "../defines/WeaponType";
-import { Entity } from "../entity/Entity";
+import type { Entity } from "../entity/Entity";
 import { CharacterState_Base } from "./CharacterState_Base";
 
 export class CharacterState_Injured extends CharacterState_Base {

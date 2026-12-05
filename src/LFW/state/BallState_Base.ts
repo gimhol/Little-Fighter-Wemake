@@ -1,5 +1,5 @@
 import { StateEnum } from "../defines";
-import { Entity } from "../entity/Entity";
+import type { Entity } from "../entity/Entity";
 import { State_Base } from "./State_Base";
 
 export class BallState_Base extends State_Base {

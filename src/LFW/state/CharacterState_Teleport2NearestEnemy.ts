@@ -1,5 +1,5 @@
 import { StateEnum } from "../defines";
-import { Entity } from "../entity/Entity";
+import type { Entity } from "../entity/Entity";
 import { is_fighter } from "../entity/type_check";
 import { abs, round } from "../utils/math/base";
 import { CharacterState_Base } from "./CharacterState_Base";

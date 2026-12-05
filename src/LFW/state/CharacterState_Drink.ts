@@ -1,5 +1,5 @@
 import { Defines, StateEnum } from "../defines";
-import { Entity } from "../entity/Entity";
+import type { Entity } from "../entity/Entity";
 import { min } from "../utils";
 import { CharacterState_Base } from "./CharacterState_Base";
 
