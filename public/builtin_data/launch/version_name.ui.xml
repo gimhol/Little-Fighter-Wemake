@@ -1,5 +1,5 @@
 <node id="version_name" pos="1,449" center="0,1">
   <node px="true" i18n="VERSION_NAME" center="0,1">
-    <style fill_style="white" font="9px Arial"/>
+    <style fill_style="white" font="14px Arial"/>
   </node>
 </node>
