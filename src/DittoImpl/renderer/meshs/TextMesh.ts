@@ -2,7 +2,7 @@ import type { LFW } from "@/LFW";
 import { parse_rgba } from "@/LFW";
 import type { IStyle } from "@/LFW/defines/IStyle";
 import { max, round } from "@/LFW/utils";
-import type { BufferGeometry} from "three";
+import type { BufferGeometry } from "three";
 import { CanvasTexture, Mesh } from "three";
 import { MaterialFactory, MaterialKind, MeshFactory } from "../factory";
 import { get_static_plane_geometry } from "../GeometryKeeper";
@@ -11,7 +11,8 @@ import { BLACK, TextMaterial } from "../materials";
 const TEXT_GEOMETRY = get_static_plane_geometry(1, 1);
 const DEFAULT_FONT_SIZE = 9;
 const DEFAULT_FONT = `${DEFAULT_FONT_SIZE}px Arial`;
-const TEXT_SUPERSAMPLE = 4;
+const DEFAULT_SUPERSAMPLE = 2;
+const MAX_SUPERSAMPLE = 8;
 
 interface ITextLineInfo { x: number; y: number; t: string; w: number; h: number; }
 
@@ -63,16 +64,16 @@ function need_fill(style: IStyle): boolean {
   return !!parse_rgba(style.fill_style)?.a;
 }
 
-function apply_text_style(style: IStyle, ctx: CanvasRenderingContext2D) {
+function apply_text_style(style: IStyle, ctx: CanvasRenderingContext2D, s: number = 1) {
   ctx.font = style.font ?? DEFAULT_FONT;
   ctx.fillStyle = style.fill_style ?? "white";
   ctx.strokeStyle = style.stroke_style ?? "";
   ctx.lineWidth = style.line_width ?? 0;
   ctx.textAlign = (style.text_align ?? "left") as CanvasTextAlign;
   ctx.shadowColor = style.shadow_color ?? "";
-  ctx.shadowBlur = style.shadow_color ? (style.shadow_blur ?? 0) : 0;
-  ctx.shadowOffsetX = style.shadow_color ? (style.shadow_offset_x ?? 0) : 0;
-  ctx.shadowOffsetY = style.shadow_color ? (style.shadow_offset_y ?? 0) : 0;
+  ctx.shadowBlur = style.shadow_color ? (style.shadow_blur ?? 0) * s : 0;
+  ctx.shadowOffsetX = style.shadow_color ? (style.shadow_offset_x ?? 0) * s : 0;
+  ctx.shadowOffsetY = style.shadow_color ? (style.shadow_offset_y ?? 0) * s : 0;
   ctx.imageSmoothingEnabled = style.smoothing ?? false;
 }
 
@@ -86,6 +87,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
 
   protected _fillStyle: string = '';
   protected _strokeStyle: string = '';
+  protected _has_stroke: boolean = false;
   protected _text: string = '';
   protected _canvas: HTMLCanvasElement;
   protected _ctx: CanvasRenderingContext2D;
@@ -94,9 +96,12 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
   protected _style_version: number = 0;
   protected _baked_text: string = '';
   protected _baked_style_version: number = -1;
+  protected _baked_scale: number = 0;
+  protected _outline_width: number = 0;
   /** 文字逻辑尺寸（含 padding），用于 centering / 布局 */
   protected _text_w: number = 0;
   protected _text_h: number = 0;
+  protected _lfw?: LFW;
 
   constructor() {
     const m = MaterialFactory.get(MaterialKind.Text, TextMaterial);
@@ -111,12 +116,16 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     this._text = '';
     this._fillStyle = '';
     this._strokeStyle = '';
+    this._has_stroke = false;
     this._style = {};
     this._style_version = 0;
     this._baked_text = '';
     this._baked_style_version = -1;
+    this._baked_scale = 0;
+    this._outline_width = 0;
     this._text_w = 0;
     this._text_h = 0;
+    this._lfw = void 0;
     this._texture.dispose();
     const canvas = document.createElement('canvas');
     this._canvas = canvas;
@@ -134,6 +143,41 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
   get text_w(): number { return this._text_w; }
   get text_h(): number { return this._text_h; }
 
+  get outline_width(): number { return this._outline_width; }
+  /**
+   * 文字外描边宽度（逻辑单位）。
+   *
+   * shader 按纹理像素计算描边（texel = outlineWidth / textureSize），
+   * 所以这里乘上超采样倍率，描边的视觉宽度才不随贴图分辨率变化。
+   */
+  set outline_width(v: number) {
+    this._outline_width = v || 0;
+    this.material.outlineWidth = this._outline_width * this._baked_scale;
+  }
+
+
+
+  
+  /**
+   * 文字贴图超采样倍率：让 1 个逻辑单位至少覆盖 1 个渲染像素。
+   *
+   * 逻辑单位 = 渲染像素 / 渲染缩放；固定倍率（原来 UI 文字 2、名字 4）在
+   * 高分辨率或大窗口下会低于屏幕像素密度，贴图被放大 → 文字发虚。
+   */
+  protected _supersample(): number {
+    const world = this._lfw?.world;
+    const r = world ? Math.max(world.render_scale_x, world.render_scale_y) : 0;
+    if (!(r > 0)) return DEFAULT_SUPERSAMPLE;
+    return Math.min(MAX_SUPERSAMPLE, Math.max(1, Math.ceil(r)));
+  }
+
+  /** 渲染分辨率升高后重烘焙贴图（只升不降，避免尺寸变化时反复重绘） */
+  ensure_resolution(): void {
+    if (!this._text) return;
+    if (this._supersample() <= this._baked_scale) return;
+    this._bake();
+  }
+
   get style(): IStyle { return this._style; }
   set style(v: IStyle) {
     this._style = v || {};
@@ -144,7 +188,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
       this.material.outlineAlpha = 0;
       this.material.outlineWidth = 0;
     }
-    if (this._text) this._draw_text();
+    if (this._text) this._bake();
   }
   set_style(v: IStyle): this {
     this.style = v;
@@ -161,22 +205,28 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
   get strokeStyle() { return this._strokeStyle }
   set strokeStyle(v: string) {
     this._strokeStyle = v
+    this._has_stroke = !!v;
     this.material.outlineAlpha = v ? 1 : 0;
-    // 描边按纹理像素计（shader 里 texel = outlineWidth / textureSize），
-    // 超采样后 1 世界单位 = TEXT_SUPERSAMPLE 个像素，故乘以倍数保持视觉宽度不变
-    this.material.outlineWidth = v ? TEXT_SUPERSAMPLE : 0;
     this.material.outlineColor = v ? v : BLACK;
-    if (this._text) this._draw_text();
+    if (this._text) this._bake();
   }
 
-  async set_text(_lfw: LFW, text: string): Promise<this> {
-    if (this._text === text && this._baked_text === text && this._baked_style_version === this._style_version)
+  async set_text(lfw: LFW, text: string): Promise<this> {
+    this._lfw = lfw;
+    if (this._text === text && this._baked_text === text && this._baked_style_version === this._style_version) {
+      // 文本没变，但渲染分辨率可能变高了（窗口放大 / 改渲染设置）→ 重烘焙
+      this.ensure_resolution();
       return this;
+    }
     this._text = text;
+    this._bake();
+    return this;
+  }
+
+  protected _bake(): void {
     this._draw_text();
     this.material.texture = this._texture;
     this.material.needsUpdate = true;
-    return this;
   }
 
   protected _draw_text(): void {
@@ -194,6 +244,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
       if (this._baked_text === '') return;
       this._baked_text = '';
       this._baked_style_version = this._style_version;
+      this._baked_scale = 0;
       this._text_w = 0;
       this._text_h = 0;
       _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
@@ -204,9 +255,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     this._baked_text = this._text;
     this._baked_style_version = this._style_version;
 
-    // 画布按 TEXT_SUPERSAMPLE 倍分辨率绘制（font 同步放大），
-    // 网格缩放仍取逻辑尺寸，因此贴图分辨率提升 4 倍而显示大小不变
-    const s = TEXT_SUPERSAMPLE;
+    const s = Math.max(DEFAULT_SUPERSAMPLE, this._supersample());
     const font = `${DEFAULT_FONT_SIZE * s}px Arial`;
     _ctx.font = font;
     _ctx.textAlign = 'left';
@@ -219,7 +268,8 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     this._text_w = tw / s;
     this._text_h = th / s;
 
-    const pad = this.material.outlineWidth;
+    const pad = this._has_stroke ? s : 0;
+    this.material.outlineWidth = pad;
     const cw = tw + 2 * pad;
     const ch = th + 2 * pad;
 
@@ -241,10 +291,11 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
 
     this.scale.x = cw / s;
     this.scale.y = ch / s;
+    this._baked_scale = s;
     this._texture.needsUpdate = true;
   }
 
-  /** 完整样式烘焙：font/多行/padding/HiDPI scale/对齐/阴影/下划线/填充/描边（UI 文本） */
+  /** 完整样式烘焙：font/多行/padding/超采样/对齐/阴影/下划线/填充/描边（UI 文本） */
   protected _draw_styled(): void {
     const { _canvas, _ctx } = this;
     const text = this._text;
@@ -252,6 +303,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
       if (this._baked_text === '') return;
       this._baked_text = '';
       this._baked_style_version = this._style_version;
+      this._baked_scale = 0;
       this._text_w = 0;
       this._text_h = 0;
       _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
@@ -263,11 +315,11 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     this._baked_style_version = this._style_version;
 
     const style = this._style;
-    const scale = style.scale || 1;
+    const scale = Math.max(style.scale ?? 1, this._supersample());
     const { padding_l = 0, padding_t = 0 } = style;
 
     _ctx.clearRect(0, 0, _canvas.width, _canvas.height);
-    apply_text_style(style, _ctx);
+    apply_text_style(style, _ctx, scale);
 
     const [lines, w, h] = split_text_to_lines(text, _ctx, style);
     this._text_w = w;
@@ -282,7 +334,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
       this._texture.dispose();
       this._texture = new CanvasTexture(_canvas);
       // 画布尺寸变化会重置状态，需重新应用样式
-      apply_text_style(style, _ctx);
+      apply_text_style(style, _ctx, scale);
     }
 
     _ctx.save();
@@ -293,7 +345,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     const ns = need_stroke(style);
 
     if (nf || ns) {
-      apply_text_style(style, _ctx);
+      apply_text_style(style, _ctx, scale);
       if (nf) _ctx.fillStyle = fill;
       for (const { x, y, t } of lines) {
         if (nf) _ctx.fillText(t, padding_l + x, padding_t + y);
@@ -304,9 +356,10 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
 
     _ctx.restore();
 
-    // 逻辑尺寸（含 padding）作为 mesh 缩放；canvas 提供 HiDPI 分辨率
     this.scale.x = cw / scale;
     this.scale.y = ch / scale;
+    this._baked_scale = scale;
+    this.material.outlineWidth = this._outline_width * scale;
     this._texture.needsUpdate = true;
   }
 }

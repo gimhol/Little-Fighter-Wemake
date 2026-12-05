@@ -484,6 +484,7 @@ export class UINodeRenderer implements IUINodeRenderer {
     }
     this.apply_clip(this.compute_effective_clip());
     if (ui.clip_children) this.update_frame_rect();
+    this._text_renderer?.mesh.ensure_resolution();
 
     for (const child of ui.children) {
       if (child.visible || (child.visible != child.renderer.visible))

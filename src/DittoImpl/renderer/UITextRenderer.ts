@@ -25,7 +25,6 @@ export class UITextRenderer {
     this.update();
   }
 
-  /** 归一化样式：补齐 UI 文字默认值（padding=2、HiDPI scale=2），保持旧 UITextRenderer 外观 */
   protected _normalize_style(style: IStyle): IStyle {
     const src = style instanceof Style ? style.data : style;
     return {
@@ -62,7 +61,7 @@ export class UITextRenderer {
     // 注意：update() 只在文本变化时执行，此处必须存静态值；
     // 淡入淡出由 shader 的 outlineAlpha * opacity 每帧处理（opacity 由 apply() 同步）
     if (ui.outlineColor != null) m.outlineColor = ui.outlineColor;
-    if (ui.outlineWidth != null) m.outlineWidth = ui.outlineWidth;
+    if (ui.outlineWidth != null) mesh.outline_width = ui.outlineWidth;
     if (ui.outlineAlpha != null) m.outlineAlpha = ui.outlineAlpha;
     else m.outlineAlpha = 1;
 
