@@ -12,6 +12,7 @@ export class UITextRenderer {
 
   protected _last_text: string = '';
   protected _last_style_version: number = -1;
+  protected _last_outline_width: number = -1;
 
   constructor(owner: UINodeRenderer) {
     this.owner = owner;
@@ -46,10 +47,18 @@ export class UITextRenderer {
 
     // 文本解析统一交给 UINode：i18n 绑定优先，否则按文本内容解析
     const text = ui.resolve_text();
+    const outlineWidth = ui.outlineWidth ?? 0;
 
-    if (text !== this._last_text || style.version !== this._last_style_version) {
+    if (
+      text !== this._last_text ||
+      style.version !== this._last_style_version ||
+      outlineWidth !== this._last_outline_width
+    ) {
       this._last_text = text;
       this._last_style_version = style.version;
+      this._last_outline_width = outlineWidth;
+      // 先设描边宽度：烘焙时的贴图留白与 SDF 编码范围都要按它来算
+      if (ui.outlineWidth != null) mesh.outline_width = outlineWidth;
       mesh.set_style(this._normalize_style(style));
       mesh.set_text(ui.lfw, text).catch(e => console.warn(e));
     }
@@ -61,7 +70,6 @@ export class UITextRenderer {
     // 注意：update() 只在文本变化时执行，此处必须存静态值；
     // 淡入淡出由 shader 的 outlineAlpha * opacity 每帧处理（opacity 由 apply() 同步）
     if (ui.outlineColor != null) m.outlineColor = ui.outlineColor;
-    if (ui.outlineWidth != null) mesh.outline_width = ui.outlineWidth;
     if (ui.outlineAlpha != null) m.outlineAlpha = ui.outlineAlpha;
     else m.outlineAlpha = 1;
 

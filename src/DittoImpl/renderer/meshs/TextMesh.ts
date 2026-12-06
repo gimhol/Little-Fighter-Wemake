@@ -244,8 +244,12 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
    * 所以这里乘上超采样倍率，描边的视觉宽度才不随贴图分辨率变化。
    */
   set outline_width(v: number) {
-    this._outline_width = v || 0;
-    this.material.outlineWidth = this._outline_width * this._baked_scale;
+    const nv = v || 0;
+    if (this._outline_width === nv) return;
+    this._outline_width = nv;
+    // 贴图留白和 SDF 范围都取决于描边宽度，所以宽度变了必须重烘焙
+    if (this._text) this._bake();
+    else this.material.outlineWidth = nv * this._baked_scale;
   }
 
 
