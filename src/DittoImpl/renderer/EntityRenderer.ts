@@ -99,7 +99,7 @@ export class EntityRenderer implements IEntityRenderer {
     if (state === StateEnum.Message) {
       const { centerx, width } = frame;
       const cameraX = this.owner.camera.position.x;
-      const screenW = world.dataset.screen_w / (world.bg.zoom_x ?? 1);
+      const screenW = world.camera.w / (world.bg.zoom_x ?? 1);
       const offsetX = facing === 1 ? centerx : width - centerx;
       const left = cameraX + offsetX;
       const right = cameraX + screenW - (width - offsetX);

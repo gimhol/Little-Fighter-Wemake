@@ -27,7 +27,7 @@ export class EntityNameRender {
     this._mesh = null
   }
   render() {
-    const { entity: e, world_renderer: { camera, world: { dataset: { screen_h } } } } = this;
+    const { entity: e, world_renderer: { camera, world } } = this;
     const { name } = e;
     if (!name) { // 无名，移除之
       this._mesh?.removeFromParent()
@@ -39,7 +39,7 @@ export class EntityNameRender {
       if (this._mesh) this._mesh.visible = false;
       return;
     }
-    const { lfw, team, ground_y, world } = e;
+    const { lfw, team, ground_y } = e;
     const { position } = this.owner;
 
     const { mesh } = this;
@@ -50,13 +50,14 @@ export class EntityNameRender {
       mesh.fillStyle = get_team_text_color(team);
       mesh.strokeStyle = get_team_outline_color(team);
     }
-    const { x: cam_x, y: cam_y } = camera.position;
+    const { x: cam_x } = camera.position;
+    const cam_y = world.camera.view_y;
     const hw = (mesh.scale.x + 10) / 2;
     const min_x = cam_x + hw;
-    const max_x = min_x + (world.dataset.screen_w / world.transform.scale_x) - 2 * hw;
+    const max_x = min_x + (world.camera.w / world.transform.scale_x) - 2 * hw;
     const x = clamp(position.x, min_x, max_x);
     const z = position.z + 0.2;
-    const world_h = screen_h / (world.transform.scale_y ?? 1);
+    const world_h = world.camera.h / (world.transform.scale_y ?? 1);
     const y = clamp(
       ground_y - z / 2 - mesh.scale.y,
       cam_y + 10,

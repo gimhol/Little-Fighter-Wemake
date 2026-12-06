@@ -46,13 +46,15 @@ export class BgRender {
 
   protected build_nodes(bg: Background): void {
     const { base } = bg.data
-    
+
     this.cam_node = new T.Object3D();
     this.cam_node.name = "Background(Cam Follower):" + base.name;
 
     this.root_node = new T.Object3D();
     this.root_node.name = "Background:" + base.name;
 
+    let content_l = Infinity;
+    let content_r = -Infinity;
 
     const all_layers = bg.layers;
     for (let i = 0; i < all_layers.length;) {
@@ -63,6 +65,13 @@ export class BgRender {
       this.layers.push(layer_render);
 
       const { info } = all_layers[i];
+      if (!info.absolute && info.width_percent == null && layer_render.width > 0) {
+        for (let k = 0; k < layer_render.anchors.length; k++) {
+          const x = layer_render.anchors[k].position.x;
+          content_l = Math.min(content_l, x);
+          content_r = Math.max(content_r, x + layer_render.width);
+        }
+      }
       const is_fg = info.z > 0;
       if (is_fg) {
         const [root, cam] = this.ensure_fg_nodes(base.name);
@@ -75,6 +84,8 @@ export class BgRender {
       }
       i = j;
     }
+    bg.content_left = content_l === Infinity ? null : content_l;
+    bg.content_right = content_r === -Infinity ? null : content_r;
     this.world_renderer.bg_container.add(this.root_node, this.cam_node);
   }
 
@@ -104,6 +115,7 @@ export class BgRender {
 
   render(dt: number): void {
     const cam_x = this.world_renderer.camera.position.x;
+    const scroll_x = this.world.camera.scroll_x;
     const cam_y = this.world_renderer.camera.position.y;
     const zoom_x = this.world.bg?.zoom_x ?? 1;
     const zoom_y = this.world.bg?.zoom_y ?? 1;
@@ -113,12 +125,12 @@ export class BgRender {
     this.world_renderer.camera.getWorldQuaternion(this.quaternion);
     if (root_node) {
       root_node.setRotationFromQuaternion(this.quaternion);
-      root_node.position.x = cam_x * (1 - zoom_x);
+      root_node.position.x = scroll_x * (1 - zoom_x);
       root_node.position.y = cam_y * (1 - zoom_y);
     }
     if (fg_root_node) {
       fg_root_node.setRotationFromQuaternion(this.quaternion);
-      fg_root_node.position.x = cam_x * (1 - zoom_x);
+      fg_root_node.position.x = scroll_x * (1 - zoom_x);
       fg_root_node.position.y = cam_y * (1 - zoom_y);
     }
     if (cam_node) {

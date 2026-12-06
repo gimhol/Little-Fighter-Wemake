@@ -13,4 +13,5 @@ export * from "./probability";
 export * from "./project_to_line";
 export * from "./range";
 export * from "./round_float";
+export * from "./scene_center_y";
 /*** AUTO EXPORT END ***/

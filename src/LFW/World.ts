@@ -243,9 +243,9 @@ export class World {
     this._bg = new Background(this, Defines.VOID_BG);
     this.transform.set_scale(this._bg.zoom_x, this._bg.zoom_y, this._bg.zoom_z)
     this._stage = new Stage(this, Defines.VOID_STAGE);
+    this.camera = new Camera(this);
     this.renderer = new Ditto.WorldRender(this);
     this.update_render_scale();
-    this.camera = new Camera(this);
     this.dataset.on_dataset_change = this.on_dataset_change.bind(this)
     this.settings.on_settings_change = this.on_settings_change.bind(this)
   }
@@ -732,7 +732,7 @@ export class World {
     let local_count = 0;
     let human_count = 0;
     let fighter_count = 0;
-    const view_w = this.view_w
+    const cam_w = this.camera.w
     // 前瞻量：固定世界距离（不随 zoom 缩放，zoom 越大屏幕上前瞻越明显）
     const lead = Defines.SAFE_SCREEN_WIDTH / 6
     const entities = this.entities;
@@ -763,7 +763,7 @@ export class World {
           const count = this.team_alive_counts.get(team) ?? 0;
           this.team_alive_counts.set(team, count + 1);
         }
-        const x = a.position.x - view_w / 2 + a.facing * lead;
+        const x = a.position.x - cam_w / 2 + a.facing * lead;
         const z = a.position.z;
         const y = a.position.y;
         fighter_x_sum += x;
@@ -850,7 +850,7 @@ export class World {
 
     // 高地图（bg.height 超过经典屏高）用“角色平均高度”驱动镜头 Y，让相机能上下跟；
     // 普通/老地图沿用 z 深度（经典数据里 far 承载了纵向范围，保持原行为）
-    const half_h = this.view_h / 2
+    const half_h = this.camera.h / 2
     const use_y = (this.bg.data.dataset?.cam_y_follow ?? 0) > 0;
     let cam_x = NaN;
     let cam_z = 0;

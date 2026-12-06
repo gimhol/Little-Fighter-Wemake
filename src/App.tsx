@@ -147,6 +147,7 @@ const init_app_state = () => ({
   render_size_mode: 'contain' as render_size_mode,
   render_fixed_scale: 1,
   custom_render_fixed_scale: 1,
+  camera_zoom: 1,
   v_align: document.firstElementChild?.classList.contains("portrait") ? 0.3 : 0.5,
   h_align: 0.5,
   custom_h_align: 0.5,
@@ -215,6 +216,7 @@ function App() {
     key: 'app_state', version: app_state_version, init: init_app_state,
     preprocess: v => {
       if (v.show_stats === void 0) v.show_stats = !!(v as any).show_fps;
+      if (!(v.camera_zoom > 0)) v.camera_zoom = 1;
       return v;
     }
   })
@@ -382,6 +384,10 @@ function App() {
   })
 
   useEffect(() => {
+    if (lfw) lfw.world.camera.zoom = app_state.camera_zoom;
+  }, [lfw, app_state.camera_zoom]);
+
+  useEffect(() => {
     lfw?.broadcast('stats_visible:' + (app_state.show_stats ? 1 : 0))
   }, [lfw, app_state.show_stats])
 
@@ -471,6 +477,7 @@ function App() {
       lfw.sounds.set_sound_volume(app_state.sound_volume);
       Object.assign(lfw.world.dataset, world_dataset);
       Object.assign(lfw.world.settings, world_settings);
+      lfw.world.camera.zoom = app_state.camera_zoom;
       // 超出屏幕上限的固定分辨率退回自动
       {
         const max_w = lfw.world.max_render_w;
@@ -1064,6 +1071,23 @@ function App() {
             </Combine>
           </Titled>
         </Show>
+        <Titled float_label="相机缩放">
+          <Combine>
+            <InputNumber
+              precision={2}
+              min={0.25}
+              max={8}
+              step={0.05}
+              value={app_state.camera_zoom}
+              onChange={(e) => set_app_state(d => { d.camera_zoom = e && e > 0 ? e : 1 })}
+            />
+            <Button onClick={() => set_app_state(d => { d.camera_zoom = 1 })}>1:1</Button>
+            <Button onClick={() => set_app_state(d => {
+              const scene_h = lfw?.world.bg?.height || Defines.SAFE_SCREEN_HEIGHT;
+              d.camera_zoom = viewport.h / scene_h;
+            })}>铺满</Button>
+          </Combine>
+        </Titled>
       </div>
       <div className={csses.settings_row}>
         <Combine>

@@ -74,6 +74,11 @@ export class WorldRenderer implements IWorldRenderer {
   }
   protected _render_w: number = 0;
   protected _render_h: number = 0;
+  protected _view_w = 0;
+  protected _view_h = 0;
+  protected _cam_w = 0;
+  protected _cam_h = 0;
+  protected _scene_h = -1;
   indicators: number = 0;
 
   /** 实体分组复用缓冲（避免每帧 new） */
@@ -104,23 +109,52 @@ export class WorldRenderer implements IWorldRenderer {
   set_view_size(w: number, h: number): void {
     const vw = Math.max(1, Math.round(w || 0));
     const vh = Math.max(1, Math.round(h || 0));
-    const cameras: OrthographicCamera[] = [
+    this.apply_camera_views(vw, vh, true);
+    this.cursor_render?.set_view_size(vw, vh);
+    this.on_win_resize();
+  }
+
+  protected apply_camera_views(vw: number, vh: number, force = false): void {
+    const cam_w = Math.max(1, this.world.camera.w || 0);
+    const cam_h = Math.max(1, this.world.camera.h || 0);
+    const scene_h = this.world.bg?.height ?? 0;
+    if (
+      !force &&
+      vw === this._view_w && vh === this._view_h &&
+      cam_w === this._cam_w && cam_h === this._cam_h &&
+      scene_h === this._scene_h
+    ) return;
+    this._view_w = vw;
+    this._view_h = vh;
+    this._cam_w = cam_w;
+    this._cam_h = cam_h;
+    this._scene_h = scene_h;
+
+    const center_y = this.world.camera.center_y;
+
+    const world_cameras: OrthographicCamera[] = [
       this.camera as OrthographicCamera,
       this.bg_camera,
       this.fg_camera,
-      this.ui_bg_camera,
-      this.ui_fg_camera,
     ];
-    for (let i = 0; i < cameras.length; i++) {
-      const camera = cameras[i];
+    for (let i = 0; i < world_cameras.length; i++) {
+      const camera = world_cameras[i];
+      camera.left = 0;
+      camera.right = cam_w;
+      camera.top = center_y + cam_h;
+      camera.bottom = center_y;
+      camera.updateProjectionMatrix();
+    }
+
+    const ui_cameras: OrthographicCamera[] = [this.ui_bg_camera, this.ui_fg_camera];
+    for (let i = 0; i < ui_cameras.length; i++) {
+      const camera = ui_cameras[i];
       camera.left = 0;
       camera.right = vw;
       camera.top = vh;
       camera.bottom = 0;
       camera.updateProjectionMatrix();
     }
-    this.cursor_render?.set_view_size(vw, vh);
-    this.on_win_resize();
   }
 
   protected apply_render_resolution(): void {
@@ -281,6 +315,10 @@ export class WorldRenderer implements IWorldRenderer {
   dirty: boolean = false;
   render(dt: number): void {
     this.tu = this.world.TU;
+    this.apply_camera_views(
+      Math.max(1, Math.round(this.world.view_w || 0)),
+      Math.max(1, Math.round(this.world.view_h || 0)),
+    );
     const utime = this.world.lifetime
     if (this.world.FPS <= this.world.dataset.UPS) {
       this.utime = utime;
@@ -319,7 +357,7 @@ export class WorldRenderer implements IWorldRenderer {
     const { dataset: { entity_flags }, transform } = this.world;
     const { x, y, z, scale_x, scale_y, scale_z } = transform
     this.world_node.position.set(
-      x + this.world_offset.x + this.camera.position.x * (1 - scale_x),
+      x + this.world_offset.x + this.world.camera.scroll_x * (1 - scale_x),
       y + this.world_offset.y + this.camera.position.y * (1 - scale_y),
       z + this.world_offset.z
     );

@@ -16,6 +16,8 @@ export class Background {
   far: number
   height: number
   width: number;
+  content_left: number | null = null;
+  content_right: number | null = null;
   readonly depth: number;
   readonly middle: { x: number; z: number };
   readonly world: World;

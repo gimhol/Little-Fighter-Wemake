@@ -251,10 +251,10 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
     else fighters_datas.push(...boss_datas)
 
     this.lfw.mt.mark = 'demo_startup_cam_x'
-    const view_w = this.lfw.world.view_w
-    const cam_x = is_stage_mode ? 0 : this.lfw.mt.range(left, right - view_w)
-    const min_x = is_stage_mode ? (cam_x + 40) : (cam_x + 1 * view_w / 3)
-    const max_x = is_stage_mode ? (80) : (cam_x + 2 * view_w / 3)
+    const cam_w = this.lfw.world.camera.w
+    const cam_x = is_stage_mode ? 0 : this.lfw.mt.range(left, right - cam_w)
+    const min_x = is_stage_mode ? (cam_x + 40) : (cam_x + 1 * cam_w / 3)
+    const max_x = is_stage_mode ? (80) : (cam_x + 2 * cam_w / 3)
 
     const situation = DemoModeLogic.get_situation(this.lfw);
     this.props.situation_name?.set_text(situation.title)
