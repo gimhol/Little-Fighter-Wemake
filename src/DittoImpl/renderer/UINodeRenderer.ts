@@ -621,7 +621,7 @@ export class UINodeRenderer implements IUINodeRenderer {
     this.mesh.material.outlineColor = ui.outlineColor || 0
     this.mesh.material.outlineAlpha = ui.outlineAlpha || 0
     this.apply()
-
+    this.sync_dom();
     this._img = ui.image
     this._txt = ui.text
     this._color = ui.color
