@@ -1,5 +1,5 @@
 
-import { join } from "path";
+import { dirname, join } from "path";
 import { Defines } from "../../src/LFW/defines/defines";
 import type { IPrelZipInfo } from "../../src/LFW/defines/IFullGameZipInfo";
 import { conf } from "./conf";
@@ -21,8 +21,14 @@ export async function make_prel_zip() {
   if (!TMP_PREL_DIR)
     return log(`'${TMP_PREL_DIR}' will not be created, because 'TMP_PREL_DIR' is not set in '${CONF_FILE}'.`)
 
-  await fs.rm(TMP_PREL_DIR, { recursive: true }).catch()
-  await fs.cp(IN_PREL_DIR, TMP_PREL_DIR, { recursive: true, force: true, errorOnExist: false }).catch()
+  await fs.rm(TMP_PREL_DIR, { recursive: true, force: true })
+  try {
+    await fs.mkdir(dirname(TMP_PREL_DIR), { recursive: true })
+    await fs.cp(IN_PREL_DIR, TMP_PREL_DIR, { recursive: true, force: true, errorOnExist: false })
+  } catch (e) {
+    console.error("[make_prel_zip] copy failed", { cwd: process.cwd(), IN_PREL_DIR, TMP_PREL_DIR, e })
+    throw e
+  }
 
   const info: IPrelZipInfo = {
     type: "PREL",
