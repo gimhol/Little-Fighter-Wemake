@@ -96,6 +96,7 @@ jobs:
         run: |
           npm run build:data
           npm run build:prel
+          npm run zip
 
       - name: Build app
         run: npm run build
@@ -141,6 +142,7 @@ jobs:
             release/installer/*
             release/Little Fighter Wemake_*.zip
             release/Little Fighter Wemake Web v*.7z
+            dist/lfw.full.zip
           retention-days: 14
 
   # —— 下面两个只是 tag 推送时的自动发布（调用可复用工作流）；手动发布走各自 workflow 的手动入口 ——

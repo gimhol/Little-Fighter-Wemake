@@ -7,7 +7,7 @@
   OUT_DIR: "./public",
   OUT_DATA_NAME: "data.zip",
   OUT_PREL_NAME: "prel.zip",
-  // OUT_FULL_NAME: "lfw.full.zip",
+  OUT_FULL_NAME: "lfw.full.zip",
   FFMPEG_CMD: "ffmpeg",
   MAGICK_CMD: "magick",
   KEEP_MIRROR: "",

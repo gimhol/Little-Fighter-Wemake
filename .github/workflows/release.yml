@@ -48,13 +48,15 @@ jobs:
           latest_yml=$(find artifacts -name latest.yml | head -1)
           zip=$(find artifacts -name "Little Fighter Wemake_$version.zip" | head -1)
           web7z=$(find artifacts -name "Little Fighter Wemake Web v$version.7z" | head -1)
-          if [ -z "$latest_yml" ] || [ -z "$zip" ] || [ -z "$web7z" ]; then
-            echo "::error::产物不完整：installer / 免安装 zip / Web 7z 没有齐"
+          full=$(find artifacts -name "lfw.full.zip" | head -1)
+          if [ -z "$latest_yml" ] || [ -z "$zip" ] || [ -z "$web7z" ] || [ -z "$full" ]; then
+            echo "::error::产物不完整：installer / 免安装 zip / Web 7z / lfw.full.zip 没有齐"
             exit 1
           fi
           echo "installer_dir=$(dirname "$latest_yml")" >> "$GITHUB_OUTPUT"
           echo "zip=$zip" >> "$GITHUB_OUTPUT"
           echo "web7z=$web7z" >> "$GITHUB_OUTPUT"
+          echo "full=$full" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
         env:
@@ -83,7 +85,7 @@ jobs:
 
           files=()
           while IFS= read -r f; do files+=("$f"); done < <(find "${{ steps.files.outputs.installer_dir }}" -maxdepth 1 -type f)
-          files+=("${{ steps.files.outputs.zip }}" "${{ steps.files.outputs.web7z }}")
+          files+=("${{ steps.files.outputs.zip }}" "${{ steps.files.outputs.web7z }}" "${{ steps.files.outputs.full }}")
 
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "${files[@]}" --clobber
