@@ -621,23 +621,25 @@ export class UINodeRenderer implements IUINodeRenderer {
     this.mesh.material.outlineColor = ui.outlineColor || 0
     this.mesh.material.outlineAlpha = ui.outlineAlpha || 0
     this.apply()
-    if (this._dom) {
-      this._dom.style.opacity = '' + this.mesh.material.alpha
-      if (this._input) {
-        const { dom, component } = this._input;
-        const { fontSize, fontFamily } = component.props;
-        if (is_str(fontFamily)) dom.style.fontFamily = fontFamily;
-        if (is_num(fontSize)) {
-          dom.style.fontSize = `${fontSize}px`;
-          dom.style.lineHeight = 'normal';
-        } else {
-          dom.style.fontSize = this._dom.style.height;
-          dom.style.lineHeight = this._dom.style.height;
-        }
-      }
-    }
+
     this._img = ui.image
     this._txt = ui.text
     this._color = ui.color
+  }
+
+  protected sync_dom() {
+    if (!this._dom) return;
+    this._dom.style.opacity = '' + this.mesh.material.alpha
+    if (!this._input) return;
+    const { dom, component } = this._input;
+    const { fontSize, fontFamily } = component.props;
+    if (is_str(fontFamily)) dom.style.fontFamily = fontFamily;
+    if (is_num(fontSize)) {
+      dom.style.fontSize = `${fontSize}px`;
+      dom.style.lineHeight = 'normal';
+    } else {
+      dom.style.fontSize = this._dom.style.height;
+      dom.style.lineHeight = this._dom.style.height;
+    }
   }
 }
