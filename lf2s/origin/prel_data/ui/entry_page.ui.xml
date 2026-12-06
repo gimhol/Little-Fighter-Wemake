@@ -13,7 +13,7 @@
   </node>
 
   <node id="entry_menu_center" size="794,450" alignment="left:left; right:right; top:top; bottom:bottom" flex="display:flex; direction:column; justify:center; align:center; padding:90,0,0,0">
-    <node id="entry_menu" size="200,130" center="0.5,0.5" flex="display:flex; direction:column; justify:center; align:center; gap:5">
+    <node id="entry_menu" size="200,157" center="0.5,0.5" flex="display:flex; direction:column; justify:center; align:center; gap:5">
       <node id="btn_game_start" size="200,22" center="0.5,0.5" auto_focus="true" template="builtin_data/launch/main_text_button.ui.json">
         <Reachable args="main"/>
         <values>
@@ -67,6 +67,17 @@
         <actions>
           <click action="sound" args="ok"/>
           <click action="push_page" args="settings,1"/>
+        </actions>
+      </node>
+
+      <node id="btn_change_log" size="200,22" center="0.5,0.5" template="builtin_data/launch/main_text_button.ui.json">
+        <Reachable args="main"/>
+        <values>
+          <string name="text">change_log</string>
+        </values>
+        <actions>
+          <click action="sound" args="ok"/>
+          <click action="push_page" args="change_log_page,1"/>
         </actions>
       </node>
     </node>
