@@ -11,7 +11,6 @@ export const regist_components = () => {
     _.BGMSwitcher,
     _.BackgroundSwitcher,
     _.CameraCtrl,
-    _.ChangeLogLogic,
     _.CharMenuHead,
     _.CharMenuLogic,
     _.ChatLogic,

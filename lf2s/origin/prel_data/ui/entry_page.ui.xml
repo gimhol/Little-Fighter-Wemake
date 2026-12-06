@@ -77,7 +77,7 @@
         </values>
         <actions>
           <click action="sound" args="ok"/>
-          <click action="push_page" args="change_log_page,1"/>
+          <click action="broadcast" args="change_log"/>
         </actions>
       </node>
     </node>

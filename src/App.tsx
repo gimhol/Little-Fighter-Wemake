@@ -11,6 +11,7 @@ import { DomAdapter } from "splittings-dom/dist/es/splittings-dom";
 import "splittings-dom/dist/es/splittings-dom.css";
 import { Workspaces } from "splittings/dist/es/splittings";
 import { AnyIdea } from "./AnyIdea";
+import { Changelog } from "./Changelog";
 import csses from "./App.module.scss";
 import { BgScrollerView } from "./BgScrollerView";
 import { Button } from "./Component/Buttons/Button";
@@ -211,6 +212,7 @@ function App() {
   const [dat_viewer_open, set_dat_viewer_open] = useState(false);
   const [editor_open, set_editor_open] = useState(false);
   const [idea_open, set_idea_open] = useState(false);
+  const [changelog_open, set_changelog_open] = useState(false);
 
   const [app_state, set_app_state, app_state_ready] = useForage({
     key: 'app_state', version: app_state_version, init: init_app_state,
@@ -256,7 +258,7 @@ function App() {
   const [net_settings_open, set_net_settings_open] = useState(false);
   const show_volume_popup = can_hover_volume_popup && !is_mobile_container && !toy_mobile;
   /** 网页浮层打开时屏蔽游戏快捷键（Esc 等交给浮层自己处理） */
-  const overlay_open = idea_open || net_settings_open || dat_viewer_open || editor_open;
+  const overlay_open = idea_open || net_settings_open || dat_viewer_open || editor_open || changelog_open;
   const { entity_flags, bg_flags } = world_dataset;
 
   const aspect_override = useMemo(() => Defines.parse_aspect(params.aspect), [params.aspect]);
@@ -334,6 +336,9 @@ function App() {
           break;
         case 'any_idea':
           set_idea_open(true)
+          break;
+        case 'change_log':
+          set_changelog_open(true)
           break;
         case 'rank_request':
           // 生存排行准备页请求数据：宿主拉取后“下发”，UI 值变化时自动更新
@@ -1248,6 +1253,9 @@ function App() {
       )}
       {idea_open && (
         <AnyIdea lfw={lfw} page={ui_id} on_close={() => set_idea_open(false)} />
+      )}
+      {changelog_open && (
+        <Changelog lfw={lfw} on_close={() => set_changelog_open(false)} />
       )}
     </>
   );
