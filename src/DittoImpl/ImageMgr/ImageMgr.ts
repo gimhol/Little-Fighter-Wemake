@@ -413,6 +413,7 @@ function split_text_to_lines(text: string, ctx: CanvasRenderingContext2D, style:
   let h = 0;
   const { padding_l = 2, padding_r = 2, padding_t = 2, padding_b = 2 } = style
   const wrap_width = style.wrap ? (style.wrap_width ?? 0) - padding_l - padding_r : 0;
+  const line_scale = style.line_height && style.line_height > 0 ? style.line_height : 1;
   const final_lines: string[] = [];
   for (const src of text.split("\n")) {
     if (wrap_width > 0 && src) final_lines.push(...wrap_text(src, wrap_width, (s) => ctx.measureText(s).width));
@@ -423,16 +424,17 @@ function split_text_to_lines(text: string, ctx: CanvasRenderingContext2D, style:
     const {
       width, fontBoundingBoxAscent: a, fontBoundingBoxDescent: d,
     } = ctx.measureText(t);
+    const natural = a + d;
+    const line_h = natural * line_scale;
     const ret = {
       x: 0,
-      y: h + a,
+      y: h + (line_h - natural) / 2 + a,
       t,
       w: width,
-      h: a + d
+      h: natural
     };
     w = max(w, width);
-    h += ret.h;
-    ret.h += a + d;
+    h += line_h;
     return ret;
   });
   w += padding_l + padding_r

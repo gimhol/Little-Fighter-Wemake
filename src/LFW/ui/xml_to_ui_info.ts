@@ -114,7 +114,7 @@ function merge_alignment(specs: IAlignmentInfo[]): IAlignmentInfo {
 
 const STYLE_NUMBER_ATTRS = [
   'line_width', 'scale', 'padding_l', 'padding_r', 'padding_t', 'padding_b',
-  'shadow_blur', 'shadow_offset_x', 'shadow_offset_y', 'underline_width', 'wrap_width',
+  'shadow_blur', 'shadow_offset_x', 'shadow_offset_y', 'underline_width', 'wrap_width', 'line_height',
 ] as const;
 
 /** `<style>` 元素 → `IStyle`（数值/布尔属性在此统一转型，与 JSON5 的 style 对象一致） */

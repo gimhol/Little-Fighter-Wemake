@@ -89,10 +89,10 @@ for (const { key, version } of blocks) {
   rows.push(
     `      <node id="${key.replace(/\./g, "_")}" flex="display:flex; direction:column; align:start; gap:6; fit_h:true; shrink:0">`,
     `        <node i18n="${key}.title">`,
-    `          <style wrap="true" wrap_width="720" font="bold 17px Arial" fill_style="#ffd24a"/>`,
+    `          <style wrap="true" wrap_width="720" line_height="1.2" font="bold 17px Arial" fill_style="#ffd24a"/>`,
     `        </node>`,
     `        <node i18n="${key}.body">`,
-    `          <style wrap="true" wrap_width="720" font="13px Arial" fill_style="#e8ecff"/>`,
+    `          <style wrap="true" wrap_width="720" line_height="1.45" font="13px Arial" fill_style="#e8ecff"/>`,
     `        </node>`,
     `        <node size="720,1" color="#ffffff1a"/>`,
     `      </node>`,

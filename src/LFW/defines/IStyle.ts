@@ -42,4 +42,5 @@ export interface IStyle {
   scale?: number;
   wrap?: boolean;
   wrap_width?: number;
+  line_height?: number;
 }

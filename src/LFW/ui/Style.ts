@@ -132,4 +132,7 @@ export class Style implements IStyle {
 
   get wrap_width(): number | undefined { return this._data.wrap_width; }
   set wrap_width(v: number | undefined) { if (this._data.wrap_width == v) return; this._version++; this._data.wrap_width = v; }
+
+  get line_height(): number | undefined { return this._data.line_height; }
+  set line_height(v: number | undefined) { if (this._data.line_height == v) return; this._version++; this._data.line_height = v; }
 }
