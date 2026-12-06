@@ -6,6 +6,7 @@ import type { World } from "@/LFW/World";
 import type { Camera} from "../_t";
 import { AmbientLight, CSS2DRenderer, DirectionalLight, Object3D, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "../_t";
 import { BgRender } from "./BgRender";
+import type { BgLayerRender } from "./BgLayerRender";
 import { CursorRender } from "./CursorRender";
 import { EntityRenderer } from "./EntityRenderer";
 import { BG_INDICATINGS } from "./INDICATINGS";
@@ -20,6 +21,10 @@ const group_has_model = (g: EntityRenderer[]): boolean => {
 };
 /** 组按代表实体 z 远→近排序 */
 const by_group_z = (a: EntityRenderer[], b: EntityRenderer[]) => a[0].position.z - b[0].position.z;
+
+type RenderPass =
+  | { depth: number; groups: EntityRenderer[][] }
+  | { depth: number; layers: BgLayerRender[] };
 
 export class WorldRenderer implements IWorldRenderer {
   readonly lfw: LFW;
@@ -464,17 +469,101 @@ export class WorldRenderer implements IWorldRenderer {
    */
   protected render_world_entities(groups: EntityRenderer[][]): void {
     const r = this._renderer;
-    if (!r || !groups.length) return;
+    if (!r) return;
+    const map_layers = this.bg_render.map_layers;
+    if (!map_layers.length) {
+      if (!groups.length) return;
+      this.overlay_node.visible = false;
+      this.world_node.updateMatrixWorld(true);
+      for (const g of groups) for (const er of g) er.body.visible = false;
+
+      if (this.shadow_batch.collect(groups)) {
+        r.clearDepth();
+        r.render(this.scene, this.camera);
+        this.shadow_batch.end();
+      }
+
+      this.render_entity_bodies(groups);
+      this.overlay_node.visible = true;
+      return;
+    }
+
     this.overlay_node.visible = false;
     this.world_node.updateMatrixWorld(true);
     for (const g of groups) for (const er of g) er.body.visible = false;
+    for (const lr of map_layers) lr.mesh.visible = false;
 
-    if (this.shadow_batch.collect(groups)) {
-      r.clearDepth();
-      r.render(this.scene, this.camera);
-      this.shadow_batch.end();
+    const passes = this.build_render_passes(groups, map_layers);
+    for (let i = 0; i < passes.length; i++) {
+      const pass = passes[i];
+      if ('layers' in pass) {
+        this.render_map_layers(pass.layers);
+        continue;
+      }
+      if (this.shadow_batch.collect(pass.groups)) {
+        r.clearDepth();
+        r.render(this.scene, this.camera);
+        this.shadow_batch.end();
+      }
+      this.render_entity_bodies(pass.groups);
     }
+    this.overlay_node.visible = true;
+  }
 
+  protected build_render_passes(
+    groups: EntityRenderer[][],
+    map_layers: readonly BgLayerRender[],
+  ): RenderPass[] {
+    const by_depth = new Map<number, BgLayerRender[]>();
+    for (let i = 0; i < map_layers.length; i++) {
+      const lr = map_layers[i];
+      const depth = lr.depth;
+      if (depth == null || !Number.isFinite(depth)) continue;
+      let list = by_depth.get(depth);
+      if (!list) by_depth.set(depth, list = []);
+      list.push(lr);
+    }
+    const layer_passes = Array.from(by_depth, ([depth, layers]) => ({ depth, layers }))
+      .sort((a, b) => a.depth - b.depth);
+
+    const passes: RenderPass[] = [];
+    let gi = 0;
+    let li = 0;
+    while (gi < groups.length || li < layer_passes.length) {
+      const gz = gi < groups.length ? groups[gi][0].position.z : Infinity;
+      const lz = li < layer_passes.length ? layer_passes[li].depth : Infinity;
+      if (li < layer_passes.length && lz <= gz) {
+        passes.push({ depth: lz, layers: layer_passes[li].layers });
+        li++;
+        continue;
+      }
+      const last = passes[passes.length - 1];
+      if (last && 'groups' in last) last.groups.push(groups[gi]);
+      else passes.push({ depth: gz, groups: [groups[gi]] });
+      gi++;
+    }
+    return passes;
+  }
+
+  protected render_map_layers(layers: readonly BgLayerRender[]): void {
+    const r = this._renderer;
+    if (!r) return;
+    const bg = this.bg_render;
+    for (const lr of bg.map_layers) lr.mesh.visible = false;
+    let any = false;
+    for (const lr of layers) {
+      if (!lr.layer.visible) continue;
+      lr.mesh.visible = true;
+      any = true;
+    }
+    if (!any) return;
+    r.clearDepth();
+    r.render(bg.map_scene, this.bg_camera);
+  }
+
+  protected render_entity_bodies(groups: EntityRenderer[][]): void {
+    const r = this._renderer;
+    if (!r) return;
     const n = groups.length;
     let i = 0;
     while (i < n) {
@@ -499,7 +588,6 @@ export class WorldRenderer implements IWorldRenderer {
         i = j;
       }
     }
-    this.overlay_node.visible = true;
   }
 
   protected render_world_overlay(groups: EntityRenderer[][]): void {

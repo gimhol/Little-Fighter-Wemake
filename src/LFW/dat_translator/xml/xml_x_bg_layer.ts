@@ -19,6 +19,7 @@ export function xml_2_bg_layer(el: IXMLElement, index: number): IBgLayerInfo {
   ret.y           /**/ = el.get_num("y") ?? pos?.[1] ?? rect?.[1] ?? ret.y
   ret.w           /**/ = el.get_num("w") ?? size?.[0] ?? rect?.[2] ?? ret.w
   ret.h           /**/ = el.get_num("h") ?? size?.[1] ?? rect?.[3] ?? ret.h
+  ret.depth       /**/ = el.get_num("depth") ?? ret.depth
   ret.dw          /**/ = el.get_num("dw") ?? ret.dw
   ret.dh          /**/ = el.get_num("dh") ?? ret.dh
   ret.width_percent = el.get_num("width_percent") ?? el.get_num("w_percent") ?? ret.width_percent
@@ -49,6 +50,7 @@ export function xml_x_bg_layer(xml: IXML, l: IBgLayerInfo, tag: string): IXMLEle
   layer.set_attr("z", l.z);
   layer.set_attr("w", l.w);
   layer.set_attr("h", l.h);
+  layer.set_attr("depth", l.depth);
   layer.set_attr("dw", l.dw);
   layer.set_attr("dh", l.dh);
   layer.set_attr("width_percent", l.width_percent);

@@ -54,6 +54,8 @@ export interface IBgLayerInfo {
   w: number;
   h: number;
 
+  depth?: number;
+
   /**
    * 目标显示宽度（可选，仅图层带图时生效）
    * - 缺省 = 图片自身显示尺寸
@@ -112,6 +114,7 @@ export const bg_layer_info_fields = fields<IBgLayerInfo>({
   z: int("Z"),
   w: int("W"),
   h: int("H"),
+  depth: flt("深度"),
   dw: flt("目标显示宽"),
   dh: flt("目标显示高"),
   width_percent: flt("目标宽度百分比"),
@@ -141,6 +144,7 @@ export const Schema_IBgLayerInfo = make_schema<IBgLayerInfo>({
     z: { type: 'number' },
     w: { type: 'number' },
     h: { type: 'number' },
+    depth: { type: 'number', nullable: true },
     dw: { type: 'number', nullable: true },
     dh: { type: 'number', nullable: true },
     width_percent: { type: 'number', nullable: true },

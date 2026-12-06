@@ -14,7 +14,11 @@ export class BgRender {
   protected cam_node: Object3D | null = null;
   protected fg_root_node: Object3D | null = null;
   protected fg_cam_node: Object3D | null = null;
+  protected map_root_node: Object3D | null = null;
+  protected map_cam_node: Object3D | null = null;
   protected layers: BgLayerRender[] = [];
+  readonly map_layers: BgLayerRender[] = [];
+  readonly map_scene = new T.Scene();
   protected quaternion = new T.Quaternion();
 
   constructor(world_renderer: WorldRenderer) {
@@ -53,6 +57,12 @@ export class BgRender {
     this.root_node = new T.Object3D();
     this.root_node.name = "Background:" + base.name;
 
+    this.map_root_node = new T.Object3D();
+    this.map_root_node.name = "Background(Map):" + base.name;
+    this.map_cam_node = new T.Object3D();
+    this.map_cam_node.name = "Background(Map Cam):" + base.name;
+    this.map_scene.add(this.map_root_node, this.map_cam_node);
+
     let content_l = Infinity;
     let content_r = -Infinity;
 
@@ -73,7 +83,11 @@ export class BgRender {
         }
       }
       const is_fg = info.z > 0;
-      if (is_fg) {
+      if (info.depth != null) {
+        if (info.absolute) this.map_cam_node.add(layer_render.mesh);
+        else this.map_root_node.add(layer_render.mesh);
+        this.map_layers.push(layer_render);
+      } else if (is_fg) {
         const [root, cam] = this.ensure_fg_nodes(base.name);
         if (info.absolute) cam.add(layer_render.mesh);
         else root.add(layer_render.mesh);
@@ -105,10 +119,15 @@ export class BgRender {
     this.cam_node?.removeFromParent();
     this.fg_root_node?.removeFromParent();
     this.fg_cam_node?.removeFromParent();
+    this.map_root_node?.removeFromParent();
+    this.map_cam_node?.removeFromParent();
     this.root_node = null
     this.cam_node = null
     this.fg_root_node = null
     this.fg_cam_node = null
+    this.map_root_node = null
+    this.map_cam_node = null
+    this.map_layers.length = 0;
     for (const layer of this.layers) layer.release();
     this.layers.length = 0;
   }
@@ -119,7 +138,7 @@ export class BgRender {
     const cam_y = this.world_renderer.camera.position.y;
     const zoom_x = this.world.bg?.zoom_x ?? 1;
     const zoom_y = this.world.bg?.zoom_y ?? 1;
-    const { root_node, fg_root_node, layers, cam_node, fg_cam_node } = this;
+    const { root_node, fg_root_node, layers, cam_node, fg_cam_node, map_root_node, map_cam_node } = this;
     const { bg } = this.world
     if (this.bg !== bg) this.set_bg(bg)
     this.world_renderer.camera.getWorldQuaternion(this.quaternion);
@@ -133,6 +152,11 @@ export class BgRender {
       fg_root_node.position.x = scroll_x * (1 - zoom_x);
       fg_root_node.position.y = cam_y * (1 - zoom_y);
     }
+    if (map_root_node) {
+      map_root_node.setRotationFromQuaternion(this.quaternion);
+      map_root_node.position.x = scroll_x * (1 - zoom_x);
+      map_root_node.position.y = cam_y * (1 - zoom_y);
+    }
     if (cam_node) {
       cam_node.setRotationFromQuaternion(this.quaternion);
       cam_node.position.x = cam_x;
@@ -140,6 +164,10 @@ export class BgRender {
     if (fg_cam_node) {
       fg_cam_node.setRotationFromQuaternion(this.quaternion);
       fg_cam_node.position.x = cam_x;
+    }
+    if (map_cam_node) {
+      map_cam_node.setRotationFromQuaternion(this.quaternion);
+      map_cam_node.position.x = cam_x;
     }
     for (const layer of layers) layer.render(dt);
   }

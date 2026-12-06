@@ -30,6 +30,7 @@ export class BgLayerRender {
   /** 目标（几何/mesh）高度：dh ?? 源图尺寸；纯色层沿用 h ?? height */
   readonly height: number;
   readonly width_percent: number | null;
+  get depth(): number | null { return this.layer.info.depth ?? null }
   protected readonly base_width: number;
   /** 源图显示尺寸（px），无图时为 0 */
   protected readonly src_w: number;
