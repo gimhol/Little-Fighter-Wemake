@@ -53,6 +53,15 @@
             <string name="text">4P</string>
           </values>
         </node>
+        <node id="btn_change_log" template="builtin_data/launch/main_text_button.ui.json">
+          <values>
+            <string name="text">change_log</string>
+          </values>
+          <actions>
+            <click action="push_page" args="change_log_page,1"/>
+            <click action="sound" args="ok"/>
+          </actions>
+        </node>
       </node>
 
       <node id="settings_body" flex="display:flex; direction:row; align:stretch; gap:8; grow:1">

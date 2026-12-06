@@ -10,6 +10,7 @@ import type { ILegacyPictureInfo } from "../../LFW/defines/ILegacyPictureInfo";
 import type { IPicture } from "../../LFW/defines/IPicture";
 import type { IPictureInfo } from "../../LFW/defines/IPictureInfo";
 import type { IStyle } from "../../LFW/defines/IStyle";
+import { wrap_text } from "@/LFW/utils/text/wrap_text";
 import type { IImageMgr, ImageOperation } from "../../LFW/ditto/image/IImageMgr";
 import { validate_ui_img_operation_crop } from "../../LFW/loader/validate_ui_img_operation_crop";
 import { is_positive_int, max, round } from "../../LFW/utils";
@@ -411,7 +412,13 @@ function split_text_to_lines(text: string, ctx: CanvasRenderingContext2D, style:
   let w = 0
   let h = 0;
   const { padding_l = 2, padding_r = 2, padding_t = 2, padding_b = 2 } = style
-  const lines = text.split("\n").map<ITextLineInfo>((line, idx, arr) => {
+  const wrap_width = style.wrap ? (style.wrap_width ?? 0) - padding_l - padding_r : 0;
+  const final_lines: string[] = [];
+  for (const src of text.split("\n")) {
+    if (wrap_width > 0 && src) final_lines.push(...wrap_text(src, wrap_width, (s) => ctx.measureText(s).width));
+    else final_lines.push(src);
+  }
+  const lines = final_lines.map<ITextLineInfo>((line, idx, arr) => {
     const t = idx === arr.length ? line + "\n" : line;
     const {
       width, fontBoundingBoxAscent: a, fontBoundingBoxDescent: d,

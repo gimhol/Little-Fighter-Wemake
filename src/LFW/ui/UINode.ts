@@ -663,6 +663,10 @@ export class UINode implements IDebugging {
     const resolved = this.lfw.t(k);
     if (baked && baked.text === resolved) {
       this.text = baked;
+      if (this.stretchable) {
+        const scale = baked.scale || 1;
+        this.resize((baked.w || 0) / scale, (baked.h || 0) / scale);
+      }
       return this;
     }
     if (this.text?.text === resolved) {

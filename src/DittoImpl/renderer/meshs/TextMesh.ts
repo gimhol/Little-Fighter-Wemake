@@ -1,6 +1,7 @@
 import type { LFW } from "@/LFW";
 import { parse_rgba } from "@/LFW";
 import type { IStyle } from "@/LFW/defines/IStyle";
+import { wrap_text } from "@/LFW/utils/text/wrap_text";
 import { max, round } from "@/LFW/utils";
 import type { BufferGeometry } from "three";
 import { CanvasTexture, DataTexture, LinearFilter, Mesh, RGBAFormat, UnsignedByteType } from "three";
@@ -107,7 +108,13 @@ interface ITextLineInfo { x: number; y: number; t: string; w: number; h: number;
 function split_text_to_lines(text: string, ctx: CanvasRenderingContext2D, style: IStyle): [ITextLineInfo[], number, number] {
   let w = 0, h = 0;
   const { padding_l = 0, padding_r = 0, padding_t = 0, padding_b = 0 } = style;
-  const lines = text.split("\n").map<ITextLineInfo>((line, idx, arr) => {
+  const wrap_width = style.wrap ? (style.wrap_width ?? 0) - padding_l - padding_r : 0;
+  const final_lines: string[] = [];
+  for (const src of text.split("\n")) {
+    if (wrap_width > 0 && src) final_lines.push(...wrap_text(src, wrap_width, (s) => ctx.measureText(s).width));
+    else final_lines.push(src);
+  }
+  const lines = final_lines.map<ITextLineInfo>((line, idx, arr) => {
     const t = idx === arr.length - 1 ? line : line + "\n";
     const { width, fontBoundingBoxAscent: a, fontBoundingBoxDescent: d } = ctx.measureText(t);
     const ret = { x: 0, y: h + a, t, w: width, h: a + d };

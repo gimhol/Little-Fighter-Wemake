@@ -40,4 +40,6 @@ export interface IStyle {
   underline_color?: string;
   underline_width?: number;
   scale?: number;
+  wrap?: boolean;
+  wrap_width?: number;
 }

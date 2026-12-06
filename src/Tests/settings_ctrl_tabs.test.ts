@@ -173,7 +173,7 @@ describe('控制设置分页', () => {
     expect(items.indexOf(reset!)).toBe(items.length - 1);
   });
 
-  it('顶栏可聚焦：整栏加入上下导航分组，栏内是 6 个按钮', () => {
+  it('顶栏可聚焦：整栏加入上下导航分组，栏内是 7 个按钮', () => {
     const props = component_info(page)?.properties ?? {};
     expect(props.top_bar).toBe('settings_top_bar');
 
@@ -190,6 +190,7 @@ describe('控制设置分页', () => {
       'btn_ctrl_settings_2p',
       'btn_ctrl_settings_3p',
       'btn_ctrl_settings_4p',
+      'btn_change_log',
     ]);
   });
 

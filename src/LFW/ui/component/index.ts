@@ -1,4 +1,5 @@
 /*** AUTO EXPORT START ***/
+export * from "./ChangeLogLogic";
 export * from "./ComponentFSMState";
 export * from "./IFighterSumInfo";
 export * from "./IPlayable";

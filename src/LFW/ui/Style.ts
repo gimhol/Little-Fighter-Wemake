@@ -126,4 +126,10 @@ export class Style implements IStyle {
 
   get word_spacing(): IStyle['word_spacing'] { return this._data.word_spacing; }
   set word_spacing(v: IStyle['word_spacing']) { if (this._data.word_spacing == v) return; this._version++; this._data.word_spacing = v; }
+
+  get wrap(): boolean | undefined { return this._data.wrap; }
+  set wrap(v: boolean | undefined) { if (this._data.wrap == v) return; this._version++; this._data.wrap = v; }
+
+  get wrap_width(): number | undefined { return this._data.wrap_width; }
+  set wrap_width(v: number | undefined) { if (this._data.wrap_width == v) return; this._version++; this._data.wrap_width = v; }
 }
