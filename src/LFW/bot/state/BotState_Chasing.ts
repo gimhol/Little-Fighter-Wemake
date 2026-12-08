@@ -35,7 +35,8 @@ export class BotState_Chasing extends BotState_Base {
       return BSE.Following;
 
     const pickup = this.pickup;
-    if (pickup && this.closest(en, pickup) === pickup)
+    const target = this.closest(en, pickup);
+    if (target && target === pickup)
       return BSE.Picking;
 
     if (this.handle_bot_actions('hba_c')) return;

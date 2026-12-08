@@ -29,7 +29,8 @@ export class BotState_Picking extends BotState_Base {
     if (me.holding || target.bearer) return BSE.Idle;
 
     const enemy = c.chasings.get();
-    if (enemy && this.closest(enemy, target) === enemy)
+    const closest = this.closest(enemy, target);
+    if (closest && closest === enemy)
       return BSE.Chasing;
 
     if (this.handle_bot_actions('hba_p')) return;
