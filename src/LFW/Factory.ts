@@ -13,8 +13,9 @@ import type { IComponentInfo } from "./ui/IComponentInfo";
 import type { UINode } from "./ui/UINode";
 import type { World } from "./World";
 
+export type TCtrlFactory = (entity: Entity) => BaseController | undefined;
 export interface IEntityCreators {
-  (world: World, data: IEntityData, states?: States): Entity | undefined
+  (world: World, data: IEntityData, states?: States, make_ctrl?: TCtrlFactory): Entity | undefined
 }
 export interface ICtrlCreator {
   new(player_id: string, entity: Entity): BaseController;
@@ -127,17 +128,11 @@ export class Factory {
     graves.add(ctrl);
     return this;
   }
-  create_entity_with_bot(player_id: string, ...args: Parameters<IEntityCreators>): Entity | undefined {
-    const ret = Factory.entity_creators.get(args[1].type)?.(...args);
-    if (!ret) return ret;
-    ret.ctrl = this.create_ctrl(args[1].id, player_id, ret);
-    return ret;
+  create_entity_with_bot(player_id: string, world: World, data: IEntityData, states?: States): Entity | undefined {
+    return Factory.entity_creators.get(data.type)?.(world, data, states, (e) => this.create_ctrl(data.id, player_id, e));
   }
-  create_entity_with_player(player_id: string, ...args: Parameters<IEntityCreators>): Entity | undefined {
-    const ret = Factory.entity_creators.get(args[1].type)?.(...args);
-    if (!ret) return ret;
-    ret.ctrl = this.acquire_ctrl(LocalController, player_id, ret)
-    return ret;
+  create_entity_with_player(player_id: string, world: World, data: IEntityData, states?: States): Entity | undefined {
+    return Factory.entity_creators.get(data.type)?.(world, data, states, (e) => this.acquire_ctrl(LocalController, player_id, e));
   }
   create_components(layout: UINode, components: IComponentInfo[]): UIComponent[] {
     if (!components.length) return [];

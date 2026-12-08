@@ -1,4 +1,4 @@
-import { Factory } from "../Factory";
+import { Factory, type TCtrlFactory } from "../Factory";
 import type { LFW } from "../LFW";
 import type { World } from "../World";
 import { Callbacks } from "../base";
@@ -581,16 +581,16 @@ export class Entity {
   }
 
   get state() { return this.frame.state }
-  constructor(world: World, data: IEntityData, states: States = ENTITY_STATES) {
+  constructor(world: World, data: IEntityData, states: States = ENTITY_STATES, make_ctrl?: TCtrlFactory) {
     this.world = world;
     this.lfw = world.lfw;
     this._data = data;
     this._states = states;
     this._atom_time = world.dataset.atom_time;
     this.terrain = TerrainWorld.horizon;
-    this.reset(data, states)
+    this.reset(data, states, make_ctrl)
   }
-  reset(data: IEntityData, states: States = ENTITY_STATES) {
+  reset(data: IEntityData, states: States = ENTITY_STATES, make_ctrl?: TCtrlFactory) {
     this.marks.clear();
     for (const buf of this.buffs.values()) buf.del_victim(this)
     this.buffs.clear();
@@ -686,8 +686,16 @@ export class Entity {
     this.jumping.y = 0
     this.jumping.z = 0
     this.jumping.t = 0
-    if (this._ctrl) this.lfw.factory.release_ctrl(this._ctrl);
-    this._ctrl = this.lfw.factory.acquire_ctrl(InvalidController, "", this);
+    const next_ctrl = make_ctrl?.(this);
+    if (next_ctrl) {
+      if (this._ctrl) this.lfw.factory.release_ctrl(this._ctrl);
+      this._ctrl = next_ctrl;
+    } else if (this._ctrl instanceof InvalidController) {
+      this._ctrl.reset("", this);
+    } else {
+      if (this._ctrl) this.lfw.factory.release_ctrl(this._ctrl);
+      this._ctrl = this.lfw.factory.acquire_ctrl(InvalidController, "", this);
+    }
     this.reset_armor();
 
     this.fall_value = this.fall_value_max;
@@ -2803,10 +2811,10 @@ export class Entity {
   }
 }
 
-const common_creator = (world: World, data: IEntityData, states?: States) => {
+const common_creator = (world: World, data: IEntityData, states?: States, make_ctrl?: TCtrlFactory) => {
   let ret = world.lfw.factory.acquire_entity(data.type)
-  if (!ret) ret = new Entity(world, data, states)
-  else ret.reset(data, states)
+  if (!ret) ret = new Entity(world, data, states, make_ctrl)
+  else ret.reset(data, states, make_ctrl)
   return ret
 }
 Factory.register_entity(EntityEnum.Ball, common_creator);
