@@ -58,7 +58,7 @@ export function make_bot_data_julian(): BotMaker {
   ]).set_states(
     [StateEnum.Attacking],
     ['shaking_dja', 'd>a+a']
-  )
+  ).set_dataset({ pick_weapon_f_x: 50 })
 
 }
 

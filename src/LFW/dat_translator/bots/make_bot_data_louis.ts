@@ -30,7 +30,7 @@ export function make_bot_data_louis(): BotMaker {
       ...frames.punchs,
     ],
     ['d^j']
-  )
+  ).set_dataset({ pick_weapon_f_x: 28 })
 }
 
 BotMaker.register(OID.Louis, make_bot_data_louis)

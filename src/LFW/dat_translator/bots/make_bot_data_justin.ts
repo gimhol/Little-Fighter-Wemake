@@ -29,7 +29,7 @@ export function make_bot_data_justin(): BotMaker {
   ).set_frames(
     range(240, 246),
     ['d>a+a']
-  );
+  ).set_dataset({ pick_weapon_f_x: 31 });
 }
 
 BotMaker.register(OID.Justin, make_bot_data_justin)

@@ -20,7 +20,7 @@ export function make_bot_data_jan(): BotMaker {
       ...frames.walkings
     ],
     ['d^a', 'd^j']
-  );
+  ).set_dataset({ pick_weapon_f_x: 30 });
 }
 
 BotMaker.register(OID.Jan, make_bot_data_jan)

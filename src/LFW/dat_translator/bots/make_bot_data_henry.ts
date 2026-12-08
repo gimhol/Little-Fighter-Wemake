@@ -9,7 +9,8 @@ export function make_bot_data_henry(): BotMaker {
   return new BotMaker(OID.Henry).set_dataset({
     w_atk_m_x: 120,
     w_atk_r_x: 250,
-    w_atk_x: 350
+    w_atk_x: 350,
+    pick_weapon_f_x: 42
   }).set_actions(
     // d>a
     bot_ball_dfa(150, void 0, 120, 800),

@@ -50,7 +50,7 @@ export function make_bot_data_freeze(): BotMaker {
       ...frames.walkings
     ],
     ['d>a', 'd>j', 'd^j', 'dvj']
-  );
+  ).set_dataset({ pick_weapon_f_x: 26 });
 }
 
 BotMaker.register(OID.Freeze, make_bot_data_freeze)

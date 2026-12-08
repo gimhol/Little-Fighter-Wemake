@@ -87,12 +87,12 @@ export class BotState_Picking extends BotState_Base {
       }
     }
 
-    const { pick_weapon_b_x: b_x, pick_weapon_f_x: f_x } = c.dataset;
+    const { pick_weapon_b_x: b_x, pick_weapon_f_x: f_x, pick_weapon_z: z } = c.dataset;
 
     /* 已经在拾取范围内：站定按A */
     if (
       between(rx, b_x, f_x) &&
-      between(rz, c.dataset.w_atk_min_z, c.dataset.w_atk_max_z)
+      between(rz, -z, z)
     ) {
       c.key_up(...AGK).click(GK.a);
       return;

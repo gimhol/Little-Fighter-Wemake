@@ -22,6 +22,6 @@ export function make_bot_data_bat(): BotMaker {
     ...frames.standings,
     ...frames.walkings,
     ...frames.runnings
-  ], ['d^j', 'd>j', 'd>a'])
+  ], ['d^j', 'd>j', 'd>a']).set_dataset({ pick_weapon_f_x: 31 })
 }
 BotMaker.register(O_ID.Bat, make_bot_data_bat)

@@ -92,7 +92,7 @@ export function make_bot_data_dennis(): BotMaker {
   ).set_frames(
     range(280, 290),
     ["cancel_d>j"]
-  );
+  ).set_dataset({ pick_weapon_f_x: 26 });
 }
 
 BotMaker.register(OID.Dennis, make_bot_data_dennis)

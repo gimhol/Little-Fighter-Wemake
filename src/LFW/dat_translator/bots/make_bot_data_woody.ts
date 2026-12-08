@@ -81,7 +81,7 @@ export function make_bot_data_woody(): BotMaker {
   ).set_frames(
     [215, 219],
     ['c_d>j', 'd^a']
-  );
+  ).set_dataset({ pick_weapon_f_x: 26 });
 }
 
 BotMaker.register(OID.Woody, make_bot_data_woody)

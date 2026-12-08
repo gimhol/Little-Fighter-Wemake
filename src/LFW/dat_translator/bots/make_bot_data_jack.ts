@@ -34,7 +34,7 @@ export function make_bot_data_jack(): BotMaker {
   ).set_frames(
     range(240, 247),
     ["d>a+d>a"]
-  );
+  ).set_dataset({ pick_weapon_f_x: 41 });
 }
 
 BotMaker.register(OID.Jack, make_bot_data_jack)

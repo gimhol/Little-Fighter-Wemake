@@ -81,7 +81,7 @@ export function make_bot_data_firen(): BotMaker {
   ).set_frames(
     range(235, 252),
     ["d>a+a"]
-  );
+  ).set_dataset({ pick_weapon_f_x: 31 });
 }
 
 BotMaker.register(OID.Firen, make_bot_data_firen)

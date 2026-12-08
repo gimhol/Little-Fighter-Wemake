@@ -12,6 +12,7 @@ export function make_bot_data_rudolf(): BotMaker {
     w_atk_x: 300,
     r_desire_min: 500,
     r_desire_max: 3000,
+    pick_weapon_f_x: 28,
   }).set_actions(
     // d>a_1
     bot_ball_dfa(100, void 0, 120, 300)((a) => {

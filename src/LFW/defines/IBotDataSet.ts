@@ -97,6 +97,7 @@ export interface IBotDataSet {
   /* 武器拾取后向范围（一般为负数） */
   pick_weapon_b_x?: number;
 
+  /* 武器拾取 Z 范围（正负对称） */
   pick_weapon_z?: number;
 }
 
