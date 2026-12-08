@@ -38,7 +38,7 @@ export function DevStatsView(props: IDevStatsViewProps) {
         const world = lfw?.world;
         if (!world) return;
         const { rtt, lead: k } = Ditto.Networking;
-        set_inner_text(ref_ent, "ENT:" + world.entities.length);
+        set_inner_text(ref_ent, "ENT:" + (world.entities.length + world.ghosts.length));
         set_inner_text(ref_buf, "BUF:" + world.buffs.size);
         set_inner_text(ref_cost, "COST:" + (world.ticker?.cost ?? 0).toFixed(2) + "ms");
         set_inner_text(ref_pair, "PAIR:" + world.pairs_compared);
