@@ -1,5 +1,5 @@
 import { AGK, BSE, Defines, Difficulty, GK, StateEnum } from "../../defines";
-import { is_weapon, type Entity } from "../../entity";
+import type { Entity } from "../../entity";
 import { BotState_Base } from "./BotState";
 
 /** 疯狂难度下，倒地时每帧尝试翻滚的概率 */
@@ -33,10 +33,11 @@ export class BotState_Lying extends BotState_Base {
       return;
     }
     /* 起身了：按最近的目标回到对应状态 */
-    const { en, av } = this;
-    const closest = this.closest(en, av);
+    const { en, av, pickup } = this;
+    const closest = this.closest(en, av, pickup);
     if (av && av === closest) return BSE.Avoiding;
-    if (en && en === closest) return is_weapon(en) ? BSE.Picking : BSE.Chasing;
+    if (en && en === closest) return BSE.Chasing;
+    if (pickup && pickup === closest) return BSE.Picking;
     return BSE.Idle;
   }
   /** 当前难度下，倒地翻滚的概率（0 表示不滚） */

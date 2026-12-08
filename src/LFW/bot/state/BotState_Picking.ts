@@ -1,25 +1,12 @@
 import { AGK, GK, StateEnum } from "../../defines";
 import { BSE } from "../../defines/BotStateEnum";
-import { is_weapon } from "../../entity";
 import { abs, between, round } from "../../utils/math/base";
 import { BotState_Base } from "./BotState";
 
-/**
- * X方向距离超过这个值时才会(按欲望值)跑过去
- *
- * 跑起来刹车会往前滑一段，近了再跑很容易冲过武器，所以最后这段只走
- */
-const RUN_RANGE = 320;
+const RUN_RANGE = 200;
 
 /**
  * 捡地上的武器
- *
- * 目标一定是在地上的武器：`should_chase` 只把 `Weapon_OnGround` / `HeavyWeapon_OnGround`
- * 的武器放进追击列表，飞天、滚动中的武器根本不会成为目标。
- *
- * - 太远时按 `should_run` 的欲望值有概率跑过去；跑的时候对齐Z，前方有墙/悬崖就刹车
- * - 最后一段(RUN_RANGE内)只走过去，不跑：跑起来一帧8px，容易冲过武器再刹车，看着就是来回跑
- * - 走进拾取范围就按A，捡到后回 Idle，交给 Idle 重新选目标
  */
 export class BotState_Picking extends BotState_Base {
   readonly key = BSE.Picking;
@@ -37,9 +24,13 @@ export class BotState_Picking extends BotState_Base {
     if (s.is_stage_finish) return BSE.StageEnd;
     if (c.is_leave_goto_range(me)) return BSE.Following;
 
-    const target = this.en;
-    if (!target || !is_weapon(target)) return BSE.Idle;
+    const target = this.pickup;
+    if (!target) return BSE.Idle;
     if (me.holding || target.bearer) return BSE.Idle;
+
+    const enemy = c.chasings.get();
+    if (enemy && this.closest(enemy, target) === enemy)
+      return BSE.Chasing;
 
     if (this.handle_bot_actions('hba_p')) return;
     if (this.handle_defends('hd_p')) return;

@@ -1,6 +1,6 @@
 import { AGK, Defines, E_E, GK, StateEnum, WeaponEnum, WT } from "../../defines";
 import { BotStateEnum, BSE } from "../../defines/BotStateEnum";
-import { is_fighter, is_weapon } from "../../entity";
+import { is_fighter } from "../../entity";
 import { abs, between, round } from '../../utils/math/base';
 import { round_float } from '../../utils/math/round_float';
 import { BotBehavior } from "../BotController";
@@ -33,7 +33,10 @@ export class BotState_Chasing extends BotState_Base {
       return BSE.Following;
     if (this.ctrl.is_leave_goto_range(me))
       return BSE.Following;
-    if (en && is_weapon(en)) return BSE.Picking;
+
+    const pickup = this.pickup;
+    if (pickup && this.closest(en, pickup) === pickup)
+      return BSE.Picking;
 
     if (this.handle_bot_actions('hba_c')) return;
     if (this.handle_defends('hd_c1')) return;
@@ -203,9 +206,7 @@ export class BotState_Chasing extends BotState_Base {
     const z_ok = between(rz, c.dataset.r_atk_min_z, c.dataset.r_atk_max_z);
 
     if (x_ok && z_ok) {
-      if (is_weapon(en)) {
-        c.click(GK_B);
-      } else if (is_fighter(en)) {
+      if (is_fighter(en)) {
         if (c.desire("chasing_1") < c.dataset.r_atk_desire)
           c.click(GK.a);
       } else {

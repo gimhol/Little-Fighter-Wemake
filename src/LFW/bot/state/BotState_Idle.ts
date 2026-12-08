@@ -1,6 +1,5 @@
 import { AGK, Defines, GK, SE, WeaponEnum as WT } from "../../defines";
 import { BSE } from "../../defines/BotStateEnum";
-import { is_weapon } from "../../entity";
 import { round } from '../../utils/math/base';
 import { clamp } from '../../utils/math/clamp';
 import { BotBehavior } from "../BotController";
@@ -68,7 +67,7 @@ export class BotState_Idle extends BotState_Base {
       return;
     }
 
-    const { en, av } = this;
+    const { en, av, pickup } = this;
     const wt = me.holding?.base_type
     if (wt === WT.Drink) {
       if (av) return BSE.Avoiding;
@@ -88,9 +87,10 @@ export class BotState_Idle extends BotState_Base {
       }
     }
 
-    const closest = this.closest(en, av)
+    const closest = this.closest(en, av, pickup)
     if (av && av == closest) return BSE.Avoiding;
-    if (en && en == closest) return is_weapon(en) ? BSE.Picking : BSE.Chasing;
+    if (en && en == closest) return BSE.Chasing;
+    if (pickup && pickup == closest) return BSE.Picking;
   }
 
 }
