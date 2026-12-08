@@ -130,9 +130,17 @@ export class EntityShadowRender {
     mat.map = this._tex;
     if (has_map !== !!this._tex) mat.needsUpdate = true;
   }
+  private _stale = false;
   render() {
     const { entity } = this;
-    const dirty = this.owner.owner.dirty;
+    if (entity.frame.no_shadow || this.owner.invisible) {
+      this.mesh.visible = false;
+      this._stale = true;
+      return;
+    }
+    const resume = this._stale;
+    const dirty = this.owner.owner.dirty || resume;
+    this._stale = false;
     if (dirty) {
       const { bg } = this;
       const { shadow_w, shadow_h, shadow } = bg.data.base;
@@ -147,12 +155,12 @@ export class EntityShadowRender {
         this.set_tex(null, void 0);
         this._load_attempted = null;
       }
-      this.update_position();
-      this.update_scale_opacity();
+      this.update_position(resume);
+      this.update_scale_opacity(resume);
     }
     if (dirty || !this._tex) this.resolve_texture();
     this.sync_material();
-    this.mesh.visible = !!this._tex && !this.owner.invisible && !entity.frame.no_shadow;
+    this.mesh.visible = !!this._tex;
 
     const f = this.world_renderer.dfactor;
     this.mesh.position.lerpVectors(this._p0, this._p1, f);
