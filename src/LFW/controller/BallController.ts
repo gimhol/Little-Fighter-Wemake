@@ -41,6 +41,7 @@ export class BallController extends BaseController {
   }
 
   set_chase_point(x: number, y: number, z: number) {
+    if (this.disabled) return;
     // eslint-disable-next-line no-debugger
     if (is_f_num(x) || is_f_num(y) || is_f_num(z)) debugger;
     this.chase_point.set(
@@ -56,6 +57,7 @@ export class BallController extends BaseController {
   }
 
   update_lookup(me: number, entities: Entity[]): void {
+    if (this.disabled) return;
     const { chase } = this.entity.frame;
     if (!chase) return;
     const { stratedy } = chase;
@@ -122,6 +124,7 @@ export class BallController extends BaseController {
   }
 
   override update(): ControllerResult {
+    if (this.disabled) return this.result.clear();
     const { frame, facing, hp } = this.entity;
     const { chase, behavior } = frame;
 

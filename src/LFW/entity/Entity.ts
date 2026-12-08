@@ -919,13 +919,21 @@ export class Entity {
       debugger;
       return;
     }
-    const entity = this.lfw.factory.create_entity_with_bot("", this.world, data);
+    /*
+       unimportant 的多为烟雾、冰屑、拖尾这类纯表现实体：它们的帧里没有 chase，
+       也不吃任何输入，没必要给它们再挂一个 BallController。
+       保留 reset 时的 InvalidController 即可，省掉一次 ctrl 的取出/归还。
+    */
+    const entity = opoint.unimportant
+      ? this.lfw.factory.create_entity(this.world, data)
+      : this.lfw.factory.create_entity_with_bot("", this.world, data);
     if (!entity) {
       Ditto.warn(`[Entity::spawn] failed, oid: ${oid}, data: `, data, `,opoint: `, opoint);
       // eslint-disable-next-line no-debugger
       debugger;
       return;
     }
+    if (opoint.unimportant) entity.ctrl.disabled = true;
     entity
       .on_spawn(this, opoint, offset_velocity, facing)
       .attach(opoint.ghost);
@@ -2086,6 +2094,42 @@ export class Entity {
       this.catching.catcher = null;
     this.catching = null;
   }
+  /**
+   * 出池前的轻量清理。
+   *
+   * 回收流程是 release → recycle_entity → 下次取出时 common_creator 再 reset 一次，
+   * 所以这里不做字段/状态初始化（那是白做），只做两件事：
+   * 1. 断开与其它实体/世界的引用（buffs、holding、collision 等）；
+   * 2. 把 controller 换成 InvalidController（归还真实的 ctrl）。
+   */
+  private dispose(): void {
+    this.marks.clear();
+    for (const buf of this.buffs.values()) buf.del_victim(this);
+    this.buffs.clear();
+    this.fuse_bys = null;
+    this.dismiss_time = null;
+    this.dismiss_data = null;
+    this.copies.clear();
+    this.catcher = null;
+    this.bearer = null;
+    this.clean_holding();
+    this.clean_catching();
+    this.emitters.length = 0;
+    this.vrests.clear();
+    this.blockers.clear();
+    this.superpunchs.clear();
+    this._opoints.length = 0;
+    this.collision_list.length = 0;
+    this.collided_list.length = 0;
+    this.lastest_collided = null;
+    this.prev_cpoint_a = null;
+    this.drink = null;
+    this.frame = EMPTY_FRAME_INFO;
+    this.prev_frame = EMPTY_FRAME_INFO;
+    this._state = null;
+    if (this._ctrl) this.lfw.factory.release_ctrl(this._ctrl);
+    this._ctrl = this.lfw.factory.acquire_ctrl(InvalidController, "", this);
+  }
   release(): void {
     if (!this._mounted) return;
     this.bearer?.drop_holding();
@@ -2096,7 +2140,7 @@ export class Entity {
     this._mounted = 0;
     this.callbacks.call("on_disposed", this);
     this.callbacks.clear()
-    this.reset(this.data, this._states);
+    this.dispose();
     this.world.del_entity(this);
   }
 

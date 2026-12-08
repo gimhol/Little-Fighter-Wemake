@@ -63,6 +63,17 @@ export class BaseController {
   player: PlayerInfo | undefined;
   entity: Entity;
 
+  /**
+   * 禁用后视为"没有输入、也不做事"：
+   * - update 直接空转（不推进 _time、不处理队列、不做按键判定）
+   * - 所有按键写入被忽略（queue 不会增长）
+   * - 所有按键读取返回无输入的值（LR/UD/jd 为 0，is_end 为 true，其余为 false）
+   *
+   * 用于 unimportant 的纯表现实体（烟雾、冰屑、拖尾等），
+   * 它们不吃任何输入，没必要每帧跑一遍 BaseController.update。
+   */
+  disabled: boolean = false;
+
   private _key_list: string = '';
   private _readable_key_list: string = '';
 
@@ -100,6 +111,7 @@ export class BaseController {
     return this._time.value;
   }
   get LR(): 0 | 1 | -1 {
+    if (this.disabled) return 0;
     const L = !this.keys.L.is_end() || this.keys.L.is_start();
     const R = !this.keys.R.is_end() || this.keys.R.is_start();
     return L === R ? 0 : R ? 1 : -1;
@@ -107,6 +119,7 @@ export class BaseController {
   get RL(): 0 | 1 | -1 { return -this.LR as 0 | 1 | -1 }
 
   get UD(): 0 | 1 | -1 {
+    if (this.disabled) return 0;
     const U = !this.keys.U.is_end() || this.keys.U.is_start();
     const D = !this.keys.D.is_end() || this.keys.D.is_start();
     return U === D ? 0 : D ? 1 : -1;
@@ -114,6 +127,7 @@ export class BaseController {
   get DU(): 0 | 1 | -1 { return -this.UD as 0 | 1 | -1 }
 
   get jd(): 0 | 1 | -1 {
+    if (this.disabled) return 0;
     const d = !this.keys.d.is_end() || this.keys.d.is_start();
     const j = !this.keys.j.is_end() || this.keys.j.is_start();
     return d === j ? 0 : d ? -1 : 1;
@@ -138,6 +152,7 @@ export class BaseController {
     this.lfw = entity.lfw;
     this.world = entity.world;
     this._time.reset();
+    this.disabled = false;
     this.keys.reset();
     this.dbc.reset();
     this.result.clear();
@@ -156,17 +171,20 @@ export class BaseController {
    * @returns {this}
    */
   start(...keys: LGK[]): this {
+    if (this.disabled) return this;
     this.queue.push(...keys.map(k => [1, k, 1] as const))
     return this;
   }
 
   start_with_force(force: number, ...keys: LGK[]): this {
+    if (this.disabled) return this;
     const f = Math.min(1, Math.max(0, force));
     this.queue.push(...keys.map(k => [1, k, f] as const))
     return this;
   }
 
   set_force(key: LGK, force: number): this {
+    if (this.disabled) return this;
     this.keys[key].set_force(force);
     return this;
   }
@@ -177,6 +195,7 @@ export class BaseController {
    * @returns {this}
    */
   hold(...keys: LGK[]): this {
+    if (this.disabled) return this;
     this.queue.push(...keys.map(k => [2, k, 1] as const))
     return this;
   }
@@ -187,6 +206,7 @@ export class BaseController {
    * @returns {this}
    */
   end(...keys: LGK[]): this {
+    if (this.disabled) return this;
     this.queue.push(...keys.map(k => [0, k, 0] as const))
     return this;
   }
@@ -210,16 +230,19 @@ export class BaseController {
   is_hold(k: string): boolean;
   is_hold(k: LGK): boolean;
   is_hold(k: LGK): boolean {
+    if (this.disabled) return false;
     return !!this.keys[k]?.is_hld();
   }
 
   is_hit(k: string): boolean;
   is_hit(k: LGK): boolean;
   is_hit(k: LGK): boolean {
+    if (this.disabled) return false;
     return !!this.keys[k]?.is_hit();
   }
 
   is_db_hit(k: LGK): boolean {
+    if (this.disabled) return false;
     const dbc = this.dbc[k]
     const { time, data: [d0, d1] } = dbc;
     const ret = time > 0 && this.time - time <= this.entity.world.dataset.key_hit_duration;
@@ -240,12 +263,14 @@ export class BaseController {
   is_end(k: string): boolean;
   is_end(k: LGK): boolean;
   is_end(k: LGK): boolean {
+    if (this.disabled) return true;
     return !!this.keys[k]?.is_end();
   }
 
   is_start(k: string): boolean;
   is_start(k: LGK): boolean;
   is_start(k: LGK): boolean {
+    if (this.disabled) return false;
     return !!this.keys[k]?.is_start();
   }
 
@@ -283,6 +308,7 @@ export class BaseController {
     return this;
   }
   tst(type: "hit" | "hld" | "dbl" | "kd" | 'ku', key: GK) {
+    if (this.disabled) return false;
     const conflict_key = CONFLICTS_KEY_MAP[key];
     if (conflict_key && !this.is_end(conflict_key)) return false;
     if (type === "kd") return !this.is_end(key) || this.keys[key].time == this.time;
@@ -293,6 +319,7 @@ export class BaseController {
   }
 
   update(): ControllerResult {
+    if (this.disabled) return this.result.clear();
     this._time.add()
     const me = this.entity;
     const { facing } = me;

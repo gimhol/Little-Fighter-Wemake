@@ -1044,6 +1044,7 @@ export class BotController extends BaseController {
   }
 
   override update() {
+    if (this.disabled) return this.result.clear();
     if (this.lfw.mt.debugging)
       this._case(`bot_update_${this.me.id}_${this.me.name}`)
     this.check_bot();
@@ -1205,6 +1206,7 @@ export class BotController extends BaseController {
     return true;
   }
   update_lookup(me: number, entities: Entity[]): void {
+    if (this.disabled) return;
     const self = this.entity;
     let i1 = me - 1;
     let i2 = me + 1;
