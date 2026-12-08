@@ -132,6 +132,10 @@ export class EntityShadowRender {
   }
   render() {
     const { entity } = this;
+    if (entity.ghosted) {
+      this.mesh.visible = false;
+      return;
+    }
     const dirty = this.owner.owner.dirty;
     if (dirty) {
       const { bg } = this;

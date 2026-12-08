@@ -145,11 +145,10 @@ void main() {
   vec4 color = texture2D(tex, uv);
   color.rgb = gamma_correct(color.rgb);
 
-  // /* 无需描边时，仅处理颜色 */
-  // if(outlineAlpha <= 0.0 || outlineWidth <= 0.0) {
-  //   gl_FragColor = apply(color);
-  //   return;
-  // }
+  if(outlineWidth <= 0.0) {
+    gl_FragColor = apply(color);
+    return;
+  }
 
   /* 检查中心与四周颜色 */
   float outline = 0.0;
