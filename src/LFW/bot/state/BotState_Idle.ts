@@ -8,7 +8,7 @@ import { BotState_Base } from "./BotState";
 export class BotState_Idle extends BotState_Base {
   readonly key = BSE.Idle;
   override enter(): void {
-    this.ctrl.key_up(...AGK);
+    this.ctrl.keys_up(AGK);
     const { player_l, player_r, near, far } = this.stage;
     const midx = (player_l + player_r) * 0.5
     const midz = (near + far) * 0.5

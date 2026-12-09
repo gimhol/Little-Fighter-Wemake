@@ -39,7 +39,7 @@ export const dummy_updaters: Record<DummyEnum, IDummyUpdater | undefined> = {
     update: (self) => {
       const keys = [GK.d];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys);
+      if (h) self.keys_down(keys).keys_up(keys);
     }
   },
   [DummyEnum.LockAtMid_RowingWhenFalling]: {
@@ -70,63 +70,63 @@ export const dummy_updaters: Record<DummyEnum, IDummyUpdater | undefined> = {
     update: (self) => {
       const keys = [GK.d, GK.U, GK.a];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys);
+      if (h) self.keys_down(keys).keys_up(keys);
     }
   },
   [DummyEnum.LockAtMid_dUj]: {
     update: (self) => {
       const keys = [GK.d, GK.U, GK.j];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys);
+      if (h) self.keys_down(keys).keys_up(keys);
     }
   },
   [DummyEnum.LockAtMid_dDa]: {
     update: (self) => {
       const keys = [GK.d, GK.D, GK.a];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys);
+      if (h) self.keys_down(keys).keys_up(keys);
     }
   },
   [DummyEnum.LockAtMid_dDj]: {
     update: (self) => {
       const keys = [GK.d, GK.D, GK.j];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys);
+      if (h) self.keys_down(keys).keys_up(keys);
     }
   },
   [DummyEnum.LockAtMid_dLa]: {
     update: (self) => {
       const keys = [GK.d, GK.L, GK.a];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys);
+      if (h) self.keys_down(keys).keys_up(keys);
     }
   },
   [DummyEnum.LockAtMid_dLj]: {
     update: (self) => {
       const keys = [GK.d, GK.L, GK.j];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys);
+      if (h) self.keys_down(keys).keys_up(keys);
     }
   },
   [DummyEnum.LockAtMid_dRa]: {
     update: (self) => {
       const keys = [GK.d, GK.R, GK.a];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys);
+      if (h) self.keys_down(keys).keys_up(keys);
     }
   },
   [DummyEnum.LockAtMid_dRj]: {
     update: (self) => {
       const keys = [GK.d, GK.L, GK.j];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys);
+      if (h) self.keys_down(keys).keys_up(keys);
     }
   },
   [DummyEnum.LockAtMid_dja]: {
     update: (self) => {
       const keys = [GK.d, GK.j, GK.a];
       const h = self.lock_when_stand_and_rest();
-      if (h) self.key_down(...keys).key_up(...keys);
+      if (h) self.keys_down(keys).keys_up(keys);
     }
   },
   [DummyEnum.LockAtMid_dUa_auto]: undefined,

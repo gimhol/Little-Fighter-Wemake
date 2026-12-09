@@ -134,7 +134,7 @@ export class BotState_Chasing extends BotState_Base {
         break;
       }
       default:
-        c.key_up(...AGK);
+        c.keys_up(AGK);
     }
 
     if (x_ok && z_ok) c.click(GK.a)

@@ -212,9 +212,7 @@ export class BaseController {
    * @returns {this}
    */
   end(...keys: LGK[]): this {
-    if (this.disabled) return this;
-    this.queue.push(...keys.map(k => [0, k, 0] as const))
-    return this;
+    return this.ends(keys);
   }
   ends(keys: LGK[]): this {
     if (this.disabled) return this;
@@ -231,11 +229,7 @@ export class BaseController {
    * @returns {this}
    */
   dbh(...keys: LGK[]): this {
-    this.ends(keys)
-      .starts(keys)
-      .ends(keys)
-      .starts(keys);
-    return this;
+    return this.dbhs(keys);
   }
   dbhs(keys: LGK[]): this {
     this.ends(keys)
@@ -293,14 +287,22 @@ export class BaseController {
   }
 
   click(...keys: LGK[]): this {
+    return this.clicks(keys);
+  }
+  clicks(keys: LGK[]): this {
     for (const k of keys)
       this.start(k).end(k);
     return this;
   }
   dbl_click(...keys: LGK[]): this {
-    for (const k of keys)
-      this.end(k).start(k).end(k).start(k).end(k);
-    return this;
+    return this.dbl_clicks(keys);
+  }
+  dbl_clicks(keys: LGK[]): this {
+    return this.ends(keys)
+      .starts(keys)
+      .ends(keys)
+      .starts(keys)
+      .ends(keys);
   }
   /** 
    * 按下按键
@@ -308,9 +310,19 @@ export class BaseController {
    * 当按键已处于按下状态时，将被忽略
    */
   key_down(...keys: LGK[]): this {
-    for (const k of keys)
+    return this.keys_down(keys);
+  }
+  /** 
+   * 按下按键
+   * 
+   * 当按键已处于按下状态时，将被忽略
+   */
+  keys_down(keys: LGK[]): this {
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
       if (this.is_end(k))
         this.start(k);
+    }
     return this;
   }
 
@@ -320,10 +332,7 @@ export class BaseController {
    * 当按键已处于抬起状态时，将被忽略dbl
    */
   key_up(...keys: LGK[]): this {
-    for (const k of keys)
-      if (!this.is_end(k))
-        this.end(k);
-    return this;
+    return this.keys_up(keys);
   }
 
   /** 

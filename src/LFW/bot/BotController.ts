@@ -130,7 +130,7 @@ export class BotController extends BaseController {
     return this._dummy;
   }
   set dummy(v) {
-    this.key_up(...Object.values(GK));
+    this.keys_up(Object.values(GK));
     this._dummy = v;
   }
   /** 难度：闯关模式下玩家的队友固定困难，其余跟随世界设置 */

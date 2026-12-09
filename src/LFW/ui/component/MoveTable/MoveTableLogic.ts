@@ -324,9 +324,9 @@ export class MoveTableLogic extends UIComponent {
     if (!ctrl) return;
     const keys = this.parse_keys(step.keys, entity);
     if (!keys.length) return;
-    if (step.kind === StepKind.Click) ctrl.click(...keys);
-    else if (step.kind === StepKind.Down) ctrl.key_down(...keys);
-    else ctrl.key_up(...keys);
+    if (step.kind === StepKind.Click) ctrl.clicks(keys);
+    else if (step.kind === StepKind.Down) ctrl.keys_down(keys);
+    else ctrl.keys_up(keys);
   }
 
   private parse_keys(str: string, entity: Entity | null | undefined): LGK[] {

@@ -9,10 +9,10 @@ import { BotState_Base } from "./BotState";
 export class BotState_StageEnd extends BotState_Base {
   override key = BSE.StageEnd;
   override enter(): void {
-    this.ctrl.key_up(...AGK);
+    this.ctrl.keys_up(AGK);
   }
   override leave(): void {
-    this.ctrl.key_up(...AGK);
+    this.ctrl.keys_up(AGK);
   }
   override update(): BSE | undefined {
     if (this.me.hp <= 0) return BSE.Dead;
@@ -42,7 +42,7 @@ export class BotState_StageEnd extends BotState_Base {
     目前全都是往右跑进入下一节
     */
     if (!running) {
-      c.key_down(GK.R).key_up(...AGK);
+      c.key_down(GK.R).keys_up(AGK);
     }
   }
 }

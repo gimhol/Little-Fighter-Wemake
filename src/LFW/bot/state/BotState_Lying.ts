@@ -18,7 +18,7 @@ const DIFFICULT_ROLL_CHANCE = 0.001;
 export class BotState_Lying extends BotState_Base {
   readonly key = BSE.Lying;
   override enter(): void {
-    this.c.key_up(...AGK);
+    this.c.keys_up(AGK);
   }
   override update(): BSE | undefined {
     const { c, me } = this;

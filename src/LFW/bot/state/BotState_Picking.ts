@@ -12,7 +12,7 @@ export class BotState_Picking extends BotState_Base {
   readonly key = BSE.Picking;
 
   override enter(): void {
-    this.c.key_up(...AGK);
+    this.c.keys_up(AGK);
   }
 
   override update(): BSE | undefined {
@@ -49,7 +49,7 @@ export class BotState_Picking extends BotState_Base {
         const stuck = abs(me.position.x - me.prev_position.x) < 1;
         /* 跑反了、够近了、前面是墙/悬崖、跑不动：刹车，剩下的交给走的逻辑 */
         if (rx <= 0 || !far || stuck || !c.step_safe(dir, 0) || c.danger_ahead(dir, 0)) {
-          c.key_up(...AGK).click(me.facing > 0 ? GK.L : GK.R);
+          c.keys_up(AGK).click(me.facing > 0 ? GK.L : GK.R);
           return;
         }
         /* 还远：继续跑，同时对齐Z */
@@ -62,7 +62,7 @@ export class BotState_Picking extends BotState_Base {
         break;
       default:
         /* 跳/冲刺/出招/捡东西的动作：别打断，等它做完 */
-        c.key_up(...AGK);
+        c.keys_up(AGK);
         return;
     }
 
@@ -86,7 +86,7 @@ export class BotState_Picking extends BotState_Base {
       between(rx, b_x, f_x) &&
       between(rz, -z, z)
     ) {
-      c.key_up(...AGK).click(GK.a);
+      c.keys_up(AGK).click(GK.a);
       return;
     }
 

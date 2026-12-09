@@ -10,7 +10,7 @@ const Z_KEEP_PAD_DEN = 2;
 export class BotState_Avoiding extends BotState_Base {
   readonly key = BSE.Avoiding;
   override leave(): void {
-    this.c.key_up(...AGK);
+    this.c.keys_up(AGK);
   }
   override update(): BSE | undefined {
     if (this.me.hp <= 0) return BSE.Dead;

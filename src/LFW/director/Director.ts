@@ -425,11 +425,11 @@ export class Director {
   private _apply_keys(e: Entity, steps: IKeyStepData[]): void {
     const { ctrl } = e;
     for (const step of steps) {
-      if (step.click) ctrl.click(...step.click);
-      if (step.dbl_click) ctrl.dbl_click(...step.dbl_click);
-      if (step.db_hit) ctrl.dbh(...step.db_hit);
-      if (step.key_down) ctrl.key_down(...step.key_down);
-      if (step.key_up) ctrl.key_up(...(step.key_up === "all" ? AGK : step.key_up));
+      if (step.click) ctrl.clicks(step.click);
+      if (step.dbl_click) ctrl.dbl_clicks(step.dbl_click);
+      if (step.db_hit) ctrl.dbhs(step.db_hit);
+      if (step.key_down) ctrl.keys_down(step.key_down);
+      if (step.key_up) ctrl.keys_up((step.key_up === "all" ? AGK : step.key_up));
     }
   }
 

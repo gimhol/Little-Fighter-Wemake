@@ -5,7 +5,7 @@ import { BotState_Base } from "./BotState";
 export class BotState_Following extends BotState_Base {
   readonly key = BSE.Following;
   override enter(): void {
-    this.ctrl.key_up(...AGK);
+    this.ctrl.keys_up(AGK);
   }
   override update() {
     if (this.me.hp <= 0) return BSE.Dead;
