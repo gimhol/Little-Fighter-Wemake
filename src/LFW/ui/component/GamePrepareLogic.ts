@@ -188,7 +188,7 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
 
     this.lfw.game_mode = game_mode
     this.lfw.mt.mark = 'gpl_start_game_cam_x';
-    const cam_w = this.world.camera.w
+    const cam_w = Math.min(Math.max(0, right - left), Defines.CLASSIC_SCREEN_WIDTH)
     const cam_x = is_stage_mode ? 0 : this.lfw.mt.range(left, Math.max(left, right - cam_w))
 
     for (const [player, slot_info] of char_menu_logic.players) {
