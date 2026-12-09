@@ -1,5 +1,6 @@
 import { Callbacks } from './base/Callbacks';
 import { FPS } from './base/FPS';
+import { PrevMap, type ReadonlyPrevMap } from './base/PrevMap';
 import { Ticker } from './base/Ticker';
 import { Background } from "./bg/Background";
 import type { Buff } from "./buff/Buff";
@@ -26,7 +27,8 @@ import { SyncRenderEnum } from "./defines/SyncRenderEnum";
 import { Ditto } from './ditto/Instance';
 import type { IWorldRenderer } from "./ditto/render/IWorldRenderer";
 import type {
-  Entity} from "./entity";
+  Entity
+} from "./entity";
 import {
   is_ball,
   is_ball_ctrl,
@@ -35,13 +37,13 @@ import {
   is_human_ctrl,
   is_weapon
 } from "./entity";
-import { TerrainWorld } from "./terrain/TerrainWorld";
 import type { IWorldCallbacks } from "./IWorldCallbacks";
 import type { LFW } from "./LFW";
 import { Settings } from "./Settings";
 import { Stage } from "./stage/Stage";
-import { pixel_scale } from "./ui/px_unit";
+import { TerrainWorld } from "./terrain/TerrainWorld";
 import { Transform } from "./Transform";
+import { pixel_scale } from "./ui/px_unit";
 import { round_float } from './utils';
 import { NestedMultiMap } from './utils/container_help/nested_multi_map';
 import { between, floor, max, min, round } from './utils/math/base';
@@ -56,6 +58,14 @@ const x_sorter = (a: Entity, b: Entity) => {
   const d = a.aabb_min_x - b.aabb_min_x;
   if (d !== 0) return d;
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+export interface ITeamSituation {
+  team: string;
+  hp_max: number;
+  hp_r: number;
+  hp: number;
+  alives: number;
 }
 
 export class World {
@@ -117,6 +127,10 @@ export class World {
   public alive_players_count: number = 0;
   public readonly alive_players_count_by_team = new Map<string, number>();
   private readonly _alive_players_by_team = new Map<string, number>();
+  private readonly _team_situations = new PrevMap<string, ITeamSituation>();
+  get team_situations(): ReadonlyPrevMap<string, ITeamSituation> {
+    return this._team_situations;
+  }
   public TU: number = 1;
   /** 追帧：每次更新时额外连续推进的最大帧数（网络重连回放用，0 = 关闭） */
   public extra_steps: number = 0;
@@ -737,6 +751,7 @@ export class World {
     const lead = Defines.SAFE_SCREEN_WIDTH / 6
     const entities = this.entities;
     const ghosts = this.ghosts;
+    this._team_situations.begin();
     for (let i = 0; i < entities.length; i++) {
       const a = entities[i];
       if (offset) entities[i - offset] = a;
@@ -758,8 +773,19 @@ export class World {
       }
 
       if (is_fighter(a)) {
+        const { team, hp_max, hp_r, hp } = a;
+        let r = this._team_situations.draft(team);
+        if (!r) {
+          r = { team, hp_max, hp_r, hp, alives: hp > 0 ? 1 : 0 }
+          this._team_situations.set(team, r);
+        } else {
+          r.hp_max += hp_max;
+          r.hp_r += hp_r;
+          r.hp += hp;
+          if (hp > 0) r.alives += 1
+        }
+
         if (a.hp > 0) {
-          const { team } = a;
           const count = this.team_alive_counts.get(team) ?? 0;
           this.team_alive_counts.set(team, count + 1);
         }
@@ -793,6 +819,7 @@ export class World {
       }
     }
     entities.length -= offset;
+    this._team_situations.commit();
 
     let goffset = 0;
     for (let i = 0; i < ghosts.length; i++) {

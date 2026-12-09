@@ -1,7 +1,8 @@
-import { OID } from "../../defines";
+import { BotVal, OID } from "../../defines";
 import { bot_explosion_dua } from "./bot_explosion_dua";
 import { bot_explosion_duj } from "./bot_explosion_duj";
 import { BotMaker } from "./BotMaker";
+import { DESIRE_RATIO_X_3 } from "./constants";
 import { frames } from "./frames";
 
 export function make_bot_data_jan(): BotMaker {
@@ -10,8 +11,14 @@ export function make_bot_data_jan(): BotMaker {
     bot_explosion_dua(150, void 0, 50, 400, 160000),
 
     // d^j
-    bot_explosion_duj(200, void 0, 0, 10000)((a) => {
-      return a
+    bot_explosion_duj(200, DESIRE_RATIO_X_3)((a, c) => {
+      a.status = void 0;
+      a.eray = void 0;
+      a.expression = c
+        .and(BotVal.TeamHpRecoverable, '>=', 50)
+        .and(BotVal.Avoiding, '==', 0)
+        .done();
+      return a;
     }),
 
   ).set_frames(

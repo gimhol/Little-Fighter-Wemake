@@ -11,7 +11,7 @@ import { make_fighter_sum } from "./make_fighter_sum";
 import { make_player_sum } from "./make_player_sum";
 import { make_team_sum_info } from "./make_team_sum_info";
 import { UIComponent } from "./UIComponent";
-
+/** 感觉不如改成World::step里统计算了 */
 export class SummaryLogic extends UIComponent {
   static override readonly TAGS: string[] = ["SummaryLogic"];
   readonly fighters = new Map<string, IFighterSumInfo>();

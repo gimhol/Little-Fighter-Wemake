@@ -12,6 +12,9 @@ export enum BotVal {
   /** 是否处于比较安全的位置 */
   Safe = "safe",
   EnemyOutOfRange = "en_oor",
+  /** 队伍可回血总量 */
+  TeamHpRecoverable = "team_hp_recoverable",
+  Avoiding = "avoiding",
 }
 export const BotValDescriptions: Record<BotVal, string> = {
   [BotVal.Desire]: "",
@@ -23,4 +26,6 @@ export const BotValDescriptions: Record<BotVal, string> = {
   [BotVal.EnemyState]: "",
   [BotVal.Safe]: "",
   [BotVal.EnemyOutOfRange]: "",
+  [BotVal.TeamHpRecoverable]: "",
+  [BotVal.Avoiding]: "",
 }

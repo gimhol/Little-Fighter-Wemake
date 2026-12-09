@@ -442,6 +442,8 @@ export class Entity {
 
     if (v > this._hp_r) {
       this.hp_r = v
+    } else if (v <= 0) {
+      this.hp_r = 0;
     }
   }
   get mp_max(): number {

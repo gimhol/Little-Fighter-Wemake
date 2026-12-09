@@ -1,5 +1,5 @@
 import type { BotController } from "../bot/BotController";
-import { ATTCKING_STATES } from "../defines";
+import { ATTCKING_STATES, BotStateEnum } from "../defines";
 import { BotVal } from "../defines/BotVal";
 import type { IValGetter, IValGetterGetter } from "../defines/IExpression";
 import { abs } from "../utils";
@@ -30,8 +30,13 @@ export const bot_val_getters: Record<BotVal, (e: BotController) => any> = {
     if (avoiding && ATTCKING_STATES.some(v => avoiding.state === v)) return 0;
     return 1;
   },
-  [BotVal.EnemyOutOfRange]: e => e.en_out_of_range ? 1 : 0
-
+  [BotVal.EnemyOutOfRange]: e => e.en_out_of_range ? 1 : 0,
+  [BotVal.TeamHpRecoverable]: e => {
+    const r = e.world.team_situations.get(e.entity.team);
+    if (!r) return 0;
+    return r.hp_r - r.hp;
+  },
+  [BotVal.Avoiding]: e => e.fsm.state?.key === BotStateEnum.Avoiding ? 1 : 0,
 }
 export const bot_entity_val_getters = new Map<string, IValGetter<BotController>>();
 
