@@ -95,7 +95,7 @@ export class Entity {
   protected _reserve: number = 0;
   protected _mounted: number = 0;
   protected _ghosted: number = 0;
-  protected _landing_frame!: IFrameInfo | null;
+  protected _landing_frame: string = '';
   protected readonly _hp_r_tick: Times = new Times();
   protected readonly _mp_r_tick: Times = new Times();
   public drink: DrinkInfo | null = null;
@@ -215,7 +215,7 @@ export class Entity {
    * @protected
    * @type {string}
    */
-  protected _after_blink!: string | null;
+  protected _after_blink: string = '';
 
   protected _state!: State_Base | null;
   public name_visible: number = 0;
@@ -648,7 +648,7 @@ export class Entity {
     this.callbacks.clear();
     this._name = null
     this._team = world.lfw.new_team;
-    this._landing_frame = null;
+    this._landing_frame = '';
     this.bearer = null;
     this.holding = null;
     this.emitters.length = 0;
@@ -708,7 +708,7 @@ export class Entity {
     this._invisible = 0;
     this._invulnerable = 0;
     this._blinking = 0;
-    this._after_blink = null;
+    this._after_blink = '';
     this._state = null;
     this.dead_gone = 0;
     this.dead_join = null;
@@ -787,7 +787,7 @@ export class Entity {
       opoints.length = slow;
     }
     this.prev_frame = this.frame;
-    this._landing_frame = null;
+    this._landing_frame = '';
     this.frame = v;
     if (!v.itr?.length) this.arest = 0
     const prev_state_code = this.prev_frame.state;
@@ -1121,7 +1121,7 @@ export class Entity {
       this.motionless
     )
       return;
-    const landing = this._landing_frame === this.frame;
+    const landing = this._landing_frame === this.frame.id;
     factor *=
       landing
         ? this.dataset("land_friction_factor")
@@ -1812,7 +1812,7 @@ export class Entity {
         this.hp_r -= round(this.fallinjury * (1 - this.dataset('hp_recoverability')))
         this.fallinjury = 0;
       }
-      this._landing_frame = this.frame
+      this._landing_frame = this.frame.id
     } else if (is_on_ground) {
 
       if (this.position.y - _ground_y > this.world.terrain.step) {
@@ -2650,14 +2650,14 @@ export class Entity {
     strs[SSlot.DATA_ID] = this._data.id;
     strs[SSlot.FRAME_ID] = this.frame.id;
     strs[SSlot.PREV_FRAME_ID] = this.prev_frame.id;
-    strs[SSlot.LANDING_FRAME_ID] = this._landing_frame?.id ?? '';
+    strs[SSlot.LANDING_FRAME_ID] = this._landing_frame;
     strs[SSlot.CATCHING_ID] = this.catching?.id ?? '';
     strs[SSlot.CATCHER_ID] = this.catcher?.id ?? '';
     strs[SSlot.BEARER_ID] = this.bearer?.id ?? '';
     strs[SSlot.HOLDING_ID] = this.holding?.id ?? '';
     strs[SSlot.TEAM] = this._team;
     strs[SSlot.NAME] = this._name ?? '';
-    strs[SSlot.AFTER_BLINK] = this._after_blink ?? '';
+    strs[SSlot.AFTER_BLINK] = this._after_blink;
     strs[SSlot.DISMISS_DATA_ID] = this.dismiss_data?.id ?? '';
     strs[SSlot.TRANSFORM_0_ID] = this.transforms?.[0]?.id ?? '';
     strs[SSlot.TRANSFORM_1_ID] = this.transforms?.[1]?.id ?? '';
@@ -2766,15 +2766,13 @@ export class Entity {
     this.frame = this.find_frame_by_id(strs[SSlot.FRAME_ID]) ?? this.frame;
     this.prev_frame = this.find_frame_by_id(strs[SSlot.PREV_FRAME_ID]) ?? this.prev_frame;
     this._landing_frame = strs[SSlot.LANDING_FRAME_ID]
-      ? (this.find_frame_by_id(strs[SSlot.LANDING_FRAME_ID]) ?? null)
-      : null;
     this.catching = this.world.entity_map.get(strs[SSlot.CATCHING_ID]) ?? null;
     this.catcher = this.world.entity_map.get(strs[SSlot.CATCHER_ID]) ?? null;
     this.bearer = this.world.entity_map.get(strs[SSlot.BEARER_ID]) ?? null;
     this.holding = this.world.entity_map.get(strs[SSlot.HOLDING_ID]) ?? null;
     this._team = strs[SSlot.TEAM];
     this._name = strs[SSlot.NAME] || null;
-    this._after_blink = strs[SSlot.AFTER_BLINK] || null;
+    this._after_blink = strs[SSlot.AFTER_BLINK];
     this.dismiss_data = strs[SSlot.DISMISS_DATA_ID]
       ? (this.lfw.datas.find(strs[SSlot.DISMISS_DATA_ID]) ?? null)
       : null;
