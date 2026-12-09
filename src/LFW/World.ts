@@ -66,6 +66,7 @@ export interface ITeamSituation {
   hp_r: number;
   hp: number;
   alives: number;
+  reserve: number;
 }
 
 export class World {
@@ -783,21 +784,21 @@ export class World {
       }
 
       if (is_fighter(a)) {
-        const { team, hp_max, hp_r, hp } = a;
+        const { team, hp_max, hp_r, hp, reserve } = a;
         const alive = hp > 0;
         let r = this._team_situations.draft(team);
         if (!r) {
-          r = { team, hp_max, hp_r, hp, alives: alive ? 1 : 0 }
+          r = { team, hp_max: 0, hp_r: 0, hp: 0, alives: 0, reserve: 0 }
           this._team_situations.set(team, r);
-        } else {
-          r.hp_max += hp_max;
-          r.hp_r += hp_r;
-          r.hp += hp;
-          if (alive)
-            r.alives += 1
         }
-        if (alive)
+        r.hp_max += hp_max;
+        r.hp_r += hp_r;
+        r.hp += hp;
+        r.reserve += reserve;
+        if (alive) {
           this._alive_teams.add(team)
+          r.alives += 1
+        }
 
         const x = a.position.x - cam_w / 2 + a.facing * lead;
         const z = a.position.z;
