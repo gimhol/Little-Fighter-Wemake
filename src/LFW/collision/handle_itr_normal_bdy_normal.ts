@@ -67,7 +67,7 @@ export function handle_itr_normal_bdy_normal(collision: Collision) {
       const { backhurtact, fronthurtact } = victim.frame.cpoint || {};
       const { fall_value_max: fvm, fall_value: fv } = victim;
       const { dizzy, grand_injured, injured } = victim.data.indexes || {}
-      const g = victim.position.y <= victim.ground_y
+      const g = victim.y <= victim.ground_y
       const i = g ? grand_injured : injured;
       const r = fvm - fv;
       const d = Defines.DEFAULT_FALL_VALUE_DIZZY

@@ -160,9 +160,9 @@ export class MoveTableLogic extends UIComponent {
       this.start_move(this._move_index);
       return;
     }
-    this._actor.position.x = this.clamp_x(this._actor.position.x);
+    this._actor.x = this.clamp_x(this._actor.x);
     for (const e of this._entities)
-      if (e) e.position.x = this.clamp_x(e.position.x);
+      if (e) e.x = this.clamp_x(e.x);
     this._move_time += dt;
     if (this._phase === 0) {
       while (
@@ -388,7 +388,7 @@ export class MoveTableLogic extends UIComponent {
     const actor = this._actor;
     if (!actor || !spec.length) return 1;
     const facing = actor.facing > 0 ? 1 : -1;
-    const ax = actor.position.x;
+    const ax = actor.x;
     const left_room = Math.max(ax - (DEMO_RECT_LEFT + DEMO_PAD), 0);
     const right_room = Math.max(DEMO_RECT_RIGHT - DEMO_PAD - ax, 0);
     let far_l = 0;
@@ -407,7 +407,7 @@ export class MoveTableLogic extends UIComponent {
     const actor = this._actor;
     if (!actor) return;
     const facing = actor.facing > 0 ? 1 : -1;
-    const { x: ax, z: az } = actor.position;
+    const { x: ax, z: az } = actor;
     const data = this.lfw.datas.find_object(s.oid);
     if (!data) {
       this.warn(`[MoveTableLogic] demo entity data not found: ${s.oid}`);

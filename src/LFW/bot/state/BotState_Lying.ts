@@ -58,7 +58,7 @@ export class BotState_Lying extends BotState_Base {
    * 近战角色一半朝目标、一半远离；远程角色始终远离
    */
   private roll_key(en: Entity): GK {
-    const en_right = en.position.x >= this.me.position.x;
+    const en_right = en.x >= this.me.x;
     const toward = !this.is_ranged &&
       this.c.desire('lying_roll_toward') < Defines.desire(0.5);
     if (toward) return en_right ? GK.R : GK.L;

@@ -1,7 +1,7 @@
 
-import type { LFW, World} from "@/LFW";
+import type { LFW, World } from "@/LFW";
 import { clamp, Ditto, min, type Entity } from "@/LFW";
-import type { BufferGeometry, Texture} from "../_t";
+import type { BufferGeometry, Texture } from "../_t";
 import { Mesh, MeshBasicMaterial, Vector3 } from "../_t";
 import type { EntityRenderer } from "./EntityRenderer";
 import { get_static_plane_geometry } from "./GeometryKeeper";
@@ -80,7 +80,7 @@ export class EntityShadowRender {
   }
   update_position(immidiate: boolean = false): void {
     const { bg, entity } = this
-    const { position: { x, z }, ground_y } = entity;
+    const { x, z, ground_y } = entity;
     this._p0.copy(this._p1);
     this._p1.x = x
     this._p1.y = ground_y - z / 2
@@ -91,7 +91,7 @@ export class EntityShadowRender {
     }
   }
   update_scale_opacity(immidiate: boolean = false): void {
-    const { position: { y }, ground_y } = this.entity;
+    const { y, ground_y } = this.entity;
     this._s0.copy(this._s1)
     this._s1.x = this._s1.y = 0.5 + 0.5 * clamp(250 - (y - ground_y), 0, 250) / 250
     this._o0 = this._o1;

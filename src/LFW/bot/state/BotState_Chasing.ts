@@ -49,12 +49,12 @@ export class BotState_Chasing extends BotState_Base {
     if (!en) return BSE.Idle;
 
     if (out_of_reach) {
-      c.move_z_to(en.position.z);
+      c.move_z_to(en.z);
       return;
     }
 
     const { facing: me_facing } = me
-    const { x: my_x, z: my_z } = me.position;
+    const { x: my_x, z: my_z } = me;
     const { next_x: en_x, next_z: en_z } = c.guess_entity_pos(en);
     const { state } = me.frame;
 
@@ -124,7 +124,7 @@ export class BotState_Chasing extends BotState_Base {
       case StateEnum.Standing:
       case StateEnum.Walking: {
         if (!c.en_out_of_range) {
-          const r_desire = c.should_run('sr_c', en.position);
+          const r_desire = c.should_run('sr_c', en);
           if (!r_desire) break;
           if (r_desire > 0) c.dbh(GK.R).end(GK.R).key_up(GK.L);
           else if (r_desire < 0) c.dbh(GK.L).end(GK.L).key_up(GK.R);
@@ -162,8 +162,8 @@ export class BotState_Chasing extends BotState_Base {
     const { me, en, c } = this;
     if (!en) return;
 
-    const { x: my_x, z: my_z } = me.position;
-    const { x: en_x, z: en_z } = en.position;
+    const { x: my_x, z: my_z } = me;
+    const { x: en_x, z: en_z } = en;
     const { facing: me_facing } = me
     const rx = round(me_facing * (en_x - my_x))
     const rz = round(en_z - my_z)
@@ -187,8 +187,8 @@ export class BotState_Chasing extends BotState_Base {
     const wt = me.holding?.base_type;
 
     const { facing: me_facing } = me
-    const { x: my_x, z: my_z } = me.position;
-    const { x: en_x, z: en_z } = en.position;
+    const { x: my_x, z: my_z } = me;
+    const { x: en_x, z: en_z } = en;
 
     const GK_F = me_facing > 0 ? GK.R : GK.L;
     const GK_B = me_facing > 0 ? GK.L : GK.R;
@@ -260,8 +260,8 @@ export class BotState_Chasing extends BotState_Base {
     const wt = me.holding?.base_type;
 
     const { facing: me_facing } = me
-    const { x: my_x, z: my_z, y: my_y } = me.position;
-    const { x: en_x, z: en_z, y: en_y } = en.position;
+    const { x: my_x, z: my_z, y: my_y } = me;
+    const { x: en_x, z: en_z, y: en_y } = en;
 
 
     /** 

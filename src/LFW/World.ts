@@ -178,7 +178,7 @@ export class World {
       const { ctrl } = e;
       if (!is_bot_ctrl(ctrl)) continue;
       if (!ctrl.goingto) continue;
-      ctrl.come(e.position.x, e.position.y, e.position.z)
+      ctrl.come(e.x, e.y, e.z)
     }
   }
   on_dataset_change(k: string, curr: any, prev: any) {
@@ -543,9 +543,9 @@ export class World {
       return;
     }
     const frame_id = seg.cliff_frame || e.data.indexes?.injured?.[e.facing === 1 ? 1 : -1];
-    e.position.x = x;
-    e.position.z = z;
-    e.position.y = seg.cliff_respawn_y ?? this.bg.height;
+    e.x = x;
+    e.z = z;
+    e.y = seg.cliff_respawn_y ?? this.bg.height;
     e.velocity.y = 0;
     if (frame_id) e.enter_frame_by_id(frame_id);
   }
@@ -561,8 +561,7 @@ export class World {
    * @memberof World
    */
   restrict(e: Entity): typeof this._ret_restric {
-    let { x, z } = e.position;
-    let y = e.position.y;
+    let { x, y, z } = e;
     const ret = this._ret_restric;
     if (e.bearer || e.catcher || e.ghosted) {
       ret.terrain = this.terrain.base;
@@ -614,9 +613,9 @@ export class World {
     let seg = this.terrain.segment(x, z, y, rising, prev_y, drop_through);
     if (seg.cliff && y <= this.terrain.y(seg, x, z) + this.terrain.step) {
       this.apply_cliff(e, seg, x, z);
-      ret.x = e.position.x;
-      ret.y = e.position.y;
-      ret.z = e.position.z;
+      ret.x = e.x;
+      ret.y = e.y;
+      ret.z = e.z;
       return ret;
     }
 
@@ -800,9 +799,9 @@ export class World {
           r.alives += 1
         }
 
-        const x = a.position.x - cam_w / 2 + a.facing * lead;
-        const z = a.position.z;
-        const y = a.position.y;
+        const x = a.x - cam_w / 2 + a.facing * lead;
+        const z = a.z;
+        const y = a.y;
         fighter_x_sum += x;
         fighter_z_sum += z;
         fighter_y_sum += y;
@@ -859,7 +858,7 @@ export class World {
       const a = entities[i];
       if (a.frame.id === FID.Gone) continue;
       if (is_weapon(a) && a.is_on_ground) {
-        const section = round(a.position.x / WEAPON_X_SECTION);
+        const section = round(a.x / WEAPON_X_SECTION);
         const count = this.ground_weapon_counts.get(section) ?? 0;
         this.ground_weapon_counts.set(section, count + 1)
       }
@@ -1012,7 +1011,9 @@ export class World {
       Ditto.warn(`[${World.TAG}::etc] failed`);
       return;
     }
-    e.position.set(round(x), round(y), round(z));
+    e.x = round(x);
+    e.y = round(y);
+    e.z = round(z);
     e.enter_frame_by_id(f);
     e.attach(false);
   }
@@ -1024,10 +1025,10 @@ export class World {
     } = i
     const left =
       e.facing > 0
-        ? e.position.x - f.centerx + x
-        : e.position.x + f.centerx - x - w;
-    const top = e.position.y + f.centery - y;
-    const far = e.position.z + z;
+        ? e.x - f.centerx + x
+        : e.x + f.centerx - x - w;
+    const top = e.y + f.centery - y;
+    const far = e.z + z;
     return {
       left: round(left),
       right: round(left + w),

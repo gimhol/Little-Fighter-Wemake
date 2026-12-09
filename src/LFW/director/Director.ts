@@ -260,9 +260,9 @@ export class Director {
     if (actor.at) {
       const ref = this.resolve(actor.at)[0];
       if (ref) {
-        x = ref.position.x + eval_number(actor.dx ?? 0, ctx);
-        y = ref.position.y + eval_number(actor.dy ?? 0, ctx);
-        z = ref.position.z + eval_number(actor.dz ?? 0, ctx);
+        x = ref.x + eval_number(actor.dx ?? 0, ctx);
+        y = ref.y + eval_number(actor.dy ?? 0, ctx);
+        z = ref.z + eval_number(actor.dz ?? 0, ctx);
       }
     }
 
@@ -364,9 +364,9 @@ export class Director {
         const ref = this.resolve(action.at)[0];
         if (!ref) break;
         if (action.requires && !(ref as unknown as Record<string, unknown>)[action.requires]) break;
-        const x = ref.position.x + this._expr(action.dx ?? 0);
+        const x = ref.x + this._expr(action.dx ?? 0);
         const y = action.dy == null ? 0 : this._expr(action.dy);
-        const z = ref.position.z + this._expr(action.dz ?? 0);
+        const z = ref.z + this._expr(action.dz ?? 0);
         for (const e of this.resolve(action.target)) e.set_position(x, y, z);
         break;
       }
@@ -375,7 +375,7 @@ export class Director {
         const dy = this._expr(action.dy ?? 0);
         const dz = this._expr(action.dz ?? 0);
         for (const e of this.resolve(action.target)) {
-          e.set_position(e.position.x + dx, e.position.y + dy, e.position.z + dz);
+          e.set_position(e.x + dx, e.y + dy, e.z + dz);
         }
         break;
       }
@@ -383,7 +383,7 @@ export class Director {
         const ref = this.resolve(action.at)[0];
         if (!ref) break;
         for (const e of this.resolve(action.target)) {
-          e.facing = ref.position.x < e.position.x ? -1 : 1;
+          e.facing = ref.x < e.x ? -1 : 1;
         }
         break;
       }
@@ -470,7 +470,7 @@ export class Director {
       break;
     }
     a.facing = -1;
-    a.set_position(c.position.x + dx, 0, a.position.z);
+    a.set_position(c.x + dx, 0, a.z);
   }
 
   private _match_auto(e: Entity, when?: IAutoWhenData): boolean {

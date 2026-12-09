@@ -452,7 +452,7 @@ export class Stage {
     for (const e of this.world.entities) {
       if (!is_fighter(e)) continue; // 非角色不判断
       if (e.hp <= 0) continue; // 无血，不判断
-      if (e.position.x >= this.cam_r) continue; // 已达右侧，不判断
+      if (e.x >= this.cam_r) continue; // 已达右侧，不判断
       if (is_bot_ctrl(e.ctrl)) continue; // Bot不判断
       if (this.lfw.players.has(e.ctrl.player_id))
         return false;

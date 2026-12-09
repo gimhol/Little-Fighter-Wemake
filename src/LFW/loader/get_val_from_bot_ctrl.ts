@@ -7,26 +7,26 @@ import { get_val_getter_from_entity } from "./get_val_from_entity";
 export const bot_val_getters: Record<BotVal, (e: BotController) => any> = {
   [BotVal.Desire]: e => e.desire("bot_val"),
   [BotVal.BotState]: e => e.fsm.state?.key ?? '',
-  [BotVal.EnemyY]: e => e.chasings.get()?.position.y,
+  [BotVal.EnemyY]: e => e.chasings.get()?.y,
   [BotVal.EnemyDiffY]: e => {
     const chasing = e.chasings.get();
     if (!chasing) return NaN;
-    return chasing.position.y - e.entity.position.y;
+    return chasing.y - e.entity.y;
   },
-  [BotVal.EnemyX]: e => e.chasings.get()?.position.x,
+  [BotVal.EnemyX]: e => e.chasings.get()?.x,
   [BotVal.EnemyDiffX]: e => {
     const chasing = e.chasings.get();
     if (!chasing) return NaN;
-    return e.entity.facing * (chasing.position.x - e.entity.position.x);
+    return e.entity.facing * (chasing.x - e.entity.x);
   },
   [BotVal.EnemyState]: e => e.chasings.get()?.state,
   [BotVal.Safe]: e => {
     if (e.defends.size) return 0;
     const chasing = e.chasings.get();
     const avoiding = e.avoidings.get();
-    if (chasing && abs(chasing.position.x - e.entity.position.x) < 200 && abs(chasing.position.z - e.entity.position.z) < 150) return 0;
+    if (chasing && abs(chasing.x - e.entity.x) < 200 && abs(chasing.z - e.entity.z) < 150) return 0;
     if (chasing && ATTCKING_STATES.some(v => chasing.state === v)) return 0;
-    if (avoiding && abs(avoiding.position.x - e.entity.position.x) < 200 && abs(avoiding.position.z - e.entity.position.z) < 150) return 0;
+    if (avoiding && abs(avoiding.x - e.entity.x) < 200 && abs(avoiding.z - e.entity.z) < 150) return 0;
     if (avoiding && ATTCKING_STATES.some(v => avoiding.state === v)) return 0;
     return 1;
   },

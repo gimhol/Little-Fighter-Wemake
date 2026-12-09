@@ -22,7 +22,7 @@ export class BotState_Following extends BotState_Base {
     const { ctrl: c } = this;
     const me = c.entity;
 
-    const pos = c.following?.position ?? c.goingto;
+    const pos = c.following ?? c.goingto;
     if (!pos) return BSE.Idle;
 
     const { x: en_x, z: en_z } = pos;

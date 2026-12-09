@@ -4,9 +4,8 @@ import { abs, between } from '../../utils/math/base';
 import { round_float } from '../../utils/math/round_float';
 
 export function is_ray_hit(a: Entity, b: Entity, ray: IBotRay) {
-  const p0 = a.position;
-  const p1 = b.position;
-
+  const p0 = a;
+  const p1 = b;
   const {
     x, z,
     min_x = 0, max_x = 10000,

@@ -408,7 +408,7 @@ export class BaseController {
         for (const v of this.seqKeyMap.values()) {
           v.press(key_downs)
           if (!v.hit) continue;
-          const { x, y, z } = me.position;
+          const { x, y, z } = me;
           this.world.etc(x, y, z, v.data.etc)
           if (v.data.etc === '0') this.world.team_come(me.team, x, y, z)
           if (v.data.etc === '2') this.world.team_stay(me.team)

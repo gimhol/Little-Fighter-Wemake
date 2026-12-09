@@ -41,7 +41,7 @@ export class BotState_Idle extends BotState_Base {
     if (this.handle_bot_actions('hba_i')) return;
     if (this.handle_defends('hd_i')) return;
 
-    const { x: my_x, z: my_z } = me.position;
+    const { x: my_x, z: my_z } = me;
     // 空闲时远离边界
     c.walk_toward(
       clamp(my_x, c.idle_min_x, c.idle_max_x),
@@ -56,7 +56,7 @@ export class BotState_Idle extends BotState_Base {
       my_x >= c.idle_min_x && my_x <= c.idle_max_x &&
       my_z >= c.idle_min_z && my_z <= c.idle_max_z
     ) {
-      const wx = watching.position.x;
+      const wx = watching.x;
       if (wx > my_x && me.facing < 0) c.click(GK.R);
       else if (wx < my_x && me.facing > 0) c.click(GK.L);
     }

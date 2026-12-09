@@ -39,8 +39,8 @@ export function handle_ball_frozen(a: Entity, v: Entity, itr: IItrInfo): boolean
 
   // stupid?
 
-  const { x: x1, y: y1, z: z1 } = a.position;
-  const { x: x2, y: y2, z: z2 } = v.position;
+  const { x: x1, y: y1, z: z1 } = a;
+  const { x: x2, y: y2, z: z2 } = v;
   const cy1 = y1 + a.frame.centery;
   const cx1 = a.facing > 0 ?
     x1 - a.frame.centerx :

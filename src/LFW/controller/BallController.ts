@@ -1,6 +1,7 @@
 
 import { ChaseStrategy, EMPTY_FRAME_INFO, FID, FrameBehavior, GK, type IChaseInfo, type IFrameInfo, type IVector3 } from "../defines";
 import { ChaseLost } from "../defines/ChaseLost";
+import { Ditto } from "../ditto";
 import type { Entity } from "../entity/Entity";
 import { closer_one, manhattan_xz } from "../helper";
 import { is_f_num, round_float } from "../utils";
@@ -19,7 +20,12 @@ export class BallController extends BaseController {
    */
   protected _chase_point: IVector3 | null = null;
   get chase_point(): IVector3 {
-    return this._chase_point ??= this.entity.position.clone();
+    const { x, y, z } = this.entity;
+    if (!this._chase_point)
+      this._chase_point = Ditto.vec3(x, y, z);
+    else
+      this._chase_point.set(x, y, z)
+    return this._chase_point;
   }
   frame: IFrameInfo = EMPTY_FRAME_INFO;
   gave_up = false;
@@ -27,7 +33,7 @@ export class BallController extends BaseController {
   dir_y: 0 | 1 | -1 = 0;
   dir_z: 0 | 1 | -1 = 0;
   leave_dir: 0 | 1 | -1 = 0;
-  
+
   override reset(player_id: string, entity: Entity): void {
     super.reset(player_id, entity);
     this.chasing = null;
@@ -52,7 +58,7 @@ export class BallController extends BaseController {
   }
 
   aim_at(e: Entity, oy: number = 0) {
-    const { x, y, z } = e.position;
+    const { x, y, z } = e;
     this.set_chase_point(x, y + e.frame.height * oy, z);
   }
 
@@ -78,7 +84,7 @@ export class BallController extends BaseController {
       this.chasing = null;
 
     const self = this.entity;
-    const x0 = self.position.x;
+    const x0 = self.x;
     let i1 = me - 1;
     let i2 = me + 1;
     let found: Entity | null = null;
@@ -89,8 +95,8 @@ export class BallController extends BaseController {
       let l: Entity | undefined = entities[i1];
       let r: Entity | undefined = entities[i2];
       if (found) {
-        if (l && x0 - l.position.x >= found_d) l = void 0;
-        if (r && r.position.x - x0 >= found_d) r = void 0;
+        if (l && x0 - l.x >= found_d) l = void 0;
+        if (r && r.x - x0 >= found_d) r = void 0;
       }
       e = closer_one(self, l, r);
       if (!e) break;
@@ -132,14 +138,14 @@ export class BallController extends BaseController {
       this.gave_up = false;
       if (this.frame.chase && !chase) {
         this.stop_chasing()
-        this.chase_point.copy(this.entity.position);
+        this.chase_point.set(this.entity.x, this.entity.y, this.entity.z);
       }
     } else if (hp <= 0 && chase) {
       this.stop_chasing()
     }
 
     if (behavior === FrameBehavior.JohnBiscuitLeaving) {
-      const p1 = this.entity.position;
+      const p1 = this.entity;
       this.key_down(facing < 0 ? L : R).key_up(facing < 0 ? R : L, U, D);
       if (p1.y > 40) this.key_down(d).key_up(j);
       else if (p1.y < 40) this.key_down(j).key_up(d);
@@ -153,7 +159,7 @@ export class BallController extends BaseController {
     const { chasing } = this;
     const { facing, hp } = this.entity;
 
-    const me = this.entity.position;
+    const me = this.entity;
 
     if (chasing) {
       const { oy = 0.5 } = chase;
