@@ -14,6 +14,7 @@ import {
   type IVector2Like,
   type IVector3,
   type LGK,
+  type TFace,
   OID,
   StateEnum,
   WT
@@ -63,6 +64,7 @@ const JUMP_HOLD_FRAMES = 6;
 const UNREACHABLE_COOLDOWN = 120;
 /** 尝试爬台时向前探测的距离（身体有宽度，别只探脚底那一点） */
 const CLIMB_PROBES = [12, 24, 36] as const;
+const Z_ALIGN_RANGE = 5;
 export class BotController extends BaseController {
   readonly fsm = new FSM<BSE>()
     .add(
@@ -459,6 +461,21 @@ export class BotController extends BaseController {
     )
   }
 
+  is_in_reach(target: Entity): boolean {
+    const { x: en_x } = target.position;
+    const { player_l, player_r } = this.world;
+    if (en_x < player_l || en_x > player_r) return false;
+    const [l, r] = this.world.get_bound(this.entity);
+    return between(en_x, l, r);
+  }
+
+  face_to(target: Entity): void {
+    const dx = target.position.x - this.entity.position.x;
+    if (!dx) return;
+    const facing: TFace = dx > 0 ? 1 : -1;
+    if (this.entity.facing !== facing) this.entity.facing = facing;
+  }
+
   /**
    * 判断是否应该追击某个对象
    *
@@ -492,18 +509,10 @@ export class BotController extends BaseController {
     if (me.catching && me.catching.hp > 0) return false;
 
 
-    const { x: en_x } = e.position;
-    const { player_l, player_r } = this.world;
-    if (en_x < player_l || en_x > player_r) return false
-
     if (me.holding?.base_type == WT.Drink) return false;
     if (is_fighter(e) && e.team == this.team) return false;
 
     const e_state = e.state;
-    const [l, r] = this.world.get_bound(me)
-    /* 对方的位置，我方无法抵达，故不追之 */
-    if (!between(en_x, l, r))
-      return false;
 
     if (e_state == StateEnum.Lying)
       return false;
@@ -740,6 +749,18 @@ export class BotController extends BaseController {
     const dx: -1 | 0 | 1 = tx > x + deadzonex ? 1 : tx < x - deadzonex ? -1 : 0;
     const dz: -1 | 0 | 1 = tz > z + deadzonez ? 1 : tz < z - deadzonez ? -1 : 0;
     this._drive(dx, dz);
+  }
+
+  move_z_to(tz: number): void {
+    this.key_up(GK.L, GK.R);
+    const rz = round(tz - this.me.position.z);
+    const dz: -1 | 0 | 1 = rz < -Z_ALIGN_RANGE ? -1 : rz > Z_ALIGN_RANGE ? 1 : 0;
+    if (!dz || !this._can_move(0, dz)) {
+      this.key_up(GK.U, GK.D);
+      return;
+    }
+    if (dz > 0) this.key_down(GK.D).key_up(GK.U);
+    else this.key_down(GK.U).key_up(GK.D);
   }
 
   /**

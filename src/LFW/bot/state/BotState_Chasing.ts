@@ -29,7 +29,10 @@ export class BotState_Chasing extends BotState_Base {
     const me = c.entity;
     const en = c.chasings.get();
 
-    if (en && this.ctrl.is_leave_chase_range(en))
+    const out_of_reach = !!en && !c.is_in_reach(en);
+    if (out_of_reach) c.face_to(en);
+
+    if (en && !out_of_reach && this.ctrl.is_leave_chase_range(en))
       return BSE.Following;
     if (this.ctrl.is_leave_goto_range(me))
       return BSE.Following;
@@ -44,6 +47,11 @@ export class BotState_Chasing extends BotState_Base {
     this.handle_block()
 
     if (!en) return BSE.Idle;
+
+    if (out_of_reach) {
+      c.move_z_to(en.position.z);
+      return;
+    }
 
     const { facing: me_facing } = me
     const { x: my_x, z: my_z } = me.position;
