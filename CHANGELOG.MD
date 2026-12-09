@@ -4,7 +4,7 @@
 
 by [**Gim**](https://gim.ink)
 
-<!-- git-range: 108c113a6..HEAD -->
+<!-- git-range: 108c113a6..6cdb3220f -->
 
 同步与边界
 
@@ -30,7 +30,7 @@ by [**Gim**](https://gim.ink)
 
 by [**Gim**](https://gim.ink)
 
-<!-- git-range: 11bef2eec..HEAD -->
+<!-- git-range: 11bef2eec..108c113a6 -->
 
 视野与层次
 
@@ -57,7 +57,7 @@ by [**Gim**](https://gim.ink)
 
 by [**Gim**](https://gim.ink)
 
-<!-- git-range: 52e3db79f..HEAD -->
+<!-- git-range: 52e3db79f..11bef2eec -->
 
 轻推“WASD”
 
@@ -90,7 +90,7 @@ by [**Gim**](https://gim.ink)
 
 by [**Gim**](https://gim.ink)
 
-<!-- git-range: 784b7a94f..HEAD -->
+<!-- git-range: 784b7a94f..52e3db79f -->
 
 ### 新增
 
@@ -117,7 +117,7 @@ by [**Gim**](https://gim.ink)
 
 by [**Gim**](https://gim.ink)
 
-<!-- git-range: dfc9ca610..HEAD -->
+<!-- git-range: dfc9ca610..784b7a94f -->
 
 "地形与联机"
 
@@ -140,7 +140,7 @@ by [**Gim**](https://gim.ink)
 
 by [**Gim**](https://gim.ink)
 
-<!-- git-range: b51be4294..HEAD -->
+<!-- git-range: b51be4294..dfc9ca610 -->
 
 "联机界面搬进游戏里"
 

@@ -2,7 +2,7 @@
 
 by [**Gim**](https://gim.ink)
 
-<!-- git-range: 108c113a6..HEAD -->
+<!-- git-range: 108c113a6..6cdb3220f -->
 
 同步与边界
 
