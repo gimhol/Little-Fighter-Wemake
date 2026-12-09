@@ -411,7 +411,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     this.world = new World(this, options);
     this.pointings.set_screen_size(this.world.view_w, this.world.view_h);
     this.world.callbacks.add({
-      on_dataset_change: (k) => {
+      on_settings_change: (k) => {
         if (k === 'screen_w' || k === 'screen_h') {
           this.pointings.set_screen_size(this.world.view_w, this.world.view_h);
           this.layers?.resize_follow_screen();

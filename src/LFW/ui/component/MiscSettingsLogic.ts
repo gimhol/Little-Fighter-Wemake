@@ -77,7 +77,7 @@ export class MiscSettingsLogic extends UIComponent {
       this.lfw.sounds.play_preset('cancel')
     })
     this.team_outline?.on_value_changed((v) => {
-      this.world.dataset.outline_enabled = v;
+      this.world.settings.outline_enabled = v;
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
     this.render_rate?.on_value_changed((v) => {
@@ -122,7 +122,7 @@ export class MiscSettingsLogic extends UIComponent {
     this.bgm_volume?.set_factor(this.lfw.sounds.bgm_volume())
     this.sfx_volume?.set_factor(this.lfw.sounds.sound_volume())
     this.sfx_toggle?.set_value(this.lfw.sounds.sound_muted() ? 0 : 1)
-    this.team_outline?.set_factor(this.world.dataset.outline_enabled)
+    this.team_outline?.set_factor(this.world.settings.outline_enabled)
     this.render_rate?.set_value(render_rate_options.indexOf(this.world.settings.sync_render));
     const ups_arr = [30, 60]
     const ups_idx = ups_arr.indexOf(this.world.dataset.UPS)

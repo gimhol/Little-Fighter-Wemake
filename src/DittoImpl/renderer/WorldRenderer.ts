@@ -172,9 +172,8 @@ export class WorldRenderer implements IWorldRenderer {
   protected resolve_render_size(): { w: number; h: number } {
     const qw = Math.max(0, Math.round(this._render_w || 0));
     const qh = Math.max(0, Math.round(this._render_h || 0));
-    const { screen_w, screen_h } = this.world.dataset;
-    const sw = Math.max(1, screen_w);
-    const sh = Math.max(1, screen_h);
+    const sw = Math.max(1, this.world.view_w);
+    const sh = Math.max(1, this.world.view_h);
     if (qw > 0 && qh > 0) {
       // 分辨率只决定像素密度：画布跟随父 div、视口跟随 div 宽高比，
       // 所以这里按视口比例取「不超过所选分辨率」的最大尺寸，避免画面被拉伸
@@ -188,14 +187,15 @@ export class WorldRenderer implements IWorldRenderer {
   }
 
   protected resolve_auto_render_size(): { w: number; h: number } {
-    const { screen_w, screen_h } = this.world.dataset;
+    const sw = this.world.view_w;
+    const sh = this.world.view_h;
     const rect = this._renderer?.domElement.getBoundingClientRect();
     const dpr = typeof window === "undefined" ? 1 : (window.devicePixelRatio || 1);
     const w = rect?.width ?? 0;
     const h = rect?.height ?? 0;
     if (w > 0 && h > 0)
       return { w: Math.max(1, Math.round(w * dpr)), h: Math.max(1, Math.round(h * dpr)) };
-    return { w: Math.max(1, Math.round(screen_w * 4)), h: Math.max(1, Math.round(screen_h * 4)) };
+    return { w: Math.max(1, Math.round(sw * 4)), h: Math.max(1, Math.round(sh * 4)) };
   }
   on_win_resize = () => {
     this.update_max_size();
@@ -226,8 +226,8 @@ export class WorldRenderer implements IWorldRenderer {
     this.world = world;
     this.lfw = world.lfw;
     this.update_max_size();
-    const w = world.dataset.screen_w;
-    const h = world.dataset.screen_h;
+    const w = world.view_w;
+    const h = world.view_h;
 
     this.bg_render = new BgRender(this);
     this.bg_flags = new TerrainIndicator(this);
@@ -359,7 +359,7 @@ export class WorldRenderer implements IWorldRenderer {
     const ui_y = design_y + this.world.view_h + this.ui_offset.y;
     this.ui_bg_container.position.set(ui_x, ui_y, this.ui_offset.z)
     this.ui_fg_container.position.set(ui_x, ui_y, this.ui_offset.z)
-    const { dataset: { entity_flags }, transform } = this.world;
+    const { settings: { entity_flags }, transform } = this.world;
     const { x, y, z, scale_x, scale_y, scale_z } = transform
     this.world_node.position.set(
       x + this.world_offset.x + this.world.camera.scroll_x * (1 - scale_x),
@@ -370,7 +370,7 @@ export class WorldRenderer implements IWorldRenderer {
     if (entity_flags != this.indicators)
       this.indicators = entity_flags;
     this.bg_render.render(dt);
-    const { bg_flags } = this.world.dataset;
+    const { bg_flags } = this.world.settings;
     this.bg_flags.set_visible(!!(bg_flags & BG_INDICATINGS.terrain));
     this.bg_flags.render();
     this.bg_render.set_indicator_visible(!!(bg_flags & BG_INDICATINGS.layer));

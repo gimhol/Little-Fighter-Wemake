@@ -82,11 +82,11 @@ export class CursorRender {
   protected _last_time = 0;
   protected _had_content = false;
   constructor(protected renderer: WorldRenderer) {
-    const { screen_w, screen_h } = renderer.world.dataset;
+    const { view_w, view_h } = renderer.world;
     const camera = this._camera;
     camera.left = 0;
-    camera.right = screen_w;
-    camera.top = screen_h;
+    camera.right = view_w;
+    camera.top = view_h;
     camera.bottom = 0;
     camera.near = 0.1;
     camera.far = 1000000;

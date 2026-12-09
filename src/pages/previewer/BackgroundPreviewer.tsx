@@ -74,7 +74,7 @@ export function BackgroundPreviewer() {
 
   useEffect(() => {
     if (!lfw) return;
-    lfw.world.dataset.bg_flags = bg_flags;
+    lfw.world.settings.bg_flags = bg_flags;
   }, [lfw, bg_flags]);
 
   useEffect(() => {
@@ -158,7 +158,7 @@ export function BackgroundPreviewer() {
     if (!lfw) return;
     const data = lfw.datas.find_object("30") ?? lfw.datas.fighters[0];
     if (!data) return;
-    const sw = lfw.world.dataset.screen_w;
+    const sw = lfw.world.view_w;
     const sh = lfw.world.view_h;
     const stage = lfw.world.stage;
     const zx = lfw.world.bg.zoom_x || 1;

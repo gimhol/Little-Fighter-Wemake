@@ -165,8 +165,6 @@ const init_world_dataset = (): IWorldDataset => {
   ret.atom_time = low_device ? 2 : 1;
   ret.double_click_interval = low_device ? 15 : 30;
   ret.key_hit_duration = low_device ? 5 : 10;
-  ret.bg_flags = 0;
-  ret.entity_flags = 0;
   return ret;
 }
 const init_world_settings = (): ISettings => new Settings(true).dump_settings()
@@ -234,8 +232,6 @@ function App() {
       v.LF2_NET = 0;
       v.HERO_FT = 0;
       v.difficulty = Difficulty.Difficult;
-      v.bg_flags = 0;
-      v.entity_flags = 0;
       // 只支持 30/60 UPS, 老档(90/120)与旧的速率补丁字段一并归一
       if (v.UPS !== 30 && v.UPS !== 60) v.UPS = 60;
       v.atom_time = v.UPS === 30 ? 2 : 1;
@@ -259,16 +255,16 @@ function App() {
   const show_volume_popup = can_hover_volume_popup && !is_mobile_container && !toy_mobile;
   /** 网页浮层打开时屏蔽游戏快捷键（Esc 等交给浮层自己处理） */
   const overlay_open = idea_open || net_settings_open || dat_viewer_open || editor_open || changelog_open;
-  const { entity_flags, bg_flags } = world_dataset;
+  const { entity_flags, bg_flags } = world_settings;
 
   const aspect_override = useMemo(() => Defines.parse_aspect(params.aspect), [params.aspect]);
   const desired_viewport = useMemo(() => {
     if (aspect_override) return Defines.viewport_from_aspect(aspect_override);
-    const w = Number(world_dataset.screen_w);
-    const h = Number(world_dataset.screen_h);
+    const w = Number(world_settings.screen_w);
+    const h = Number(world_settings.screen_h);
     if (Number.isFinite(w) && w > 0 && Number.isFinite(h) && h > 0) return { w, h };
     return { w: Defines.SAFE_SCREEN_WIDTH, h: Defines.SAFE_SCREEN_HEIGHT };
-  }, [aspect_override, world_dataset.screen_w, world_dataset.screen_h]);
+  }, [aspect_override, world_settings.screen_w, world_settings.screen_h]);
   const [viewport, set_viewport] = useState(desired_viewport);
   const auto_resolution = Number(world_settings.render_w) === 0 && Number(world_settings.render_h) === 0;
   const fill_window = auto_resolution && !aspect_override;
@@ -285,12 +281,12 @@ function App() {
 
   useEffect(() => {
     if (!lfw) return;
-    lfw.world.dataset.entity_flags = entity_flags;
+    lfw.world.settings.entity_flags = entity_flags;
   }, [entity_flags]);
 
   useEffect(() => {
     if (!lfw) return;
-    lfw.world.dataset.bg_flags = bg_flags;
+    lfw.world.settings.bg_flags = bg_flags;
   }, [bg_flags]);
 
   useEffect(() => {
@@ -413,13 +409,13 @@ function App() {
   useCallbacks(lfw?.world.callbacks, {
     on_stage_change: (s) => _set_bg_id(s.bg.id),
     on_pause_change: (v) => _set_paused(v),
-    on_dataset_change: (key, value, _prev, world) => {
-      if (key === 'screen_w' || key === 'screen_h')
-        set_viewport({ w: world.view_w, h: world.view_h });
-      if (aspect_override && (key === 'screen_w' || key === 'screen_h')) return;
+    on_dataset_change: (key, value) => {
       set_world_dataset(d => { d[key] = value })
     },
-    on_settings_change: (key, value) => {
+    on_settings_change: (key, value, _prev, world) => {
+      if (key === 'screen_w' || key === 'screen_h') {
+        if (!aspect_override) set_viewport({ w: world.view_w, h: world.view_h });
+      }
       if (aspect_override && (key === 'render_w' || key === 'render_h')) return;
       set_world_settings(d => { d[key] = value })
     },
@@ -513,11 +509,10 @@ function App() {
       {
         const { render_w, render_h } = lfw.world.settings;
         if (!(render_w > 0 && render_h > 0)) {
-          lfw.world.dataset.screen_w = desired_viewport.w;
-          lfw.world.dataset.screen_h = desired_viewport.h;
+          lfw.world.set_view_size(desired_viewport.w, desired_viewport.h);
         }
       }
-      set_viewport({ w: lfw.world.dataset.screen_w, h: lfw.world.dataset.screen_h });
+      set_viewport({ w: lfw.world.view_w, h: lfw.world.view_h });
       _set_bg_id(lfw.world.stage.bg.id);
       const on_touchstart = () => set_app_state(d => {
         d.touchpad_enabled = true;
@@ -705,10 +700,9 @@ function App() {
       const next = Defines.viewport_from_aspect(w / h);
       if (next.w === viewport.w && next.h === viewport.h) return;
       if (lfw) {
-        lfw.world.dataset.screen_w = next.w;
-        lfw.world.dataset.screen_h = next.h;
+        lfw.world.set_view_size(next.w, next.h);
       } else {
-        set_world_dataset(d => {
+        set_world_settings(d => {
           d.screen_w = next.w;
           d.screen_h = next.h;
         });
@@ -1103,7 +1097,7 @@ function App() {
                 <ToggleButton
                   key={k}
                   value={!!(entity_flags & num)}
-                  onClick={() => set_world_dataset(v => {
+                  onClick={() => set_world_settings(v => {
                     v.entity_flags = toggle_bit(v.entity_flags, num)
                   })}>
                   <>{k}</>
@@ -1122,7 +1116,7 @@ function App() {
                 <ToggleButton
                   key={k}
                   value={!!(bg_flags & num)}
-                  onClick={() => set_world_dataset(v => {
+                  onClick={() => set_world_settings(v => {
                     v.bg_flags = toggle_bit(v.bg_flags, num)
                   })}>
                   <>{k}</>

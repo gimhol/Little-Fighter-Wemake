@@ -75,7 +75,7 @@ export class EntityCtrlRender {
       lfw, world, frame: { centery }
     } = this.entity;
 
-    const _ctrl_visible = this.entity.ctrl_visible ?? !!(world.dataset.entity_flags & ENTITY_INDICATINGS.ctrl);
+    const _ctrl_visible = this.entity.ctrl_visible ?? !!(world.settings.entity_flags & ENTITY_INDICATINGS.ctrl);
     if (!_ctrl_visible) {
       this.clear();
       return;

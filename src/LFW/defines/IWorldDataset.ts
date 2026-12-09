@@ -147,8 +147,6 @@ export interface IWorldDataset {
   /** 落地帧摩擦Z，每帧速度Z将±=此值,向0靠近 */
   land_friction_z: number;
 
-  screen_w: number;
-  screen_h: number;
   /** 重力加速度 */
   gravity: number;
   /** 重力加速度（按着防御时） */
@@ -270,9 +268,6 @@ export interface IWorldDataset {
   whirlwind_acc_y: number;
   whirlwind_acc_x: number;
   whirlwind_acc_z: number;
-  outline_enabled: number;
-  entity_flags: number;
-  bg_flags: number;
   UPS: number;
   playrate: number;
   atom_time: number;
@@ -342,8 +337,6 @@ export const world_dataset_fields = fields<IWorldDataset>({
   land_friction_factor: flt("落地摩擦X", "在物体着地时，当前动作结束前，速度将每帧乘以此值"),
   land_friction_x: flt("落地摩擦X", "在物体着地时，当前动作结束前，每帧速度X将±=此值,向0靠近"),
   land_friction_z: flt("落地摩擦Z", "在物体着地时，当前动作结束前，每帧速度Z将±=此值,向0靠近"),
-  screen_w: todo,
-  screen_h: todo,
   difficulty: flt,
   infinity_mp: int("无限MP", "无限MP, 1=无限, 0=有限(默认)", { min: 0, max: 1 }),
   fall_r_ticks: int("摔落值恢复周期", "每几帧恢复一次摔落值"),
@@ -385,9 +378,6 @@ export const world_dataset_fields = fields<IWorldDataset>({
   whirlwind_acc_x: flt('旋风加速度X'),
   whirlwind_acc_z: flt('旋风加速度Z'),
   itr_fall: int,
-  outline_enabled: int({ min: 0, max: 1 }),
-  entity_flags: int,
-  bg_flags: int({ min: 0, max: 3 }),
   UPS: int({ min: 1, max: 120 }),
   playrate: flt({ min: 0.01, max: 1000 }),
   atom_time: flt,
@@ -448,8 +438,6 @@ const params: ISchemaMeta<IWorldDataset> = {
     land_friction_factor: { type: 'number' },
     land_friction_x: { type: 'number' },
     land_friction_z: { type: 'number' },
-    screen_w: { type: 'number' },
-    screen_h: { type: 'number' },
     gravity: { type: 'number' },
     gravity_d: { type: 'number' },
     weapon_throwing_gravity: { type: 'number' },
@@ -504,9 +492,6 @@ const params: ISchemaMeta<IWorldDataset> = {
     whirlwind_acc_y: { type: 'number' },
     whirlwind_acc_x: { type: 'number' },
     whirlwind_acc_z: { type: 'number' },
-    outline_enabled: { type: 'number' },
-    entity_flags: { type: 'number' },
-    bg_flags: { type: 'number' },
     UPS: { type: 'number' },
     playrate: { type: 'number' },
     atom_time: { type: 'number' },

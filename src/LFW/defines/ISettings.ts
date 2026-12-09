@@ -27,10 +27,34 @@ export interface ISettings {
    * 0 = 跟随画布显示尺寸
    */
   render_h: number;
+
+  /**
+   * 逻辑视口宽
+   */
+  screen_w: number;
+
+  /**
+   * 逻辑视口高
+   */
+  screen_h: number;
+
+  /** 队伍描边开关 */
+  outline_enabled: number;
+
+  /** 实体指示器开关（按位） */
+  entity_flags: number;
+
+  /** 背景指示器开关（按位） */
+  bg_flags: number;
 }
 
 export const settings_fields = fields<ISettings>({
   sync_render: int("渲染帧率"),
   render_w: int("渲染分辨率宽", "渲染像素宽；0 = 跟随画布显示尺寸", { min: 0, max: 16384 }),
   render_h: int("渲染分辨率高", "渲染像素高；0 = 跟随画布显示尺寸", { min: 0, max: 16384 }),
+  screen_w: int("逻辑视口宽"),
+  screen_h: int("逻辑视口高"),
+  outline_enabled: int("队伍描边", "", { min: 0, max: 1 }),
+  entity_flags: int("实体指示器"),
+  bg_flags: int("背景指示器", "", { min: 0, max: 3 }),
 });

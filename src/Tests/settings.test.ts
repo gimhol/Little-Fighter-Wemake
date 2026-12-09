@@ -29,6 +29,11 @@ describe("Settings", () => {
       render_h: settings.render_h,
       render_w: 0,
       sync_render: SyncRenderEnum.FPS_60,
+      screen_w: settings.screen_w,
+      screen_h: settings.screen_h,
+      outline_enabled: 1,
+      entity_flags: 0,
+      bg_flags: 0,
     });
   });
 });

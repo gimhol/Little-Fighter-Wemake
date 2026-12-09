@@ -26,12 +26,6 @@ export namespace Defines {
   export type TeamEnum = _TeamEnum;
   export const CLASSIC_SCREEN_WIDTH = 794;
   export const CLASSIC_SCREEN_HEIGHT = 550;
-  /**
-   * UI / 关卡作者坐标系的安全区尺寸
-   *
-   * 逻辑视口（world.dataset.screen_w/screen_h）可以随比例向外扩，
-   * 但安全区始终完整可见；UI 页面按这个尺寸排版并在视口中居中。
-   */
   export const SAFE_SCREEN_WIDTH = 794;
   export const SAFE_SCREEN_HEIGHT = 450;
   export const MODERN_SCREEN_WIDTH = SAFE_SCREEN_WIDTH;

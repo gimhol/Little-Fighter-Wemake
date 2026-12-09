@@ -18,6 +18,11 @@ export class Settings implements ISettings {
   sync_render: number | SyncRenderEnum = SyncRenderEnum.FPS_60;
   render_w: number = Defines.DEFAULT_RENDER_RESOLUTION.w;
   render_h: number = Defines.DEFAULT_RENDER_RESOLUTION.h;
+  screen_w: number = Defines.MODERN_SCREEN_WIDTH;
+  screen_h: number = Defines.MODERN_SCREEN_HEIGHT;
+  outline_enabled: number = 1;
+  entity_flags: number = 0;
+  bg_flags: number = 0;
 
   constructor(pure: boolean = false) {
     if (!pure) {

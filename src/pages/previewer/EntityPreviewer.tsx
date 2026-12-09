@@ -193,7 +193,7 @@ export function EntityPreviewer() {
 
   useEffect(() => {
     if (!lfw) return;
-    lfw.world.dataset.entity_flags = flags;
+    lfw.world.settings.entity_flags = flags;
   }, [lfw, flags]);
 
   // 重力开关：关掉时把世界重力系数压 0，恢复时还原（本 tab 独占这个世界）

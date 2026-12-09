@@ -181,21 +181,17 @@ export class World {
     }
   }
   on_dataset_change(k: string, curr: any, prev: any) {
-    if (k === 'screen_w' || k === 'screen_h') {
-      this.update_render_scale();
-      this.renderer.set_view_size?.(this.dataset.screen_w, this.dataset.screen_h);
-    }
     this.callbacks.call('on_dataset_change', k as any, curr, prev, this)
   };
   on_settings_change(k: string, curr: any, prev: any) {
     if (k === 'render_w' || k === 'render_h') {
       this.renderer.set_render_resolution?.(this.settings.render_w, this.settings.render_h);
       const viewport = Defines.resolution_viewport(this.settings.render_w, this.settings.render_h);
-      if (viewport) {
-        this.dataset.screen_w = viewport.w;
-        this.dataset.screen_h = viewport.h;
-      }
+      if (viewport) this.set_view_size(viewport.w, viewport.h);
       this.update_render_scale();
+    } else if (k === 'screen_w' || k === 'screen_h') {
+      this.update_render_scale();
+      this.renderer.set_view_size?.(this.settings.screen_w, this.settings.screen_h);
     } else if (k === 'sync_render')
       this.start_render();
     this.callbacks.call('on_settings_change', k as any, curr, prev, this)
@@ -214,8 +210,8 @@ export class World {
     this.settings.render_h = h;
     return this;
   }
-  get view_w(): number { return this.dataset.screen_w }
-  get view_h(): number { return this.dataset.screen_h }
+  get view_w(): number { return this.settings.screen_w }
+  get view_h(): number { return this.settings.screen_h }
   get render_scale_x(): number { return this._render_scale_x }
   get render_scale_y(): number { return this._render_scale_y }
 
@@ -223,6 +219,11 @@ export class World {
   update_render_scale(w?: number, h?: number): this {
     this._render_scale_x = pixel_scale(w ?? this.renderer?.w ?? 0, this.view_w);
     this._render_scale_y = pixel_scale(h ?? this.renderer?.h ?? 0, this.view_h);
+    return this;
+  }
+  set_view_size(w: number, h: number): this {
+    this.settings.screen_w = w;
+    this.settings.screen_h = h;
     return this;
   }
   ui_from_scene(sx: number, sy: number): { x: number; y: number } {
@@ -257,8 +258,8 @@ export class World {
   constructor(lfw: LFW, screen?: { screen_w?: number; screen_h?: number }) {
     this.lfw = lfw;
     if (screen?.screen_w && screen?.screen_h) {
-      this.dataset.screen_w = screen.screen_w;
-      this.dataset.screen_h = screen.screen_h;
+      this.settings.screen_w = screen.screen_w;
+      this.settings.screen_h = screen.screen_h;
     }
     this._bg = new Background(this, Defines.VOID_BG);
     this.transform.set_scale(this._bg.zoom_x, this._bg.zoom_y, this._bg.zoom_z)

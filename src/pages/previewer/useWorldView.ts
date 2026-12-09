@@ -133,7 +133,7 @@ export function useWorldView(lfw: LFW | undefined, options: IWorldViewOptions = 
     const r = world.renderer as WorldRenderer;
     const k = (r.camera as OrthographicCamera).zoom || 1;
     return {
-      w: world.dataset.screen_w / (world.transform.scale_x || 1) / k,
+      w: world.view_w / (world.transform.scale_x || 1) / k,
       h: world.view_h / (world.transform.scale_y || 1) / k,
     };
   }, [lfw]);
@@ -158,7 +158,7 @@ export function useWorldView(lfw: LFW | undefined, options: IWorldViewOptions = 
     if (!lfw) return;
     // 相机位置 = 视口中心对应的世界点 - 半个视口；正交 zoom 不影响这个换算
     const { world } = lfw;
-    const sw = world.dataset.screen_w;
+    const sw = world.view_w;
     const sh = world.view_h;
     lock_camera(
       x - sw / 2 / (world.transform.scale_x || 1),
@@ -181,7 +181,7 @@ export function useWorldView(lfw: LFW | undefined, options: IWorldViewOptions = 
     const r = world.renderer as WorldRenderer;
     const [kx, ky] = canvas_scale(
       e.currentTarget,
-      world.dataset.screen_w,
+      world.view_w,
       world.view_h,
       world.transform.scale_x || 1,
       world.transform.scale_y || 1,

@@ -57,7 +57,8 @@ function step_render_resolution(lfw: LFW, current: number, dir: -1 | 1) {
 }
 
 function toggle_team_outline(lfw: LFW) {
-  lfw.world.dataset.outline_enabled = lfw.world.dataset.outline_enabled ? 0 : 1;
+  const { settings } = lfw.world;
+  settings.outline_enabled = settings.outline_enabled ? 0 : 1;
 }
 
 function HSlider(props: { value: number; onChange(v: number): void }) {
@@ -398,13 +399,10 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
           <div className={csses.misc_row}>
             <div className={csses.misc_label}>{lfw.t("team_outline")}</div>
             <div
-              className={classNames(csses.toggle_cell, { [csses.disabled]: !owner })}
-              onClick={() => {
-                if (!owner) return;
-                toggle_team_outline(lfw);
-              }}
+              className={csses.toggle_cell}
+              onClick={() => toggle_team_outline(lfw)}
             >
-              {lfw.t(lfw.world.dataset.outline_enabled ? "enable" : "disable")}
+              {lfw.t(lfw.world.settings.outline_enabled ? "enable" : "disable")}
             </div>
           </div>
           <div className={csses.misc_row}>

@@ -290,7 +290,7 @@ export class Entity {
   set outline_alpha(v: number) { this._outline_alpha = v; this._render_effect_time++; }
   get outline_width(): number { return this._outline_width; }
   set outline_width(v: number) { this._outline_width = v; this._render_effect_time++; }
-  get outline_enabled(): number | null { return this._outline_enabled ?? this.dataset('outline_enabled'); }
+  get outline_enabled(): number | null { return this._outline_enabled ?? this.world.settings.outline_enabled; }
   set outline_enabled(v: number | null) { this._outline_enabled = v; this._render_effect_time++; }
   get mix_color(): string { return this._mix_color; }
   set mix_color(v: string) { this._mix_color = v; this._render_effect_time++; }
