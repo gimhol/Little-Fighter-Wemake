@@ -25,7 +25,7 @@ import { closer_one } from "../helper";
 import { box_gap_xz } from "../helper/manhattan_xz";
 import { abs, between, max, round } from '../utils/math/base';
 import { clamp } from '../utils/math/clamp';
-import { round_float } from '../utils/math/round_float';
+import { round_float as rf } from '../utils/math/round_float';
 import { dummy_updaters, DummyEnum } from "./DummyEnum";
 import { NearestTargets } from "./NearestTargets";
 import { BotState_Avoiding } from './state/BotState_Avoiding';
@@ -554,7 +554,7 @@ export class BotController extends BaseController {
       if (e.base_type !== WT.Drink) break;
       if (me.team == this.stage.team) break;
       if (!e.data.base.drink?.hp_h_total) return false;
-      if (me.hp >= round_float(2 * me.hp_max / 3)) return false;
+      if (me.hp >= rf(2 * me.hp_max / 3)) return false;
       if (!this.world.alive_players_count_by_team.get(me.team)) break;
       if (this.behavior != BotBehavior.Stay) return false;
       if (abs_dx > 100) return false;
@@ -977,24 +977,24 @@ export class BotController extends BaseController {
     let y = 0;
     switch (entity.state) {
       case StateEnum.Jump:
-        x = round_float(px + 2 * vx);
-        z = round_float(pz + 1 * vz);
-        y = round_float(py + 2 * vy);
+        x = rf(px + 2 * vx);
+        z = rf(pz + 1 * vz);
+        y = rf(py + 2 * vy);
         break;
       case StateEnum.Running:
-        x = round_float(px + 2 * vx);
-        z = round_float(pz + 1 * vz);
-        y = round_float(py + 2 * vy);
+        x = rf(px + 2 * vx);
+        z = rf(pz + 1 * vz);
+        y = rf(py + 2 * vy);
         break;
       case StateEnum.Dash:
-        x = round_float(px + 3 * vx);
-        z = round_float(pz + 1 * vz);
-        y = round_float(py + 1 * vy)
+        x = rf(px + 3 * vx);
+        z = rf(pz + 1 * vz);
+        y = rf(py + 1 * vy)
         break;
       default:
-        x = round_float(px + vx);
-        z = round_float(pz + vz);
-        y = round_float(py + vy)
+        x = rf(px + vx);
+        z = rf(pz + vz);
+        y = rf(py + vy)
         break;
     }
     return { x: px, z: pz, next_x: x, next_z: z, next_y: y };
