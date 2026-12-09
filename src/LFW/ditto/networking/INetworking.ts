@@ -7,7 +7,7 @@ export interface IConnectServerOpts {
   nickname?: string;
 }
 export type TNetworkingChatTarget = 'global' | 'room' | 'private';
-export type TNetworkingSyncMode = 'auto' | 'lockstep' | 'delay';
+export type TNetworkingSyncMode = 'auto' | 'lockstep' | 'delay' | 'rollback';
 export interface INetworkingChatMessage {
   seq?: number;
   date: number;

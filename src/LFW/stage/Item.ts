@@ -3,8 +3,9 @@ import { TeamEnum } from "../defines/TeamEnum";
 import type { Entity } from "../entity/Entity";
 import type { IEntityCallbacks } from "../entity/IEntityCallbacks";
 import { is_fighter, is_fighter_data, is_weapon } from "../entity/type_check";
-import { Randoming } from "../helper/Randoming";
+import { Randoming, type IRandomingSnapshot } from "../helper/Randoming";
 import type { LFW } from "../LFW";
+import type { IItemSnapshot } from "../rollback/IWorldSnapshot";
 import { round, Times } from "../utils";
 import { is_num, is_str } from "../utils/type_check";
 import type { World } from "../World";
@@ -18,6 +19,8 @@ export class Item {
   randoming?: Randoming<Randoming<IEntityData>>;
   private _released: boolean = false;
   private _is_fighter: boolean = false;
+  readonly phase_idx: number;
+  readonly object_idx: number;
 
   get released() { return this._released }
   get is_fighter() { return this._is_fighter }
@@ -43,6 +46,8 @@ export class Item {
     this.info = info;
     this.lfw = stage.lfw;
     this.world = stage.world;
+    this.phase_idx = stage.data.phases?.indexOf(phase) ?? -1;
+    this.object_idx = phase.objects?.indexOf(info) ?? -1;
 
     this.times = info.times ? round(info.times) : void 0;
 
@@ -186,5 +191,55 @@ export class Item {
 
   release(): void {
     this._released = true;
+  }
+
+  detach_entities(): void {
+    for (const e of this.objects) e.callbacks.del(this.entity_callback);
+    this.objects.clear();
+  }
+
+  to_snapshot(): IItemSnapshot {
+    const randomings: IRandomingSnapshot[] = [];
+    this._walk_randomings((r) => randomings.push(r.to_snapshot()));
+    return {
+      phase_idx: this.phase_idx,
+      object_idx: this.object_idx,
+      times: this.times ?? null,
+      data_id: this.data?.id ?? null,
+      released: this._released,
+      end_delay: this.end_delay.to_snapshot(),
+      objects: [...this.objects].map(e => e.id),
+      randomings,
+    };
+  }
+
+  read_snapshot(s: IItemSnapshot): void {
+    this.detach_entities();
+    this.times = s.times ?? void 0;
+    this.data = s.data_id ? this.lfw.datas.find(s.data_id) : void 0;
+    this._released = s.released;
+    this.end_delay.read_snapshot(s.end_delay);
+    let idx = 0;
+    this._walk_randomings((r) => {
+      const rs = s.randomings[idx++];
+      if (rs) r.read_snapshot(rs);
+    });
+    for (const id of s.objects) {
+      const e = this.world.find_entity(id);
+      if (!e) continue;
+      this.objects.add(e);
+      e.callbacks.add(this.entity_callback);
+    }
+  }
+
+  private _walk_randomings(visit: (r: Randoming<any>) => void): void {
+    const seen = new Set<Randoming<any>>();
+    const walk = (r: Randoming<any> | undefined): void => {
+      if (!r || seen.has(r)) return;
+      seen.add(r);
+      visit(r);
+      for (const v of r.src) if (v instanceof Randoming) walk(v);
+    };
+    walk(this.randoming);
   }
 }

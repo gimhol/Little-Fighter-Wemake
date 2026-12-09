@@ -16,6 +16,16 @@ export interface IReqTick extends IReq<MsgEnum.Tick> {
   seq?: number;
   cmds?: string[];
   events?: IKeyEvent[];
+  /** 状态摘要：用权威输入算完 `_hf` 帧之后的世界状态 */
+  _h?: number;
+  /** 分项摘要：随机数位置 */
+  _hr?: number;
+  /** 分项摘要：实体 */
+  _he?: number;
+  /** 分项摘要：世界标量 */
+  _hw?: number;
+  /** `_h` 描述的帧号 */
+  _hf?: number;
   _d?: string;
   _r?: string;
   _p?: string;

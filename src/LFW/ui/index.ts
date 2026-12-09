@@ -8,6 +8,7 @@ export * from "./IUIImgInfo.dat";
 export * from "./IUIInfo.dat";
 export * from "./IUIKeyEvent";
 export * from "./IUIPointerEvent";
+export * from "./ISimUIComponent";
 export * from "./LFWUIEvent";
 export * from "./Style";
 export * from "./UIActionEnum";

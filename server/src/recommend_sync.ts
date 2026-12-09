@@ -28,8 +28,11 @@ export function recommend_sync(max_rtt: number, ups: number = NET_UPS): { sync_m
   return { sync_mode: 'delay', input_delay: delay_lead(max_rtt, ups) };
 }
 
+export const ROLLBACK_LEAD = 2;
+
 export function resolve_sync(choice: RoomSyncMode, max_rtt: number, ups: number = NET_UPS): { sync_mode: NetSyncMode, input_delay: number } {
   if (choice === 'lockstep') return { sync_mode: 'lockstep', input_delay: 1 };
   if (choice === 'delay') return { sync_mode: 'delay', input_delay: delay_lead(max_rtt, ups) };
+  if (choice === 'rollback') return { sync_mode: 'rollback', input_delay: ROLLBACK_LEAD };
   return recommend_sync(max_rtt, ups);
 }

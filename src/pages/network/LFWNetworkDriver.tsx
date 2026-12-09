@@ -304,7 +304,7 @@ export abstract class LFWNetworkDriver {
     this._suspended = false;
     lfw.world.awake();
   }
-  private dump_snapshots() {
+  protected dump_snapshots() {
     const { _snapshot1, _snapshot2 } = this;
     if (!_snapshot1 || !_snapshot2) return;
     const data = {

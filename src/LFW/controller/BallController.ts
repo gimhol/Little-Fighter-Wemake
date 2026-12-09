@@ -6,9 +6,15 @@ import { closer_one, manhattan_xz } from "../helper";
 import { is_f_num, round_float } from "../utils";
 import { BaseController } from "./BaseController";
 import type { ControllerResult } from "./ControllerResult";
+import type {
+  IControllerSnapshot,
+  TControllerKind
+} from "./IControllerSnapshot";
 const { L, R, U, D, j, d } = GK
 export class BallController extends BaseController {
   readonly __is_ball_ctrl__ = true;
+
+  override get ctrl_kind(): TControllerKind { return 'ball' }
   chasing: Entity | null = null;
   /**
    * 跟踪点。
@@ -27,7 +33,7 @@ export class BallController extends BaseController {
   dir_y: 0 | 1 | -1 = 0;
   dir_z: 0 | 1 | -1 = 0;
   leave_dir: 0 | 1 | -1 = 0;
-  
+
   override reset(player_id: string, entity: Entity): void {
     super.reset(player_id, entity);
     this.chasing = null;
@@ -209,5 +215,42 @@ export class BallController extends BaseController {
   stop_chasing() {
     this.dir_x = this.dir_y = this.dir_z = 0;
     this.chasing = null;
+  }
+
+  override to_snapshot(): IControllerSnapshot {
+    const ret = super.to_snapshot();
+    const p = this._chase_point;
+    ret.ball = {
+      chasing: this.chasing?.id ?? null,
+      chase_point: p ? [p.x, p.y, p.z] : null,
+      frame: this.frame.id,
+      gave_up: this.gave_up,
+      dir_x: this.dir_x,
+      dir_y: this.dir_y,
+      dir_z: this.dir_z,
+      leave_dir: this.leave_dir,
+    }
+    return ret;
+  }
+  override read_snapshot(s: IControllerSnapshot): this {
+    super.read_snapshot(s);
+    const b = s.ball;
+    if (!b) return this;
+    const { chasing, chase_point, frame, ...rest } = b;
+    this.chasing = chasing ? (this.world.find_entity(chasing) ?? null) : null;
+    if (chase_point) {
+      const p = this.entity.position.clone();
+      p.set(chase_point[0], chase_point[1], chase_point[2]);
+      this._chase_point = p;
+    } else {
+      this._chase_point = null;
+    }
+    this.frame = this.entity.data.frames[frame] ?? EMPTY_FRAME_INFO;
+    this.gave_up = rest.gave_up;
+    this.dir_x = rest.dir_x as 0 | 1 | -1;
+    this.dir_y = rest.dir_y as 0 | 1 | -1;
+    this.dir_z = rest.dir_z as 0 | 1 | -1;
+    this.leave_dir = rest.leave_dir as 0 | 1 | -1;
+    return this;
   }
 }

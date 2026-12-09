@@ -10,6 +10,7 @@ import { ControllerDoubleClicks } from "./ControllerDoubleClicks";
 import { ControllerKeyStatus } from "./ControllerKeyStatus";
 import { ControllerResult } from "./ControllerResult";
 import type { IControllerDoubleClickData } from "./IControllerDoubleClickData";
+import type { IControllerSnapshot, TControllerKind } from "./IControllerSnapshot";
 import type { KeyStatus } from "./KeyStatus";
 import { SeqKeys } from "./SeqKeys";
 enum Status {
@@ -135,6 +136,48 @@ export class BaseController {
   get dj(): 0 | 1 | -1 { return -this.jd as 0 | 1 | -1 }
 
   get key_list() { return this._readable_key_list; }
+
+  get ctrl_kind(): TControllerKind { return 'invalid' }
+
+  to_snapshot(): IControllerSnapshot {
+    const seq_keys: { idx: number; hit: number }[] = [];
+    for (const v of this.seqKeyMap.values()) seq_keys.push({ idx: v.idx, hit: v.hit });
+    return {
+      kind: this.ctrl_kind,
+      player_id: this.player_id,
+      disabled: this.disabled,
+      time: this._time.to_snapshot(),
+      key_list: this._key_list,
+      readable_key_list: this._readable_key_list,
+      keys: this.keys.to_snapshot(),
+      double_clicks: this.dbc.to_snapshot(),
+      seq_keys,
+      queue: this.queue.map(([status, key, force]) => [status, key, force]),
+    };
+  }
+
+  read_snapshot(s: IControllerSnapshot): this {
+    this.player_id = s.player_id;
+    this.player = this.lfw.players.get(s.player_id);
+    this.disabled = s.disabled;
+    this._time.read_snapshot(s.time);
+    this._key_list = s.key_list;
+    this._readable_key_list = s.readable_key_list;
+    this.keys.from_snapshot(s.keys);
+    this.dbc.from_snapshot(s.double_clicks);
+    let i = 0;
+    for (const v of this.seqKeyMap.values()) {
+      const s_idx = s.seq_keys[i++];
+      if (!s_idx) continue;
+      v.idx = s_idx.idx;
+      v.hit = s_idx.hit;
+    }
+    this.queue.length = 0;
+    for (const q of s.queue)
+      this.queue.push([q[0] as Status, q[1] as LGK, q[2]]);
+    this.result.clear();
+    return this;
+  }
 
   constructor(player_id: string, entity: Entity) {
     this.player_id = player_id;
@@ -304,17 +347,17 @@ export class BaseController {
       .starts(keys)
       .ends(keys);
   }
-  /** 
+  /**
    * 按下按键
-   * 
+   *
    * 当按键已处于按下状态时，将被忽略
    */
   key_down(...keys: LGK[]): this {
     return this.keys_down(keys);
   }
-  /** 
+  /**
    * 按下按键
-   * 
+   *
    * 当按键已处于按下状态时，将被忽略
    */
   keys_down(keys: LGK[]): this {
@@ -326,18 +369,18 @@ export class BaseController {
     return this;
   }
 
-  /** 
-   * 抬起按键 
-   * 
+  /**
+   * 抬起按键
+   *
    * 当按键已处于抬起状态时，将被忽略dbl
    */
   key_up(...keys: LGK[]): this {
     return this.keys_up(keys);
   }
 
-  /** 
-   * 抬起按键 
-   * 
+  /**
+   * 抬起按键
+   *
    * 当按键已处于抬起状态时，将被忽略dbl
    */
   keys_up(keys: (LGK | 'F' | 'B')[]): this {

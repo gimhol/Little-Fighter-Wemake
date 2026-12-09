@@ -1,5 +1,7 @@
 import { FSM } from "../base/FSM";
+import type { IFSMSnapshot } from "../base/IFSMSnapshot";
 import { BaseController } from "../controller/BaseController";
+import type { IControllerSnapshot, TControllerKind } from "../controller/IControllerSnapshot";
 import {
   AGK,
   ATTCKING_ITR_KINDS,
@@ -269,9 +271,9 @@ export class BotController extends BaseController {
     return this.dataset.j_atk_x;
   }
 
-  /** 
+  /**
    * 站立攻击距离死区
-   * 
+   *
    * 意味着当 敌人X - 我X < w_atk_m_x 时，Bot应拉开距离
    */
   get w_atk_m_x() {
@@ -639,8 +641,8 @@ export class BotController extends BaseController {
    * 判断是否应该防御某个对象
    *
    * @param {(Entity | null)} [e]
-   * @return {0|1|2} 
-   *    无需防御时，返回0; 
+   * @return {0|1|2}
+   *    无需防御时，返回0;
    *    需要防御时，返回1；
    *    威胁无法防御时，返回2；
    * @memberof BotController
@@ -1021,15 +1023,15 @@ export class BotController extends BaseController {
     return { x: px, z: pz, next_x: x, next_z: z, next_y: y };
   }
 
-  /** 
+  /**
    * 获取随机值, 范围: 0~10000
-   * 
+   *
    * 设计上，此值应该越小越容易触发动作，
    * 但具体还是需要看使用地方的代码是怎么写的
-   * 
+   *
    * usage:
-   * 
-   * if this.desire() < this.jump_desire: 
+   *
+   * if this.desire() < this.jump_desire:
    *    jump!
    */
   desire(mark: string) {
@@ -1319,5 +1321,80 @@ export class BotController extends BaseController {
       if (d > m) m = d;
     }
     return m;
+  }
+
+  override get ctrl_kind(): TControllerKind { return 'bot' }
+
+  override to_snapshot(): IControllerSnapshot {
+    const ret = super.to_snapshot();
+    ret.bot = {
+      fsm: this.fsm.to_snapshot(),
+      behavior: this.behavior,
+      goingto: this.goingto ? [this.goingto.x, this.goingto.y, this.goingto.z] : null,
+      following: this.following?.id ?? null,
+      watching: this.watching?.id ?? null,
+      en_out_of_range: this.en_out_of_range,
+      idle_min_x: this.idle_min_x,
+      idle_max_x: this.idle_max_x,
+      idle_min_z: this.idle_min_z,
+      idle_max_z: this.idle_max_z,
+      dummy: this._dummy,
+      stuck_time: this._stuck_time,
+      stuck_side: this._stuck_side,
+      climb_cd: this._climb_cd,
+      jump_hold: this._jump_hold,
+      unreachable: this._unreachable?.id ?? null,
+      unreachable_until: this._unreachable_until,
+      last_x: this._last_x,
+      last_z: this._last_z,
+      bot_id: this._bot_id ?? null,
+      chasings: this.chasings.targets.map(v => v.id),
+      avoidings: this.avoidings.targets.map(v => v.id),
+      defends: this.defends.targets.map(v => v.id),
+      pickups: this.pickups.targets.map(v => v.id),
+    };
+    return ret;
+  }
+
+  override read_snapshot(s: IControllerSnapshot): this {
+    super.read_snapshot(s);
+    const b = s.bot;
+    if (!b) return this;
+    const find = (id: string | null) => id ? (this.world.find_entity(id) ?? null) : null;
+    const targets = (ids: string[]) => {
+      const ret: Entity[] = [];
+      for (const id of ids) {
+        const e = this.world.find_entity(id);
+        if (e) ret.push(e);
+      }
+      return ret;
+    };
+    this.fsm.from_snapshot(b.fsm as IFSMSnapshot<BSE>);
+    this.behavior = b.behavior as BotBehavior;
+    this.goingto = b.goingto ? Ditto.vec3(b.goingto[0], b.goingto[1], b.goingto[2]) : null;
+    this.following = find(b.following);
+    this.watching = find(b.watching);
+    this.en_out_of_range = b.en_out_of_range;
+    this.idle_min_x = b.idle_min_x;
+    this.idle_max_x = b.idle_max_x;
+    this.idle_min_z = b.idle_min_z;
+    this.idle_max_z = b.idle_max_z;
+    this._dummy = b.dummy as DummyEnum;
+    this._stuck_time = b.stuck_time;
+    this._stuck_side = b.stuck_side < 0 ? -1 : 1;
+    this._climb_cd = b.climb_cd;
+    this._jump_hold = b.jump_hold;
+    this._unreachable = find(b.unreachable);
+    this._unreachable_until = b.unreachable_until;
+    this._last_x = b.last_x;
+    this._last_z = b.last_z;
+    this._bot_id = b.bot_id ?? void 0;
+    this._bot = void 0;
+    this._dataset = new BotDataSet();
+    this.chasings.targets = targets(b.chasings);
+    this.avoidings.targets = targets(b.avoidings);
+    this.defends.targets = targets(b.defends);
+    this.pickups.targets = targets(b.pickups);
+    return this;
   }
 }

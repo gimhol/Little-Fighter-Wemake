@@ -17,4 +17,5 @@ export interface IBuffSnapshot {
   victims: string[];
   ticker: ITimesSnapshot;
   lifetime: ITimesSnapshot;
+  effects?: [string, string][];
 }

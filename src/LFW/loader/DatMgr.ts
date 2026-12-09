@@ -25,7 +25,7 @@ import {
   is_fighter_data,
   is_weapon_data,
 } from "../entity/type_check";
-import { Randoming } from "../helper/Randoming";
+import { Randoming, type IRandomingSnapshot, type TRandomingPoolKind } from "../helper/Randoming";
 import { is_non_blank_str, is_str } from "../utils/type_check";
 import type { IEntityDataContext } from "./IEntityDataContext";
 import { check_stage_info } from "./check_stage_info";
@@ -533,6 +533,24 @@ export class DatMgr {
   /** @deprecated 我突然觉得这玩意不该由DatMgr负责... */
   get_random_bg(groups: string[]) {
     return this.get_bg_randoming_of_group(groups).get();
+  }
+
+  snapshot_randomings(): [TRandomingPoolKind, string, IRandomingSnapshot][] {
+    const ret: [TRandomingPoolKind, string, IRandomingSnapshot][] = [];
+    for (const [key, pool] of this._inner.randomings)
+      ret.push(['obj', key, pool.to_snapshot()]);
+    for (const [key, pool] of this._inner.bg_randomings)
+      ret.push(['bg', key, pool.to_snapshot()]);
+    return ret;
+  }
+
+  restore_randomings(list: readonly [TRandomingPoolKind, string, IRandomingSnapshot][]): void {
+    for (const [kind, key, snapshot] of list) {
+      const pool = kind === 'bg'
+        ? this._inner.bg_randomings.get(key)
+        : this._inner.randomings.get(key);
+      pool?.read_snapshot(snapshot);
+    }
   }
 }
 interface IFindPredicate<T> {

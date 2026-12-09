@@ -204,6 +204,8 @@ export abstract class Buff {
   }
 
   to_snapshot(): IBuffSnapshot {
+    const effects: [string, string][] = [];
+    for (const [vid, e] of this._effects) effects.push([vid, e.id]);
     return {
       attacker_id: this._attacker_id,
       level: this.level,
@@ -211,6 +213,7 @@ export abstract class Buff {
       victims: [...this._victims],
       ticker: this._ticker.to_snapshot(),
       lifetime: this._lifetime.to_snapshot(),
+      effects,
     };
   }
   read_snapshot(s: IBuffSnapshot): this {
@@ -222,6 +225,13 @@ export abstract class Buff {
     this._victims.push(...s.victims);
     this._ticker.read_snapshot(s.ticker);
     this._lifetime.read_snapshot(s.lifetime);
+    this._effects.clear();
+    if (s.effects) {
+      for (const [vid, eid] of s.effects) {
+        const effect = this.world.find_entity(eid);
+        if (effect) this._effects.set(vid, effect);
+      }
+    }
     return this;
   }
   /** pls super.mount() */

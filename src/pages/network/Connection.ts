@@ -21,6 +21,7 @@ import {
 import { DelayNetworkDriver } from "./DelayNetworkDriver";
 import type { LFWNetworkDriver } from "./LFWNetworkDriver";
 import { LockstepNetworkDriver } from "./LockstepNetworkDriver";
+import { RollbackNetworkDriver } from "./RollbackNetworkDriver";
 
 export interface IConnectionCallbacks extends INetworkingCallbacks {
 
@@ -169,9 +170,11 @@ export class Connection implements INetworking {
   protected _start_driver(resp: IRespRoomStart): void {
     const lfw = (window as { lfw?: LFW }).lfw;
     if (!lfw) return;
-    const driver = resp.sync_mode === 'delay'
-      ? new DelayNetworkDriver(resp.input_delay ?? 2)
-      : new LockstepNetworkDriver();
+    const driver = resp.sync_mode === 'rollback'
+      ? new RollbackNetworkDriver(resp.input_delay ?? 2)
+      : resp.sync_mode === 'delay'
+        ? new DelayNetworkDriver(resp.input_delay ?? 2)
+        : new LockstepNetworkDriver();
     driver.conn = this;
     driver.lfw = lfw;
     this.driver = driver;

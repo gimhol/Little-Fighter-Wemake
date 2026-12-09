@@ -1,5 +1,6 @@
 import { Ditto } from '.';
 import { type IVector2, type IVector2Like } from './defines';
+import type { ICameraSnapshot } from './rollback/IWorldSnapshot';
 import { abs, clamp, max, min, round, scene_center_y, sign } from './utils';
 import type { World } from './World';
 
@@ -153,5 +154,38 @@ export class Camera {
       else
         this.position.y = min(this.destination.y, this.position.y + this.velocity.y);
     } while (0);
+  }
+
+  to_snapshot(): ICameraSnapshot {
+    const bg = this.world.bg;
+    return {
+      bg_id: bg?.data.id ?? '',
+      px: this.position.x,
+      py: this.position.y,
+      dx: this.destination.x,
+      dy: this.destination.y,
+      vx: this.velocity.x,
+      vy: this.velocity.y,
+      locked: this._locked ? [this._locked.x, this._locked.y] : null,
+      dested: this._dested ? [this._dested.x, this._dested.y] : null,
+      content_left: bg?.content_left ?? null,
+      content_right: bg?.content_right ?? null,
+    };
+  }
+
+  read_snapshot(s: ICameraSnapshot): void {
+    this.position.x = s.px;
+    this.position.y = s.py;
+    this.destination.x = s.dx;
+    this.destination.y = s.dy;
+    this.velocity.x = s.vx;
+    this.velocity.y = s.vy;
+    this._locked = s.locked ? Ditto.vec2(s.locked[0], s.locked[1]) : null;
+    this._dested = s.dested ? Ditto.vec2(s.dested[0], s.dested[1]) : null;
+    const bg = this.world.bg;
+    if (bg) {
+      bg.content_left = s.content_left;
+      bg.content_right = s.content_right;
+    }
   }
 }

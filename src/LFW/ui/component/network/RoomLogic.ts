@@ -100,7 +100,7 @@ export class RoomLogic extends UIComponent {
     q("network_btn_leave_top")?.callbacks.add({ on_click: () => Ditto.Networking.leave_room() });
     q("network_btn_leave")?.callbacks.add({ on_click: () => Ditto.Networking.leave_room() });
     this.btn_ready?.callbacks.add({ on_click: () => this.toggle_ready() });
-    this.sync_buttons = (["auto", "lockstep", "delay"] as const).map((mode) => {
+    this.sync_buttons = (["auto", "lockstep", "delay", "rollback"] as const).map((mode) => {
       const node = q(`network_sync_${mode}`);
       node?.callbacks.add({ on_click: () => this.set_sync(mode) });
       return { mode, node, label: node?.find_component(LabelButton)?.back_label };
@@ -306,7 +306,9 @@ export class RoomLogic extends UIComponent {
     const rec = recommend_sync(worst);
     const label = rec.sync_mode === "delay"
       ? `${this.lfw.t("network.sync_delay")} K=${rec.input_delay}`
-      : this.lfw.t("network.sync_lockstep");
+      : rec.sync_mode === "rollback"
+        ? `${this.lfw.t("network.sync_rollback")} K=${rec.input_delay}`
+        : this.lfw.t("network.sync_lockstep");
     this.set_text(this.recommend, fit_text(`${this.lfw.t("network.recommend")}: ${label} (${Math.round(worst)}ms)`, 225, this.recommend));
   }
 

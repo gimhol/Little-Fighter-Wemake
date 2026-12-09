@@ -26,9 +26,8 @@ import {
 import { SyncRenderEnum } from "./defines/SyncRenderEnum";
 import { Ditto } from './ditto/Instance';
 import type { IWorldRenderer } from "./ditto/render/IWorldRenderer";
-import type {
-  Entity
-} from "./entity";
+import type { Entity } from "./entity";
+import { summary_mgr } from "./entity/SummaryMgr";
 import {
   is_ball,
   is_ball_ctrl,
@@ -49,6 +48,8 @@ import { NestedMultiMap } from './utils/container_help/nested_multi_map';
 import { between, floor, max, min, round } from './utils/math/base';
 import { clamp } from './utils/math/clamp';
 import { Times } from './utils/Times';
+import { apply_buffs, capture_buffs, capture_entities, create_buff_instances, create_empty_world_snapshot, restore_entities } from './rollback/WorldSnapshot';
+import type { IWorldSnapshot } from './rollback/IWorldSnapshot';
 import { WorldDataset } from "./WorldDataset";
 const LOOKUP_UPDATE_INTERVAL = 2;
 const MAX_DEBUG_ENTITIES = 355
@@ -87,9 +88,9 @@ export class World {
   private _lifetime: number = 0;
   private _render_worker_id?: ReturnType<typeof Ditto.Render.add>;
   private _update_worker?: Ticker;
-  /** 
+  /**
    * 临时实体列表
-   *  
+   *
    * 每次更新前，此map会被清除
    */
   private _entities_map = new Map<string, Entity[]>();
@@ -102,6 +103,8 @@ export class World {
   // private _freshs = new Set<Entity>();
   private _paused: 0 | 1 | 2 = 0;
   private _fn_locked: 0 | 1 = 0;
+  restoring: boolean = false;
+  replaying: boolean = false;
   readonly camera: Camera;
   /** 这种相机位置控制感觉有点问题 */
   public renderer: IWorldRenderer;
@@ -113,8 +116,8 @@ export class World {
   readonly entity_map = new Map<string, Entity>();
   readonly entities: Entity[] = [];
   readonly ghosts: Entity[] = [];
-  /** 
-   * 被玩家操作的角色 
+  /**
+   * 被玩家操作的角色
    * 键: 玩家ID
    * 值: 角色
    */
@@ -307,13 +310,13 @@ export class World {
       if (this.entity_map.has(e.id)) continue;
 
       if (is_fighter(e)) {
-        this.callbacks.call("on_fighter_add", e);
+        if (!this.restoring) this.callbacks.call("on_fighter_add", e);
         const player = this.lfw.players.get(e.ctrl.player_id)
         if (player) { // ugly. -Gim
           player.fighter = e;
           this.puppets.set(e.ctrl.player_id, e);
           e.puppet = true
-          this.callbacks.call("on_puppet_add", e.ctrl.player_id);
+          if (!this.restoring) this.callbacks.call("on_puppet_add", e.ctrl.player_id);
         }
       }
       if (e.ghosted) this.ghosts.push(e);
@@ -663,6 +666,13 @@ export class World {
     this.lfw.host_node.update(uidt);
   }
 
+  protected update_sim_ui() {
+    const { sim_uis } = this.lfw;
+    if (!sim_uis.size) return;
+    const uidt = round_float(16.66666 * this.dataset.atom_time);
+    for (const ui of sim_uis) ui.update_sim(uidt);
+  }
+
   change_bg(bg_id: string | undefined): void {
     if (this.stage.bg.id == bg_id)
       return;
@@ -708,12 +718,18 @@ export class World {
 
   step() {
     this._entities_map.clear();
-    this.transform.update();
-    // this.handle_keys();
-    this.update_ui();
+    if (!this.replaying) {
+      this.transform.update();
+      // this.handle_keys();
+      this.update_ui();
+    } else {
+      this.update_sim_ui();
+    }
     this.handle_cmds();
-    this.update_camera();
-    this.bg.update();
+    if (!this.replaying) {
+      this.update_camera();
+      this.bg.update();
+    }
 
     if (this._paused == 1) return;
     if (this._paused == 2) this._paused = 1
@@ -921,14 +937,15 @@ export class World {
 
     for (const entity of this._gones) {
       this.entity_map.delete(entity.id)
-      if (is_fighter(entity))
+      if (!this.restoring && is_fighter(entity))
         this.callbacks.call("on_fighter_del", entity);
       const player = this.lfw.players.get(entity.ctrl.player_id)
       if (player) player.fighter = void 0
       const puppet = this.puppets.get(entity.ctrl.player_id)
       if (puppet === entity) this.puppets.delete(entity.ctrl.player_id);
       entity.puppet = false
-      this.callbacks.call("on_puppet_del", entity.ctrl.player_id);
+      if (!this.restoring)
+        this.callbacks.call("on_puppet_del", entity.ctrl.player_id);
       this.renderer.del_entity(entity);
       entity.release();
       this.lfw.factory.recycle_entity(entity)
@@ -1048,6 +1065,108 @@ export class World {
     if (this._fn_locked === v) return;
     this._fn_locked = v;
     this.callbacks.call("on_fn_locked_change", v);
+  }
+
+  capture_snapshot(frame: number, out?: IWorldSnapshot): IWorldSnapshot {
+    const snap = out ?? create_empty_world_snapshot();
+    snap.frame = frame;
+    snap.lifetime = this._lifetime;
+    snap.game_time = this._game_time.to_snapshot();
+    snap.dataset = this.dataset.dump_dataset();
+    snap.paused = this._paused;
+    snap.fn_locked = this._fn_locked;
+    snap.game_mode = this.lfw.game_mode;
+    snap.next_id = this.lfw.id_counter;
+    snap.next_team = this.lfw.team_counter;
+    snap.rng = this.lfw.mt.pure();
+    capture_entities(snap.entities, this.entities);
+    capture_entities(snap.ghosts, this.ghosts);
+    capture_buffs(snap.buffs, this.buffs);
+    snap.alive_players_count = this.alive_players_count;
+    snap.alive_players_count_by_team = [];
+    for (const [team, count] of this.alive_players_count_by_team)
+      snap.alive_players_count_by_team.push([team, count]);
+    snap.team_situations = this._team_situations.to_snapshot();
+    snap.alive_teams = this._alive_teams.to_snapshot();
+    snap.ground_weapon_counts = [];
+    for (const [section, count] of this.ground_weapon_counts)
+      snap.ground_weapon_counts.push([section, count]);
+    snap.summary = summary_mgr.to_snapshot();
+    snap.camera = this.camera.to_snapshot();
+    snap.stage = this.stage.to_snapshot();
+    snap.player_fighters = [];
+    for (const [pid, player] of this.lfw.players) {
+      const fighter = player.fighter;
+      if (fighter) snap.player_fighters.push([pid, fighter.id]);
+    }
+    snap.cmds = this.lfw.cmds.slice();
+    snap.sim_uis = [];
+    for (const ui of this.lfw.sim_uis)
+      snap.sim_uis.push([ui.sim_id, ui.to_sim_snapshot()]);
+    snap.randomings = this.lfw.datas.snapshot_randomings();
+    snap.safe = !this.stage.is_stage_finish && !this.stage.is_chapter_finish;
+    return snap;
+  }
+
+  restore_snapshot(snap: IWorldSnapshot): boolean {
+    if (!snap.safe) return false;
+    if (snap.camera.bg_id !== (this.bg?.data.id ?? '')) return false;
+    this.restoring = true;
+    try {
+      const buffs = create_buff_instances(this, snap);
+      restore_entities(this, snap);
+      apply_buffs(this, buffs);
+      if (!this.stage.read_snapshot(snap.stage)) return false;
+      this.lfw.datas.restore_randomings(snap.randomings);
+      this.camera.read_snapshot(snap.camera);
+      this._game_time.read_snapshot(snap.game_time);
+      this._lifetime = snap.lifetime;
+      this.dataset.restore(snap.dataset);
+      this.lfw.game_mode = snap.game_mode;
+      this.lfw.id_counter = snap.next_id;
+      this.lfw.team_counter = snap.next_team;
+      this.lfw.mt.load(snap.rng);
+      this._paused = snap.paused;
+      this._fn_locked = snap.fn_locked;
+      this.alive_players_count = snap.alive_players_count;
+      this.alive_players_count_by_team.clear();
+      for (const [team, count] of snap.alive_players_count_by_team)
+        this.alive_players_count_by_team.set(team, count);
+      this._team_situations.read_snapshot(snap.team_situations as [string, ITeamSituation][]);
+      this._alive_teams.read_snapshot(snap.alive_teams);
+      this.ground_weapon_counts.clear();
+      for (const [section, count] of snap.ground_weapon_counts)
+        this.ground_weapon_counts.set(section, count);
+      summary_mgr.read_snapshot(snap.summary);
+      this.puppet_teams.clear();
+      this.lfw.cmds.length = 0;
+      for (const cmd of snap.cmds) this.lfw.cmds.push(cmd);
+      this.lfw.lcmds.length = 0;
+      this.lfw.broadcasts.length = 0;
+      for (const [id, state] of snap.sim_uis) {
+        for (const ui of this.lfw.sim_uis) {
+          if (ui.sim_id !== id) continue;
+          ui.read_sim_snapshot(state);
+          break;
+        }
+      }
+      return true;
+    } finally {
+      this.restoring = false;
+    }
+  }
+
+  clear_step_caches(): void {
+    this._entities_map.clear();
+    this.collisions.clear();
+    this._pair_collisions.clear();
+    this._gones.clear();
+    this.ground_weapon_counts.clear();
+    this.pairs_compared = 0;
+  }
+
+  clear_dead_buffs(): void {
+    this._dead_buffs.length = 0;
   }
 
   dispose() {

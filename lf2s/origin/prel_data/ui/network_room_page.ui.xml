@@ -89,6 +89,16 @@
         <click action="sound" args="ok"/>
       </actions>
     </node>
+    <node id="network_sync_rollback" pos="304,58" template="builtin_data/launch/main_text_button.ui.json">
+      <values>
+        <string name="text">network.sync_rollback</string>
+        <style name="style_normal" font="12px Arial" fill_style="#a8b9ff"/>
+        <style name="style_hover" font="12px Arial" fill_style="#eaf1ff" underline_color="#ffffff" underline_width="2"/>
+      </values>
+      <actions>
+        <click action="sound" args="ok"/>
+      </actions>
+    </node>
     <node id="network_recommend" center="1,0.5" pos="778,58" opacity="0.58">
       <style font="11px Arial" fill_style="#ffffff" text_align="right"/>
     </node>

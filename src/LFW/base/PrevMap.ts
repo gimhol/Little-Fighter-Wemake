@@ -26,6 +26,15 @@ export class PrevSet<V> extends ReadonlyPrevSet<V> {
     this._a = this._c;
     return this;
   }
+
+  to_snapshot(): V[] {
+    return [...this._a];
+  }
+  read_snapshot(values: readonly V[]): void {
+    this._a = new Set(values);
+    this._b = new Set();
+    this._c = new Set();
+  }
 }
 
 export class ReadonlyPrevMap<K, V> {
@@ -66,5 +75,14 @@ export class PrevMap<K, V> extends ReadonlyPrevMap<K, V> {
     this._b = this._a;
     this._a = this._c;
     return this;
+  }
+
+  to_snapshot(): [K, V][] {
+    return [...this._a];
+  }
+  read_snapshot(entries: readonly (readonly [K, V])[]): void {
+    this._a = new Map(entries);
+    this._b = new Map();
+    this._c = new Map();
   }
 }

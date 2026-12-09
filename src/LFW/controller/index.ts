@@ -6,6 +6,7 @@ export * from "./ControllerResult";
 export * from "./DoubleClick";
 export * from "./IControllerDoubleClickData";
 export * from "./IControllerDoubleClicksSnapshot";
+export * from "./IControllerSnapshot";
 export * from "./IDoubleClickSnapshot";
 export * from "./ISeqKeysSnapshot";
 export * from "./KeyStatus";

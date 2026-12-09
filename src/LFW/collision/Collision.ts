@@ -259,7 +259,7 @@ export function collision_from_snapshot(lfw: LFW, snapshot: ICollisionSnapshot):
 
   const itr = aframe.itr?.[snapshot.itr_index];
   if (!itr) return null;
-  const bdy = aframe.bdy?.[snapshot.bdy_index];
+  const bdy = bframe.bdy?.[snapshot.bdy_index];
   if (!bdy) return null;
 
   inits.attacker = attacker;

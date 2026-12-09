@@ -1,7 +1,9 @@
 import { EntityGroup, type IEntityData, type IPropsMeta } from "../../defines";
 import { Ditto } from "../../ditto/Instance";
 import type { Entity } from "../../entity/Entity";
+import type { ITimesSnapshot } from "../../utils/ITimesSnapshot";
 import { floor, max, pow, Times } from "../../utils";
+import type { ISimUIComponent } from "../ISimUIComponent";
 import { UIComponent } from "./UIComponent";
 
 const DEFAULT_CHANCE = 0.08;
@@ -9,6 +11,12 @@ const DEFAULT_INTERVAL = 1200;
 const DEFAULT_POWER = 1.5;
 const DEFAULT_LIMIT = 3;
 const ROLL_SCALE = 20000;
+
+export interface IWeaponRainSnapshot {
+  timer: ITimesSnapshot;
+  last_section: number | null;
+  using_oids: string | null;
+}
 
 export interface IWeaponRainProps {
   oids?: string;
@@ -18,7 +26,7 @@ export interface IWeaponRainProps {
   power?: number;
   limit?: number;
 }
-export class WeaponRain extends UIComponent<IWeaponRainProps> {
+export class WeaponRain extends UIComponent<IWeaponRainProps> implements ISimUIComponent {
   static override readonly TAGS: string[] = ["WeaponRain"];
   static override readonly PROPS: IPropsMeta<IWeaponRainProps> = {
     oids: { type: String, nullable: true },
@@ -28,6 +36,8 @@ export class WeaponRain extends UIComponent<IWeaponRainProps> {
     power: { type: Number, nullable: true },
     limit: { type: Number, nullable: true },
   };
+  static _seq = 0;
+  readonly sim_id = `WeaponRain#${++WeaponRain._seq}`;
   protected timer = new Times(0, DEFAULT_INTERVAL);
   protected last_section?: number;
   protected _using_oids?: string;
@@ -37,12 +47,35 @@ export class WeaponRain extends UIComponent<IWeaponRainProps> {
     super.on_start?.();
     const { interval } = this.props;
     if (interval != null) this.timer.set_range(0, interval);
+    this.lfw.register_sim_ui(this);
+  }
+  override on_stop(): void {
+    super.on_stop?.();
+    this.lfw.unregister_sim_ui(this);
   }
   override update(dt: number): void {
+    if (this.world.replaying) return;
+    this.update_sim(dt);
+  }
+  update_sim(dt: number): void {
     if (this.world.paused) return;
     if (this.world.stage.weapon_rain_disabled) return;
     if (!this.timer.add(dt)) return;
     this.try_drop_weapon();
+  }
+  to_sim_snapshot(): IWeaponRainSnapshot {
+    return {
+      timer: this.timer.to_snapshot(),
+      last_section: this.last_section ?? null,
+      using_oids: this._using_oids ?? null,
+    };
+  }
+  read_sim_snapshot(snapshot: unknown): void {
+    const s = snapshot as IWeaponRainSnapshot | undefined;
+    if (!s) return;
+    this.timer.read_snapshot(s.timer);
+    this.last_section = s.last_section ?? void 0;
+    this._using_oids = s.using_oids ?? void 0;
   }
 
   protected try_drop_weapon(): void {

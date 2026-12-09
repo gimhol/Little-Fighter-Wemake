@@ -91,6 +91,11 @@ export enum NSlot {
   CTRL_VISIBLE,
   DROPPING,
 
+  MOTIONLESS_TICKS,
+  LANDING_VEL_X,
+  LANDING_VEL_Y,
+  LANDING_VEL_Z,
+
   COUNT,
 }
 
@@ -112,6 +117,9 @@ export enum SSlot {
   TRANSFORM_1_ID,
   COPIES,
   DEAD_JOIN,
+  EMITTERS,
+  FUSE_BYS,
+  MARKS,
   COUNT,
 }
 

@@ -189,11 +189,11 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   }
   dev: boolean = false;
   __debugging = false
-   
+
   debug(..._1: unknown[]): void { };
-   
+
   warn(..._1: unknown[]): void { };
-   
+
   log(..._1: unknown[]): void { };
 
   readonly callbacks = new Callbacks<ILFWCallback>();
@@ -252,6 +252,13 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   first_page: string = 'init';
   /** 所有已挂载（`Keys.mount()`）的按键状态；未挂载的实例留在 `_keys_graves` 回收池里 */
   readonly mounted_keys: Keys[] = [];
+  readonly sim_uis = new Set<UI.ISimUIComponent>();
+  register_sim_ui(component: UI.ISimUIComponent): void {
+    this.sim_uis.add(component);
+  }
+  unregister_sim_ui(component: UI.ISimUIComponent): void {
+    this.sim_uis.delete(component);
+  }
   /** TODO: 这堆东西有点离谱 -Gim */
   /** 是否运行在 B站 Toy 容器环境（由外部 App 注入；主菜单“生存排行”入口仅在此环境显示） */
   toy_env: boolean = false;
@@ -359,12 +366,17 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     this.__id = 100;
     return this;
   }
+
+  get id_counter(): number { return this.__id }
+  set id_counter(v: number) { this.__id = v }
+  get team_counter(): number { return this.__team }
+  set team_counter(v: number) { this.__team = v }
   /**
    * 获取玩家信息
-   * 
+   *
    * 当玩家信息不存在，创建之
-   * 
-   * @param {string} player_id 玩家ID 
+   *
+   * @param {string} player_id 玩家ID
    * @returns {PlayerInfo} 玩家信息
    */
   player(player_id: string): PlayerInfo {

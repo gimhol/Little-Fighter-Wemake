@@ -149,4 +149,11 @@ export class WorldDataset implements IWorldDataset {
     for (const k of keys) ret[k] = this[k];
     return ret as IWorldDataset;
   }
+
+  restore(values: IWorldDataset): void {
+    for (const k of world_dataset_fields.keys()) {
+      if (!(k in values)) continue;
+      (this as unknown as Record<string, unknown>)['_$_' + k] = (values as unknown as Record<string, unknown>)[k];
+    }
+  }
 }

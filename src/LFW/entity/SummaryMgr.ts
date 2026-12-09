@@ -1,7 +1,16 @@
 import { is_independent } from "../defines/TeamEnum";
 import type { Entity } from "./Entity";
-import { Summary } from "./Summary";
+import { Summary, type ISummarySnapshot } from "./Summary";
 import { is_fighter } from "./type_check";
+
+const EMPTY_SUMMARY: ISummarySnapshot = {
+  id: '',
+  damage_sum: 0,
+  kill_sum: 0,
+  picking_sum: 0,
+  hp_lost: 0,
+  mp_usage: 0,
+};
 
 export class SummaryMgr {
   protected _graves: Summary[] = [];
@@ -42,6 +51,20 @@ export class SummaryMgr {
     // 分身击杀则不计算
     if (is_fighter(v) && !v.emitters.length && v.hp <= 0 && prev_hp > 0)
       summary_mgr.add_kill_sum(a)
+  }
+  to_snapshot(): [string, ISummarySnapshot][] {
+    const ret: [string, ISummarySnapshot][] = [];
+    for (const [id, item] of this._items) ret.push([id, item.to_snapshot()]);
+    return ret;
+  }
+  read_snapshot(list: readonly [string, ISummarySnapshot][]): void {
+    const wanted = new Map(list);
+    for (const [id, item] of this._items)
+      item.read_snapshot(wanted.get(id) ?? EMPTY_SUMMARY);
+    for (const [id, snapshot] of wanted) {
+      if (this._items.has(id)) continue;
+      this.get(id).read_snapshot(snapshot);
+    }
   }
 }
 export const summary_mgr: SummaryMgr = new SummaryMgr();

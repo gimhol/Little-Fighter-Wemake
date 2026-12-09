@@ -3,6 +3,7 @@ import type { LFW } from "../LFW";
 import type { World } from "../World";
 import { Callbacks } from "../base/Callbacks";
 import { FSM } from "../base/FSM";
+import type { IFSMSnapshot } from "../base/IFSMSnapshot";
 import { Background } from "../bg/Background";
 import { Defines, Difficulty, type IBgData, type IStageInfo, type IStageObjectInfo, type IStagePhaseInfo } from "../defines";
 import type { IDialogInfo } from "../defines/IDialogInfo";
@@ -10,6 +11,7 @@ import { Ditto } from "../ditto";
 import type { Entity } from "../entity/Entity";
 import { is_bot_ctrl, is_fighter, is_weapon } from "../entity/type_check";
 import { floor, max, min, round_float } from "../utils";
+import type { IItemSnapshot, IStageSnapshot } from "../rollback/IWorldSnapshot";
 import { is_num } from "../utils/type_check";
 import { Expressions } from "./Expressions";
 import type { IDialogState, IStageCallbacks } from "./IStageCallbacks";
@@ -142,12 +144,14 @@ export class Stage {
   }, {
     key: Status.Completed,
     enter: () => {
+      if (this.world.replaying) return;
       this.callbacks.call('on_stage_finish', this)
       if (this.is_chapter_finish) this.callbacks.call('on_chapter_finish', this)
     },
     update: () => {
       if (this.should_goto_next_stage) {
-        this.callbacks.call('on_requrie_goto_next_stage', this)
+        if (!this.world.replaying)
+          this.callbacks.call('on_requrie_goto_next_stage', this)
         return Status.End;
       }
     }
@@ -158,6 +162,7 @@ export class Stage {
   private _stop_bgm?: () => void;
 
   private play_phase_sounds() {
+    if (this.world.replaying) return;
     const { phase } = this
     if (!phase) return;
     const { music, sounds } = phase;
@@ -187,7 +192,10 @@ export class Stage {
     this.phase_end_tester.reset(phase?.__end_testers ?? [])
 
     const prev = this.phase
-    this.callbacks.call("on_phase_changed", this, this._phase = phase, prev);
+    if (!this.world.replaying)
+      this.callbacks.call("on_phase_changed", this, this._phase = phase, prev);
+    else
+      this._phase = phase;
     this.player_l = 0
     this.player_r = this.bg.right
     if (!phase) return;
@@ -293,7 +301,8 @@ export class Stage {
       this.dialog_end_tester.reset(list[index]?.__end_testers ?? [])
     }
     const curr = this._dialogs = { ...prev, list, index }
-    this.callbacks.call('on_dialogs_changed', curr, prev, this)
+    if (!this.world.replaying)
+      this.callbacks.call('on_dialogs_changed', curr, prev, this)
   }
   next_dialog() {
     const prev = this._dialogs
@@ -302,12 +311,14 @@ export class Stage {
     const curr = this._dialogs = { ...prev, index: prev.index + 1 }
     this.dialog_end_tester.reset(curr.list[curr.index]?.__end_testers ?? [])
     this.dialog_time = 0;
-    this.callbacks.call('on_dialogs_changed', curr, prev, this)
+    if (!this.world.replaying)
+      this.callbacks.call('on_dialogs_changed', curr, prev, this)
   }
   clear_dialogs() {
     const prev = this._dialogs
     const curr = this._dialogs = { index: -1, list: [] }
-    this.callbacks.call('on_dialogs_changed', curr, prev, this)
+    if (!this.world.replaying)
+      this.callbacks.call('on_dialogs_changed', curr, prev, this)
   }
 
   enter_phase(idx: number) {
@@ -471,8 +482,7 @@ export class Stage {
   update() {
     if (this.phase) this.phase_time++
     if (this.dialog) this.dialog_time++
-    this.fsm.update(1);
-    if (this.id == Defines.VOID_STAGE.id) return;
+    this.fsm.update(1);    if (this.id == Defines.VOID_STAGE.id) return;
     this._released_items.length = 0
     for (const item of this.items) {
       if (item.released)
@@ -483,5 +493,72 @@ export class Stage {
     this._released_items.forEach(v => this.items.delete(v))
     this.check_phase_end();
     this.check_dialog_end();
+  }
+
+  to_snapshot(): IStageSnapshot {
+    const items: IItemSnapshot[] = [];
+    for (const item of this.items) items.push(item.to_snapshot());
+    return {
+      id: this.id,
+      phase_idx: this._phase_idx,
+      phase_time: this.phase_time,
+      dialog_time: this.dialog_time,
+      dialog_index: this._dialogs.index,
+      dialogs: this._dialogs.list,
+      is_stage_finish: this._is_stage_finish,
+      is_chapter_finish: this._is_chapter_finish,
+      fsm: this.fsm.to_snapshot(),
+      team: this.team,
+      player_l: this.player_l,
+      player_r: this.player_r,
+      cam_l: this.cam_l,
+      cam_r: this.cam_r,
+      enemy_l: this.enemy_l,
+      enemy_r: this.enemy_r,
+      drink_l: this.drink_l,
+      drink_r: this.drink_r,
+      items,
+    }
+  }
+
+  read_snapshot(s: IStageSnapshot): boolean {
+    if (s.id !== this.id) return false;
+    const current = [...this.items];
+    const next: Item[] = [];
+    for (let i = 0; i < s.items.length; i++) {
+      const si = s.items[i];
+      const phase = this.data.phases?.[si.phase_idx];
+      const info = phase?.objects?.[si.object_idx];
+      if (!phase || !info) return false;
+      let item = current[i];
+      if (!item || item.phase_idx !== si.phase_idx || item.object_idx !== si.object_idx)
+        item = new Item(this, phase, info);
+      item.read_snapshot(si);
+      next.push(item);
+    }
+    for (let i = s.items.length; i < current.length; i++)
+      current[i].detach_entities();
+    this.items.clear();
+    for (const item of next) this.items.add(item);
+
+    this._phase_idx = s.phase_idx;
+    this._phase = this.data.phases?.[s.phase_idx];
+    this._is_stage_finish = s.is_stage_finish;
+    this._is_chapter_finish = s.is_chapter_finish;
+    this.phase_time = s.phase_time;
+    this.dialog_time = s.dialog_time;
+    this._dialogs = { index: s.dialog_index, list: s.dialogs };
+    this.fsm.from_snapshot(s.fsm as IFSMSnapshot<Status>);
+    this.phase_end_tester.reset(this._phase?.__end_testers ?? []);
+    this.dialog_end_tester.reset(this._dialogs.list[this._dialogs.index]?.__end_testers ?? []);
+    this.player_l = s.player_l;
+    this.player_r = s.player_r;
+    this.cam_l = s.cam_l;
+    this.cam_r = s.cam_r;
+    this.enemy_l = s.enemy_l;
+    this.enemy_r = s.enemy_r;
+    this.drink_l = s.drink_l;
+    this.drink_r = s.drink_r;
+    return true;
   }
 }

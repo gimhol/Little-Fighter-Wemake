@@ -7,6 +7,15 @@ export interface ISummaryCallbacks {
   on_hp_lost_changed?(value: number, prev: number, target: Summary): void
 }
 
+export interface ISummarySnapshot {
+  id: string;
+  damage_sum: number;
+  kill_sum: number;
+  picking_sum: number;
+  hp_lost: number;
+  mp_usage: number;
+}
+
 export class Summary {
   readonly callbacks = new Callbacks<ISummaryCallbacks>()
   /**
@@ -128,5 +137,23 @@ export class Summary {
   public release(): void {
     this.callbacks.clear();
     this.reset('');
+  }
+  public to_snapshot(): ISummarySnapshot {
+    return {
+      id: this._id,
+      damage_sum: this._damage_sum,
+      kill_sum: this._kill_sum,
+      picking_sum: this._picking_sum,
+      hp_lost: this._hp_lost,
+      mp_usage: this._mp_usage,
+    };
+  }
+  public read_snapshot(s: ISummarySnapshot): void {
+    this._id = s.id;
+    this._damage_sum = s.damage_sum;
+    this._kill_sum = s.kill_sum;
+    this._picking_sum = s.picking_sum;
+    this._hp_lost = s.hp_lost;
+    this._mp_usage = s.mp_usage;
   }
 }

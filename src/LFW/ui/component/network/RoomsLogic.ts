@@ -243,6 +243,7 @@ export class RoomsLogic extends UIComponent {
   private sync_label(mode?: TNetworkingSyncMode): string {
     if (mode === "lockstep") return this.lfw.t("network.sync_lockstep");
     if (mode === "delay") return this.lfw.t("network.sync_delay");
+    if (mode === "rollback") return this.lfw.t("network.sync_rollback");
     return this.lfw.t("network.sync_auto");
   }
 

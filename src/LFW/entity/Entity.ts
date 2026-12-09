@@ -4,7 +4,8 @@ import type { World } from "../World";
 import { Callbacks } from "../base";
 import type { Buff } from "../buff/Buff";
 import type { Collision } from "../collision/Collision";
-import { collision_clone } from "../collision/Collision";
+import { collision_clone, collision_from_snapshot, collision_to_snapshot } from "../collision/Collision";
+import type { ICollisionSnapshot } from "../collision/ICollisionSnapshot";
 import type { BaseController } from "../controller/BaseController";
 import { InvalidController } from "../controller/InvalidController";
 import {
@@ -41,6 +42,7 @@ import { is_f_num, is_positive, is_str } from "../utils/type_check";
 import { DrinkInfo } from "./DrinkInfo";
 import { EnterFrameResult } from "./EnterFrameResult";
 import { NSlot, num_or_null, SSlot } from "./EntitySnapshot";
+import type { IEntityAuxSnapshot } from "./IEntityAuxSnapshot";
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
 import { calc_v } from "./calc_v";
@@ -2645,6 +2647,10 @@ export class Entity {
     nums[NSlot.WAKEUP_INVULN] = this.wakeup_invuln;
     nums[NSlot.DEAD_GONE] = this.dead_gone;
     nums[NSlot.CTRL_VISIBLE] = this.ctrl_visible;
+    nums[NSlot.MOTIONLESS_TICKS] = this._motionless_ticks;
+    nums[NSlot.LANDING_VEL_X] = this.landing_velocity.x;
+    nums[NSlot.LANDING_VEL_Y] = this.landing_velocity.y;
+    nums[NSlot.LANDING_VEL_Z] = this.landing_velocity.z;
 
     strs[SSlot.ID] = this.id;
     strs[SSlot.DATA_ID] = this._data.id;
@@ -2669,6 +2675,17 @@ export class Entity {
       strs[SSlot.COPIES] = '';
     }
     strs[SSlot.DEAD_JOIN] = this.dead_join ? JSON.stringify(this.dead_join) : '';
+    strs[SSlot.EMITTERS] = this.emitters.length ? this.emitters.join(',') : '';
+    strs[SSlot.FUSE_BYS] = this.fuse_bys?.length
+      ? this.fuse_bys.map(v => v.id).join(',')
+      : '';
+    if (this.marks.size) {
+      const arr: [string, string][] = [];
+      for (const [k, v] of this.marks) arr.push([k, v]);
+      strs[SSlot.MARKS] = JSON.stringify(arr);
+    } else {
+      strs[SSlot.MARKS] = '';
+    }
   }
 
   read_snapshot(nums: number[], strs: string[]): void {
@@ -2759,6 +2776,12 @@ export class Entity {
     this.wakeup_invuln = nums[NSlot.WAKEUP_INVULN];
     this.dead_gone = nums[NSlot.DEAD_GONE];
     this.ctrl_visible = nums[NSlot.CTRL_VISIBLE];
+    this._motionless_ticks = nums[NSlot.MOTIONLESS_TICKS] ?? 0;
+    this.landing_velocity.set(
+      nums[NSlot.LANDING_VEL_X] ?? 0,
+      nums[NSlot.LANDING_VEL_Y] ?? 0,
+      nums[NSlot.LANDING_VEL_Z] ?? 0
+    );
 
     this.id = strs[SSlot.ID];
     const data = this.lfw.datas.find(strs[SSlot.DATA_ID]);
@@ -2796,6 +2819,117 @@ export class Entity {
     this.dead_join = strs[SSlot.DEAD_JOIN]
       ? JSON.parse(strs[SSlot.DEAD_JOIN]) as IDeadJoin
       : null;
+    this.emitters.length = 0;
+    if (strs[SSlot.EMITTERS])
+      this.emitters.push(...strs[SSlot.EMITTERS].split(','));
+    this.fuse_bys = null;
+    if (strs[SSlot.FUSE_BYS]) {
+      const list: Entity[] = [];
+      for (const id of strs[SSlot.FUSE_BYS].split(',')) {
+        const e = this.world.find_entity(id);
+        if (e) list.push(e);
+      }
+      this.fuse_bys = list.length ? list : null;
+    }
+    this.marks.clear();
+    if (strs[SSlot.MARKS]) {
+      const arr = JSON.parse(strs[SSlot.MARKS]) as [string, string][];
+      for (const [k, v] of arr) this.marks.set(k, v);
+    }
+    this.armor = this._data.base.armor || null;
+  }
+
+  to_aux_snapshot(): IEntityAuxSnapshot {
+    const vrests: ICollisionSnapshot[] = [];
+    for (const [, c] of this.vrests) vrests.push(collision_to_snapshot(c));
+    const collision_list: ICollisionSnapshot[] = [];
+    for (const c of this.collision_list) collision_list.push(collision_to_snapshot(c));
+    const collided_list: ICollisionSnapshot[] = [];
+    for (const c of this.collided_list) collided_list.push(collision_to_snapshot(c));
+    const opoints: [IOpointInfo, number][] = [];
+    for (const [o, t] of this._opoints) opoints.push([o, t]);
+    return {
+      ctrl: this._ctrl.to_snapshot(),
+      state: this._state?.state ?? null,
+      drink: this.drink?.to_snapshot() ?? null,
+      vrests,
+      opoints,
+      lastest_collided: this.lastest_collided
+        ? collision_to_snapshot(this.lastest_collided)
+        : null,
+      collision_list,
+      collided_list,
+      prev_cpoint_a: this.prev_cpoint_a,
+      terrain: this.terrain,
+    };
+  }
+
+  read_aux_snapshot(s: IEntityAuxSnapshot): this {
+    if (s.drink) {
+      if (!this.drink && this._data.base.drink)
+        this.drink = new DrinkInfo(this._data.base.drink);
+      this.drink?.from_snapshot(s.drink);
+    } else {
+      this.drink = null;
+    }
+
+    this.vrests.clear();
+    this.blockers.clear();
+    this.superpunchs.clear();
+    for (const cs of s.vrests) {
+      const c = collision_from_snapshot(this.lfw, cs);
+      if (c) this.add_v_rest(c);
+    }
+
+    this._opoints.length = 0;
+    for (const [o, t] of s.opoints) this._opoints.push([o, t]);
+
+    this.lastest_collided = s.lastest_collided
+      ? collision_from_snapshot(this.lfw, s.lastest_collided)
+      : null;
+    this.collision_list.length = 0;
+    for (const cs of s.collision_list) {
+      const c = collision_from_snapshot(this.lfw, cs);
+      if (c) this.collision_list.push(c);
+    }
+    this.collided_list.length = 0;
+    for (const cs of s.collided_list) {
+      const c = collision_from_snapshot(this.lfw, cs);
+      if (c) this.collided_list.push(c);
+    }
+
+    this.prev_cpoint_a = s.prev_cpoint_a;
+    this.terrain = s.terrain ?? TerrainWorld.horizon;
+
+    const state_code = s.state;
+    if (state_code == null) {
+      this._state = null;
+    } else {
+      this._state = this._states.get(state_code)
+        ?? (typeof state_code === 'number'
+          ? this._states.fallback(this._data.type, state_code)
+          : null);
+    }
+    return this;
+  }
+
+  adopt_ctrl(ctrl: BaseController): this {
+    this._ctrl = ctrl;
+    return this;
+  }
+
+  detach_for_rollback(): this {
+    this._mounted = 0;
+    this.callbacks.clear();
+    this.buffs.clear();
+    return this;
+  }
+
+  mount_for_rollback(): this {
+    if (this._mounted) return this;
+    this._mounted = 1;
+    this.world.add_entities(this);
+    return this;
   }
 
   set_mark(key: string, value: string, prev?: string): boolean {

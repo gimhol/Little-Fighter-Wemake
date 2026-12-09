@@ -76,10 +76,10 @@ export interface IRoomInfo {
   /**
    * 同步模式：auto = 按成员延迟自动选择
    *
-   * @type {'lockstep' | 'delay' | 'auto'}
+   * @type {'lockstep' | 'delay' | 'rollback' | 'auto'}
    * @memberof IRoomInfo
    */
-  sync_mode?: 'lockstep' | 'delay' | 'auto';
+  sync_mode?: 'lockstep' | 'delay' | 'rollback' | 'auto';
 
   /**
    * 房间是否需要密码
