@@ -70,11 +70,11 @@ export class BotState_Picking extends BotState_Base {
     if (far) {
       const run_desire = c.should_run('sr_p', target.position);
       if (run_desire > 0) {
-        c.db_hit(GK.R).end(GK.R).key_up(GK.L);
+        c.dbh(GK.R).end(GK.R).key_up(GK.L);
         return;
       }
       if (run_desire < 0) {
-        c.db_hit(GK.L).end(GK.L).key_up(GK.R);
+        c.dbh(GK.L).end(GK.L).key_up(GK.R);
         return;
       }
     }

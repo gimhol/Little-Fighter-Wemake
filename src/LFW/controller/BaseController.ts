@@ -42,7 +42,7 @@ function is_dbl_state_ok(
 
       // 避免滚动无缝衔接奔跑
       if (d0.fstate === SE.Rowing) return false;
-      
+
       // 首次点击不在站立/行走时，两次朝向一致也可
       return !d0_run && d0.facing === d1.facing;
     }
@@ -175,6 +175,12 @@ export class BaseController {
     this.queue.push(...keys.map(k => [1, k, 1] as const))
     return this;
   }
+  starts(keys: LGK[]): this {
+    if (this.disabled) return this;
+    this.queue.push(...keys.map(k => [1, k, 1] as const))
+    return this;
+  }
+
 
   start_with_force(force: number, ...keys: LGK[]): this {
     if (this.disabled) return this;
@@ -210,7 +216,11 @@ export class BaseController {
     this.queue.push(...keys.map(k => [0, k, 0] as const))
     return this;
   }
-
+  ends(keys: LGK[]): this {
+    if (this.disabled) return this;
+    this.queue.push(...keys.map(k => [0, k, 0] as const))
+    return this;
+  }
   /**
    * 指定按键直接进入"双击"状态(结尾不会抬起)
    * like: ⬆+⬇+⬆+⬇
@@ -220,13 +230,21 @@ export class BaseController {
    * @param keys 指定按键
    * @returns {this}
    */
-  db_hit(...keys: LGK[]): this {
-    this.end(...keys)
-      .start(...keys)
-      .end(...keys)
-      .start(...keys);
+  dbh(...keys: LGK[]): this {
+    this.ends(keys)
+      .starts(keys)
+      .ends(keys)
+      .starts(keys);
     return this;
   }
+  dbhs(keys: LGK[]): this {
+    this.ends(keys)
+      .starts(keys)
+      .ends(keys)
+      .starts(keys);
+    return this;
+  }
+
   is_hold(k: string): boolean;
   is_hold(k: LGK): boolean;
   is_hold(k: LGK): boolean {
@@ -307,6 +325,24 @@ export class BaseController {
         this.end(k);
     return this;
   }
+
+  /** 
+   * 抬起按键 
+   * 
+   * 当按键已处于抬起状态时，将被忽略dbl
+   */
+  keys_up(keys: (LGK | 'F' | 'B')[]): this {
+    const { facing } = this.entity;
+    for (let i = 0; i < keys.length; i++) {
+      let k = keys[i];
+      if (k === 'F') k = facing > 0 ? GK.R : GK.L;
+      if (k === 'B') k = facing > 0 ? GK.L : GK.R;
+      if (this.is_end(k)) continue;
+      this.end(k);
+    }
+    return this;
+  }
+
   tst(type: "hit" | "hld" | "dbl" | "kd" | 'ku', key: GK) {
     if (this.disabled) return false;
     const conflict_key = CONFLICTS_KEY_MAP[key];

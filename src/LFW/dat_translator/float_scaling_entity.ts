@@ -70,7 +70,7 @@ export function float_scaling_entity(ret: IEntityData) {
   });
   traversal(ret.base.bot?.actions, (_, v) => {
     if (!v) return;
-    v.e_ray?.forEach((v) => {
+    v.eray?.forEach((v) => {
       ([
         'x', 'z', 'min_x', 'max_x', 'min_z', 'max_z', 'max_d'
       ] as const).forEach(k => {

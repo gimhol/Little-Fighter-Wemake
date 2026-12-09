@@ -25,9 +25,9 @@ export function make_bot_data_dennis(): BotMaker {
 
     // d>j
     bot_ball_dfj(75, 1 / 60, 50, 300)((a, c) => {
-      a.e_ray?.push(
-        { ...a.e_ray![0], z: 0.3 },
-        { ...a.e_ray![0], z: -0.3 }
+      a.eray?.push(
+        { ...a.eray![0], z: 0.3 },
+        { ...a.eray![0], z: -0.3 }
       )
       a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
       return a;
@@ -41,9 +41,9 @@ export function make_bot_data_dennis(): BotMaker {
     // run_atk+d>j
     bot_ball_dfj(75, probability(6, 0.2), 10, 100)(e => {
       e.action_id = 'run_atk+d>j'
-      e.e_ray?.push(
-        { ...e.e_ray![0], z: 0.3 },
-        { ...e.e_ray![0], z: -0.3 }
+      e.eray?.push(
+        { ...e.eray![0], z: 0.3 },
+        { ...e.eray![0], z: -0.3 }
       )
       return e;
     }),
@@ -51,9 +51,9 @@ export function make_bot_data_dennis(): BotMaker {
     // cancel_d>j
     bot_ball_dfj(0, void 0, 0, 1000)((action, cond) => {
       action.action_id = 'cancel_d>j'
-      const ray = action.e_ray![0]
+      const ray = action.eray![0]
       ray.reverse = true
-      action.e_ray?.push(
+      action.eray?.push(
         { ...ray, z: 0.2 },
         { ...ray, z: -0.2 }
       );

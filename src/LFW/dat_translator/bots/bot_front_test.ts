@@ -30,7 +30,7 @@ export function bot_front_test(
       action_id: action_id,
       desire: Defines.desire(desire),
       status: [BotStateEnum.Chasing],
-      e_ray: rays,
+      eray: rays,
       expression: min_mp > 0 ? cond.done() : void 0,
       keys: keys
     };

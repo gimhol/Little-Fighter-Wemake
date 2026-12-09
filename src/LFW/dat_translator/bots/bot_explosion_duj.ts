@@ -33,7 +33,7 @@ export function bot_explosion_duj(
       action_id: ID,
       desire: Defines.desire(desire),
       status: [BotStateEnum.Chasing],
-      e_ray: [{ x: 1, z: 0, min_x, max_x, max_d: pow(z_len, 2) }],
+      eray: [{ x: 1, z: 0, min_x, max_x, max_d: pow(z_len, 2) }],
       expression: min_mp > 0 ? cond.done() : void 0,
       keys: [GK.d, GK.U, GK.j]
     };

@@ -34,7 +34,7 @@ export function bot_uppercut_dva(
       action_id: ID,
       desire: Defines.desire(desire),
       status: [BotStateEnum.Chasing],
-      e_ray: [{ x: 1, z: 0, min_x, max_x, max_d: max_d * max_d }],
+      eray: [{ x: 1, z: 0, min_x, max_x, max_d: max_d * max_d }],
       expression: cond.done(),
       keys: [GK.d, GK.D, GK.a]
     }

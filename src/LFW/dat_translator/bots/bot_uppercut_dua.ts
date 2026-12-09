@@ -28,7 +28,7 @@ export function bot_uppercut_dua(
     action_id: ID,
     desire: Defines.desire(desire),
     status: [BotStateEnum.Chasing],
-    e_ray: [{ x: 1, z: 0, min_x, max_x, max_d: max_d * max_d }],
+    eray: [{ x: 1, z: 0, min_x, max_x, max_d: max_d * max_d }],
     expression: min_mp > 0 ? cond.done() : void 0,
     keys: [GK.d, GK.U, GK.a]
   };

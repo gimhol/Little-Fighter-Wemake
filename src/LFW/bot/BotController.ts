@@ -668,7 +668,7 @@ export class BotController extends BaseController {
           break;
       }
       return 0;
-       
+
     } while (0);
 
 
@@ -1131,46 +1131,97 @@ export class BotController extends BaseController {
     return false;
   }
 
-  handle_action(where: string, action: IBotAction | undefined): LGK[] | false | string {
-    if (!action) return false
+  protected _bot_actions: IBotAction[] = [];
+  protected _bot_single_keys: LGK[] = [];
+  protected _bot_double_keys: LGK[] = [];
+  protected _bot_seen_keys = new Set<LGK>();
+  protected collect_bot_actions(where: string, actions: { [x in string]?: IBotAction } | undefined | null, action_ids: string[] | undefined | null): void {
+    if (!action_ids?.length) return;
+    if (!actions) return;
+    for (let i = 0; i < action_ids.length; i++) {
+      const aid = action_ids[i];
+      const act = actions[aid];
+      if (act && this.is_bot_action_pass(where, act))
+        this._bot_actions.push(act)
+    }
+  }
+
+  handle_bot_actions(where: string): boolean {
+    const me = this.entity;
+    const { bot } = me.data.base
+    if (!bot) return false;
+    this._bot_actions.length = 0;
+    this.collect_bot_actions(where, bot.actions, bot.frames?.[me.frame.id])
+    this.collect_bot_actions(where, bot.actions, bot.states?.[me.state])
+    if (!this._bot_actions.length) return false
+    me.lfw.mt.mark = where
+    const action = me.lfw.mt.pick(this._bot_actions)
+    if (!action) return false;
+
+    const { frame, keys } = action;
+    if (frame) {
+      this.bot_frame = frame
+      return true;
+    }
+    if (!keys?.length) {
+      return true;
+    }
+    const { facing } = this.entity
+
+    this._bot_single_keys.length = 0;
+    this._bot_double_keys.length = 0;
+    this._bot_seen_keys.clear();
+    /*
+      动作键是"按一下"：重复写的键(如 Davis 的 ["F","F"])是在明确要双击(起跑)，
+      直接走 db_hit；其它键单击。Bot 的单击不会跨帧累计成双击，见 BotController.update。
+    */
+    for (let i = 0; i < keys.length; i++) {
+      let k = keys[i];
+      if (k === 'F') k = facing > 0 ? GK.R : GK.L;
+      if (k === 'B') k = facing > 0 ? GK.L : GK.R;
+      if (this._bot_seen_keys.has(k)) {
+        this._bot_double_keys.push(k);
+      } else {
+        this._bot_seen_keys.add(k);
+        this._bot_single_keys.push(k);
+      }
+    }
+    this.keys_up(keys);
+    if (this._bot_double_keys.length) this.dbhs(this._bot_double_keys).ends(this._bot_double_keys);
+    if (this._bot_single_keys.length) this.starts(this._bot_single_keys).ends(this._bot_single_keys);
+    return true
+  }
+
+  protected is_bot_action_eray_pass(action: IBotAction): boolean {
+    const { eray } = action;
+    if (!eray) return true;
+    const { en } = this;
+    if (!en) return false;
+    for (let i = 0; i < eray.length; i++) {
+      if (is_ray_hit(this.entity, en, eray[i])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  protected is_bot_action_pass(where: string, action: IBotAction): boolean {
     const { desire: _desire, desire_step = 0, desire_base = 0, keys, frame } = action;
     if (!keys?.length && !frame) return false;
-    const action_desire = this.action_desire(`act#${where}#${keys?.join() ?? frame}`);
+    const action_desire = this.action_desire(`act#${where}#${action.action_id}`);
     const desire = _desire != void 0 ? _desire :
       (desire_base + desire_step * (this.difficulty - 1))
     if (!desire || action_desire > desire) return false;
-
     const { bot_state } = this;
     if (action.status?.some(v => v === bot_state) === false)
       return false;
-
-    const { me } = this;
-    const { e_ray } = action;
-
-    if (e_ray) {
-      const { en } = this;
-      if (!en || !is_fighter(en)) return false;
-      let ray_hit = false
-      for (const r of e_ray) {
-        ray_hit = is_ray_hit(me, en, r);
-        if (ray_hit) break;
-      }
-      if (!ray_hit) return false;
-    }
-    const { facing } = this;
-    const { judger } = action;
-    if (judger && !judger.run(this))
+    if (!this.is_bot_action_eray_pass(action))
       return false;
-
-    if (frame) return frame;
-
-    const ks = action.keys?.map<LGK>(v => {
-      if (v === 'F') return facing > 0 ? GK.R : GK.L;
-      if (v === 'B') return facing > 0 ? GK.L : GK.R;
-      return v
-    })
-    return ks ?? false
+    const { judger } = action;
+    if (!judger) return true
+    return judger.run(this)
   }
+
   /* “指令”系列感觉实现得不太对 -Gim */
   follow(e: Entity): void {
     this.following = e;

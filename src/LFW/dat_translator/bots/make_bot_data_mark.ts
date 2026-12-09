@@ -11,7 +11,7 @@ export function make_bot_data_mark(): BotMaker {
   return new BotMaker(OID.Mark).set_actions(
     // d>a
     bot_ball_dfa(0, void 0, 0, 80, 0.1)(a => {
-      foreach(a.e_ray, r => r.max_d = 1600)
+      foreach(a.eray, r => r.max_d = 1600)
       return a
     }),
     // d>a+a
@@ -19,7 +19,7 @@ export function make_bot_data_mark(): BotMaker {
 
     // d>j
     bot_ball_dfj(50, void 0, 20, 200, 0.1)((a, c) => {
-      foreach(a.e_ray, r => r.max_d = 1600)
+      foreach(a.eray, r => r.max_d = 1600)
       a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
       return a
     }),
@@ -27,9 +27,9 @@ export function make_bot_data_mark(): BotMaker {
     // cancel_d>j
     bot_ball_dfj(0, void 0, 0, 1000)((action, cond) => {
       action.action_id = 'cancel_d>j'
-      const ray = action.e_ray![0]
+      const ray = action.eray![0]
       ray.reverse = true
-      action.e_ray?.push(
+      action.eray?.push(
         { ...ray, z: 0.2 },
         { ...ray, z: -0.2 }
       );

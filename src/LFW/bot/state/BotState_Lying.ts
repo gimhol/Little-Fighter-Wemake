@@ -29,7 +29,7 @@ export class BotState_Lying extends BotState_Base {
       const en = c.chasings.get();
       if (!en) return;
       if (c.desire('lying_roll') >= Defines.desire(chance)) return;
-      c.db_hit(this.roll_key(en));
+      c.dbh(this.roll_key(en));
       return;
     }
     /* 起身了：按最近的目标回到对应状态 */

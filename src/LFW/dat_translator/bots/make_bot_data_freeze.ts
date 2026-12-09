@@ -12,18 +12,18 @@ export function make_bot_data_freeze(): BotMaker {
   return new BotMaker(OID.Freeze).set_actions(
     // d>a
     bot_ball_dfa(100, void 0, 50)(e => {
-      e.e_ray?.push(
-        { ...e.e_ray![0], z: 0.3 },
-        { ...e.e_ray![0], z: -0.3 }
+      e.eray?.push(
+        { ...e.eray![0], z: 0.3 },
+        { ...e.eray![0], z: -0.3 }
       );
       return e;
     }),
 
     // d>j
     bot_ball_dfj(150, void 0, 50, 300)((a, c) => {
-      a.e_ray?.push(
-        { ...a.e_ray![0], z: 0.2 },
-        { ...a.e_ray![0], z: -0.2 }
+      a.eray?.push(
+        { ...a.eray![0], z: 0.2 },
+        { ...a.eray![0], z: -0.2 }
       );
       a.expression = c
         .and(BotVal.EnemyState, '!=', StateEnum.Frozen)

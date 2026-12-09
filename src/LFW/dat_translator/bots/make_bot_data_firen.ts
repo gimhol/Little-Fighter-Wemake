@@ -17,9 +17,9 @@ export function make_bot_data_firen(): BotMaker {
 
     // d>j
     bot_ball_dfj(75, void 0, 50, 1000)((a, c) => {
-      a.e_ray?.push(
-        { ...a.e_ray![0], z: 0.2 },
-        { ...a.e_ray![0], z: -0.2 }
+      a.eray?.push(
+        { ...a.eray![0], z: 0.2 },
+        { ...a.eray![0], z: -0.2 }
       );
       a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
       return a;
@@ -28,9 +28,9 @@ export function make_bot_data_firen(): BotMaker {
     // cancel_d>j
     bot_ball_dfj(0, void 0, 0, 1000)((action, cond) => {
       action.action_id = 'cancel_d>j'
-      const ray = action.e_ray![0]
+      const ray = action.eray![0]
       ray.reverse = true
-      action.e_ray?.push(
+      action.eray?.push(
         { ...ray, z: 0.2 },
         { ...ray, z: -0.2 }
       );
@@ -42,9 +42,9 @@ export function make_bot_data_firen(): BotMaker {
     // dvj
     bot_ball_dfj(75, void 0, 50, 200)(action => {
       action.action_id = 'dvj'
-      action.e_ray?.push(
-        { ...action.e_ray![0], z: 0.05 },
-        { ...action.e_ray![0], z: -0.1 }
+      action.eray?.push(
+        { ...action.eray![0], z: 0.05 },
+        { ...action.eray![0], z: -0.1 }
       );
       action.keys = [GK.Defend, GK.Down, GK.Jump]
       return action;
@@ -53,9 +53,9 @@ export function make_bot_data_firen(): BotMaker {
     // cancel_dvj
     bot_ball_dfj(0, void 0, 50, 200)((action) => {
       action.action_id = 'cancel_dvj'
-      const ray = action.e_ray![0]
+      const ray = action.eray![0]
       ray.reverse = true
-      action.e_ray?.push(
+      action.eray?.push(
         { ...ray, z: 0.05 },
         { ...ray, z: -0.05 }
       );

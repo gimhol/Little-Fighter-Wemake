@@ -25,7 +25,7 @@ export interface IBotAction {
    *
    * 需要符合其中之一时，该Action才可能触发
    */
-  e_ray?: IBotRay[];
+  eray?: IBotRay[];
 
   /**
    * 判定式

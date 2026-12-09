@@ -1,6 +1,6 @@
 
 import type { IState } from "../../base/FSM";
-import { GK, StateEnum, type LGK } from "../../defines";
+import { GK, StateEnum } from "../../defines";
 import type { BotStateEnum } from "../../defines/BotStateEnum";
 import type { Difficulty } from "../../defines/Difficulty";
 import type { Entity } from "../../entity/Entity";
@@ -105,53 +105,7 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
   }
 
   handle_bot_actions(where: string): boolean {
-    const { ctrl: c } = this;
-    const me = c.entity;
-    const { bot } = me.data.base
-
-    if (!bot) return false;
-    const results: (LGK[] | string)[] = []
-    let action_ids = bot.frames?.[me.frame.id]
-    if (action_ids) for (const aid of action_ids) {
-      const action = bot.actions[aid];
-      const result = this.ctrl.handle_action(where + '1', action)
-      if (result) results.push(result)
-    }
-
-    action_ids = bot.states?.[me.state]
-    if (action_ids) for (const aid of action_ids) {
-      const action = bot.actions[aid];
-      const result = this.ctrl.handle_action(where + '2', action)
-      if (result) results.push(result)
-    }
-
-    if (!results.length) return false
-
-    me.lfw.mt.mark = where
-    const result = me.lfw.mt.pick(results)
-    if (!result) return false;
-
-    if (Array.isArray(result)) {
-      /*
-        动作键是"按一下"：重复写的键(如 Davis 的 ["F","F"])是在明确要双击(起跑)，
-        直接走 db_hit；其它键单击。Bot 的单击不会跨帧累计成双击，见 BotController.update。
-      */
-      const single: LGK[] = [];
-      const dbl: LGK[] = [];
-      const seen = new Set<LGK>();
-      for (const k of result) {
-        if (seen.has(k)) dbl.push(k);
-        else { seen.add(k); single.push(k); }
-      }
-      this.ctrl.key_up(...result);
-      if (dbl.length) this.ctrl.db_hit(...dbl).end(...dbl);
-      if (single.length) this.ctrl.start(...single).end(...single);
-      me.lfw.mt.case('keys', result.join())
-    } else {
-      this.ctrl.bot_frame = result
-      me.lfw.mt.case('frame', result)
-    }
-    return true
+    return this.ctrl.handle_bot_actions(where);
   }
 
   /**

@@ -13,16 +13,16 @@ export function make_bot_data_woody(): BotMaker {
   return new BotMaker(OID.Woody).set_actions(
     // d>a
     bot_ball_dfa(125, void 0, 50)(e => {
-      const ray = e.e_ray![0]
+      const ray = e.eray![0]
       ray.z = 0.1;
-      e.e_ray?.push({ ...ray, z: -ray.z })
+      e.eray?.push({ ...ray, z: -ray.z })
       return e;
     }),
 
     // d>j
     bot_ball_dfj(200, void 0, 50, 200)((a, c) => {
-      const ray = a.e_ray![0]
-      a.e_ray?.push(
+      const ray = a.eray![0]
+      a.eray?.push(
         { ...ray, z: 0.2 },
         { ...ray, z: -0.2 }
       )
@@ -33,8 +33,8 @@ export function make_bot_data_woody(): BotMaker {
     // c_d>j
     bot_ball_dfj(200, DESIRE_RATIO_X_4, 50, 200)((a, c) => {
       a.action_id = 'c_d>j'
-      const ray = a.e_ray![0]
-      a.e_ray?.push(
+      const ray = a.eray![0]
+      a.eray?.push(
         { ...ray, z: 0.2 },
         { ...ray, z: -0.2 }
       )

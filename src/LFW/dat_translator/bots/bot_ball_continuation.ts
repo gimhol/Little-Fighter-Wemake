@@ -17,7 +17,7 @@ export function bot_ball_continuation(
       desire: Defines.desire(desire),
       status: [BotStateEnum.Chasing],
       expression: mp > 0 ? cond.done() : void 0,
-      e_ray: [{ x: 1, z: 0 }],
+      eray: [{ x: 1, z: 0 }],
       keys: keys.length ? keys : [GK.Attack]
     }
     return edit ? edit(ret, cond) : ret;

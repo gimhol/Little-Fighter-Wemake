@@ -29,7 +29,7 @@ export class BotState_Following extends BotState_Base {
 
 
     const should_run = me.frame.state == StateEnum.Walking && this.ctrl.should_run('sr_f', pos)
-    if (should_run) c.db_hit(should_run > 0 ? GK.R : GK.L)
+    if (should_run) c.dbh(should_run > 0 ? GK.R : GK.L)
     else c.walk_toward(en_x, en_z, 10);
 
     if (!this.ctrl.is_enter_goto_range(me)) return;

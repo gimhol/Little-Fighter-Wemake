@@ -427,7 +427,7 @@ export class Director {
     for (const step of steps) {
       if (step.click) ctrl.click(...step.click);
       if (step.dbl_click) ctrl.dbl_click(...step.dbl_click);
-      if (step.db_hit) ctrl.db_hit(...step.db_hit);
+      if (step.db_hit) ctrl.dbh(...step.db_hit);
       if (step.key_down) ctrl.key_down(...step.key_down);
       if (step.key_up) ctrl.key_up(...(step.key_up === "all" ? AGK : step.key_up));
     }
