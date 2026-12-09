@@ -1,6 +1,6 @@
 import { Callbacks } from './base/Callbacks';
 import { FPS } from './base/FPS';
-import { PrevMap, type ReadonlyPrevMap } from './base/PrevMap';
+import { PrevMap, PrevSet, type ReadonlyPrevMap, type ReadonlyPrevSet } from './base/PrevMap';
 import { Ticker } from './base/Ticker';
 import { Background } from "./bg/Background";
 import type { Buff } from "./buff/Buff";
@@ -131,6 +131,12 @@ export class World {
   get team_situations(): ReadonlyPrevMap<string, ITeamSituation> {
     return this._team_situations;
   }
+  private readonly _alive_teams = new PrevSet<string>();
+  get alive_teams(): ReadonlyPrevSet<string> {
+    return this._alive_teams;
+  }
+
+
   public TU: number = 1;
   /** 追帧：每次更新时额外连续推进的最大帧数（网络重连回放用，0 = 关闭） */
   public extra_steps: number = 0;
@@ -708,7 +714,6 @@ export class World {
     if (this._paused == 1) return;
     if (this._paused == 2) this._paused = 1
     this._game_time.add();
-    this.team_alive_counts.clear();
     this.puppet_teams.clear()
 
     if (this.stage.world_pause) return;
@@ -752,6 +757,7 @@ export class World {
     const entities = this.entities;
     const ghosts = this.ghosts;
     this._team_situations.begin();
+    this._alive_teams.begin();
     for (let i = 0; i < entities.length; i++) {
       const a = entities[i];
       if (offset) entities[i - offset] = a;
@@ -774,21 +780,21 @@ export class World {
 
       if (is_fighter(a)) {
         const { team, hp_max, hp_r, hp } = a;
+        const alive = hp > 0;
         let r = this._team_situations.draft(team);
         if (!r) {
-          r = { team, hp_max, hp_r, hp, alives: hp > 0 ? 1 : 0 }
+          r = { team, hp_max, hp_r, hp, alives: alive ? 1 : 0 }
           this._team_situations.set(team, r);
         } else {
           r.hp_max += hp_max;
           r.hp_r += hp_r;
           r.hp += hp;
-          if (hp > 0) r.alives += 1
+          if (alive)
+            r.alives += 1
         }
+        if (alive)
+          this._alive_teams.add(team)
 
-        if (a.hp > 0) {
-          const count = this.team_alive_counts.get(team) ?? 0;
-          this.team_alive_counts.set(team, count + 1);
-        }
         const x = a.position.x - cam_w / 2 + a.facing * lead;
         const z = a.position.z;
         const y = a.position.y;
@@ -820,6 +826,7 @@ export class World {
     }
     entities.length -= offset;
     this._team_situations.commit();
+    this._alive_teams.commit();
 
     let goffset = 0;
     for (let i = 0; i < ghosts.length; i++) {
@@ -1126,33 +1133,23 @@ export class World {
   weapon_count_at(x: number): number {
     return this.ground_weapon_counts.get(this.weapon_section_at(x)) ?? 0
   }
-
-  /** Map<队伍, 队伍存活人数> */
-  private readonly team_alive_counts = new Map<string, number>();
-
-
-  private calc_alives() {
-
+  private calc_puppet_teams() {
     this.puppet_teams.clear();
-    this.team_alive_counts.clear();
     for (const e of this.entities) {
       if (!is_fighter(e)) continue;
       if (e.hp <= 0) continue;
       const { team, puppet } = e;
-      const count = this.team_alive_counts.get(team) ?? 0;
-      this.team_alive_counts.set(team, count + 1);
       if (puppet) this.puppet_teams.add(team)
     }
   }
 
 
   game_result(refresh: boolean = false): '' | 'drawn' | 'over' | 'win' {
-    if (refresh) this.calc_alives();
-    const { team_alive_counts } = this;
+    if (refresh) this.calc_puppet_teams();
 
     /* 大于一队，游戏未结束 */
-    if (team_alive_counts.size > 1) return '';
-    if (team_alive_counts.size <= 0) return 'drawn';
+    if (this.alive_teams.size > 1) return '';
+    if (this.alive_teams.size <= 0) return 'drawn';
 
     /* 非闯关模式下，剩余队伍 <= 1, 游戏结束 */
     if (this.stage.id === Defines.VOID_STAGE.id)
@@ -1161,7 +1158,7 @@ export class World {
     /* 玩家队伍是否存活 */
     let puppet_team_alive = false;
     for (const team of this.puppet_teams) {
-      if (this.team_alive_counts.has(team)) {
+      if (this.alive_teams.has(team)) {
         puppet_team_alive = true;
         break;
       }

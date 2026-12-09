@@ -29,3 +29,15 @@ test("PrevMap: draft 支持 fallback", () => {
   map.set("a", 1);
   expect(map.draft("a", 5)).toBe(1);
 });
+
+test("PrevMap: 可遍历已提交的值", () => {
+  const map = new PrevMap<string, number>();
+  map.begin();
+  map.set("a", 1);
+  map.set("b", 2);
+  map.commit();
+  expect([...map.curr]).toEqual([
+    ["a", 1],
+    ["b", 2],
+  ]);
+});

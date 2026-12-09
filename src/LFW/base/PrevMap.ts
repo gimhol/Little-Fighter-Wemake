@@ -1,9 +1,45 @@
+export class ReadonlyPrevSet<V> {
+  protected _a = new Set<V>();
+  get size() { return this._a.size; }
+  get curr(): ReadonlySet<V> { return this._a; }
+  has(v: V): boolean {
+    return this._a.has(v);
+  }
+}
+export class PrevSet<V> extends ReadonlyPrevSet<V> {
+  private _b = new Set<V>();
+  private _c = new Set<V>();
+  begin(): this {
+    this._c = this._b;
+    this._c.clear();
+    return this;
+  }
+  has_draft(v: V): boolean {
+    return this._c.has(v);
+  }
+  add(v: V): this {
+    this._c.add(v);
+    return this;
+  }
+  commit(): this {
+    this._b = this._a;
+    this._a = this._c;
+    return this;
+  }
+}
+
 export class ReadonlyPrevMap<K, V> {
   protected _a = new Map<K, V>();
+  get size() { return this._a.size; }
+  get curr(): ReadonlyMap<K, V> { return this._a; }
   get(k: K): V | undefined;
   get(k: K, fallback: V): V;
   get(k: K, fallback?: V): V | undefined {
     return this._a.get(k) ?? fallback;
+  }
+
+  has(k: K): boolean {
+    return this._a.has(k);
   }
 }
 export class PrevMap<K, V> extends ReadonlyPrevMap<K, V> {
