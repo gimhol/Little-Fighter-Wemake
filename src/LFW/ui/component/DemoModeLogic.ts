@@ -1,5 +1,5 @@
 import { FSM } from "../../base/FSM";
-import { EntityGroup, GameKey, OID, type IEntityData } from "../../defines";
+import { Defines, EntityGroup, GameKey, OID, type IEntityData } from "../../defines";
 import { FacingFlag } from "../../defines/FacingFlag";
 import type { IPropsMeta } from "../../defines/ISchema";
 import type { IStageInfo } from "../../defines/IStageInfo";
@@ -251,8 +251,8 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
     else fighters_datas.push(...boss_datas)
 
     this.lfw.mt.mark = 'demo_startup_cam_x'
-    const cam_w = this.lfw.world.camera.w
-    const cam_x = is_stage_mode ? 0 : this.lfw.mt.range(left, right - cam_w)
+    const cam_w = Math.min(Math.max(0, right - left), Defines.CLASSIC_SCREEN_WIDTH)
+    const cam_x = is_stage_mode ? 0 : this.lfw.mt.range(left, Math.max(left, right - cam_w))
     const min_x = is_stage_mode ? (cam_x + 40) : (cam_x + 1 * cam_w / 3)
     const max_x = is_stage_mode ? (80) : (cam_x + 2 * cam_w / 3)
 
@@ -285,9 +285,10 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       fighter.as_key_role(true);
 
       this.lfw.mt.mark = 'demo_startup_fighter_x'
-      const x = this.lfw.mt.range(min_x, max_x)
+      const raw_x = this.lfw.mt.range(min_x, max_x)
       this.lfw.mt.mark = 'demo_startup_fighter_z'
       const z = this.lfw.mt.range(far, near);
+      const x = this.world.terrain.standable_x(raw_x, z, min_x, max_x)
       fighter.set_position(x, void 0, z)
       fighter.blinking = this.world.dataset.begin_blink_time;
       fighter.invulnerable = this.world.dataset.begin_blink_time;
