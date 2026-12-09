@@ -244,7 +244,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   protected _cheat_keys = ''
   protected _cheat_gkeys = new Map<string, string>()
   protected _cheat_gkeys_matchs = new Set<string>()
-  cheat_applying = false;
+  command_applying = false;
   protected _keys_graves: Graves<Keys> = new Graves();
   protected _collision_graves: Graves<Collision> = new Graves();
   protected _keys?: Keys;

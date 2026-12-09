@@ -95,7 +95,7 @@ export abstract class LFWNetworkDriver {
   on_dataset_change(k?: keyof IWorldDataset, _value?: unknown, prev?: unknown) {
     const { conn, lfw } = this;
     if (!conn || !lfw) return;
-    if (lfw.cheat_applying) return;
+    if (lfw.command_applying) return;
     if (this.is_owner()) {
       conn.send(MsgEnum.Dataset, { dataset: lfw.world.dataset.dump_dataset() }).catch(() => void 0);
       return;

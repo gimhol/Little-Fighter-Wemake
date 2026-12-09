@@ -693,7 +693,10 @@ export class World {
   }
   protected handle_cmds() {
     const { cmds, lcmds } = this.lfw;
-    if (cmds.length) CMDS.handle(this, cmds);
+    if (cmds.length) {
+      this.lfw.command_applying = true;
+      try { CMDS.handle(this, cmds) } finally { this.lfw.command_applying = false }
+    }
     if (lcmds.length) CMDS.handle(this, lcmds);
   }
 
