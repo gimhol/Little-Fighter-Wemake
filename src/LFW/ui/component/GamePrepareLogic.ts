@@ -1,6 +1,7 @@
 import { Defines, Difficulty, FacingFlag, GameMode, is_survival_rank_mode, SurvivalRankOids, TeamEnum } from "../../defines";
 import type { IPropsMeta } from "../../defines/ISchema";
 import { Ditto } from "../../ditto";
+import { as_key_role } from "../../entity/entity_helper";
 import type { ILFWCallback } from "../../ILFWCallback";
 import { WorldDataset } from "../../WorldDataset";
 import { BackgroundSwitcher } from "./BackgroundSwitcher";
@@ -211,7 +212,7 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
         FacingFlag.Right :
         this.lfw.mt.pick([FacingFlag.Left, FacingFlag.Right])!;
       fighter.name_visible = 1
-      fighter.as_key_role(true);
+      as_key_role(fighter, true);
       const xx1 = is_stage_mode ? 40 : 1 * cam_w / 3;
       const xx2 = is_stage_mode ? 80 : 2 * cam_w / 3;
       if (is_survival_rank) {

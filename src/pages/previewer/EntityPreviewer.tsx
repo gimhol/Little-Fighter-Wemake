@@ -2,6 +2,7 @@
 import { ENTITY_INDICATINGS } from "@/DittoImpl/renderer/INDICATINGS";
 import type { Entity, IEntityData, IFrameInfo } from "@/LFW";
 import { Defines, FrameId, TeamEnum } from "@/LFW/defines";
+import { as_key_role } from "@/LFW/entity/entity_helper";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePreviewer } from "./ctx";
 import { FitButtons } from "./FitButtons";
@@ -173,7 +174,7 @@ export function EntityPreviewer() {
     if (!e) return;
     last_preview_id = e.id;
     e.team = TeamEnum.Team_1;
-    e.as_key_role(false);
+    as_key_role(e, false);
     e.ctrl_visible = 0;
     e.hp_max = e.hp = DEMO_HP;
     e.mp_max = e.mp = DEMO_MP;

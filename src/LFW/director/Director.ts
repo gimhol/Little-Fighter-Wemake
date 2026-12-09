@@ -14,6 +14,7 @@ import type {
   TTimelineEntryData,
 } from "../defines/IDirectorData";
 import type { Entity } from "../entity";
+import { as_key_role } from "../entity/entity_helper";
 import { eval_number } from "../utils/eval_number";
 import { round_float } from "../utils/math/round_float";
 import type { World } from "../World";
@@ -286,7 +287,7 @@ export class Director {
       const value = Array.isArray(raw) ? (raw.length ? raw[index % raw.length] : void 0) : raw;
       if (value === void 0) continue;
       if (key === "as_key_role") {
-        e.as_key_role(value);
+        as_key_role(e, value);
         continue;
       }
       (e as unknown as Record<string, unknown>)[key] = value;

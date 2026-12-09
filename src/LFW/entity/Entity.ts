@@ -10,7 +10,8 @@ import { InvalidController } from "../controller/InvalidController";
 import {
   Defines,
   EMPTY_FRAME_INFO,
-  EntityEnum, EntityGroup, FacingFlag,
+  EntityEnum,
+  FacingFlag,
   FrameId,
   GK,
   GONE_FRAME_INFO,
@@ -44,6 +45,7 @@ import { NSlot, num_or_null, SSlot } from "./EntitySnapshot";
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
 import { calc_v } from "./calc_v";
+import { as_key_role, auto_key_role } from "./entity_helper";
 import { turn_face } from "./face_helper";
 import { is_ball_ctrl, is_boss, is_fighter, is_human_ctrl } from "./type_check";
 export interface IEntityRenderer {
@@ -542,18 +544,6 @@ export class Entity {
     this.callbacks.call('on_ctrl_changed', v, prev, this)
     if (prev) this.lfw.factory.release_ctrl(prev);
   }
-  as_key_role(v: unknown): void {
-    this.name_visible = v ? 1 : 0;
-    this.wakeup_invuln = v ? 1 : 0;
-    this.dead_gone = v ? 0 : 1;
-  }
-  auto_key_role(): void {
-    const v = this._data.base.group?.some(v => {
-      return v == EntityGroup.Regular || v == EntityGroup.Boss
-    });
-    return this.as_key_role(v == true);
-  }
-
 
   get spawn_time() { return this._spawn_time }
   get gravity(): number {
@@ -727,7 +717,7 @@ export class Entity {
     this._mix_strength = 0;
     this._greyscale = 0;
     this._render_effect_time = 0;
-    this.auto_key_role();
+    auto_key_role(this);
   }
   reset_armor() {
     const { armor } = this._data.base
@@ -948,7 +938,7 @@ export class Entity {
       .on_spawn(this, opoint, offset_velocity, facing)
       .attach(opoint.ghost);
     if (entity.data.id === this.data.id) this.copies.add(entity.id);
-    entity.as_key_role(false);
+    as_key_role(entity, false);
     for (const [, v] of this.vrests) entity.add_v_rest(collision_clone(v));
 
     return entity;

@@ -12,6 +12,7 @@ import { Times } from "../../utils/Times";
 import type { IPropsMeta } from "../..";
 import { CameraCtrl } from "./CameraCtrl";
 import { SummaryLogic } from "./SummaryLogic";
+import { as_key_role } from "../../entity/entity_helper";
 
 export type DanmuGameMode = "ffa" | "teams8" | "coop";
 
@@ -273,7 +274,7 @@ export class DanmuGameLogic extends SummaryLogic {
   }
   protected _fighter_enter(v: Entity) {
     v.stat_bar = 0;
-    v.as_key_role(true);
+    as_key_role(v, true);
     v.dead_gone = 1;
     v.name_visible = 1;
     v.blinking = 120;
