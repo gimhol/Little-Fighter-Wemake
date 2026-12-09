@@ -1,5 +1,6 @@
 import type { IWorldSnapshot } from "@/LFW/rollback/IWorldSnapshot";
 import { hash_world_parts, type IWorldHash } from "@/LFW/rollback/state_hash";
+import { estimate_snapshot_breakdown, estimate_snapshot_size, snapshot_report as build_snapshot_report } from "./snapshot_size";
 import { MsgEnum, type IBotEvent, type IRespTick, type TRejoinTick } from "@/Net";
 import type { IRespKeyTick } from "@/Net/IMsg_KeyTick";
 import { LFWNetworkDriver } from "./LFWNetworkDriver";
@@ -57,6 +58,8 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     super();
     this.input_delay = Math.max(1, Math.floor(input_delay));
     this.debugging = false;
+    if (typeof window !== 'undefined')
+      (window as unknown as { rollbackDriver?: RollbackNetworkDriver }).rollbackDriver = this;
   }
 
   get lead(): number { return this.input_delay }
@@ -72,6 +75,75 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
       mismatch: this._mismatch,
       desyncs: this._desyncs,
     };
+  }
+
+  snapshot_stats(breakdown = false) {
+    const frames = Array.from(this._snapshots.keys()).sort((a, b) => a - b);
+    const total_seen = new WeakSet<object>();
+    const per_frame: { frame: number; bytes: number; entities: number; buffs: number }[] = [];
+    let bytes = 0;
+    let entities = 0;
+    let buffs = 0;
+    for (const frame of frames) {
+      const snap = this._snapshots.get(frame)!;
+      bytes += estimate_snapshot_size(snap, total_seen);
+      entities += snap.entities.length;
+      buffs += snap.buffs.length;
+      per_frame.push({
+        frame,
+        bytes: estimate_snapshot_size(snap),
+        entities: snap.entities.length,
+        buffs: snap.buffs.length,
+      });
+    }
+    const latest = frames.length ? this._snapshots.get(frames[frames.length - 1]) : void 0;
+    return {
+      frames: {
+        from: frames[0] ?? -1,
+        to: frames[frames.length - 1] ?? -1,
+        count: frames.length,
+      },
+      confirmed: this._confirmed,
+      frame: this._frame,
+      present: this._present,
+      predicted: this._predictive,
+      entities,
+      buffs,
+      bytes,
+      mb: Math.round(bytes / 1048576 * 100) / 100,
+      per_frame,
+      breakdown: breakdown && latest ? estimate_snapshot_breakdown(latest) : void 0,
+    };
+  }
+
+  dump_snapshot(frame?: number, pretty = false): string | undefined {
+    const frames = Array.from(this._snapshots.keys());
+    const target = frame ?? (frames.length ? Math.max(...frames) : void 0);
+    if (target === void 0) return void 0;
+    const snap = this._snapshots.get(target);
+    if (!snap) return void 0;
+    const seen = new WeakSet<object>();
+    return JSON.stringify(snap, (_key, value) => {
+      if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
+      if (typeof value !== 'object' || value === null) return value;
+      if (ArrayBuffer.isView(value)) return Array.from(value as unknown as ArrayLike<number>);
+      if (seen.has(value)) return '[Circular]';
+      seen.add(value);
+      if (Array.isArray(value)) return value;
+      const proto = Object.getPrototypeOf(value);
+      if (proto === Object.prototype || proto === null) return value;
+      const ctor = (value as { constructor?: { name?: string } }).constructor?.name;
+      return `[${ctor ?? 'Object'}]`;
+    }, pretty ? 2 : 0);
+  }
+
+  snapshot_report(frame?: number) {
+    const frames = Array.from(this._snapshots.keys()).sort((a, b) => a - b);
+    const target = frame ?? (frames.length ? frames[frames.length - 1] : void 0);
+    if (target === void 0) return void 0;
+    const snap = this._snapshots.get(target);
+    if (!snap) return void 0;
+    return build_snapshot_report(snap);
   }
 
   protected override on_start(): void {
