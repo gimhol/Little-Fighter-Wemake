@@ -24,10 +24,16 @@ Options:
   --s    1 = pressed, 2 = update force, anything else is a release / 1 为按下，2 为更新力度，其余值算抬起
   --c    lowercase "KeyboardEvent.key", e.g. "a" / "arrowleft" (required) / 键名，取 "KeyboardEvent.key" 并小写（必填）
   --n    game key, one of L/R/U/D/a/j/d (required) / 游戏键名，L/R/U/D/a/j/d 之一（必填）
-  --f    force, 0..1 (default 1 when pressed) / 力度，0~1，按下时默认 1`;
+  --f    force, 0..1 (default 1 when pressed) / 力度，0~1，按下时默认 1
+  --i sender client id`;
+
+export function resolve_player_id(from: string | undefined, player_id: string): string {
+  return from ? `${from}#${player_id}` : player_id;
+}
 
 CMDS.register(CMD.KEY_EVENT, help, (c) => {
   const pid      /**/ = c.str_arg('--p')
+  const from     /**/ = c.str_arg('--i')
   const state    /**/ = c.num_arg('--s')
   const key_code /**/ = c.str_arg('--c')
   const key_name /**/ = c.str_arg('--n')
@@ -47,7 +53,7 @@ CMDS.register(CMD.KEY_EVENT, help, (c) => {
     ? Math.min(1, Math.max(0, raw_force!))
     : (pressed ? 1 : 0);
   const { lfw: { layers, world, mounted_keys } } = c.world
-  const e = new LFWKeyEvent(pid, pressed, key_name as GK, key_code, force)
+  const e = new LFWKeyEvent(resolve_player_id(from, pid), pressed, key_name as GK, key_code, force)
   const gk = e.game_key;
 
   if (state == 2) {

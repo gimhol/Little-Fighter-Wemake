@@ -15,7 +15,7 @@ Options:
   --points  每项命中点 x,y,z，与 --paths 一一对应（只给指针位置用 --pos）/ hit point of each entry, pairs with '--paths' (use '--pos' for the pointer position)
   --pos     指针位置 x,y（UI 坐标，无命中时也存在） / pointer position x,y (UI coordinates, present even without hits)
   --b       0 left / 1 middle / 2 right
-  --from    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
+  --i    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
 
 const help_move = `Usage: POINTER_MOVE --paths=<layer>,<index>,<child>,... --points=<x,y,z> --b=<button>
 
@@ -26,7 +26,7 @@ Options:
   --points  每项命中点 x,y,z，与 --paths 一一对应（只给指针位置用 --pos）/ hit point of each entry, pairs with '--paths' (use '--pos' for the pointer position)
   --pos     指针位置 x,y（UI 坐标，无命中时也存在） / pointer position x,y (UI coordinates, present even without hits)
   --b       0 left / 1 middle / 2 right
-  --from    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
+  --i    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
 
 const help_up = `Usage: POINTER_UP --paths=<layer>,<index>,<child>,... --points=<x,y,z> --b=<button>
 
@@ -37,7 +37,7 @@ Options:
   --points  每项命中点 x,y,z，与 --paths 一一对应（只给指针位置用 --pos）/ hit point of each entry, pairs with '--paths' (use '--pos' for the pointer position)
   --pos     指针位置 x,y（UI 坐标，无命中时也存在） / pointer position x,y (UI coordinates, present even without hits)
   --b       0 left / 1 middle / 2 right
-  --from    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
+  --i    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
 
 const help_click = `Usage: POINTER_CLICK --paths=<layer>,<index>,<child>,... --points=<x,y,z> --b=<button>
 
@@ -48,7 +48,7 @@ Options:
   --points  每项命中点 x,y,z，与 --paths 一一对应（只给指针位置用 --pos）/ hit point of each entry, pairs with '--paths' (use '--pos' for the pointer position)
   --pos     指针位置 x,y（UI 坐标，无命中时也存在） / pointer position x,y (UI coordinates, present even without hits)
   --b       0 left / 1 middle / 2 right
-  --from    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
+  --i    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
 
 const help_cancel = `Usage: POINTER_CANCEL --b=<button>
 
@@ -57,7 +57,7 @@ Cancel every node still pressed in the local UI / 取消本地 UI 中所有仍�
 Options:
   --b       0 left / 1 middle / 2 right
   --pos     指针位置 x,y（UI 坐标，无命中时也存在） / pointer position x,y (UI coordinates, present even without hits)
-  --from    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
+  --i    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
 
 const help_enter = `Usage: POINTER_ENTER --paths=<layer>,<index>,<child>,...
 
@@ -66,7 +66,7 @@ Dispatch pointer-enter on the local UI / 在本地 UI 上派发指针进入
 Options:
   --paths   <layer>,<页面栈下标>,<子节点索引>...，多项以 | 分隔 / node paths, '|' separated
   --pos     指针位置 x,y（UI 坐标，无命中时也存在） / pointer position x,y (UI coordinates, present even without hits)
-  --from    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
+  --i    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
 
 const help_leave = `Usage: POINTER_LEAVE --paths=<layer>,<index>,<child>,...
 
@@ -75,7 +75,7 @@ Dispatch pointer-leave on the local UI; omit '--paths' / '--pages' when the poin
 Options:
   --paths   <layer>,<页面栈下标>,<子节点索引>...，多项以 | 分隔 / node paths, '|' separated
   --pos     指针位置 x,y（UI 坐标，无命中时也存在） / pointer position x,y (UI coordinates, present even without hits)
-  --from    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
+  --i    发起方 client id，联机时由网络层附加，本地省略 / initiator client id, attached by the net layer for netplay, omitted locally`;
 
 interface IPointerTargets {
   nodes: UINode[];
@@ -140,7 +140,7 @@ export function set_local_cursor(world: World, x: number, y: number, hidden: boo
 }
 
 function move_cursor(c: CMDS, hidden: boolean | undefined, down?: boolean): IPointerCursor | undefined {
-  const from = c.str_arg('--from');
+  const from = c.str_arg('--i');
   if (!from) return;
   const cursor = cursor_for(pointer_state(c), from);
   const pos = c.nums_arg('--pos');
@@ -156,7 +156,7 @@ function move_cursor(c: CMDS, hidden: boolean | undefined, down?: boolean): IPoi
 
 function read_targets(tag: string, c: CMDS): IPointerTargets | undefined {
   const button = c.num_arg('--b');
-  const from = c.str_arg('--from');
+  const from = c.str_arg('--i');
   const paths_raw = c.str_arg('--paths') ?? '';
   const points_raw = c.str_arg('--points') ?? '';
   const path_parts = paths_raw ? paths_raw.split('|') : [];

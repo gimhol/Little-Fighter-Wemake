@@ -36,8 +36,8 @@ export function safe_check(fn: () => string): string {
   }
 }
 
-function with_from(cmd: string, client_id?: string): string {
-  return client_id ? `${cmd} --from=${client_id}` : cmd;
+function with_sender(cmd: string, client_id?: string): string {
+  return client_id ? `${cmd} --i=${client_id}` : cmd;
 }
 
 export abstract class LFWNetworkDriver {
@@ -224,7 +224,7 @@ export abstract class LFWNetworkDriver {
 
     const req: TInfo<IReqTick> = {
       seq: seq + this.lead,
-      cmds: lfw.cmds.map(cmd => with_from(cmd, me.id)),
+      cmds: lfw.cmds.map(cmd => with_sender(cmd, me.id)),
     };
     if (seq == 0) {
       const groups: [string, Array<{ id?: string }>][] = [

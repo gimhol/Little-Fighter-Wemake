@@ -538,7 +538,7 @@ export class Room {
   /**
    * 提示“谁按了 F1~F10 / 作弊指令”。
    *
-   * 本地按下的指令只会由本人发过来一次（`--from=` 就是发送者自己），
+   * 本地按下的指令只会由本人发过来一次（`--i=` 就是发送者自己），
    * 收到别人的指令后各端不会二次转发；这里仍然校验一下，避免将来多出转发层时刷屏。
    */
   protected notify_cmds(client: Client, cmds: string[] | undefined) {
@@ -548,7 +548,7 @@ export class Room {
       const key = cmd.split(' ')[0] ?? '';
       const display = NOTIFY_CMDS.get(key.toLowerCase());
       if (!display) continue;
-      if (cmd.match(/--from=/g)?.length !== 1 || !cmd.includes(`--from=${id}`)) continue;
+      if (cmd.match(/--i=/g)?.length !== 1 || !cmd.includes(`--i=${id}`)) continue;
       this.system_chat(`玩家[${name}] 按了 ${display}`);
     }
   }
