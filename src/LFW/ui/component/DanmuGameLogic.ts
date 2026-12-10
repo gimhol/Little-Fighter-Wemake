@@ -74,7 +74,7 @@ export class DanmuGameLogic extends SummaryLogic {
   private _regular_datas?: IEntityData[];
   private _cam_ctrl?: CameraCtrl
   private readonly _viewers = new Map<string, IDanmuViewerStat>();
-  private readonly _viewer_tracks = new Map<string, { stat: IDanmuViewerStat; sum: ISummaryCallbacks; ent: IEntityCallbacks }>();
+  private readonly _viewer_tracks = new Map<number, { stat: IDanmuViewerStat; sum: ISummaryCallbacks; ent: IEntityCallbacks }>();
   private readonly _cheer_cd = new Map<string, number>();
   private readonly _cheer_feed: IDanmuCheerEvent[] = [];
 
@@ -404,14 +404,14 @@ export class DanmuGameLogic extends SummaryLogic {
     const ent: IEntityCallbacks = {
       on_dead: () => { ++s.deads; },
     };
-    summary_mgr.get(e.id).callbacks.add(sum);
+    summary_mgr.get_entity(e.id).callbacks.add(sum);
     e.callbacks.add(ent);
     this._viewer_tracks.set(e.id, { stat, sum, ent });
   }
   protected _untrack_viewer(e: Entity) {
     const track = this._viewer_tracks.get(e.id);
     if (!track) return;
-    summary_mgr.get(e.id).callbacks.del(track.sum);
+    summary_mgr.get_entity(e.id).callbacks.del(track.sum);
     e.callbacks.del(track.ent);
     this._viewer_tracks.delete(e.id);
   }

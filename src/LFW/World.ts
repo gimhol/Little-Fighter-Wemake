@@ -111,7 +111,7 @@ export class World {
   protected _render_scale_y: number = 1;
 
   readonly transform: Transform = new Transform()
-  readonly entity_map = new Map<string, Entity>();
+  readonly entity_map = new Map<number, Entity>();
   readonly entities: Entity[] = [];
   readonly ghosts: Entity[] = [];
   /** 
@@ -121,10 +121,10 @@ export class World {
    */
   readonly puppets = new Map<string, Entity>();
   readonly puppet_teams = new Set<string>();
-  readonly collisions = new Map<string, Collision>()
+  readonly collisions = new Map<number, Collision>()
   pairs_compared: number = 0;
   render_cost: number = 0;
-  protected readonly _pair_collisions = new NestedMultiMap<string, string, Collision>();
+  protected readonly _pair_collisions = new NestedMultiMap<number, number, Collision>();
   public alive_players_count: number = 0;
   public readonly alive_players_count_by_team = new Map<string, number>();
   private readonly _alive_players_by_team = new Map<string, number>();
@@ -1096,19 +1096,19 @@ export class World {
     this._game_time.reset()
   }
 
-  find_entity(id: string) {
+  find_entity(id: number) {
     return this.entity_map.get(id);
   }
 
-  get_collision(aid: string, vid: string): Collision | undefined {
+  get_collision(aid: number, vid: number): Collision | undefined {
     return this._pair_collisions.first(aid, vid);
   }
 
-  has_collision(aid: string, vid: string): boolean {
+  has_collision(aid: number, vid: number): boolean {
     return this._pair_collisions.has(aid, vid);
   }
 
-  get_collisions(aid: string, vid: string, out: Collision[] = []): Collision[] {
+  get_collisions(aid: number, vid: number, out: Collision[] = []): Collision[] {
     return this._pair_collisions.collect(aid, vid, out);
   }
 

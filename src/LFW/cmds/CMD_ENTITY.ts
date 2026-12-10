@@ -34,8 +34,10 @@ function usable(text: string) { return !!text && text !== 'undefined'; }
 
 /** `#101` 与 `101` 都认（`ENTITIES` 打出来的就是带 `#` 的）；残影 / 傀儡不在 entity_map 里，再兜一圈 */
 function find_entity_any(world: World, raw: string): Entity | undefined {
-  const id = raw.startsWith('#') ? raw.slice(1) : raw;
-  if (!id) return void 0;
+  const text = raw.startsWith('#') ? raw.slice(1) : raw;
+  if (!text) return void 0;
+  const id = Number(text);
+  if (!Number.isFinite(id)) return void 0;
   const direct = world.find_entity(id);
   if (direct) return direct;
   for (const e of world.ghosts) if (e?.id === id) return e;
@@ -65,7 +67,8 @@ function entity_ref(e: Entity | null | undefined): string { return e ? `#${e.id}
 /** `holding` / `bearer`：空 ⇒ 断开；其余按实体 id 连起来（`#` 可省），两边一起设（同拾取时的写法） */
 function bind_hold(e: Entity, holds: boolean, text: string) {
   const release = !text || text === 'null' || text === 'none';
-  const id = text.startsWith('#') ? text.slice(1) : text;
+  const raw = text.startsWith('#') ? text.slice(1) : text;
+  const id = Number(raw);
   const target = release ? undefined : e.world.find_entity(id);
   if (!release && !target) return Ditto.warn(`ENTITY: no such entity "${text}"`);
   const old = holds ? e.holding : e.bearer;

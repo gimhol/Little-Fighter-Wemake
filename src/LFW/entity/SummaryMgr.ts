@@ -5,41 +5,53 @@ import { is_fighter } from "./type_check";
 
 export class SummaryMgr {
   protected _graves: Summary[] = [];
-  protected _items = new Map<string, Summary>();
-  public get(id: string): Summary {
-    let ret = this._items.get(id);
-    if (!ret) this._items.set(id, ret = this.acquire(id));
+  protected _entities = new Map<number, Summary>();
+  protected _teams = new Map<string, Summary>();
+  public get_entity(id: number): Summary {
+    let ret = this._entities.get(id);
+    if (!ret) this._entities.set(id, ret = this.acquire(id));
+    return ret;
+  }
+  public get_team(team: string): Summary {
+    let ret = this._teams.get(team);
+    if (!ret) this._teams.set(team, ret = this.acquire(team));
     return ret;
   }
   public clear(): void {
-    const keys = Array.from(this._items.keys());
-    keys.forEach(k => this.release(k));
+    for (const id of Array.from(this._entities.keys())) this.release_entity(id);
+    for (const team of Array.from(this._teams.keys())) this.release_team(team);
   }
-  public release(id: string): void {
-    const item = this._items.get(id);
+  public release_entity(id: number): void {
+    const item = this._entities.get(id);
     if (!item) return;
     item.release();
-    this._items.delete(id);
+    this._entities.delete(id);
     this._graves.push(item);
   }
-  protected acquire(id: string): Summary {
+  public release_team(team: string): void {
+    const item = this._teams.get(team);
+    if (!item) return;
+    item.release();
+    this._teams.delete(team);
+    this._graves.push(item);
+  }
+  protected acquire(id: string | number): Summary {
     let ret = this._graves.pop();
     if (ret) ret.reset(id);
     else ret = new Summary(id);
     return ret;
   }
   add_damage_sum(a: Entity, value: number) {
-    this.get(a.id).damage_sum += value;
-    if (is_independent(a.team)) this.get(a.team).damage_sum += value;
+    this.get_entity(a.id).damage_sum += value;
+    if (is_independent(a.team)) this.get_team(a.team).damage_sum += value;
   }
   add_kill_sum(a: Entity, value: number = 1) {
-    this.get(a.id).kill_sum += value;
-    if (is_independent(a.team)) this.get(a.team).kill_sum += value;
+    this.get_entity(a.id).kill_sum += value;
+    if (is_independent(a.team)) this.get_team(a.team).kill_sum += value;
   }
   apply_damage(a: Entity, injury: number, v: Entity, prev_hp: number) {
     this.add_damage_sum(a, injury);
-    
-    // 分身击杀则不计算
+
     if (is_fighter(v) && !v.emitters.length && v.hp <= 0 && prev_hp > 0)
       summary_mgr.add_kill_sum(a)
   }

@@ -33,7 +33,7 @@ export class Summary {
    */
   protected _kill_sum: number = 0;
 
-  protected _id: string = '';
+  protected _id: string | number = '';
 
   protected _hp_lost: number = 0;
   protected _mp_usage: number = 0;
@@ -114,10 +114,10 @@ export class Summary {
     return;
   }
 
-  public constructor(id: string) {
+  public constructor(id: string | number) {
     this.reset(id);
   }
-  public reset(id: string): void {
+  public reset(id: string | number): void {
     this._id = id;
     this._damage_sum = 0;
     this._kill_sum = 0;

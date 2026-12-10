@@ -18,7 +18,9 @@ CMDS.register(CMD.KILL, help, (ctx) => {
   }
   for (const token of ctx.words.slice(1)) {
     if (!token || token.startsWith('--')) continue;
-    const e = ctx.world.find_entity(token);
+    const id = Number(token);
+    if (!Number.isFinite(id)) continue;
+    const e = ctx.world.find_entity(id);
     if (!e) continue;
     e.hp = 0;
   }

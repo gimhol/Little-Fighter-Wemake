@@ -58,7 +58,7 @@ export class Entity {
   static readonly AirCtrlAccelRatio: number = 0.05;
   lfw: LFW;
   world: World;
-  id: string = '';
+  id: number = 0;
   wait: number = 0;
   variant: number = 0;
   transforms: [IEntityData, IEntityData] | null = null;
@@ -94,13 +94,13 @@ export class Entity {
   /**
    * 影分身
    */
-  protected readonly copies = new Set<string>();
-  protected readonly vrests = new Map<string, Collision>();
+  protected readonly copies = new Set<number>();
+  protected readonly vrests = new Map<number, Collision>();
   /* TODO: 我是否需要一个“物理引擎”来实现这个效果？ */
-  readonly blockers = new Map<string, Collision>();
-  readonly superpunchs = new Map<string, Collision>();
+  readonly blockers = new Map<number, Collision>();
+  readonly superpunchs = new Map<number, Collision>();
   readonly callbacks = new Callbacks<IEntityCallbacks>()
-  readonly emitters: string[] = [];
+  readonly emitters: number[] = [];
 
   protected _data: IEntityData;
   protected _origin_data_id: string = '';
@@ -407,8 +407,8 @@ export class Entity {
     v = rf(v)
     if (o === v) return;
     this._mp = v
-    if (v < o) summary_mgr.get(this.id).mp_usage += o - v;
-    if (v < o && !is_independent(this.team)) summary_mgr.get(this.team).mp_usage += o - v;
+    if (v < o) summary_mgr.get_entity(this.id).mp_usage += o - v;
+    if (v < o && !is_independent(this.team)) summary_mgr.get_team(this.team).mp_usage += o - v;
     this.callbacks.call("on_mp_changed", this, v, o);
     if (o > 0 && v <= 0) {
       const nf = this.frame.on_exhaustion ?? this._data.on_exhaustion;
@@ -432,8 +432,8 @@ export class Entity {
     v = rf(v)
     if (o === v) return;
     this._hp = v;
-    if (v < o) summary_mgr.get(this.id).hp_lost += o - v;
-    if (v < o && !is_independent(this.team)) summary_mgr.get(this.team).hp_lost += o - v;
+    if (v < o) summary_mgr.get_entity(this.id).hp_lost += o - v;
+    if (v < o && !is_independent(this.team)) summary_mgr.get_team(this.team).hp_lost += o - v;
 
     this.callbacks.call("on_hp_changed", this, v, o);
     if (o > 0 && v <= 0) {
@@ -497,8 +497,8 @@ export class Entity {
     ++this._render_effect_time;
   }
 
-  get src_emitter(): string | undefined { return this.emitters[0] }
-  get emitter(): string | undefined { return this.emitters[this.emitters.length - 1] }
+  get src_emitter(): number | undefined { return this.emitters[0] }
+  get emitter(): number | undefined { return this.emitters[this.emitters.length - 1] }
 
   /**
    * 闪烁计数
@@ -2079,7 +2079,7 @@ export class Entity {
       this.enter_frame_by_id("245", true);
     }
     if (this.copies.size) {
-      const gones: string[] = []
+      const gones: number[] = []
       for (const id of this.copies) {
         const copy = this.world.entity_map.get(id);
         if (!copy?.mounted) gones.push(id)
@@ -2200,9 +2200,9 @@ export class Entity {
     weapon.bearer = this;
     weapon.dropping = false;
     weapon.follow_bearer()
-    summary_mgr.get(this.id).picking_sum += 1
+    summary_mgr.get_entity(this.id).picking_sum += 1
     if (!is_independent(this.team))
-      summary_mgr.get(this.team).picking_sum += 1;
+      summary_mgr.get_team(this.team).picking_sum += 1;
   }
 
   follow_bearer() {
@@ -2545,7 +2545,7 @@ export class Entity {
     return this.world.entity_map.get(emittier_id);
   }
 
-  get_v_rest(a_id: string): number {
+  get_v_rest(a_id: number): number {
     return this.vrests.get(a_id)?.rest || 0;
   }
   add_v_rest(c: Collision) {
@@ -2553,7 +2553,7 @@ export class Entity {
     if (c.itr.kind === ItrKind.Block) this.blockers.set(c.aid, c);
     if (c.itr.kind === ItrKind.SuperPunchMe) this.superpunchs.set(c.aid, c);
   }
-  del_v_rest(a_id: string) {
+  del_v_rest(a_id: number) {
     this.vrests.delete(a_id);
     this.blockers.delete(a_id);
     this.superpunchs.delete(a_id);
@@ -2665,15 +2665,15 @@ export class Entity {
     nums[NSlot.DEAD_GONE] = this.dead_gone;
     nums[NSlot.CTRL_VISIBLE] = this.ctrl_visible;
 
-    strs[SSlot.ID] = this.id;
+    nums[NSlot.ID] = this.id;
     strs[SSlot.DATA_ID] = this._data.id;
     strs[SSlot.FRAME_ID] = this.frame.id;
     strs[SSlot.PREV_FRAME_ID] = this.prev_frame.id;
     strs[SSlot.LANDING_FRAME_ID] = this._landing_frame;
-    strs[SSlot.CATCHING_ID] = this.catching?.id ?? '';
-    strs[SSlot.CATCHER_ID] = this.catcher?.id ?? '';
-    strs[SSlot.BEARER_ID] = this.bearer?.id ?? '';
-    strs[SSlot.HOLDING_ID] = this.holding?.id ?? '';
+    nums[NSlot.CATCHING_ID] = this.catching?.id ?? 0;
+    nums[NSlot.CATCHER_ID] = this.catcher?.id ?? 0;
+    nums[NSlot.BEARER_ID] = this.bearer?.id ?? 0;
+    nums[NSlot.HOLDING_ID] = this.holding?.id ?? 0;
     strs[SSlot.TEAM] = this._team;
     strs[SSlot.NAME] = this._name ?? '';
     strs[SSlot.AFTER_BLINK] = this._after_blink;
@@ -2786,16 +2786,16 @@ export class Entity {
     this.dead_gone = nums[NSlot.DEAD_GONE];
     this.ctrl_visible = nums[NSlot.CTRL_VISIBLE];
 
-    this.id = strs[SSlot.ID];
+    this.id = nums[NSlot.ID];
     const data = this.lfw.datas.find(strs[SSlot.DATA_ID]);
     if (data) this._data = data;
     this.frame = this.find_frame_by_id(strs[SSlot.FRAME_ID]) ?? this.frame;
     this.prev_frame = this.find_frame_by_id(strs[SSlot.PREV_FRAME_ID]) ?? this.prev_frame;
     this._landing_frame = strs[SSlot.LANDING_FRAME_ID]
-    this.catching = this.world.entity_map.get(strs[SSlot.CATCHING_ID]) ?? null;
-    this.catcher = this.world.entity_map.get(strs[SSlot.CATCHER_ID]) ?? null;
-    this.bearer = this.world.entity_map.get(strs[SSlot.BEARER_ID]) ?? null;
-    this.holding = this.world.entity_map.get(strs[SSlot.HOLDING_ID]) ?? null;
+    this.catching = this.world.entity_map.get(nums[NSlot.CATCHING_ID]) ?? null;
+    this.catcher = this.world.entity_map.get(nums[NSlot.CATCHER_ID]) ?? null;
+    this.bearer = this.world.entity_map.get(nums[NSlot.BEARER_ID]) ?? null;
+    this.holding = this.world.entity_map.get(nums[NSlot.HOLDING_ID]) ?? null;
     this._team = strs[SSlot.TEAM];
     this._name = strs[SSlot.NAME] || null;
     this._after_blink = strs[SSlot.AFTER_BLINK];
@@ -2816,7 +2816,7 @@ export class Entity {
     this.copies.clear();
     if (strs[SSlot.COPIES])
       for (const id of strs[SSlot.COPIES].split(','))
-        this.copies.add(id);
+        this.copies.add(Number(id));
     this.dead_join = strs[SSlot.DEAD_JOIN]
       ? JSON.parse(strs[SSlot.DEAD_JOIN]) as IDeadJoin
       : null;

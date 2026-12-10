@@ -18,7 +18,7 @@ const DEMO_MP = 1000000;
 const HOVER_Y = 200;
 
 /** 本 tab 上次用的预览实体 id：切 tab 不清场，回来能接着演同一个 */
-let last_preview_id = "";
+let last_preview_id = 0;
 
 type TDatas = NonNullable<ReturnType<typeof usePreviewer>["lfw"]>["datas"];
 

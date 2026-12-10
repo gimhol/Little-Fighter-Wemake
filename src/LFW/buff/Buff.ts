@@ -15,21 +15,21 @@ export abstract class Buff {
   protected _id: string;
   readonly kind: string | number;
   protected _attacker: Entity | undefined;
-  protected _attacker_id: string = '';
+  protected _attacker_id: number = 0;
   level: number = 0;
   protected _mounted = false;
   renderer?: IBuffRenderer;
   /** 
    * 此BUFF需处理的victims
    */
-  protected readonly _victims: string[] = [];
+  protected readonly _victims: number[] = [];
   protected readonly _ticker = new Times();
   protected readonly _lifetime = new Times(0, 1).set_lifes(1);
-  protected readonly _effects = new Map<string, Entity>();
+  protected readonly _effects = new Map<number, Entity>();
   protected _effect_data?: IEntityData;
 
   get id(): string { return this._id }
-  get victims(): ReadonlyArray<string> { return this._victims; }
+  get victims(): ReadonlyArray<number> { return this._victims; }
   get dead() { return this._lifetime.remains == 0 }
   get lifetime() { return this._lifetime.value }
   set lifetime(v) { this._lifetime.value = v }
@@ -59,7 +59,7 @@ export abstract class Buff {
         this.world.find_entity(vid)?.buffs.delete(prev);
     this._id = id;
     this._attacker = void 0;
-    this._attacker_id = '';
+    this._attacker_id = 0;
     this.level = 0;
     this._mounted = false;
     this.renderer = void 0;
@@ -71,8 +71,8 @@ export abstract class Buff {
   on_tick?(attacker?: Entity, victim?: Entity): void;
   on_update?(attacker?: Entity, victim?: Entity): void;
   on_end?(attacker?: Entity, victim?: Entity): void;
-  set_attacker(attacker: string | Entity) {
-    if (typeof attacker === 'string') {
+  set_attacker(attacker: number | Entity) {
+    if (typeof attacker === 'number') {
       this._attacker = this.world.find_entity(attacker);
       this._attacker_id = attacker;
     } else {
@@ -120,7 +120,7 @@ export abstract class Buff {
     const { x, y, z } = victim;
     effect.set_position(x, y + centery - h / 2, z + 0.5);
   }
-  protected del_effect(vid: string): void {
+  protected del_effect(vid: number): void {
     const effect = this._effects.get(vid);
     if (!effect) return;
     effect.set_frame(GONE_FRAME_INFO);
@@ -167,7 +167,7 @@ export abstract class Buff {
     }
   }
 
-  private _del(id: string): boolean {
+  private _del(id: number): boolean {
     let fast = 0, slow = 0
     const len = this._victims.length
     for (; fast < len; ++fast) {

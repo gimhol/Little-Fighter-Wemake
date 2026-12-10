@@ -37,7 +37,7 @@ CMDS.register(CMD.SPAWN, help, (ctx) => {
   if (!data)
     return Ditto.warn(`SPAWN failed, oid not found: ${oid}`)
 
-  const ids: string[] = [];
+  const ids: number[] = [];
   for (let i = 0; i < count; i++) {
 
     const e = player_id ?

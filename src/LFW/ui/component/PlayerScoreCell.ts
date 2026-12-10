@@ -41,7 +41,7 @@ export class PlayerScoreCell extends UIComponent {
     const s = this.player_score;
     const c = this.player_score?.fighter;
     if (!s || !c) return "-";
-    const sum = summary_mgr.get(c.id);
+    const sum = summary_mgr.get_entity(c.id);
     switch (this.kind) {
       case "kill":
         return "" + round(sum.kill_sum);

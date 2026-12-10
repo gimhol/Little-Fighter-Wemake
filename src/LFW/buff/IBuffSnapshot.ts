@@ -11,10 +11,10 @@ import type { ITimesSnapshot } from "../utils/ITimesSnapshot";
  * - ticker / lifetime：两个计时器
  */
 export interface IBuffSnapshot {
-  attacker_id: string;
+  attacker_id: number;
   level: number;
   mounted: boolean;
-  victims: string[];
+  victims: number[];
   ticker: ITimesSnapshot;
   lifetime: ITimesSnapshot;
 }
