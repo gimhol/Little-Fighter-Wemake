@@ -316,7 +316,6 @@ export class World {
         if (player) { // ugly. -Gim
           player.fighter = e;
           this.puppets.set(e.ctrl.player_id, e);
-          e.puppet = 1
           if (!this.restoring) this.callbacks.call("on_puppet_add", e.ctrl.player_id);
         }
       }
@@ -835,7 +834,7 @@ export class World {
             human_count++;
           }
         }
-        if (a.puppet === 1) {
+        if (this.is_puppet(a)) {
           this.puppet_teams.add(a.team)
           puppet_x_sum += x;
           puppet_z_sum += z;
@@ -943,7 +942,6 @@ export class World {
       if (player) player.fighter = void 0
       const puppet = this.puppets.get(entity.ctrl.player_id)
       if (puppet === entity) this.puppets.delete(entity.ctrl.player_id);
-      entity.puppet = 0
       if (!this.restoring)
         this.callbacks.call("on_puppet_del", entity.ctrl.player_id);
       this.renderer.del_entity(entity);
@@ -1219,6 +1217,11 @@ export class World {
     return this.entity_map.get(id);
   }
 
+  is_puppet(e: Entity): boolean {
+    const pid = e.ctrl?.player_id;
+    return pid != null && this.puppets.get(pid) === e;
+  }
+
   get_collision(aid: number, vid: number): Collision | undefined {
     return this._pair_collisions.first(aid, vid);
   }
@@ -1263,8 +1266,8 @@ export class World {
     for (const e of this.entities) {
       if (!is_fighter(e)) continue;
       if (e.hp <= 0) continue;
-      const { team, puppet } = e;
-      if (puppet) this.puppet_teams.add(team)
+      if (!this.is_puppet(e)) continue;
+      this.puppet_teams.add(e.team)
     }
   }
 

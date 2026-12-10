@@ -283,7 +283,7 @@ export class Entity {
   readonly buffs = new Map<string, Buff>()
   readonly marks = new Map<string, string>();
   renderer: IEntityRenderer | undefined;
-  puppet: number = 0;
+  get is_puppet(): boolean { return this.world.is_puppet(this) }
   jumping = { x: 0, y: 0, z: 0, t: 0 }
   terrain: ITerrainInfo;
   protected _atom_time: number;
