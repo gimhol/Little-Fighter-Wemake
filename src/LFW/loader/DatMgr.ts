@@ -279,6 +279,9 @@ class Inner {
         });
       if (this.cancelled) throw new Error("cancelled");
       if (!raw) continue;
+      if (raw.team != null) raw.team = Number(raw.team);
+      for (const entity of raw.entities ?? [])
+        if (entity.team != null) entity.team = Number(entity.team);
       this.moves_map.set(id, raw);
       if (id != file) this.moves_map.set(file, raw);
       if (raw.oid && raw.oid != id) this.moves_map.set(raw.oid, raw);

@@ -1,6 +1,6 @@
 export interface IMoveDemoEntity {
   oid: string;
-  team?: string;
+  team?: number;
   time?: number;
   frame?: string;
   x?: number;
@@ -42,7 +42,7 @@ export interface IMoveInfo {
 export interface IMoveListData {
   oid: string;
   name?: string;
-  team?: string;
+  team?: number;
   bg?: string;
   x?: number;
   z?: number;

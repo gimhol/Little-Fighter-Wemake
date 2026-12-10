@@ -1,5 +1,4 @@
 import { CMD } from "../defines/CMD";
-import { team_of } from "../defines/TeamEnum";
 import { Ditto } from "../ditto/Instance";
 import { CMDS } from "./CMDS";
 
@@ -45,7 +44,8 @@ CMDS.register(CMD.SPAWN, help, (ctx) => {
       lfw.factory.create_entity_with_player(player_id, ctx.world, data) :
       lfw.factory.create_entity_with_bot('', ctx.world, data);
     if (!e) continue;
-    e.team = team ? team_of(team) : lfw.new_team;
+    const team_id = team ? Number(team) : NaN;
+    e.team = Number.isFinite(team_id) ? team_id : lfw.new_team;
     if (name) e.name = name;
     if (facing === 1 || facing === -1) e.facing = facing;
     if (x != void 0) {

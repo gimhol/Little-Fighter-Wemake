@@ -22,14 +22,6 @@ export const TeamEnumDescriptions: Record<TeamEnum, string> = {
 }
 export const is_independent = (team: number) => team <= 0;
 
-export function team_of(raw: string | number | null | undefined): number {
-  if (typeof raw === 'number') return raw;
-  if (raw == null || raw === '') return TeamEnum.Independent;
-  const n = Number(raw);
-  if (Number.isInteger(n) && n >= TeamEnum.Team_1 && n <= TeamEnum.Team_8) return n;
-  return TeamEnum.Independent;
-}
-
 export const T_E = TeamEnum;
 export type T_E = TeamEnum;
 export const TE = TeamEnum;

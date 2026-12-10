@@ -2,7 +2,6 @@ import { Ditto } from "..";
 import type { IActionHandler } from "../base/IActionHandler";
 import { grant_buff } from "../buff/grant_buff";
 import { ActionType as AT } from "../defines/actions/ActionType";
-import { team_of } from "../defines/TeamEnum";
 import type { IAction_ABuff } from "../defines/actions/IAction_ABuff";
 import type { IAction_VBuff } from "../defines/actions/IAction_VBuff";
 import { HitFlag } from "../defines/HitFlag";
