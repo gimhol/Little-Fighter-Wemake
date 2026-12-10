@@ -189,7 +189,7 @@ export class Entity {
   public lying_d_count: number = 0;
   public lying_c_count: number = 0;
   public drop_hurted: number = 0;
-  public dropping: number = 0
+  public dropping: number = 0;
 
   /**
    * 抓人剩余值
