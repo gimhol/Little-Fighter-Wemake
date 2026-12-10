@@ -30,7 +30,7 @@ export interface IEntityCallbacks<E extends Entity = Entity> {
    * @param {string} value
    * @param {string} prev
    */
-  on_team_changed?(e: E, value: string, prev: string): void;
+  on_team_changed?(e: E, value: number, prev: number): void;
 
   /**
    * 玩家名变化

@@ -2,6 +2,7 @@ import { Ditto } from "..";
 import type { IActionHandler } from "../base/IActionHandler";
 import { grant_buff } from "../buff/grant_buff";
 import { ActionType as AT } from "../defines/actions/ActionType";
+import { team_of } from "../defines/TeamEnum";
 import type { IAction_ABuff } from "../defines/actions/IAction_ABuff";
 import type { IAction_VBuff } from "../defines/actions/IAction_VBuff";
 import { HitFlag } from "../defines/HitFlag";
@@ -50,7 +51,8 @@ export const collision_action_handlers: IActionHandler = {
     victim.facing = turn_face(victim.facing);
   },
   [AT.V_TURN_TEAM]: (a, { victim, attacker }) => {
-    victim.team = a.data?.team || attacker.team;
+    const team = a.data?.team;
+    victim.team = team ? team : attacker.team;
   },
   [AT.FUSION]: (a, c) => {
     const { data: { oid, act, time } } = a;

@@ -92,6 +92,7 @@ export enum NSlot {
   DROPPING,
 
   ID,
+  TEAM,
   CATCHING_ID,
   CATCHER_ID,
   BEARER_ID,
@@ -105,7 +106,6 @@ export enum SSlot {
   FRAME_ID,
   PREV_FRAME_ID,
   LANDING_FRAME_ID,
-  TEAM,
   NAME,
   AFTER_BLINK,
   DISMISS_DATA_ID,

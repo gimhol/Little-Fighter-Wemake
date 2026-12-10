@@ -61,7 +61,7 @@ const x_sorter = (a: Entity, b: Entity) => {
 }
 
 export interface ITeamSituation {
-  team: string;
+  team: number;
   hp_max: number;
   hp_r: number;
   hp: number;
@@ -120,20 +120,20 @@ export class World {
    * 值: 角色
    */
   readonly puppets = new Map<string, Entity>();
-  readonly puppet_teams = new Set<string>();
+  readonly puppet_teams = new Set<number>();
   readonly collisions = new Map<number, Collision>()
   pairs_compared: number = 0;
   render_cost: number = 0;
   protected readonly _pair_collisions = new NestedMultiMap<number, number, Collision>();
   public alive_players_count: number = 0;
-  public readonly alive_players_count_by_team = new Map<string, number>();
-  private readonly _alive_players_by_team = new Map<string, number>();
-  private readonly _team_situations = new PrevMap<string, ITeamSituation>();
-  get team_situations(): ReadonlyPrevMap<string, ITeamSituation> {
+  public readonly alive_players_count_by_team = new Map<number, number>();
+  private readonly _alive_players_by_team = new Map<number, number>();
+  private readonly _team_situations = new PrevMap<number, ITeamSituation>();
+  get team_situations(): ReadonlyPrevMap<number, ITeamSituation> {
     return this._team_situations;
   }
-  private readonly _alive_teams = new PrevSet<string>();
-  get alive_teams(): ReadonlyPrevSet<string> {
+  private readonly _alive_teams = new PrevSet<number>();
+  get alive_teams(): ReadonlyPrevSet<number> {
     return this._alive_teams;
   }
 
@@ -271,7 +271,7 @@ export class World {
     this.dataset.on_dataset_change = this.on_dataset_change.bind(this)
     this.settings.on_settings_change = this.on_settings_change.bind(this)
   }
-  team_come(_team: string, x: number, y: number, z: number) {
+  team_come(_team: number, x: number, y: number, z: number) {
     for (const e of this.entities) {
       const { ctrl, team } = e;
       if (_team === team && is_bot_ctrl(ctrl)) {
@@ -279,7 +279,7 @@ export class World {
       }
     }
   }
-  team_move(_team: string) {
+  team_move(_team: number) {
     for (const e of this.entities) {
       const { ctrl, team } = e;
       if (_team === team && is_bot_ctrl(ctrl)) {
@@ -287,7 +287,7 @@ export class World {
       }
     }
   }
-  team_stay(_team: string) {
+  team_stay(_team: number) {
     for (const e of this.entities) {
       const { ctrl, team } = e;
       if (_team === team && is_bot_ctrl(ctrl)) {

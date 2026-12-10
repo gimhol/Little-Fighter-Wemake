@@ -40,12 +40,12 @@ export class JoinQueue {
 }
 
 export function pick_join_team(
-  counts: ReadonlyMap<string, number>,
-  caps: ReadonlyMap<string, number>,
-  fallen: string | null | undefined,
-  order: readonly string[],
-): string | undefined {
-  const candidates: string[] = [];
+  counts: ReadonlyMap<number, number>,
+  caps: ReadonlyMap<number, number>,
+  fallen: number | null | undefined,
+  order: readonly number[],
+): number | undefined {
+  const candidates: number[] = [];
   let least = Infinity;
   for (const team of order) {
     const alive = counts.get(team) ?? 0;

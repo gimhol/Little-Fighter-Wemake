@@ -101,7 +101,7 @@ export class StageModeLogic extends UIComponent {
 
     const stat_bars = this.node.search_components(FighterStatBar)
     let player_count = 0;
-    const teams = new Set();
+    const teams = new Set<number>();
     for (const [, f] of this.world.puppets) {
       if (f) {
         teams.add(f.team);

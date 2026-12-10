@@ -1,5 +1,6 @@
 import { Ditto } from "../ditto/Instance";
 import { CMD } from "../defines/CMD";
+import { team_of } from "../defines/TeamEnum";
 import type { Entity } from "../entity/Entity";
 import type { LFW } from "../LFW";
 import type { UINode } from "../ui/UINode";
@@ -115,6 +116,7 @@ Options:
 
 CMDS.register(CMD.ENTITIES, help_entities, (ctx) => {
   const team = ctx.str_arg('--team') ?? '';
+  const team_id = team ? team_of(team) : 0;
   const with_all = ctx.str_arg('--all') !== void 0;
   const world = ctx.world;
 
@@ -122,7 +124,7 @@ CMDS.register(CMD.ENTITIES, help_entities, (ctx) => {
   const take = (src: readonly Entity[]) => {
     for (const e of src) {
       if (!e) continue;
-      if (team && e.team !== team) continue;
+      if (team && e.team !== team_id) continue;
       if (list.includes(e)) continue; // 傀儡也在 entities 里
       list.push(e);
     }

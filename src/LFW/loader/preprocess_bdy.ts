@@ -42,7 +42,7 @@ export function preprocess_bdy(ctx: IBdyInfoContext): IBdyInfo {
       data: { id: `${kind - 1000}` },
     }, {
       type: ActionType.V_TURN_TEAM,
-      data: { team: "" }
+      data: { team: 0 }
     })
   }
 

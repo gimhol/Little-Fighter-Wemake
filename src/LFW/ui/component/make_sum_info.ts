@@ -1,6 +1,6 @@
 import type { ISumInfo } from "./ISumInfo";
 
-export const make_sum_info = (team: string): ISumInfo => ({
+export const make_sum_info = (team: number): ISumInfo => ({
   wins: 0,
   loses: 0,
   kills: 0,

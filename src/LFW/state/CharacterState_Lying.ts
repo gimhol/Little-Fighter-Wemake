@@ -60,7 +60,7 @@ export class CharacterState_Lying extends CharacterState_Base {
     }
   }
   override on_dead(e: Entity): void {
-    const player_teams = new Set<string>()
+    const player_teams = new Set<number>()
     for (const [, f] of e.world.puppets) {
       player_teams.add(f.team)
     }

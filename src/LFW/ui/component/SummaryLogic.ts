@@ -16,10 +16,10 @@ export class SummaryLogic extends UIComponent {
   static override readonly TAGS: string[] = ["SummaryLogic"];
   readonly fighters = new Map<string, IFighterSumInfo>();
   readonly players = new Map<string, IPlayerSumInfo>();
-  readonly teams = new Map<string, ITeamSumInfo>();
+  readonly teams = new Map<number, ITeamSumInfo>();
   readonly losing_teams = new Set<ITeamSumInfo>();
 
-  team_sum(team: string): ITeamSumInfo {
+  team_sum(team: number): ITeamSumInfo {
     let ret = this.teams.get(team)
     if (!ret) this.teams.set(team, ret = make_team_sum_info(team))
     return ret;

@@ -145,7 +145,7 @@ export class BotController extends BaseController {
     return this.world.dataset.difficulty;
   }
   get facing() { return this.entity.facing }
-  get team(): string { return this.entity.team }
+  get team(): number { return this.entity.team }
   get me(): Entity { return this.entity }
   get en(): Entity | undefined { return this.chasings.get() }
   get av(): Entity | undefined { return this.avoidings.get() }

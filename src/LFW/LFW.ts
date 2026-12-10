@@ -319,7 +319,12 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   }
   get new_id() { return ++this.__id }
 
-  get new_team() { return `team_${++this.__team}` }
+  get new_team() { return -(++this.__team) }
+
+  get id_counter(): number { return this.__id }
+  set id_counter(v: number) { this.__id = v }
+  get team_counter(): number { return this.__team }
+  set team_counter(v: number) { this.__team = v }
 
   get keys() {
     return this._keys ??= this.create_keys()
@@ -751,7 +756,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       const name = d.base.name?.toLowerCase() ?? d.type + "_id_" + d.id;
       Object.defineProperty(helper, `add_${name}`, {
         configurable: true, enumerable: false, writable: true,
-        value: (num?: number, team?: string) => helper.add(d, num, team),
+        value: (num?: number, team?: number) => helper.add(d, num, team),
       });
     }
 

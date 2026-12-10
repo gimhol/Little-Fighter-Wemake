@@ -1,4 +1,5 @@
 import { CMD } from "../defines/CMD";
+import { team_of } from "../defines/TeamEnum";
 import { is_fighter } from "../entity";
 import { CMDS } from "./CMDS";
 
@@ -12,8 +13,9 @@ Options:
 CMDS.register(CMD.KILL, help, (ctx) => {
   const team = ctx.str_arg('--team');
   if (team) {
+    const team_id = team_of(team);
     for (const e of ctx.world.entities)
-      if (is_fighter(e) && e.team === team) e.hp = 0;
+      if (is_fighter(e) && e.team === team_id) e.hp = 0;
     return;
   }
   for (const token of ctx.words.slice(1)) {

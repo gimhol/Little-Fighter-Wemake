@@ -1,6 +1,7 @@
 import { FSM } from "../../base/FSM";
 import { Defines, EntityGroup, GameKey, OID, type IEntityData } from "../../defines";
 import { FacingFlag } from "../../defines/FacingFlag";
+import { team_of } from "../../defines/TeamEnum";
 import type { IPropsMeta } from "../../defines/ISchema";
 import type { IStageInfo } from "../../defines/IStageInfo";
 import type { IStagePhaseInfo } from "../../defines/IStagePhaseInfo";
@@ -278,7 +279,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       const player = this.lfw.player('' + i)
       const fighter = this.lfw.factory.create_entity_with_bot(player.id, this.world, fighter_data);
       if (!fighter) continue;
-      fighter.team = team ?? this.lfw.new_team;
+      fighter.team = team == null ? this.lfw.new_team : team_of(team);
       this.lfw.mt.mark = 'demo_startup_fighter_facing'
       fighter.facing = is_stage_mode ?
         FacingFlag.Right :

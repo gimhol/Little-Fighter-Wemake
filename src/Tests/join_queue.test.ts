@@ -29,30 +29,30 @@ test("JoinQueue: FIFO、去重、上限、移除", () => {
 });
 
 test("pick_join_team: 最少存活优先、满员/全灭不补、平手优先阵亡队", () => {
-  const caps = new Map([["t1", 3], ["t2", 3], ["t3", 3]]);
+  const caps = new Map([[1, 3], [2, 3], [3, 3]]);
   const order = [...caps.keys()];
 
   expect(
-    pick_join_team(new Map([["t1", 1], ["t2", 2], ["t3", 2]]), caps, null, order),
-  ).toBe("t1");
+    pick_join_team(new Map([[1, 1], [2, 2], [3, 2]]), caps, null, order),
+  ).toBe(1);
 
   expect(
-    pick_join_team(new Map([["t1", 3], ["t2", 3], ["t3", 3]]), caps, null, order),
+    pick_join_team(new Map([[1, 3], [2, 3], [3, 3]]), caps, null, order),
   ).toBeUndefined();
 
   expect(
-    pick_join_team(new Map([["t1", 3], ["t2", 0], ["t3", 3]]), caps, "t2", order),
+    pick_join_team(new Map([[1, 3], [2, 0], [3, 3]]), caps, 2, order),
   ).toBeUndefined();
 
   expect(
-    pick_join_team(new Map([["t1", 3], ["t2", 2], ["t3", 2]]), caps, "t3", order),
-  ).toBe("t3");
+    pick_join_team(new Map([[1, 3], [2, 2], [3, 2]]), caps, 3, order),
+  ).toBe(3);
 
   expect(
-    pick_join_team(new Map([["t1", 3], ["t2", 2], ["t3", 2]]), caps, null, ["t2", "t3"]),
-  ).toBe("t2");
+    pick_join_team(new Map([[1, 3], [2, 2], [3, 2]]), caps, null, [2, 3]),
+  ).toBe(2);
 
   expect(
-    pick_join_team(new Map([["t2", 2]]), caps, null, ["t2"]),
-  ).toBe("t2");
+    pick_join_team(new Map([[2, 2]]), caps, null, [2]),
+  ).toBe(2);
 });

@@ -2,6 +2,7 @@ import { BG_INDICATINGS } from "@/DittoImpl/renderer/INDICATINGS";
 import type { LFW } from "@/LFW";
 import { InvalidController } from "@/LFW/controller/InvalidController";
 import { type IBgData, type IBgLayerInfo } from "@/LFW/defines";
+import { TE } from "@/LFW/defines/TeamEnum";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePreviewer } from "./ctx";
 import { FitButtons } from "./FitButtons";
@@ -173,7 +174,7 @@ export function BackgroundPreviewer() {
       const z = mode === "row"
         ? lfw.world.middle.z
         : clamp(-2 * (sh * (1 - (i + 0.5) / count) / zy + cam.y), stage.far + 20, stage.near - 20);
-      const [e] = lfw.fighters.add(data, 1, "1");
+      const [e] = lfw.fighters.add(data, 1, TE.Team_1);
       if (!e) continue;
       e.ctrl = new InvalidController("", e);
       e.set_position(x, 0, z);
