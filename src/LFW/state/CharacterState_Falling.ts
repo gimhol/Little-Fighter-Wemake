@@ -10,7 +10,7 @@ export class CharacterState_Falling extends CharacterState_Base {
     super(state)
   }
   override enter(e: Entity): void {
-    e.bounced = false;
+    e.bounced = 0;
     e.ctrl.reset_key_list();
     if (!this._bouncing_frames_map.has(e.data.id) && e.data.indexes?.bouncing) {
       this._bouncing_frames_map.set(
@@ -66,7 +66,7 @@ export class CharacterState_Falling extends CharacterState_Base {
   }
   override leave(e: Entity): void {
     super.leave(e);
-    e.bounced = false;
+    e.bounced = 0;
     e.fall_value = e.fall_value_max;
     e.defend_value = e.defend_value_max;
     e.resting = e.resting_max
@@ -98,7 +98,7 @@ export class CharacterState_Falling extends CharacterState_Base {
     ) {
       e.enter_frame_by_id(indexes?.bouncing?.[d][1]);
       e.set_velocity(null, e.world.dataset.cha_bc_spd)
-      e.bounced = true;
+      e.bounced = 1;
     } else {
       e.enter_frame_by_id(indexes?.lying?.[d]);
     }

@@ -313,7 +313,7 @@ export class World {
         if (player) { // ugly. -Gim
           player.fighter = e;
           this.puppets.set(e.ctrl.player_id, e);
-          e.puppet = true
+          e.puppet = 1
           this.callbacks.call("on_puppet_add", e.ctrl.player_id);
         }
       }
@@ -819,7 +819,7 @@ export class World {
             human_count++;
           }
         }
-        if (a.puppet == true) {
+        if (a.puppet === 1) {
           this.puppet_teams.add(a.team)
           puppet_x_sum += x;
           puppet_z_sum += z;
@@ -927,7 +927,7 @@ export class World {
       if (player) player.fighter = void 0
       const puppet = this.puppets.get(entity.ctrl.player_id)
       if (puppet === entity) this.puppets.delete(entity.ctrl.player_id);
-      entity.puppet = false
+      entity.puppet = 0
       this.callbacks.call("on_puppet_del", entity.ctrl.player_id);
       this.renderer.del_entity(entity);
       entity.release();

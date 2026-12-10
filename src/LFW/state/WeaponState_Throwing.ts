@@ -13,7 +13,7 @@ export class WeaponState_Throwing extends WeaponState_Base {
   }
   override enter(e: Entity): void {
     e.leave_ground();
-    e.drop_hurted = false;
+    e.drop_hurted = 0;
     if (e.frame.behavior == FrameBehavior.Boomerang) {
       // ... dont hard-code ? -Gim
       e.set_velocity(e.vx * 0.6)

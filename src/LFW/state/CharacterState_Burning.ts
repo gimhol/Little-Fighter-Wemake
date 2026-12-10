@@ -10,7 +10,7 @@ export class CharacterState_Burning extends CharacterState_Base {
   }
   override enter(e: Entity): void {
     super.update(e);
-    e.bounced = false;
+    e.bounced = 0;
     if (e.catcher) e.catcher.drop_catching()
   }
   override update(e: Entity): void {
@@ -20,7 +20,7 @@ export class CharacterState_Burning extends CharacterState_Base {
   }
   override leave(e: Entity): void {
     super.leave(e);
-    e.bounced = false;
+    e.bounced = 0;
   }
   override on_landing(e: Entity): void {
     const { on_landing } = e.frame;
@@ -40,7 +40,7 @@ export class CharacterState_Burning extends CharacterState_Base {
     ) {
       e.enter_frame_by_id(indexes?.bouncing?.[-1][1]);
       e.set_velocity(null, e.world.dataset.cha_bc_spd)
-      e.bounced = true;
+      e.bounced = 1;
     } else {
       e.enter_frame_by_id(indexes?.lying?.[-1]);
     }

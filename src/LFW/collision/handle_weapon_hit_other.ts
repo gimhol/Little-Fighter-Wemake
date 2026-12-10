@@ -30,7 +30,7 @@ export function handle_weapon_hit_other(collision: Collision): void {
       const { arest } = attacker
       attacker.enter_frame(nf);
       attacker.arest = arest;
-      attacker.dropping = true;
+      attacker.dropping = 1;
       break;
     }
   }
