@@ -1,99 +1,24 @@
-import { summary_mgr } from "../../entity/SummaryMgr";
-import type { Entity} from "../../entity";
-import { is_fighter, is_fighter_data } from "../../entity";
+import type { Entity } from "../../entity";
 import type { IEntityData } from "../../defines";
 import type { IWorldCallbacks } from "../../IWorldCallbacks";
-import { max } from '../../utils/math/base';
-import { Times } from '../../utils/Times';
-import type { ITeamSumInfo } from "./ITeamSumInfo";
-import { make_team_sum_info } from "./make_team_sum_info";
 import { UIComponent } from "./UIComponent";
-/** 感觉不如改成World::step里统计算了 */
+
 export class SummaryLogic extends UIComponent {
   static override readonly TAGS: string[] = ["SummaryLogic"];
-  readonly teams = new Map<number, ITeamSumInfo>();
-  readonly losing_teams = new Set<ITeamSumInfo>();
-
-  team_sum(team: number): ITeamSumInfo {
-    let ret = this.teams.get(team)
-    if (!ret) this.teams.set(team, ret = make_team_sum_info(team))
-    return ret;
-  }
   private _world_cb: IWorldCallbacks = {
     on_entities_added: entities => this.on_entities_added(entities),
     on_entities_removed: entities => this.on_entities_removed(entities),
     on_entity_changed: (e, prev_data) => this.on_entity_changed(e, prev_data),
   };
-  on_entities_added(entities: readonly Entity[]) {
-    for (const e of entities)
-      if (is_fighter(e)) this.add_fighter(e);
-  }
-  on_entities_removed(_entities: readonly Entity[]) { }
-  on_entity_changed(e: Entity, prev_data: IEntityData) {
-    const was_fighter = is_fighter_data(prev_data);
-    const is_fighter_now = is_fighter(e);
-    if (!was_fighter && is_fighter_now) this.add_fighter(e);
-  }
-  add_fighter(e: Entity) {
-    const team_sum = this.team_sum(e.team)
-    if (!e.emitters.length) { // 忽略分身计数
-      team_sum.spawns++;
-    }
-  }
+  on_entities_added(_entities: readonly Entity[]): void { }
+  on_entities_removed(_entities: readonly Entity[]): void { }
+  on_entity_changed(_entity: Entity, _prev_data: IEntityData): void { }
   override on_start(): void {
     super.on_start?.();
-    for (const e of this.world.entities) {
-      if (is_fighter(e)) {
-        this.add_fighter(e)
-      }
-    }
     this.world.callbacks.add(this._world_cb);
   }
   override on_stop(): void {
     super.on_stop?.();
     this.world.callbacks.del(this._world_cb);
-  }
-  private _refresh_timer = new Times(0, 300)
-  private _temps: ITeamSumInfo[] = []
-  override update(dt: number): void {
-    super.update?.(dt);
-
-    if (this.losing_teams.size) {
-      for (const losing_team of this.losing_teams) {
-        const is_waiting = this.node.lifetime - losing_team.latest_dead_time < 180;
-        if (is_waiting) continue;
-        losing_team.loses++;
-        this._temps.push(losing_team);
-      }
-    }
-    if (this._temps.length) {
-      this._temps.forEach(i => this.losing_teams.delete(i))
-      this._temps.length = 0;
-    }
-
-    if (this._refresh_timer.add()) {
-      // NOTE: 计算逻辑似乎有BUG. 故此处每N帧重新计算一些数据
-      for (const [team, t] of this.teams) {
-        const situation = this.world.team_situations.get(team);
-        const sum = summary_mgr.get_team(team);
-        t.lives = situation?.alives ?? 0;
-        t.hp = situation?.hp ?? 0;
-        t.reserve = situation?.reserve ?? 0;
-        t.deads = max(0, t.spawns - t.lives);
-        t.hp_lost = sum.hp_lost;
-        t.mp_usage = sum.mp_usage;
-        t.damages = sum.damage_sum;
-        t.kills = sum.kill_sum;
-        t.pickings = sum.picking_sum;
-        if (t.lives > 0) {
-          t.lost = false;
-          this.losing_teams.delete(t);
-        } else if (t.spawns > 0 && !t.lost) {
-          t.lost = true;
-          t.latest_dead_time = this.node.lifetime;
-          this.losing_teams.add(t);
-        }
-      }
-    }
   }
 }

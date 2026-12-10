@@ -2,8 +2,6 @@ import { get_team_text_color } from "../../base/get_team_text_color";
 import { TeamEnum } from "../../defines/TeamEnum";
 import type { Stage } from "../../stage";
 import { floor, max } from '../../utils/math/base';
-import type { ITeamSumInfo } from "./ITeamSumInfo";
-import { SummaryLogic } from "./SummaryLogic";
 import { UIComponent } from "./UIComponent";
 
 export class TeamSituationText extends UIComponent {
@@ -12,13 +10,11 @@ export class TeamSituationText extends UIComponent {
   private _team: number | null = null;
   /** 队伍色随数据变化；字号、描边等静态样式在 UI 文件里 */
   private _team_color: string = 'white';
-  private _sum: ITeamSumInfo | undefined;
   private _text: string = ' ';
   private _color?: string;
   override on_start(): void {
     super.on_start?.();
-    const raw = this.num(0);
-    this._team = raw;
+    this._team = this.num(0);
     if (this._team !== null) {
       this.set_team(this._team)
     } else {
@@ -33,7 +29,6 @@ export class TeamSituationText extends UIComponent {
   }
   set_team(team: number) {
     this._team_color = get_team_text_color(team, get_team_text_color(TeamEnum.Team_2))
-    this._sum = this.node.root.search_component(SummaryLogic)?.team_sum(team)
     this.rr();
   }
   on_stage_change(curr: Stage) {
@@ -50,9 +45,11 @@ export class TeamSituationText extends UIComponent {
   }
 
   private rr() {
-    if (!this._sum) return;
-    let text = `Man: ${this._sum.lives} HP: ${max(0, floor(this._sum.hp))}`;
-    if (this._sum.reserve) text += ` Reserve: ${this._sum.reserve}`;
+    if (this._team === null) return;
+    const situation = this.world.team_situations.get(this._team);
+    if (!situation) return;
+    let text = `Man: ${situation.alives} HP: ${max(0, floor(situation.hp))}`;
+    if (situation.reserve) text += ` Reserve: ${situation.reserve}`;
     if (this._text == text && this._color === this._team_color) return;
     this._text = text;
     this._color = this._team_color;
