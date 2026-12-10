@@ -77,7 +77,7 @@ export interface IEntitySnapshot {
   aabb_z1: number;
   aabb_z2: number;
   name: string | null;
-  team: string;
+  team: number;
   mp: number;
   mp_max: number | null;
   hp: number;

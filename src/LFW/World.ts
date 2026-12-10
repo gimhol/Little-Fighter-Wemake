@@ -1134,7 +1134,7 @@ export class World {
       this.alive_players_count_by_team.clear();
       for (const [team, count] of snap.alive_players_count_by_team)
         this.alive_players_count_by_team.set(team, count);
-      this._team_situations.read_snapshot(snap.team_situations as [string, ITeamSituation][]);
+      this._team_situations.read_snapshot(snap.team_situations as [number, ITeamSituation][]);
       this._alive_teams.read_snapshot(snap.alive_teams);
       this.ground_weapon_counts.clear();
       for (const [section, count] of snap.ground_weapon_counts)

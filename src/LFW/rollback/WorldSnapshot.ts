@@ -37,7 +37,7 @@ export function create_empty_world_snapshot(): IWorldSnapshot {
     team_situations: [],
     alive_teams: [],
     ground_weapon_counts: [],
-    summary: [],
+    summary: { entities: [], teams: [] },
     camera: null as never,
     stage: null as never,
     player_fighters: [],

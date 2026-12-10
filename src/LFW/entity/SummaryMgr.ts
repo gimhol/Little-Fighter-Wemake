@@ -12,6 +12,11 @@ const EMPTY_SUMMARY: ISummarySnapshot = {
   mp_usage: 0,
 };
 
+export interface ISummaryMgrSnapshot {
+  entities: [number, ISummarySnapshot][];
+  teams: [number, ISummarySnapshot][];
+}
+
 export class SummaryMgr {
   protected _graves: Summary[] = [];
   protected _entities = new Map<number, Summary>();
@@ -64,20 +69,27 @@ export class SummaryMgr {
     if (is_fighter(v) && !v.emitters.length && v.hp <= 0 && prev_hp > 0)
       summary_mgr.add_kill_sum(a)
   }
-  to_snapshot(): [string | number, ISummarySnapshot][] {
-    const ret: [string | number, ISummarySnapshot][] = [];
-    for (const [id, item] of this._entities) ret.push([id, item.to_snapshot()]);
-    for (const [team, item] of this._teams) ret.push([team, item.to_snapshot()]);
-    return ret;
+  to_snapshot(): ISummaryMgrSnapshot {
+    const entities: [number, ISummarySnapshot][] = [];
+    for (const [id, item] of this._entities) entities.push([id, item.to_snapshot()]);
+    const teams: [number, ISummarySnapshot][] = [];
+    for (const [team, item] of this._teams) teams.push([team, item.to_snapshot()]);
+    return { entities, teams };
   }
-  read_snapshot(list: readonly [string | number, ISummarySnapshot][]): void {
-    const wanted = new Map<number | string, ISummarySnapshot>(list);
-    for (const [id, item] of this._entities) item.read_snapshot(wanted.get(id) ?? EMPTY_SUMMARY);
-    for (const [team, item] of this._teams) item.read_snapshot(wanted.get(team) ?? EMPTY_SUMMARY);
-    for (const [id, snapshot] of wanted) {
-      if (typeof id === 'number') {
-        if (!this._entities.has(id)) this.get_entity(id).read_snapshot(snapshot);
-      } else if (!this._teams.has(id)) this.get_team(id).read_snapshot(snapshot);
+  read_snapshot(s: ISummaryMgrSnapshot): void {
+    const wanted_entities = new Map(s.entities);
+    for (const [id, item] of this._entities)
+      item.read_snapshot(wanted_entities.get(id) ?? EMPTY_SUMMARY);
+    const wanted_teams = new Map(s.teams);
+    for (const [team, item] of this._teams)
+      item.read_snapshot(wanted_teams.get(team) ?? EMPTY_SUMMARY);
+    for (const [id, snapshot] of wanted_entities) {
+      if (this._entities.has(id)) continue;
+      this.get_entity(id).read_snapshot(snapshot);
+    }
+    for (const [team, snapshot] of wanted_teams) {
+      if (this._teams.has(team)) continue;
+      this.get_team(team).read_snapshot(snapshot);
     }
   }
 }

@@ -372,10 +372,6 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     return this;
   }
 
-  get id_counter(): number { return this.__id }
-  set id_counter(v: number) { this.__id = v }
-  get team_counter(): number { return this.__team }
-  set team_counter(v: number) { this.__team = v }
   /**
    * 获取玩家信息
    *
