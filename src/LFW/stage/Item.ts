@@ -1,5 +1,5 @@
 import { Defines, Difficulty, type IEntityData, type IStageObjectInfo, type IStagePhaseInfo } from "../defines";
-import { TeamEnum, team_of } from "../defines/TeamEnum";
+import { TeamEnum } from "../defines/TeamEnum";
 import type { Entity } from "../entity/Entity";
 import type { IEntityCallbacks } from "../entity/IEntityCallbacks";
 import { is_fighter, is_fighter_data, is_weapon } from "../entity/type_check";
@@ -157,7 +157,7 @@ export class Item {
     if (this.info.join)
       e.dead_join = {
         hp: this.info.join,
-        team: this.info.join_team == null ? TeamEnum.Team_1 : team_of(this.info.join_team),
+        team: this.info.join_team ?? TeamEnum.Team_1,
         reserve: this.info.join_reserve
       }
 
