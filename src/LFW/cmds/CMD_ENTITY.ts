@@ -115,7 +115,7 @@ function report(e: Entity): string {
   add('flags', `invisible=${num(e.invisible)}  invulnerable=${num(e.invulnerable)}  ` +
     `shaking=${num(e.shaking)}  motionless=${num(e.motionless)}  arest=${num(e.arest)}  ` +
     `reserve=${num(e.reserve)}`);
-  add('other', `ctrl=${ctrl_name(e)}  puppet=${e.puppet ? 1 : 0}  ghosted=${num(e.ghosted)}  ` +
+  add('other', `ctrl=${ctrl_name(e)}  puppet=${e.is_puppet ? 1 : 0}  ghosted=${num(e.ghosted)}  ` +
     `buffs=${e.buffs.size}  lifetime=${num(e.lifetime)}`);
   add('link', `holding=${entity_ref(e.holding)}  bearer=${entity_ref(e.bearer)}  ` +
     `catching=${entity_ref(e.catching)}  catcher=${entity_ref(e.catcher)}`);
