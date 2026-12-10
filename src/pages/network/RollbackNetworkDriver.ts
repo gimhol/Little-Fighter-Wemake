@@ -52,6 +52,8 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
   protected _predictive = true;
   protected _starved = true;
   protected _stall_warned = false;
+  protected _rollbacks = 0;
+  protected _peak_depth = 0;
   protected _pending?: IPendingFrame;
 
   constructor(input_delay: number = 2) {
@@ -72,6 +74,20 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
       frame: this._frame,
       present: this._present,
       predicted: this._predictive,
+      mismatch: this._mismatch,
+      desyncs: this._desyncs,
+    };
+  }
+
+  dev_stats() {
+    return {
+      depth: Math.max(0, this._present - this._confirmed),
+      max_depth: Math.max(2, RollbackNetworkDriver.MAX_PIPELINE - this.input_delay - 1),
+      confirmed: this._confirmed,
+      present: this._present,
+      stalled: !this._predictive || this._starved,
+      rollbacks: this._rollbacks,
+      peak_depth: this._peak_depth,
       mismatch: this._mismatch,
       desyncs: this._desyncs,
     };
@@ -350,6 +366,7 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     }
     this._drop_snapshots_from(frame);
     this._frame = frame;
+    this._rollbacks++;
     for (const [k] of this._simulated) if (k >= frame) this._simulated.delete(k);
     return true;
   }
@@ -467,6 +484,8 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
 
     this._present++;
     const target = this._present - 1;
+    const depth = this._present - this._confirmed;
+    if (depth > this._peak_depth) this._peak_depth = depth;
 
     const max_depth = Math.max(
       2,
