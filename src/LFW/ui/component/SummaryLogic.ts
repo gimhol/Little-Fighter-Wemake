@@ -60,12 +60,6 @@ export class SummaryLogic extends UIComponent {
         this.fighter_sum(e).deads--;
         this.player_sum(e).deads--;
         team_sum.lives++;
-      } else if (prev > value) {
-        // 失血
-        const diif = prev - value
-        team_sum.hp_lost += diif;
-        this.fighter_sum(e).hp_lost += diif;
-        this.player_sum(e).hp_lost += diif;
       }
     },
     on_mp_changed: (e, value, prev) => {
@@ -174,12 +168,20 @@ export class SummaryLogic extends UIComponent {
         t.lives = 0;
         t.hp = 0;
       }
+      for (const [, f] of this.fighters) f.hp_lost = 0;
+      for (const [, p] of this.players) p.hp_lost = 0;
       for (const e of this.world.entities) {
         if (!is_fighter(e)) continue;
         const t = this.team_sum(e.team)
         t.hp += e.hp
         t.reserve += e.reserve
+        const hp_lost = summary_mgr.get_entity(e.id).hp_lost
+        this.fighter_sum(e).hp_lost += hp_lost
+        this.player_sum(e).hp_lost += hp_lost
         if (e.hp > 0) t.lives += 1;
+      }
+      for (const [team, t] of this.teams) {
+        t.hp_lost = summary_mgr.get_team(team).hp_lost;
       }
     }
   }
