@@ -6,7 +6,7 @@ import { is_fall } from "./is_fall";
 export function calc_itr_velocity(collision: Collision): [number, number, number, TFace] {
   const { itr, attacker, victim } = collision;
   const { dvx = 0, dvy = attacker.dataset('ivy_d'), dvz = 0 } = itr;
-  const diff_x = victim.position.x - attacker.position.x;
+  const diff_x = victim.x - attacker.x;
   const weight_x = victim.weight;
   const weight_y = victim.weight;
   const weight_z = victim.weight;

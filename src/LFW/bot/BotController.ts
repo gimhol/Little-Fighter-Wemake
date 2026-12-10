@@ -328,24 +328,24 @@ export class BotController extends BaseController {
     this._jump_hold = 0;
     this._unreachable = null;
     this._unreachable_until = 0;
-    this._last_x = entity.position.x;
-    this._last_z = entity.position.z;
+    this._last_x = entity.x;
+    this._last_z = entity.z;
     this.fsm.reset(BSE.Idle);
   }
 
   w_atk_too_far(o: Entity) {
     const { w_atk_r_x: atk_r_x } = this;
-    const abs_dx = abs(this.me.position.x - o.position.x)
+    const abs_dx = abs(this.me.x - o.x)
     return atk_r_x > 0 && atk_r_x < abs_dx
   }
   w_atk_too_close(o: Entity) {
     const { w_atk_m_x: atk_m_x } = this;
-    const abs_dx = abs(this.me.position.x - o.position.x)
+    const abs_dx = abs(this.me.x - o.x)
     return atk_m_x > 0 && atk_m_x > abs_dx
   }
   can_back_off(o: Entity) {
-    const { x } = this.me.position;
-    const { x: en_x } = o.position;
+    const { x } = this.me;
+    const { x: en_x } = o;
     const abs_dx = abs(x - en_x);
     const [l, r] = this.world.get_bound(this.me);
     const reach = en_x > x ? en_x - l : r - en_x;
@@ -355,8 +355,8 @@ export class BotController extends BaseController {
     return atk_m_x > 0 && abs_dx < atk_m_x && reach > atk_m_x;
   }
   cornered(o: Entity) {
-    const { x } = this.me.position;
-    const { x: en_x } = o.position;
+    const { x } = this.me;
+    const { x: en_x } = o;
     const abs_dx = abs(x - en_x);
     const atk_m_x = this.w_atk_m_x;
     if (!(atk_m_x > 0) || atk_m_x <= abs_dx) return false;
@@ -369,7 +369,7 @@ export class BotController extends BaseController {
   should_run(where: string, target: IVector2Like): -1 | 1 | 0 {
     this.desire(where)
     if (!target) return 0;
-    let dx = round(abs(this.entity.position.x - target.x) - this.dataset.r_x_min)
+    let dx = round(abs(this.entity.x - target.x) - this.dataset.r_x_min)
     let should_run = false
     const r_x_r = this.dataset.r_x_max - this.dataset.r_x_min
     if (r_x_r === 0) {
@@ -381,14 +381,14 @@ export class BotController extends BaseController {
     }
     if (dx < 0) should_run = false;
     if (!should_run) return 0;
-    return this.entity.position.x > target.x ? -1 : 1
+    return this.entity.x > target.x ? -1 : 1
   }
 
   /** 是否已进入目标区域 */
   is_enter_goto_range(entity: Entity): boolean {
-    const pos = this.following?.position ?? this.goingto;
+    const pos = this.following ?? this.goingto;
     if (!pos) return false
-    const { x, z } = entity.position;
+    const { x, z } = entity;
     const { x: en_x, z: en_z } = pos
     let offset_x: number = 0;
     let offset_z: number = 0;
@@ -411,9 +411,9 @@ export class BotController extends BaseController {
 
   /** 是否已远离目标区域 */
   is_leave_goto_range(entity: Entity): boolean {
-    const pos = this.following?.position ?? this.goingto;
+    const pos = this.following ?? this.goingto;
     if (!pos) return false
-    const { x, z } = entity.position;
+    const { x, z } = entity;
     const { x: en_x, z: en_z } = pos
 
     let offset_x: number = 0;
@@ -437,10 +437,10 @@ export class BotController extends BaseController {
   }
 
   is_leave_chase_range(target: Entity): boolean {
-    const pos = this.following?.position ?? this.goingto;
+    const pos = this.following ?? this.goingto;
     if (!pos) return false;
 
-    const { x, z } = target.position;
+    const { x, z } = target;
     const { x: en_x, z: en_z } = pos
     let offset_x: number = 0;
     let offset_z: number = 0;
@@ -464,7 +464,7 @@ export class BotController extends BaseController {
   }
 
   is_in_reach(target: Entity): boolean {
-    const { x: en_x } = target.position;
+    const { x: en_x } = target;
     const { player_l, player_r } = this.world;
     if (en_x < player_l || en_x > player_r) return false;
     const [l, r] = this.world.get_bound(this.entity);
@@ -472,7 +472,7 @@ export class BotController extends BaseController {
   }
 
   face_to(target: Entity): void {
-    const dx = target.position.x - this.entity.position.x;
+    const dx = target.x - this.entity.x;
     if (!dx) return;
     const facing: TFace = dx > 0 ? 1 : -1;
     if (this.entity.facing !== facing) this.entity.facing = facing;
@@ -546,7 +546,7 @@ export class BotController extends BaseController {
     if (e.bot_ignore == 1) return false;
     if (e == me.holding || me.holding) return false;
 
-    const { x: en_x, z: en_z } = e.position;
+    const { x: en_x, z: en_z } = e;
     const { player_l, player_r } = this.world;
     if (en_x < player_l || en_x > player_r) return false;
     const [l, r] = this.world.get_bound(me);
@@ -555,9 +555,9 @@ export class BotController extends BaseController {
     if (this.difficulty === Difficulty.Easy) return false;
     if (this.difficulty === Difficulty.Normal && e.base_type === WT.Drink) return false;
 
-    const abs_dx = abs(me.position.x - en_x);
+    const abs_dx = abs(me.x - en_x);
     if (abs_dx > D.AI_PICK_WEAPON_RANGE_X) return false;
-    if (abs(en_z - me.position.z) > D.AI_PICK_WEAPON_RANGE_Z) return false;
+    if (abs(en_z - me.z) > D.AI_PICK_WEAPON_RANGE_Z) return false;
     if (this.is_leave_goto_range(e)) return false;
 
     do {
@@ -602,7 +602,7 @@ export class BotController extends BaseController {
     if (me.holding?.base_type === WT.Drink) return ret;
 
     // 不再地上
-    if (me.ground_y != me.position.y) return false;
+    if (me.ground_y != me.y) return false;
 
     if (bot_state === BSE.Avoiding)
       return this.w_atk_r_x > 0 && !this.w_atk_too_far(av) && this.can_back_off(av)
@@ -618,8 +618,8 @@ export class BotController extends BaseController {
   is_leave_avoid_zone(target: Entity): boolean {
     const { avoid_out_x, avoid_out_z } = this.dataset;
     const { me } = this
-    const abs_x = abs(target.position.x - me.position.x);
-    const abs_z = abs(target.position.z - me.position.z);
+    const abs_x = abs(target.x - me.x);
+    const abs_z = abs(target.z - me.z);
     return abs_x > avoid_out_x || abs_z > avoid_out_z;
   }
 
@@ -632,8 +632,8 @@ export class BotController extends BaseController {
   is_enter_avoid_zone(target: Entity): boolean {
     const { avoid_in_x, avoid_in_z } = this.dataset;
     const { me } = this
-    const abs_x = abs(target.position.x - me.position.x);
-    const abs_z = abs(target.position.z - me.position.z);
+    const abs_x = abs(target.x - me.x);
+    const abs_z = abs(target.z - me.z);
     return abs_x < avoid_in_x && abs_z < avoid_in_z;
   }
 
@@ -747,7 +747,7 @@ export class BotController extends BaseController {
    * @param deadzonez 死区
    */
   walk_toward(tx: number, tz: number, deadzonex: number = 10, deadzonez: number = deadzonex): void {
-    const { x, z } = this.me.position;
+    const { x, z } = this.me;
     const dx: -1 | 0 | 1 = tx > x + deadzonex ? 1 : tx < x - deadzonex ? -1 : 0;
     const dz: -1 | 0 | 1 = tz > z + deadzonez ? 1 : tz < z - deadzonez ? -1 : 0;
     this._drive(dx, dz);
@@ -755,7 +755,7 @@ export class BotController extends BaseController {
 
   move_z_to(tz: number): void {
     this.key_up(GK.L, GK.R);
-    const rz = round(tz - this.me.position.z);
+    const rz = round(tz - this.me.z);
     const dz: -1 | 0 | 1 = rz < -Z_ALIGN_RANGE ? -1 : rz > Z_ALIGN_RANGE ? 1 : 0;
     if (!dz || !this._can_move(0, dz)) {
       this.key_up(GK.U, GK.D);
@@ -781,8 +781,7 @@ export class BotController extends BaseController {
    */
   danger_ahead(dx: -1 | 0 | 1, dz: -1 | 0 | 1): boolean {
     if (!dx && !dz) return false;
-    const { position, velocity } = this.me;
-    const { x, y, z } = position;
+    const { x, y, z, velocity } = this.me;
     const dist = max(PROBE_FAR, round((abs(velocity.x) + abs(velocity.z)) * 3));
     const probe = this.terrain.probe(x + dx * dist, z + dz * dist, y, this._probe_b);
     return probe.cliff || probe.dy < -MAX_STEP_DOWN;
@@ -791,7 +790,7 @@ export class BotController extends BaseController {
   /** 该方向能不能迈一步 */
   private _can_move(dx: -1 | 0 | 1, dz: -1 | 0 | 1): boolean {
     if (!dx && !dz) return true;
-    const { x, y, z } = this.me.position;
+    const { x, y, z } = this.me;
     return this.terrain.can_step(
       x, z, y, dx, dz,
       PROBE_NEAR, PROBE_FAR, MAX_STEP_DOWN
@@ -813,7 +812,7 @@ export class BotController extends BaseController {
       state === StateEnum.BrokenDefend
     );
 
-    const { x, z } = me.position;
+    const { x, z } = me;
     /* 只看“朝目标方向”的位移：贴着墙侧滑不算进展，否则永远绕不过去 */
     const moved_x = x - this._last_x;
     const moved_z = z - this._last_z;
@@ -877,7 +876,7 @@ export class BotController extends BaseController {
     const down_ok = this._can_move(0, 1);
     if (up_ok !== down_ok) return up_ok ? -1 : 1;
     const en = this.chasings.get();
-    if (en) return en.position.z >= this.me.position.z ? 1 : -1;
+    if (en) return en.z >= this.me.z ? 1 : -1;
     return this._stuck_side;
   }
 
@@ -890,7 +889,7 @@ export class BotController extends BaseController {
     if ((!dx && !dz) || !this.me.is_on_ground) return false;
     const reach = this.jump_reach;
     if (reach <= this.terrain.step) return false;
-    const { x, y, z } = this.me.position;
+    const { x, y, z } = this.me;
 
     let top: number | null = null;
     for (const dist of CLIMB_PROBES) {
@@ -993,7 +992,7 @@ export class BotController extends BaseController {
    * @deprecated
    */
   guess_entity_pos(entity: Entity) {
-    const { x: px, z: pz, y: py } = entity.position;
+    const { x: px, z: pz, y: py } = entity;
     const { x: vx, z: vz, y: vy } = entity.velocity;
     let x = 0;
     let z = 0;
@@ -1258,7 +1257,8 @@ export class BotController extends BaseController {
   }
   stay(): void {
     this.behavior = BotBehavior.Stay;
-    this.goingto ??= this.entity.position.clone();
+    const { x, y, z } = this.entity;
+    this.goingto = Ditto.vec3(x, y, z)
     this.following = null;
   }
   come(x: number, y: number, z: number): void {

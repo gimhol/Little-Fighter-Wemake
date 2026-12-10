@@ -47,10 +47,13 @@ CMDS.register(CMD.SPAWN, help, (ctx) => {
     e.team = team || lfw.new_team;
     if (name) e.name = name;
     if (facing === 1 || facing === -1) e.facing = facing;
-    if (x != void 0)
-      e.position.set(x, y ?? e.position.y, z ?? e.position.z);
-    else
+    if (x != void 0) {
+      e.x = x;
+      e.y = y ?? e.y;
+      e.z = z ?? e.z;
+    } else {
       lfw.random_entity_info(e);
+    }
 
     if (hp != void 0) e.hp = hp;
     if (mp != void 0) e.mp = mp;

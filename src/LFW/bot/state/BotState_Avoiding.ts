@@ -29,10 +29,10 @@ export class BotState_Avoiding extends BotState_Base {
 
     if (!av) return BSE.Idle;
 
-    const av_x = av.position.x;
-    const av_z = av.position.z;
-    const me_x = me.position.x;
-    const me_z = me.position.z;
+    const av_x = av.x;
+    const av_z = av.z;
+    const me_x = me.x;
+    const me_z = me.z;
 
     if (c.is_leave_avoid_zone(av))
       return BSE.Idle;

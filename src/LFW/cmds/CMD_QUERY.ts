@@ -145,7 +145,7 @@ CMDS.register(CMD.ENTITIES, help_entities, (ctx) => {
     line += `  team=${e.team}`;
     line += `  hp=${e.hp}/${e.hp_max}`;
     line += `  mp=${e.mp}/${e.mp_max}`;
-    line += `  pos=${vec3(e.position)}`;
+    line += `  pos=${vec3(e)}`;
     return line;
   });
   Ditto.Log([`entities (${list.length}):`, ...lines.map((it) => `  ${it}`)].join('\n'));

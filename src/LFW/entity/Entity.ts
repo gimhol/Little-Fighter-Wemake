@@ -11,7 +11,8 @@ import { InvalidController } from "../controller/InvalidController";
 import {
   Defines,
   EMPTY_FRAME_INFO,
-  EntityEnum, EntityGroup, FacingFlag,
+  EntityEnum,
+  FacingFlag,
   FrameId,
   GK,
   GONE_FRAME_INFO,
@@ -46,6 +47,7 @@ import type { IEntityAuxSnapshot } from "./IEntityAuxSnapshot";
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
 import { calc_v } from "./calc_v";
+import { as_key_role, auto_key_role } from "./entity_helper";
 import { turn_face } from "./face_helper";
 import { is_ball_ctrl, is_boss, is_fighter, is_human_ctrl } from "./type_check";
 export interface IEntityRenderer {
@@ -75,8 +77,12 @@ export class Entity {
   protected _mix_strength: number = 0;
   protected _greyscale: number = 0;
 
-  readonly prev_position: IVector3 = Ditto.vec3(0, 0, 0);
-  readonly position: IVector3 = Ditto.vec3(0, 0, 0);
+  prev_x: number = 0;
+  prev_y: number = 0;
+  prev_z: number = 0;
+  x: number = 0;
+  y: number = 0;
+  z: number = 0;
   readonly prev_velocity: IVector3 = Ditto.vec3(0, 0, 0);
   readonly velocity: IVector3 = Ditto.vec3(0, 0, 0);
   readonly landing_velocity: IVector3 = Ditto.vec3(0, 0, 0);
@@ -544,18 +550,6 @@ export class Entity {
     this.callbacks.call('on_ctrl_changed', v, prev, this)
     if (prev) this.lfw.factory.release_ctrl(prev);
   }
-  as_key_role(v: unknown): void {
-    this.name_visible = v ? 1 : 0;
-    this.wakeup_invuln = v ? 1 : 0;
-    this.dead_gone = v ? 0 : 1;
-  }
-  auto_key_role(): void {
-    const v = this._data.base.group?.some(v => {
-      return v == EntityGroup.Regular || v == EntityGroup.Boss
-    });
-    return this.as_key_role(v == true);
-  }
-
 
   get spawn_time() { return this._spawn_time }
   get gravity(): number {
@@ -615,12 +609,12 @@ export class Entity {
     this._reserve = 0
     this._mounted = 0;
     this._ghosted = 0;
-    this.prev_position.set(
-      Number.MIN_SAFE_INTEGER,
-      Number.MIN_SAFE_INTEGER,
-      Number.MIN_SAFE_INTEGER
-    )
-    this.position.set(0, 0, 0)
+    this.prev_x = Number.MIN_SAFE_INTEGER
+    this.prev_y = Number.MIN_SAFE_INTEGER
+    this.prev_z = Number.MIN_SAFE_INTEGER
+    this.x = 0;
+    this.y = 0;
+    this.z = 0;
     this.fuse_bys = null;
     this.dismiss_time = null;
     this.dismiss_data = null;
@@ -729,7 +723,7 @@ export class Entity {
     this._mix_strength = 0;
     this._greyscale = 0;
     this._render_effect_time = 0;
-    this.auto_key_role();
+    auto_key_role(this);
   }
   reset_armor() {
     const { armor } = this._data.base
@@ -950,7 +944,7 @@ export class Entity {
       .on_spawn(this, opoint, offset_velocity, facing)
       .attach(opoint.ghost);
     if (entity.data.id === this.data.id) this.copies.add(entity.id);
-    entity.as_key_role(false);
+    as_key_role(entity, false);
     for (const [, v] of this.vrests) entity.add_v_rest(collision_clone(v));
 
     return entity;
@@ -976,7 +970,7 @@ export class Entity {
       this.facing = emitter.facing;
     }
     const { pos_type } = opoint;
-    const { x: ax, y: ay, z: az } = emitter.position;
+    const { x: ax, y: ay, z: az } = emitter;
     const opoint_y = (opoint.__gen_y ? opoint.__gen_y.get(emitter) : opoint.y) ?? 0;
     const opoint_x = (opoint.__gen_x ? opoint.__gen_x.get(emitter) : opoint.x) ?? 0;
     const opoint_z = (opoint.__gen_z ? opoint.__gen_z.get(emitter) : opoint.z) ?? 2;
@@ -1001,7 +995,9 @@ export class Entity {
     z = r.z;
 
     this.set_position(x, y, z);
-    this.prev_position.copy(this.position);
+    this.prev_x = x;
+    this.prev_y = y;
+    this.prev_z = z;
 
     const result = this.get_next_frame(opoint.action);
     const which = result?.which;
@@ -1088,8 +1084,8 @@ export class Entity {
 
     this.set_state(this.frame.state)
 
-    this.set_position(this.position.x, this.position.y, this.position.z)
-    if (this.position.y > this.ground_y) this.leave_ground();
+    this.set_position(this.x, this.y, this.z)
+    if (this.y > this.ground_y) this.leave_ground();
     else this.is_on_ground = true;
     if (this.frame.id == FrameId.None)
       this.enter_frame(Defines.NEXT_FRAME_AUTO);
@@ -1118,7 +1114,7 @@ export class Entity {
    */
   handle_ground_velocity_decay(factor: number = 1): void {
     if (
-      this.position.y > this.ground_y ||
+      this.y > this.ground_y ||
       this.shaking ||
       this.motionless
     )
@@ -1169,7 +1165,7 @@ export class Entity {
   handle_gravity(): void {
     if (this.bearer || this.catcher || this.shaking || this.motionless) return;
     const { gravity_enabled = true } = this.frame;
-    if (this.position.y <= this.ground_y || !gravity_enabled) return;
+    if (this.y <= this.ground_y || !gravity_enabled) return;
     this.velocity.y = rf(
       this.velocity.y - this.gravity * this._atom_time,
     );
@@ -1413,9 +1409,9 @@ export class Entity {
     const wb_x = wp_b?.x ?? 0;
     const wb_y = wp_b?.y ?? 0;
     const wb_z = wp_b?.z ?? 0;
-    const ax = bearer.position.x;
-    const ay = bearer.position.y;
-    const az = bearer.position.z;
+    const ax = bearer.x;
+    const ay = bearer.y;
+    const az = bearer.z;
     let x = ax;
     let y = ay;
     let z = az;
@@ -1437,7 +1433,9 @@ export class Entity {
       z = r.z;
     }
     this.set_position(x, y, z);
-    this.prev_position.copy(this.position);
+    this.prev_x = x;
+    this.prev_y = y;
+    this.prev_z = z;
   }
 
   drop_holding(): void {
@@ -1505,9 +1503,11 @@ export class Entity {
   check_fusion_dismissing(): boolean {
     if (!this.fuse_bys?.length) return false;
 
-    const { x, y, z } = this.position;
+    const { x, y, z } = this;
     for (const fighter of this.fuse_bys) {
-      fighter.position.set(x, y, z);
+      fighter.x = x;
+      fighter.y = y;
+      fighter.z = z;
     }
     if (this.dismiss_time) {
       this.dismiss_time = rf(this.dismiss_time - this._atom_time);
@@ -1522,7 +1522,7 @@ export class Entity {
     return should_dismiss;
   }
   // debug_step_check() {
-  //   if (is_f_num(this.position.x) || is_f_num(this.position.y) || is_f_num(this.position.z))
+  //   if (is_f_num(this.x) || is_f_num(this.y) || is_f_num(this.z))
   //     debugger;
   // }
   update(): void {
@@ -1622,7 +1622,9 @@ export class Entity {
     this.holding?.follow_bearer();
     this.collision_list.length = 0;
     this.collided_list.length = 0;
-    this.prev_position.copy(this.position);
+    this.prev_x = this.x;
+    this.prev_y = this.y;
+    this.prev_z = this.z;
     this.update_aabb();
     if (this.lfw.mt.debugging)
       this.lfw.mt.case(`e_${this.id}_${this.name}_end`)
@@ -1642,8 +1644,8 @@ export class Entity {
         for (const e of this.world.puppets.values()) {
           if (e.hp <= 0) continue;
           const d =
-            abs(round(e.position.x - this.position.x)) +
-            abs(round(e.position.z - this.position.z));
+            abs(round(e.x - this.x)) +
+            abs(round(e.z - this.z));
           if (d > max_distance) continue;
           max_distance = d;
           friend = e;
@@ -1651,13 +1653,13 @@ export class Entity {
         if (friend) {
           this.lfw.mt.mark = 'u_1'
           const x = this.lfw.mt.range(
-            max(round(friend.position.x - 100), this.world.stage.player_l),
-            min(round(friend.position.x + 100), this.world.stage.player_r)
+            max(round(friend.x - 100), this.world.stage.player_l),
+            min(round(friend.x + 100), this.world.stage.player_r)
           )
           this.lfw.mt.mark = 'u_2'
           const z = this.lfw.mt.range(
-            min(round(friend.position.z - 100), this.world.stage.far),
-            max(round(friend.position.z + 100), this.world.stage.near)
+            min(round(friend.z - 100), this.world.stage.far),
+            max(round(friend.z + 100), this.world.stage.near)
           )
           this.set_position(x, 300, z)
         } else {
@@ -1755,7 +1757,9 @@ export class Entity {
     this._atom_time = tick_atom_time;
     if (!this.bearer && !this.catcher)
       this.update_landable();
-    this.prev_position.copy(this.position);
+    this.prev_x = this.x
+    this.prev_y = this.y
+    this.prev_z = this.z
   }
 
   protected update_aabb() {
@@ -1764,10 +1768,10 @@ export class Entity {
       __aabb_z1: bz1 = -12, __aabb_z2: bz2 = 12,
       width, centerx
     } = this.frame;
-    this.aabb_min_x = round(this.position.x + (this.facing > 0 ? bx1 : -fx1))
-    this.aabb_max_x = round(this.position.x + (this.facing > 0 ? fx1 : -bx1))
-    this.aabb_min_z = round(this.position.z + bz1)
-    this.aabb_max_z = round(this.position.z + bz2)
+    this.aabb_min_x = round(this.x + (this.facing > 0 ? bx1 : -fx1))
+    this.aabb_max_x = round(this.x + (this.facing > 0 ? fx1 : -bx1))
+    this.aabb_min_z = round(this.z + bz1)
+    this.aabb_max_z = round(this.z + bz2)
     this.l_len = this.facing > 0 ? centerx : width - centerx;
     this.r_len = this.facing > 0 ? width - centerx : centerx;
   }
@@ -1794,12 +1798,12 @@ export class Entity {
     */
     const just_land = !is_on_ground &&
       this.velocity.y <= 0 &&
-      this.position.y <= _ground_y
+      this.y <= _ground_y
 
     // 落地
     if (just_land) {
       this.is_on_ground = true;
-      this.position.y = _ground_y;
+      this.y = _ground_y;
       this.landing_velocity.x = this.velocity.x
       this.landing_velocity.y = this.velocity.y
       this.landing_velocity.z = this.velocity.z
@@ -1817,15 +1821,15 @@ export class Entity {
       this._landing_frame = this.frame.id
     } else if (is_on_ground) {
 
-      if (this.position.y - _ground_y > this.world.terrain.step) {
+      if (this.y - _ground_y > this.world.terrain.step) {
         // 离地面太高
         this.handle_leave_ground();
-      } else if (_ground_y - this.position.y > this.world.terrain.step) {
+      } else if (_ground_y - this.y > this.world.terrain.step) {
         // 地面突然出现在上方一大截（单向平台/地形切换的意外情况），不要把人闪上去，按离地处理
         this.handle_leave_ground();
       } else {
         // 视为 斜坡/楼梯
-        this.position.y = _ground_y;
+        this.y = _ground_y;
       }
     }
   }
@@ -1843,7 +1847,7 @@ export class Entity {
     for (const itr of itrs) {
       if (!itr.on_hit_ground) continue;
       const { y = 0, h = 0 } = itr;
-      if ((this.position.y + this.frame.centery - y - h) > this.ground_y)
+      if ((this.y + this.frame.centery - y - h) > this.ground_y)
         continue;
       this.enter_frame(itr.on_hit_ground);
     }
@@ -1855,22 +1859,22 @@ export class Entity {
     const atom_time = this._atom_time;
     for (const [, v] of this.blockers) {
       if (
-        (vx < 0 && v.attacker.position.x < this.position.x) ||
-        (vx > 0 && v.attacker.position.x > this.position.x)
+        (vx < 0 && v.attacker.x < this.x) ||
+        (vx > 0 && v.attacker.x > this.x)
       ) {
         vx = 0;
         this.prev_velocity.x = 0;
       }
       if (
-        (vz < 0 && v.attacker.position.z < this.position.z) ||
-        (vz > 0 && v.attacker.position.z > this.position.z)
+        (vz < 0 && v.attacker.z < this.z) ||
+        (vz > 0 && v.attacker.z > this.z)
       ) {
         vz = 0;
         this.prev_velocity.z = 0;
       }
     }
     if (!this.shaking && !this.motionless) {
-      let { x, y, z } = this.position;
+      let { x, y, z } = this;
       x += (vx + this.prev_velocity.x) * 0.5 * atom_time
       y += (vy + this.prev_velocity.y) * 0.5 * atom_time;
       z += (vz + this.prev_velocity.z) * 0.5 * atom_time;
@@ -1902,7 +1906,7 @@ export class Entity {
    * @returns 下帧信息
    */
   get_caught_end_frame(): TNextFrame {
-    if (this.position.y < this.ground_y) this.position.y = this.ground_y + 1;
+    if (this.y < this.ground_y) this.y = this.ground_y + 1;
     if (is_fighter(this)) {
       const cvx = this.dataset('cvx_d');
       const cvy = this.dataset('cvy_d');
@@ -1929,8 +1933,8 @@ export class Entity {
       this.catcher = null;
       this.prev_cpoint_a = null;
       this.set_velocity(null, 3);
-      if (this.position.y <= this.ground_y)
-        this.position.y = this.ground_y + 1;
+      if (this.y <= this.ground_y)
+        this.y = this.ground_y + 1;
       this.enter_frame(Defines.NEXT_FRAME_AUTO);
       return true;
     }
@@ -2022,7 +2026,7 @@ export class Entity {
     if (!ac) return;
     const { throwvx: tx = 0, throwvy: ty = 0, throwvz: tz = 0 } = ac;
     const { centerx: bfx, centery: bfy, cpoint: bc } = this.frame;
-    const { x: ax, y: ay, z: az } = a.position;
+    const { x: ax, y: ay, z: az } = a;
     const a_face = a.facing;
     const { x: acx = 0, y: acy = 0, z: acz = 0 } = ac
     if (tx || ty || tz) {
@@ -2283,7 +2287,7 @@ export class Entity {
       if (hp) this.hp -= hp;
     }
     if (frame) {
-      this.play_sound(frame.sound, this.position)
+      this.play_sound(frame.sound)
       this.set_frame(frame);
     } else if (this.frame === EMPTY_FRAME_INFO || fallback) {
       this.set_frame(this.find_auto_frame());
@@ -2414,7 +2418,7 @@ export class Entity {
   find_frame_by_id(id: string | undefined): IFrameInfo | undefined {
     if (
       this.hp <= 0 &&
-      this.position.y <= this.ground_y &&
+      this.y <= this.ground_y &&
       this.state === StateEnum.Lying &&
       !this.dead_join
     ) {
@@ -2449,23 +2453,26 @@ export class Entity {
   set_position(_x?: number | null, _y?: number | null, _z?: number | null) {
     // eslint-disable-next-line no-debugger
     if (is_f_num(_x) || is_f_num(_y) || is_f_num(_z)) debugger;
-    if (_x !== null && _x !== void 0) this.position.x = rf(_x)
-    if (_y !== null && _y !== void 0) this.position.y = rf(_y)
-    if (_z !== null && _z !== void 0) this.position.z = rf(_z)
+    if (_x !== null && _x !== void 0) this.x = rf(_x)
+    if (_y !== null && _y !== void 0) this.y = rf(_y)
+    if (_z !== null && _z !== void 0) this.z = rf(_z)
     this.restrict();
-    if (this.prev_position.x === Number.MIN_SAFE_INTEGER)
-      this.prev_position.copy(this.position);
+    if (this.prev_x === Number.MIN_SAFE_INTEGER) {
+      this.prev_x = this.x
+      this.prev_y = this.y
+      this.prev_z = this.z
+    }
   }
   restrict() {
     const { x, y, z, terrain } = this.world.restrict(this);
-    const moved_x = this.position.x !== x;
-    const moved_y = this.position.y !== y;
-    const moved_z = this.position.z !== z;
+    const moved_x = this.x !== x;
+    const moved_y = this.y !== y;
+    const moved_z = this.z !== z;
     this.terrain = terrain
     if (moved_x || moved_y || moved_z) {
-      this.position.x = rf(x);
-      this.position.y = rf(y);
-      this.position.z = rf(z);
+      this.x = rf(x);
+      this.y = rf(y);
+      this.z = rf(z);
     }
     if (moved_x && this.frame.on_x_restrict)
       this.enter_frame(this.frame.on_x_restrict)
@@ -2478,13 +2485,13 @@ export class Entity {
         this.enter_frame(this.frame.on_restrict)
       this._state?.on_restrict?.(this, x, y, z);
     }
-    this.ground_y = this.world.terrain.y(this.terrain, this.position.x, this.position.z);
+    this.ground_y = this.world.terrain.y(this.terrain, this.x, this.z);
   }
 
   /** 离地 */
   leave_ground(): void {
-    if (eqlt(this.position.y, this.ground_y))
-      this.position.y = rf(this.ground_y + 0.1);
+    if (eqlt(this.y, this.ground_y))
+      this.y = rf(this.ground_y + 0.1);
     this.is_on_ground = false;
   }
 
@@ -2498,7 +2505,7 @@ export class Entity {
     this.callbacks.call("on_data_changed", this._data, prev, this)
   }
 
-  play_sound(sounds: string | string[] | undefined, pos: IVector3Like = this.position): void {
+  play_sound(sounds: string | string[] | undefined, pos: IVector3Like = this): void {
     if (!sounds?.length) return;
     let { x } = pos;
     const { y, z } = pos;
@@ -2581,12 +2588,12 @@ export class Entity {
     nums[NSlot.THROWINJURY] = this.throwinjury;
     nums[NSlot.FACING] = this.facing;
 
-    nums[NSlot.POS_X] = this.position.x;
-    nums[NSlot.POS_Y] = this.position.y;
-    nums[NSlot.POS_Z] = this.position.z;
-    nums[NSlot.PREV_POS_X] = this.prev_position.x;
-    nums[NSlot.PREV_POS_Y] = this.prev_position.y;
-    nums[NSlot.PREV_POS_Z] = this.prev_position.z;
+    nums[NSlot.POS_X] = this.x;
+    nums[NSlot.POS_Y] = this.y;
+    nums[NSlot.POS_Z] = this.z;
+    nums[NSlot.PREV_POS_X] = this.prev_x;
+    nums[NSlot.PREV_POS_Y] = this.prev_y;
+    nums[NSlot.PREV_POS_Z] = this.prev_z;
     nums[NSlot.VEL_X] = this.velocity.x;
     nums[NSlot.VEL_Y] = this.velocity.y;
     nums[NSlot.VEL_Z] = this.velocity.z;
@@ -2718,9 +2725,12 @@ export class Entity {
     this.fallinjury = nums[NSlot.FALLINJURY];
     this.throwinjury = nums[NSlot.THROWINJURY];
     this.facing = nums[NSlot.FACING] as TFace;
-
-    this.position.set(nums[NSlot.POS_X], nums[NSlot.POS_Y], nums[NSlot.POS_Z]);
-    this.prev_position.set(nums[NSlot.PREV_POS_X], nums[NSlot.PREV_POS_Y], nums[NSlot.PREV_POS_Z]);
+    this.x = nums[NSlot.POS_X]
+    this.y = nums[NSlot.POS_Y]
+    this.z = nums[NSlot.POS_Z]
+    this.prev_x = nums[NSlot.PREV_POS_X]
+    this.prev_y = nums[NSlot.PREV_POS_Y]
+    this.prev_z = nums[NSlot.PREV_POS_Z]
     this.velocity.set(nums[NSlot.VEL_X], nums[NSlot.VEL_Y], nums[NSlot.VEL_Z]);
     this.prev_velocity.set(nums[NSlot.PREV_VEL_X], nums[NSlot.PREV_VEL_Y], nums[NSlot.PREV_VEL_Z]);
 

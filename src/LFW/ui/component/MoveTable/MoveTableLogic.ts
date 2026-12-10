@@ -1,5 +1,6 @@
 import { CheatEnum, Defines, EntityGroup, FacingFlag, GK, StateEnum, TeamEnum, type IMoveDemoEntity, type IMoveInfo, type IMoveListData, type IMoveStep, type LGK } from "../../../defines";
 import { type Entity } from "../../../entity";
+import { as_key_role } from "../../../entity/entity_helper";
 import { LFW } from "../../../LFW";
 import type { IUIKeyEvent } from "../../IUIKeyEvent";
 import type { UINode } from "../../UINode";
@@ -159,9 +160,9 @@ export class MoveTableLogic extends UIComponent {
       this.start_move(this._move_index);
       return;
     }
-    this._actor.position.x = this.clamp_x(this._actor.position.x);
+    this._actor.x = this.clamp_x(this._actor.x);
     for (const e of this._entities)
-      if (e) e.position.x = this.clamp_x(e.position.x);
+      if (e) e.x = this.clamp_x(e.x);
     this._move_time += dt;
     if (this._phase === 0) {
       while (
@@ -361,7 +362,7 @@ export class MoveTableLogic extends UIComponent {
     const z = list.z ?? (bg.near + bg.far) / 2;
     entity.set_position(x, 0, z);
     entity.facing = list.facing ?? FacingFlag.R;
-    entity.as_key_role(false);
+    as_key_role(entity, false);
     entity.attach();
     entity.team = list.team ?? TeamEnum.Team_1;
     entity.mp_max = DEMO_MP;
@@ -387,7 +388,7 @@ export class MoveTableLogic extends UIComponent {
     const actor = this._actor;
     if (!actor || !spec.length) return 1;
     const facing = actor.facing > 0 ? 1 : -1;
-    const ax = actor.position.x;
+    const ax = actor.x;
     const left_room = Math.max(ax - (DEMO_RECT_LEFT + DEMO_PAD), 0);
     const right_room = Math.max(DEMO_RECT_RIGHT - DEMO_PAD - ax, 0);
     let far_l = 0;
@@ -406,7 +407,7 @@ export class MoveTableLogic extends UIComponent {
     const actor = this._actor;
     if (!actor) return;
     const facing = actor.facing > 0 ? 1 : -1;
-    const { x: ax, z: az } = actor.position;
+    const { x: ax, z: az } = actor;
     const data = this.lfw.datas.find_object(s.oid);
     if (!data) {
       this.warn(`[MoveTableLogic] demo entity data not found: ${s.oid}`);
@@ -419,13 +420,13 @@ export class MoveTableLogic extends UIComponent {
     const z = s.z ?? az + (s.dz ?? 0);
     entity.set_position(x, s.y ?? 0, z);
     entity.facing = s.facing ?? (x >= ax ? FacingFlag.L : FacingFlag.R);
-    entity.as_key_role(false);
+    as_key_role(entity, false);
     entity.attach();
     entity.team = s.team ?? TeamEnum.Team_2;
     if (s.hp === undefined) entity.hp_max = entity.hp = DEFAULT_ENTITY_HP;
     else entity.hp = s.hp;
     if (s.stat_bar) entity.stat_bar = 1;
-    
+
     if (s.frame) {
       entity.mp = DEMO_MP;
       entity.enter_frame_by_id(s.frame, true);

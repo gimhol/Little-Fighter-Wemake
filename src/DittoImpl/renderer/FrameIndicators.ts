@@ -331,7 +331,7 @@ export class FrameIndicators {
     this._sync_line_style();
     this._sync_resolution();
     if (this._flags) {
-      const { x: game_x, y: game_y, z: game_z } = this._entity.position;
+      const { x: game_x, y: game_y, z: game_z } = this._entity;
       this._x = game_x;
       this._y = game_y - game_z / 2;
       this._z = game_z;

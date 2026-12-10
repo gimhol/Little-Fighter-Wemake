@@ -52,11 +52,11 @@ export class State_Base {
     let vz: number | null = null;
     const vy: number | null = null;
     // 留点速度，方便贴着地形的角色能跳上高台
-    if (!float_equal(x, e.position.x))
+    if (!float_equal(x, e.x))
       vx = clamp(e.velocity.x, -MIN_V, MIN_V);
-    if (!float_equal(z, e.position.z))
+    if (!float_equal(z, e.z))
       vz = clamp(e.velocity.z, -MIN_V, MIN_V);
-    if (!float_equal(y, e.position.y)) {
+    if (!float_equal(y, e.y)) {
       // 这影响了武器触地反弹，如何是好？
       // vy = clamp(e.velocity.y, -MIN_V, MIN_V);
       vx = clamp(e.velocity.x, -MIN_V, MIN_V);
@@ -64,8 +64,8 @@ export class State_Base {
     }
     if (vx !== null || vz !== null || vy !== null)
       e.set_velocity(vx, vy, vz);
-    e.position.x = x;
-    e.position.y = y;
-    e.position.z = z;
+    e.x = x;
+    e.y = y;
+    e.z = z;
   }
 }

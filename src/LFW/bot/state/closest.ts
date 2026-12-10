@@ -10,8 +10,8 @@ export function closest(me: Entity, ...list: (Entity | undefined)[]): Entity | u
     const it = list[i];
     if (!it) continue;
     const d = round(
-      abs(me.position.x - it.position.x) +
-      abs(me.position.z - it.position.z)
+      abs(me.x - it.x) +
+      abs(me.z - it.z)
     );
     if (!ret || d < distance) {
       ret = it;

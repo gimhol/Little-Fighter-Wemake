@@ -12,6 +12,7 @@ import { Times } from "../../utils/Times";
 import type { IPropsMeta } from "../..";
 import { CameraCtrl } from "./CameraCtrl";
 import { SummaryLogic } from "./SummaryLogic";
+import { as_key_role } from "../../entity/entity_helper";
 
 export type DanmuGameMode = "ffa" | "teams8" | "coop";
 
@@ -171,7 +172,7 @@ export class DanmuGameLogic extends SummaryLogic {
     if (staring && this._cam_ctrl?.auto != false) {
       const { left, right } = this.world.stage;
       const cam_w = this.world.camera.w
-      let cam_x = staring.position.x - cam_w / 2
+      let cam_x = staring.x - cam_w / 2
       const max_cam_left = left;
       const max_cam_right = right;
       if (cam_x < max_cam_left) cam_x = max_cam_left;
@@ -217,7 +218,7 @@ export class DanmuGameLogic extends SummaryLogic {
     if (template && fighter.data.id !== template.id) return false;
     const data = this._regular_data(oid);
     if (!data) return false;
-    const { x, y, z } = fighter.position;
+    const { x, y, z } = fighter;
     const facing = fighter.facing;
     const team = fighter.team;
     const name = fighter.name;
@@ -273,7 +274,7 @@ export class DanmuGameLogic extends SummaryLogic {
   }
   protected _fighter_enter(v: Entity) {
     v.stat_bar = 0;
-    v.as_key_role(true);
+    as_key_role(v, true);
     v.dead_gone = 1;
     v.name_visible = 1;
     v.blinking = 120;
@@ -499,7 +500,7 @@ export class DanmuGameLogic extends SummaryLogic {
     const staring = this._cam_ctrl?.staring;
     if (staring && this._cam_ctrl?.auto != false) {
       const cam_w = this.world.camera.w
-      this.lfw.push_cmd(CMD.DIST_CAM, `${staring.position.x - cam_w / 2}`)
+      this.lfw.push_cmd(CMD.DIST_CAM, `${staring.x - cam_w / 2}`)
     }
     else if (!staring)
       this.update_staring()

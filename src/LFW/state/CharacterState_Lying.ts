@@ -49,7 +49,7 @@ export class CharacterState_Lying extends CharacterState_Base {
       e.hp = e.hp_r = e.hp_max = e.dead_join.hp ?? e.hp_max;
       e.team = e.dead_join.team ?? TeamEnum.Team_1;
       e.reserve = e.dead_join.reserve ?? 0;
-      e.lfw.world.etc(e.position.x, e.position.y, e.position.z, '6')
+      e.lfw.world.etc(e.x, e.y, e.z, '6')
       e.outline_color = '';
       e.dead_join = null;
       e.wakeup_invuln = 1;// 是否全部加入的都要这个？

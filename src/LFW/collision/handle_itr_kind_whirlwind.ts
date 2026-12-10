@@ -9,8 +9,8 @@ export function handle_itr_kind_whirlwind(c: Collision) {
   if (is_ball(victim)) return;
 
   let { x: vx, y: vy, z: vz } = victim.velocity;
-  const dz = round(attacker.position.z - victim.position.z);
-  const dx = round(attacker.position.x - victim.position.x);
+  const dz = round(attacker.z - victim.z);
+  const dx = round(attacker.x - victim.x);
   const x_direction = normalize(dx);
   const z_direction = normalize(dz);
   const max_vy = attacker.dataset('whirlwind_vy_max');

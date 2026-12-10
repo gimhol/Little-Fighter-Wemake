@@ -95,7 +95,7 @@ export class EntityRenderer implements IEntityRenderer {
   update_position(immediate = false): void {
     const { entity } = this;
     const { facing, state, frame, world } = entity;
-    let { x, y, z } = entity.position;
+    let { x, y, z } = entity;
     if (state === StateEnum.Message) {
       const { centerx, width } = frame;
       const cameraX = this.owner.camera.position.x;
@@ -138,7 +138,7 @@ export class EntityRenderer implements IEntityRenderer {
     this.stat?.render();
     this.indi?.render();
     this.ctrl?.render()
-    
+
     this.entity.holding?.renderer?.render(dt, df);
     this.entity.catching?.renderer?.render(dt, df);
   }
@@ -150,8 +150,9 @@ export class EntityRenderer implements IEntityRenderer {
     this.ensure_stat()
     this.ensure_indi()
     this.ensure_ctrl()
-    this.p1.copy(this.entity.position)
-    this.p0.copy(this.entity.position)
+    const { x, y, z } = this.entity;
+    this.p1.set(x, y, z)
+    this.p0.set(x, y, z)
     this.update_position(true)
   }
   unmount() {

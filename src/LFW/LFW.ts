@@ -457,11 +457,9 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     const { left: l, right: r, near: n, far: f } = this.world;
     e.id = this.new_id;
     e.facing = this.mt.range(0, 100) % 2 ? -1 : 1;
-    e.position.set(
-      this.mt.range(l, r),
-      550,
-      this.mt.range(f, n),
-    )
+    e.x = this.mt.range(l, r);
+    e.y = 550;
+    e.z = this.mt.range(f, n);
     return e;
   }
 

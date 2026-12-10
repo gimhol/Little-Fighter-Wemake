@@ -7,6 +7,7 @@ import type { IStagePhaseInfo } from "../../defines/IStagePhaseInfo";
 import { StageActions } from "../../defines/StageActions";
 import { StageGroup } from "../../defines/StageGroup";
 import type { Entity } from "../../entity";
+import { as_key_role } from "../../entity/entity_helper";
 import { Randoming } from "../../helper/Randoming";
 import type { IWorldCallbacks } from "../../IWorldCallbacks";
 import type { LFW } from "../../LFW";
@@ -282,7 +283,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       fighter.facing = is_stage_mode ?
         FacingFlag.Right :
         this.lfw.mt.pick([FacingFlag.Left, FacingFlag.Right])!;
-      fighter.as_key_role(true);
+      as_key_role(fighter, true);
 
       this.lfw.mt.mark = 'demo_startup_fighter_x'
       const raw_x = this.lfw.mt.range(min_x, max_x)

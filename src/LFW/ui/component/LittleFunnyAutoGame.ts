@@ -70,7 +70,7 @@ export class LittleFunnyAutoGame extends UIComponent {
       )
       if (!newguy) break;
       if (newguy.team !== '1') {
-        this.world.etc(newguy.position.x, newguy.position.y, newguy.position.z, '6')
+        this.world.etc(newguy.x, newguy.y, newguy.z, '6')
         newguy.team = '1'
       }
       this._teams[1].soldiers.push(newguy)
@@ -82,7 +82,7 @@ export class LittleFunnyAutoGame extends UIComponent {
       )
       if (!newguy) break;
       if (newguy.team !== '2') {
-        this.world.etc(newguy.position.x, newguy.position.y, newguy.position.z, '6')
+        this.world.etc(newguy.x, newguy.y, newguy.z, '6')
         newguy.team = '2'
       }
       this._teams[2].soldiers.push(newguy)

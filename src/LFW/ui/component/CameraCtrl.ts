@@ -56,8 +56,8 @@ export class CameraCtrl extends UIComponent {
 
     if (this.auto && this.staring) {
       const { w: cam_w, h: cam_h } = this.world.camera
-      const cam_x = this.staring.position.x - cam_w / 2
-      const cam_y = -0.5 * round(this.staring.position.z) - cam_h / 2
+      const cam_x = this.staring.x - cam_w / 2
+      const cam_y = -0.5 * round(this.staring.z) - cam_h / 2
       this.lfw.push_cmd(CMD.DIST_CAM, `${cam_x},${cam_y}`)
     }
   }
@@ -71,7 +71,7 @@ export class CameraCtrl extends UIComponent {
 
   focus_lr(direction: number) {
     const fighters = (this.candidates?.() ?? this.lfw.fighters.all).filter(v => v.hp > 0)
-    fighters.sort((a, b) => a.position.x - b.position.x);
+    fighters.sort((a, b) => a.x - b.x);
     if (!this.staring) {
       this.staring = fighters.at(direction < 0 ? fighters.length - 1 : 0)
     } else {
@@ -83,7 +83,7 @@ export class CameraCtrl extends UIComponent {
   }
   focus_ud(direction: number) {
     const fighters = this.lfw.fighters.all.filter(v => v.hp > 0)
-    fighters.sort((a, b) => a.position.z - b.position.z);
+    fighters.sort((a, b) => a.z - b.z);
     if (!this.staring) {
       this.staring = fighters.at(direction < 0 ? fighters.length - 1 : 0)
     } else {

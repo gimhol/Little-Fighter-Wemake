@@ -38,9 +38,9 @@ export function hash_world_parts(world: World): IWorldHash {
     entities = mix_str(entities, e.id);
     entities = mix_str(entities, e.data.id);
     entities = mix_str(entities, e.frame.id);
-    entities = mix_i32(entities, q(e.position.x));
-    entities = mix_i32(entities, q(e.position.y));
-    entities = mix_i32(entities, q(e.position.z));
+    entities = mix_i32(entities, q(e.x));
+    entities = mix_i32(entities, q(e.y));
+    entities = mix_i32(entities, q(e.z));
     entities = mix_i32(entities, q(e.velocity.x));
     entities = mix_i32(entities, q(e.velocity.y));
     entities = mix_i32(entities, q(e.velocity.z));

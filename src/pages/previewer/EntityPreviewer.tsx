@@ -2,6 +2,7 @@
 import { ENTITY_INDICATINGS } from "@/DittoImpl/renderer/INDICATINGS";
 import type { Entity, IEntityData, IFrameInfo } from "@/LFW";
 import { Defines, FrameId, TeamEnum } from "@/LFW/defines";
+import { as_key_role } from "@/LFW/entity/entity_helper";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePreviewer } from "./ctx";
 import { FitButtons } from "./FitButtons";
@@ -151,7 +152,7 @@ export function EntityPreviewer() {
   const focus = useCallback((e: Entity | undefined) => {
     if (!e) return;
     // 实体的渲染 y = position.y - position.z / 2（见 EntityRenderer.update_position）
-    center_on(e.position.x, e.position.y - e.position.z / 2);
+    center_on(e.x, e.y - e.z / 2);
   }, [center_on]);
 
   /** 归中：实体放回舞台中线（滞空时抬离地面），相机重新对准（动作开演前 / 刚生成时） */
@@ -173,7 +174,7 @@ export function EntityPreviewer() {
     if (!e) return;
     last_preview_id = e.id;
     e.team = TeamEnum.Team_1;
-    e.as_key_role(false);
+    as_key_role(e, false);
     e.ctrl_visible = 0;
     e.hp_max = e.hp = DEMO_HP;
     e.mp_max = e.mp = DEMO_MP;
@@ -426,7 +427,7 @@ export function EntityPreviewer() {
                 <div className={csses.info_row}><span>wait</span><b>{entity.wait} / {frame.wait}</b></div>
                 <div className={csses.info_row}><span>下一帧</span><b>{next_text}</b></div>
                 <div className={csses.info_row}><span>模型</span><b>{frame.model?.id ?? "-"}</b></div>
-                <div className={csses.info_row}><span>坐标</span><b>{Math.round(entity.position.x)}, {Math.round(entity.position.y)}, {Math.round(entity.position.z)}</b></div>
+                <div className={csses.info_row}><span>坐标</span><b>{Math.round(entity.x)}, {Math.round(entity.y)}, {Math.round(entity.z)}</b></div>
               </>
             ) : (
               <div className={csses.muted}>未选择数据</div>

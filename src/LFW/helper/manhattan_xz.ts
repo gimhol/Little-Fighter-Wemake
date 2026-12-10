@@ -10,8 +10,8 @@ import { abs, max, round_float } from "../utils";
  */
 export function manhattan_xz(a: Entity, b: Entity): number {
   return round_float(
-    abs(a.position.x - b.position.x) +
-    abs(a.position.z - b.position.z)
+    abs(a.x - b.x) +
+    abs(a.z - b.z)
   )
 }
 

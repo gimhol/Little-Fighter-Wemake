@@ -36,8 +36,8 @@ export class BotState_Picking extends BotState_Base {
     if (this.handle_bot_actions('hba_p')) return;
     if (this.handle_defends('hd_p')) return;
 
-    const { x: mx, z: mz } = me.position;
-    const { x: tx, z: tz } = target.position;
+    const { x: mx, z: mz } = me;
+    const { x: tx, z: tz } = target;
     const rx = round(me.facing * (tx - mx));
     const rz = round(tz - mz);
     const dir: -1 | 1 = tx >= mx ? 1 : -1;
@@ -46,7 +46,7 @@ export class BotState_Picking extends BotState_Base {
     switch (me.state) {
       case StateEnum.Running: {
         /* 跑不动了(比如前面有东西挡着) */
-        const stuck = abs(me.position.x - me.prev_position.x) < 1;
+        const stuck = abs(me.x - me.prev_x) < 1;
         /* 跑反了、够近了、前面是墙/悬崖、跑不动：刹车，剩下的交给走的逻辑 */
         if (rx <= 0 || !far || stuck || !c.step_safe(dir, 0) || c.danger_ahead(dir, 0)) {
           c.keys_up(AGK).click(me.facing > 0 ? GK.L : GK.R);
@@ -68,7 +68,7 @@ export class BotState_Picking extends BotState_Base {
 
     /* 还远：按欲望值决定要不要跑过去 */
     if (far) {
-      const run_desire = c.should_run('sr_p', target.position);
+      const run_desire = c.should_run('sr_p', target);
       if (run_desire > 0) {
         c.dbh(GK.R).end(GK.R).key_up(GK.L);
         return;
