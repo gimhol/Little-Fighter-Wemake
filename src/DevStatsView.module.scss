@@ -24,4 +24,14 @@
   .dev_stats_view_counts span:nth-child(4) {
     width: 14ch;
   }
+
+  .dev_stats_view_rb {
+    span:nth-child(1) {
+      width: 52ch;
+    }
+
+    span:nth-child(2) {
+      width: 18ch;
+    }
+  }
 }
