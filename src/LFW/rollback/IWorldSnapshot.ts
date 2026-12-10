@@ -7,7 +7,7 @@ import type { ISummaryMgrSnapshot } from "../entity/SummaryMgr";
 import type { IFSMSnapshot } from "../base/IFSMSnapshot";
 import type { IRandomingSnapshot, TRandomingPoolKind } from "../helper/Randoming";
 import type { ITimesSnapshot } from "../utils/ITimesSnapshot";
-import type { IMersenneTwisterInfo } from "../utils/math/MersenneTwister";
+import { MT_NUM_SLOTS } from "../utils/math/MersenneTwister";
 
 export interface IEntityRecordSnapshot {
   nums: number[];
@@ -82,19 +82,20 @@ export const WSlot = {
   NEXT_TEAM: 10,
   ALIVE_PLAYERS_COUNT: 11,
   SAFE: 12,
+  RNG: 13,
 } as const;
-export const W_NUM_SLOTS = 13;
+export const W_NUM_SLOTS = 13 + MT_NUM_SLOTS;
 
 export const WStrSlot = {
   GAME_MODE: 0,
+  RNG_MARK: 1,
 } as const;
-export const W_STR_SLOTS = 1;
+export const W_STR_SLOTS = 2;
 
 export interface IWorldSnapshot {
   nums: number[];
   strs: string[];
   dataset: IWorldDataset;
-  rng: IMersenneTwisterInfo;
   entities: IEntityRecordSnapshot[];
   ghosts: IEntityRecordSnapshot[];
   buffs: IBuffRecordSnapshot[];

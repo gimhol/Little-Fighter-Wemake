@@ -1084,7 +1084,8 @@ export class World {
     snap.nums[WSlot.NEXT_ID] = this.lfw.id_counter;
     snap.nums[WSlot.NEXT_TEAM] = this.lfw.team_counter;
     snap.nums[WSlot.ALIVE_PLAYERS_COUNT] = this.alive_players_count;
-    snap.rng = this.lfw.mt.pure();
+    this.lfw.mt.write_nums(snap.nums, WSlot.RNG);
+    snap.strs[WStrSlot.RNG_MARK] = this.lfw.mt.mark;
     snap.dataset = this.dataset.dump_dataset();
     capture_entities(snap.entities, this.entities);
     capture_entities(snap.ghosts, this.ghosts);
@@ -1131,7 +1132,8 @@ export class World {
       this.lfw.game_mode = (snap.strs[WStrSlot.GAME_MODE] || void 0) as typeof this.lfw.game_mode;
       this.lfw.id_counter = snap.nums[WSlot.NEXT_ID];
       this.lfw.team_counter = snap.nums[WSlot.NEXT_TEAM];
-      this.lfw.mt.load(snap.rng);
+      this.lfw.mt.read_nums(snap.nums, WSlot.RNG);
+      this.lfw.mt.mark = snap.strs[WStrSlot.RNG_MARK] ?? '';
       this._paused = snap.nums[WSlot.PAUSED] as 0 | 1 | 2;
       this._fn_locked = snap.nums[WSlot.FN_LOCKED] as 0 | 1;
       this.alive_players_count = snap.nums[WSlot.ALIVE_PLAYERS_COUNT];

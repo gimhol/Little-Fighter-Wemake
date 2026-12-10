@@ -23,7 +23,6 @@ export function create_empty_world_snapshot(): IWorldSnapshot {
     nums: new Array<number>(W_NUM_SLOTS).fill(0),
     strs: new Array<string>(W_STR_SLOTS).fill(''),
     dataset: null as never,
-    rng: null as never,
     entities: [],
     ghosts: [],
     buffs: [],

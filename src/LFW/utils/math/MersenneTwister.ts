@@ -4,6 +4,7 @@ import { floor_float } from "./floor_float";
 
 const _n: number = 624;
 const _m: number = 397;
+export const MT_NUM_SLOTS = 6 + _n;
 export interface IMersenneTwisterInfo {
   matrix: number,
   seed: number,
@@ -44,6 +45,28 @@ export class MersenneTwister {
       times: this.times,
       mark: this.mark,
     }
+  }
+
+  write_nums(nums: number[], offset: number): void {
+    nums[offset] = this._matrix;
+    nums[offset + 1] = this._upper_mask;
+    nums[offset + 2] = this._lower_mask;
+    nums[offset + 3] = this._seed;
+    nums[offset + 4] = this._times;
+    nums[offset + 5] = this._index;
+    for (let i = 0; i < _n; i++) nums[offset + 6 + i] = this._mt[i]!;
+  }
+
+  read_nums(nums: number[], offset: number): this {
+    this._matrix = nums[offset];
+    this._upper_mask = nums[offset + 1];
+    this._lower_mask = nums[offset + 2];
+    this._seed = nums[offset + 3];
+    this._times = nums[offset + 4];
+    this._index = nums[offset + 5];
+    if (!this._mt || this._mt.length !== _n) this._mt = new Array<number>(_n);
+    for (let i = 0; i < _n; i++) this._mt[i] = nums[offset + 6 + i]!;
+    return this;
   }
 
   load(info: IMersenneTwisterInfo): this {

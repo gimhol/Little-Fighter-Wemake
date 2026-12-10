@@ -1,4 +1,5 @@
 import { WSlot, type IEntityRecordSnapshot, type IWorldSnapshot } from "@/LFW/rollback/IWorldSnapshot";
+import { MT_NUM_SLOTS } from "@/LFW/utils/math/MersenneTwister";
 
 const SIZE_NUMBER = 8;
 const SIZE_BOOLEAN = 4;
@@ -167,7 +168,7 @@ export function snapshot_report(snap: IWorldSnapshot): ISnapshotReport {
       bytes: sections.randomings ?? 0,
       top: top_values(pools, (v) => v.bytes, 10),
     },
-    rng: { bytes: sections.rng ?? 0, numbers: snap.rng?.mt.length ?? 0 },
+    rng: { bytes: MT_NUM_SLOTS * 8, numbers: MT_NUM_SLOTS },
     dataset: { bytes: sections.dataset ?? 0, fields: Object.keys(snap.dataset ?? {}).length },
   };
 }
