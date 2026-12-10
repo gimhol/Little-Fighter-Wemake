@@ -1,6 +1,5 @@
 /*** AUTO EXPORT START ***/
 export * from "./ComponentFSMState";
-export * from "./IFighterSumInfo";
 export * from "./IPlayable";
 export * from "./ISumInfo";
 export * from "./ITeamSumInfo";
@@ -10,8 +9,6 @@ export * from "./StageDialogListener";
 export * from "./UIComponent";
 export * from "./UIComponentExpressionBuilder";
 export * from "./UIProps";
-export * from "./make_fighter_sum";
-export * from "./make_player_sum";
 export * from "./make_sum_info";
 export * from "./make_team_sum_info";
 export * from "./rank_time";

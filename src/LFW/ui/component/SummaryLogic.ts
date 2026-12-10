@@ -5,26 +5,18 @@ import type { IEntityData } from "../../defines";
 import type { IWorldCallbacks } from "../../IWorldCallbacks";
 import { max } from '../../utils/math/base';
 import { Times } from '../../utils/Times';
-import type { IPlayerSumInfo } from "./IFighterSumInfo";
 import type { ITeamSumInfo } from "./ITeamSumInfo";
-import { make_player_sum } from "./make_player_sum";
 import { make_team_sum_info } from "./make_team_sum_info";
 import { UIComponent } from "./UIComponent";
 /** 感觉不如改成World::step里统计算了 */
 export class SummaryLogic extends UIComponent {
   static override readonly TAGS: string[] = ["SummaryLogic"];
-  readonly players = new Map<string, IPlayerSumInfo>();
   readonly teams = new Map<number, ITeamSumInfo>();
   readonly losing_teams = new Set<ITeamSumInfo>();
 
   team_sum(team: number): ITeamSumInfo {
     let ret = this.teams.get(team)
     if (!ret) this.teams.set(team, ret = make_team_sum_info(team))
-    return ret;
-  }
-  player_sum(entity: Entity): IPlayerSumInfo {
-    let ret = this.players.get(entity.ctrl.player_id)
-    if (!ret) this.players.set(entity.ctrl.player_id, ret = make_player_sum(entity))
     return ret;
   }
   private _world_cb: IWorldCallbacks = {
@@ -46,7 +38,6 @@ export class SummaryLogic extends UIComponent {
     const team_sum = this.team_sum(e.team)
     if (!e.emitters.length) { // 忽略分身计数
       team_sum.spawns++;
-      this.player_sum(e).spawns++;
     }
   }
   override on_start(): void {
@@ -82,30 +73,6 @@ export class SummaryLogic extends UIComponent {
 
     if (this._refresh_timer.add()) {
       // NOTE: 计算逻辑似乎有BUG. 故此处每N帧重新计算一些数据
-      for (const [, p] of this.players) {
-        p.hp_lost = 0;
-        p.mp_usage = 0;
-        p.damages = 0;
-        p.kills = 0;
-        p.pickings = 0;
-      }
-      const alive_players = new Map<string, number>();
-      for (const e of this.world.entities) {
-        if (!is_fighter(e)) continue;
-        const sum = summary_mgr.get_entity(e.id)
-        const p = this.player_sum(e)
-        p.hp_lost += sum.hp_lost;
-        p.mp_usage += sum.mp_usage;
-        p.damages += sum.damage_sum;
-        p.kills += sum.kill_sum;
-        p.pickings += sum.picking_sum;
-        if (e.hp > 0) {
-          alive_players.set(e.ctrl.player_id, (alive_players.get(e.ctrl.player_id) ?? 0) + 1);
-        }
-      }
-      for (const [id, p] of this.players) {
-        p.deads = max(0, p.spawns - (alive_players.get(id) ?? 0));
-      }
       for (const [team, t] of this.teams) {
         const situation = this.world.team_situations.get(team);
         const sum = summary_mgr.get_team(team);
