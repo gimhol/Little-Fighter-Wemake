@@ -10,7 +10,7 @@
         "max_player": 2,
         "min_player": 2,
         "teams": [
-          "1"
+          1
         ],
         "oids": [
           "1",
