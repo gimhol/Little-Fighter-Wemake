@@ -54,7 +54,7 @@ export function xml_2_stage_object_info(el: IXMLElement): IStageObjectInfo {
   ret.is_soldier    /**/ = el.get_bool("is_soldier", ret.is_soldier);
   ret.reserve       /**/ = el.get_num("reserve", ret.reserve);
   ret.join          /**/ = el.get_num("join", ret.join);
-  ret.join_team     /**/ = el.get_str("join_team", ret.join_team);
+  ret.join_team     /**/ = el.get_num("join_team", ret.join_team);
   ret.join_reserve  /**/ = el.get_num("join_reserve", ret.join_reserve);
   ret.outline_color /**/ = el.get_str("outline_color", ret.outline_color);
   delete_undefined(ret);

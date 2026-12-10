@@ -74,7 +74,7 @@ export interface IStageObjectInfo {
    */
   join?: number;
   /** 归降后加入的队伍，默认为Team_1 */
-  join_team?: string;
+  join_team?: number;
   join_reserve?: number;
   /** 自定义描边颜色，如 '#FF0000'。未设置时使用队伍默认颜色 */
   outline_color?: string;
@@ -103,7 +103,7 @@ export const stage_object_info_fields = fields<IStageObjectInfo>({
   is_soldier: todo('是否为士兵'),
   reserve: int('备用数量'),
   join: int('归降血量'),
-  join_team: str('归降队伍'),
+  join_team: int('归降队伍'),
   join_reserve: int('归降后复活次数'),
   outline_color: str('描边颜色'),
 });
