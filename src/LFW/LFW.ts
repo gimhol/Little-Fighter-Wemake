@@ -324,7 +324,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   get ui_loaded(): boolean {
     return this._ui_loaded;
   }
-  get new_id() { return `${++this.__id}` }
+  get new_id() { return ++this.__id }
 
   get new_team() { return `team_${++this.__team}` }
 

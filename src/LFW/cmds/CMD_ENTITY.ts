@@ -34,8 +34,10 @@ function usable(text: string) { return !!text && text !== 'undefined'; }
 
 /** `#101` 与 `101` 都认（`ENTITIES` 打出来的就是带 `#` 的）；残影 / 傀儡不在 entity_map 里，再兜一圈 */
 function find_entity_any(world: World, raw: string): Entity | undefined {
-  const id = raw.startsWith('#') ? raw.slice(1) : raw;
-  if (!id) return void 0;
+  const text = raw.startsWith('#') ? raw.slice(1) : raw;
+  if (!text) return void 0;
+  const id = Number(text);
+  if (!Number.isFinite(id)) return void 0;
   const direct = world.find_entity(id);
   if (direct) return direct;
   for (const e of world.ghosts) if (e?.id === id) return e;
@@ -65,7 +67,8 @@ function entity_ref(e: Entity | null | undefined): string { return e ? `#${e.id}
 /** `holding` / `bearer`：空 ⇒ 断开；其余按实体 id 连起来（`#` 可省），两边一起设（同拾取时的写法） */
 function bind_hold(e: Entity, holds: boolean, text: string) {
   const release = !text || text === 'null' || text === 'none';
-  const id = text.startsWith('#') ? text.slice(1) : text;
+  const raw = text.startsWith('#') ? text.slice(1) : text;
+  const id = Number(raw);
   const target = release ? undefined : e.world.find_entity(id);
   if (!release && !target) return Ditto.warn(`ENTITY: no such entity "${text}"`);
   const old = holds ? e.holding : e.bearer;
@@ -99,7 +102,7 @@ function report(e: Entity): string {
   add('team', `${e.team}  group=${usable(group) ? group : '-'}`);
 
   add('position', `${vec3(e)}  prev=${vec3({ x: e.prev_x, y: e.prev_y, z: e.prev_z })}`);
-  add('velocity', `${vec3(e.velocity)}  prev=${vec3(e.prev_velocity ?? e.velocity)}`);
+  add('velocity', `${vec3({ x: e.vx, y: e.vy, z: e.vz })}  prev=${vec3({ x: e.prev_vx, y: e.prev_vy, z: e.prev_vz })}`);
 
   // `e.state` 取的是帧自带的 state；`--state` 改的是当前状态（`_state`），两者不一致时补一句
   const cur_state = (e as unknown as { _state?: { state?: number } })._state?.state;
@@ -131,12 +134,12 @@ function apply_option(e: Entity, key: string, text: string) {
     const v = text.split(',').map(Number);
     if (v.length !== 3 || v.some((it) => Number.isNaN(it)))
       return Ditto.warn(`ENTITY: --velocity needs x,y,z, got "${text}"`);
-    e.velocity.x = v[0]!;
-    e.velocity.y = v[1]!;
-    e.velocity.z = v[2]!;
-    e.prev_velocity.x = v[0]!;
-    e.prev_velocity.y = v[1]!;
-    e.prev_velocity.z = v[2]!;
+    e.vx = v[0]!;
+    e.vy = v[1]!;
+    e.vz = v[2]!;
+    e.prev_vx = v[0]!;
+    e.prev_vy = v[1]!;
+    e.prev_vz = v[2]!;
     return;
   }
   if (key === 'frame') {

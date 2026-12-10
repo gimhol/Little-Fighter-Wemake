@@ -96,19 +96,20 @@ export enum NSlot {
   LANDING_VEL_Y,
   LANDING_VEL_Z,
 
-  COUNT,
-}
-
-export enum SSlot {
-  ID = 0,
-  DATA_ID,
-  FRAME_ID,
-  PREV_FRAME_ID,
-  LANDING_FRAME_ID,
+  ID,
   CATCHING_ID,
   CATCHER_ID,
   BEARER_ID,
   HOLDING_ID,
+
+  COUNT,
+}
+
+export enum SSlot {
+  DATA_ID = 0,
+  FRAME_ID,
+  PREV_FRAME_ID,
+  LANDING_FRAME_ID,
   TEAM,
   NAME,
   AFTER_BLINK,

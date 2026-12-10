@@ -15,12 +15,12 @@ export class WeaponState_InTheSky extends WeaponState_Base {
       return;
     }
     const { indexes } = e.data;
-    this.hit_ground_rebouncing(e, indexes?.just_on_ground, e.landing_velocity)
+    this.hit_ground_rebouncing(e, indexes?.just_on_ground, e.land_vx, e.land_vy, e.land_vz)
   }
   override update(e: Entity): void {
     e.handle_ground_velocity_decay();
 
-    const { y: vy, x: vx, z: vz } = e.velocity;
+    const { vy, vx, vz } = e;
     const { base, indexes } = e.data;
     const wt = e.base_type as WT
     const fast_x = base.fast_vx ?? Defines.WT_FAST_X[wt] ?? 99;

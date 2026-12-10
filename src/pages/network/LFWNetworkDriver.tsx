@@ -243,7 +243,7 @@ export abstract class LFWNetworkDriver {
     if (this._objects) req._p = safe_check(() => Array.from(lfw.world.entities).map((e) => {
       try {
         const { x, y, z } = e;
-        const { x: vx, y: vy, z: vz } = e.velocity;
+        const { vx, vy, vz } = e;
         const t = EntityEnum[e.data.type]
         const b = is_bot_ctrl(e.ctrl) ? e.ctrl.fsm.state?.key : 'x';
         return [t, e.id, e.name, e.frame.id, b, x, y, z, vx, vy, vz].join('_');

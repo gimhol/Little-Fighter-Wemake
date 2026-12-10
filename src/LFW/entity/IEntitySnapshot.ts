@@ -4,7 +4,7 @@ import type { ITimesSnapshot } from "../utils/ITimesSnapshot";
 import type { IDrinkInfoSnapshot } from "./IDrinkInfoSnapshot";
 
 export interface IEntitySnapshot {
-  id: string;
+  id: number;
   wait: number;
   variant: number;
   transforms: string[] | null,
@@ -24,13 +24,17 @@ export interface IEntitySnapshot {
   x: number;
   y: number;
   z: number;
-  prev_velocity: IVector3Like;
-  velocity: IVector3Like,
-  copies: string[],
-  vrests: [string, string][],
-  blockers: [string, string][]
-  superpunchs: [string, string][]
-  emitters: string[],
+  prev_vx: number;
+  prev_vy: number;
+  prev_vz: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  copies: number[],
+  vrests: [number, string][],
+  blockers: [number, string][]
+  superpunchs: [number, string][]
+  emitters: number[],
   data: string,
   reserve: number,
   mounted: number,
@@ -39,7 +43,7 @@ export interface IEntitySnapshot {
   hp_r_tick: ITimesSnapshot,
   mp_r_tick: ITimesSnapshot,
   drink: IDrinkInfoSnapshot | null,
-  fuse_bys: string[] | undefined,
+  fuse_bys: number[] | undefined,
   dismiss_time: number | null,
   dismiss_data: string | undefined;
   stat_bar_type: number | null;
@@ -66,8 +70,8 @@ export interface IEntitySnapshot {
   facing: -1 | 1;
   frame: string;
   prev_frame: string;
-  catching: string | undefined;
-  catcher: string | undefined;
+  catching: number | undefined;
+  catcher: number | undefined;
   aabb_x1: number;
   aabb_x2: number;
   aabb_z1: number;
@@ -79,8 +83,8 @@ export interface IEntitySnapshot {
   hp: number;
   hp_r: number;
   hp_max: number | null;
-  bearer: string | null;
-  holding: string | null;
+  bearer: number | null;
+  holding: number | null;
   arest: number;
   motionless: number;
   shaking: number;

@@ -5,7 +5,7 @@ import type { IControllerDoubleClicksSnapshot } from "./IControllerDoubleClicksS
 export type TControllerKind = 'invalid' | 'local' | 'ball' | 'bot';
 
 export interface IBallControllerSnapshot {
-  chasing: string | null;
+  chasing: number | null;
   chase_point: [number, number, number] | null;
   frame: string;
   gave_up: boolean;
@@ -19,8 +19,8 @@ export interface IBotControllerSnapshot {
   fsm: IFSMSnapshot<string | number>;
   behavior: string;
   goingto: [number, number, number] | null;
-  following: string | null;
-  watching: string | null;
+  following: number | null;
+  watching: number | null;
   en_out_of_range: boolean;
   idle_min_x: number;
   idle_max_x: number;
@@ -31,15 +31,15 @@ export interface IBotControllerSnapshot {
   stuck_side: number;
   climb_cd: number;
   jump_hold: number;
-  unreachable: string | null;
+  unreachable: number | null;
   unreachable_until: number;
   last_x: number;
   last_z: number;
   bot_id: string | null;
-  chasings: string[];
-  avoidings: string[];
-  defends: string[];
-  pickups: string[];
+  chasings: number[];
+  avoidings: number[];
+  defends: number[];
+  pickups: number[];
 }
 
 export interface IControllerSnapshot {

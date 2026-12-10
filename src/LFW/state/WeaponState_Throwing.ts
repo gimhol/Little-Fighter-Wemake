@@ -16,7 +16,7 @@ export class WeaponState_Throwing extends WeaponState_Base {
     e.drop_hurted = false;
     if (e.frame.behavior == FrameBehavior.Boomerang) {
       // ... dont hard-code ? -Gim
-      e.set_velocity(e.velocity.x * 0.6)
+      e.set_velocity(e.vx * 0.6)
     }
   }
   override on_landing(e: Entity): void {
@@ -26,7 +26,7 @@ export class WeaponState_Throwing extends WeaponState_Base {
       return;
     }
     const { indexes } = e.data;
-    this.hit_ground_rebouncing(e, indexes?.throw_on_ground || indexes?.just_on_ground, e.landing_velocity);
+    this.hit_ground_rebouncing(e, indexes?.throw_on_ground || indexes?.just_on_ground, e.land_vx, e.land_vy, e.land_vz);
   }
   override update(e: Entity): void {
     e.handle_ground_velocity_decay();

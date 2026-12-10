@@ -47,7 +47,7 @@ const map: Record<CollisionVal, IValGetter<Collision>> = {
   [CollisionVal.VToughness]: c => c.victim.toughness,
   [CollisionVal.AToughness]: c => c.attacker.toughness,
   [CollisionVal.AClosingSpeedX]: c => {
-    const v = c.attacker.velocity.x;
+    const v = c.attacker.vx;
     const p1 = c.attacker.x;
     const p2 = c.victim.x;
     if (p1 > p2) return -v;
@@ -55,7 +55,7 @@ const map: Record<CollisionVal, IValGetter<Collision>> = {
     return abs(-v);
   },
   [CollisionVal.AClosingSpeedY]: c => {
-    const v = c.attacker.velocity.y;
+    const v = c.attacker.vy;
     const p1 = c.attacker.y;
     const p2 = c.victim.y;
     if (p1 > p2) return -v;
@@ -63,7 +63,7 @@ const map: Record<CollisionVal, IValGetter<Collision>> = {
     return abs(-v);
   },
   [CollisionVal.AClosingSpeedZ]: c => {
-    const v = c.attacker.velocity.z;
+    const v = c.attacker.vz;
     const p1 = c.attacker.z;
     const p2 = c.victim.z;
     if (p1 > p2) return -v;

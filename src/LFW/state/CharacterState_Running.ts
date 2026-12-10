@@ -11,10 +11,10 @@ export class CharacterState_Running extends CharacterState_Base {
   override update(e: Entity): void {
     super.update(e);
     if (e.ctrl.UD) {
-      const vz = round_float(e.velocity.z * e.ctrl.UD_factor);
-      e.velocity.z = e.prev_velocity.z = vz;
+      const vz = round_float(e.vz * e.ctrl.UD_factor);
+      e.vz = e.prev_vz = vz;
     }
-    let { z: vz, x: vx } = e.velocity;
+    let { vz, vx } = e;
     if (vz) {
       const dz = abs(vz / 4);
       if (vx > dz) vx -= dz;

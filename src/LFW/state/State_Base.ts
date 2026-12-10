@@ -53,14 +53,14 @@ export class State_Base {
     const vy: number | null = null;
     // 留点速度，方便贴着地形的角色能跳上高台
     if (!float_equal(x, e.x))
-      vx = clamp(e.velocity.x, -MIN_V, MIN_V);
+      vx = clamp(e.vx, -MIN_V, MIN_V);
     if (!float_equal(z, e.z))
-      vz = clamp(e.velocity.z, -MIN_V, MIN_V);
+      vz = clamp(e.vz, -MIN_V, MIN_V);
     if (!float_equal(y, e.y)) {
       // 这影响了武器触地反弹，如何是好？
-      // vy = clamp(e.velocity.y, -MIN_V, MIN_V);
-      vx = clamp(e.velocity.x, -MIN_V, MIN_V);
-      vz = clamp(e.velocity.z, -MIN_V, MIN_V);
+      // vy = clamp(e.vy, -MIN_V, MIN_V);
+      vx = clamp(e.vx, -MIN_V, MIN_V);
+      vz = clamp(e.vz, -MIN_V, MIN_V);
     }
     if (vx !== null || vz !== null || vy !== null)
       e.set_velocity(vx, vy, vz);

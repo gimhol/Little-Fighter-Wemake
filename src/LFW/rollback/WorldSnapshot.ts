@@ -1,6 +1,6 @@
 import type { Buff } from "../buff/Buff";
 import { create_ctrl_from_snapshot } from "../controller/create_ctrl_from_snapshot";
-import { NUM_SLOTS, SSlot, STR_SLOTS } from "../entity/EntitySnapshot";
+import { NSlot, NUM_SLOTS, SSlot, STR_SLOTS } from "../entity/EntitySnapshot";
 import type { Entity } from "../entity/Entity";
 import type { World } from "../World";
 import type {
@@ -72,11 +72,11 @@ export function capture_buffs(out: IBuffRecordSnapshot[], buffs: ReadonlyMap<str
 export function restore_entities(world: World, snap: IWorldSnapshot): void {
   const lfw = world.lfw;
   const records = [...snap.entities, ...snap.ghosts];
-  const wanted = new Set<string>();
-  for (const r of records) wanted.add(r.strs[SSlot.ID]);
+  const wanted = new Set<number>();
+  for (const r of records) wanted.add(r.nums[NSlot.ID]);
 
   const live = [...world.entities, ...world.ghosts];
-  const live_by_id = new Map<string, Entity>();
+  const live_by_id = new Map<number, Entity>();
   for (const e of live) live_by_id.set(e.id, e);
 
   for (const e of live) {
@@ -96,9 +96,9 @@ export function restore_entities(world: World, snap: IWorldSnapshot): void {
   world.puppet_teams.clear();
   world.clear_step_caches();
 
-  const by_id = new Map<string, Entity>();
+  const by_id = new Map<number, Entity>();
   for (const r of records) {
-    const id = r.strs[SSlot.ID];
+    const id = r.nums[NSlot.ID];
     if (!id || by_id.has(id)) continue;
     let e = live_by_id.get(id);
     if (!e) {
@@ -116,11 +116,11 @@ export function restore_entities(world: World, snap: IWorldSnapshot): void {
   world.ghosts.length = 0;
   world.entity_map.clear();
   for (const r of snap.entities) {
-    const e = by_id.get(r.strs[SSlot.ID]);
+    const e = by_id.get(r.nums[NSlot.ID]);
     if (e) world.entities.push(e);
   }
   for (const r of snap.ghosts) {
-    const e = by_id.get(r.strs[SSlot.ID]);
+    const e = by_id.get(r.nums[NSlot.ID]);
     if (e) world.ghosts.push(e);
   }
   for (const e of world.entities) world.entity_map.set(e.id, e);
@@ -139,14 +139,14 @@ export function restore_entities(world: World, snap: IWorldSnapshot): void {
   }
 
   for (const r of records) {
-    const e = by_id.get(r.strs[SSlot.ID]);
+    const e = by_id.get(r.nums[NSlot.ID]);
     if (!e) continue;
     e.read_snapshot(r.nums, r.strs);
     e.read_aux_snapshot(r.aux);
   }
 
   for (const r of records) {
-    const e = by_id.get(r.strs[SSlot.ID]);
+    const e = by_id.get(r.nums[NSlot.ID]);
     if (!e) continue;
     const s = r.aux.ctrl;
     const curr = e.ctrl;

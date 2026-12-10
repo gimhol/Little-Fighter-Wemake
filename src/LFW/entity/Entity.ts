@@ -60,7 +60,7 @@ export class Entity {
   static readonly AirCtrlAccelRatio: number = 0.05;
   lfw: LFW;
   world: World;
-  id: string = '';
+  id: number = 0;
   wait: number = 0;
   variant: number = 0;
   transforms: [IEntityData, IEntityData] | null = null;
@@ -83,20 +83,26 @@ export class Entity {
   x: number = 0;
   y: number = 0;
   z: number = 0;
-  readonly prev_velocity: IVector3 = Ditto.vec3(0, 0, 0);
-  readonly velocity: IVector3 = Ditto.vec3(0, 0, 0);
-  readonly landing_velocity: IVector3 = Ditto.vec3(0, 0, 0);
+  prev_vx: number = 0;
+  prev_vy: number = 0;
+  prev_vz: number = 0;
+  vx: number = 0;
+  vy: number = 0;
+  vz: number = 0;
+  land_vx: number = 0;
+  land_vy: number = 0;
+  land_vz: number = 0;
 
   /**
    * 影分身
    */
-  protected readonly copies = new Set<string>();
-  protected readonly vrests = new Map<string, Collision>();
+  protected readonly copies = new Set<number>();
+  protected readonly vrests = new Map<number, Collision>();
   /* TODO: 我是否需要一个“物理引擎”来实现这个效果？ */
-  readonly blockers = new Map<string, Collision>();
-  readonly superpunchs = new Map<string, Collision>();
+  readonly blockers = new Map<number, Collision>();
+  readonly superpunchs = new Map<number, Collision>();
   readonly callbacks = new Callbacks<IEntityCallbacks>()
-  readonly emitters: string[] = [];
+  readonly emitters: number[] = [];
 
   protected _data: IEntityData;
   protected _origin_data_id: string = '';
@@ -403,8 +409,8 @@ export class Entity {
     v = rf(v)
     if (o === v) return;
     this._mp = v
-    if (v < o) summary_mgr.get(this.id).mp_usage += o - v;
-    if (v < o && !is_independent(this.team)) summary_mgr.get(this.team).mp_usage += o - v;
+    if (v < o) summary_mgr.get_entity(this.id).mp_usage += o - v;
+    if (v < o && !is_independent(this.team)) summary_mgr.get_team(this.team).mp_usage += o - v;
     this.callbacks.call("on_mp_changed", this, v, o);
     if (o > 0 && v <= 0) {
       const nf = this.frame.on_exhaustion ?? this._data.on_exhaustion;
@@ -428,8 +434,8 @@ export class Entity {
     v = rf(v)
     if (o === v) return;
     this._hp = v;
-    if (v < o) summary_mgr.get(this.id).hp_lost += o - v;
-    if (v < o && !is_independent(this.team)) summary_mgr.get(this.team).hp_lost += o - v;
+    if (v < o) summary_mgr.get_entity(this.id).hp_lost += o - v;
+    if (v < o && !is_independent(this.team)) summary_mgr.get_team(this.team).hp_lost += o - v;
 
     this.callbacks.call("on_hp_changed", this, v, o);
     if (o > 0 && v <= 0) {
@@ -493,8 +499,8 @@ export class Entity {
     ++this._render_effect_time;
   }
 
-  get src_emitter(): string | undefined { return this.emitters[0] }
-  get emitter(): string | undefined { return this.emitters[this.emitters.length - 1] }
+  get src_emitter(): number | undefined { return this.emitters[0] }
+  get emitter(): number | undefined { return this.emitters[this.emitters.length - 1] }
 
   /**
    * 闪烁计数
@@ -639,8 +645,12 @@ export class Entity {
     this.wakeup_invuln = 0;
     this.name_visible = 0;
     this._outline_alpha = 0.8;
-    this.velocity.set(0, 0, 0)
-    this.prev_velocity.set(0, 0, 0);
+    this.vx = 0;
+    this.vy = 0;
+    this.vz = 0;
+    this.prev_vx = 0;
+    this.prev_vy = 0;
+    this.prev_vz = 0;
     this.callbacks.clear();
     this._name = null
     this._team = world.lfw.new_team;
@@ -874,7 +884,7 @@ export class Entity {
         if (!e) return;
         switch (opoint.spreading) {
           case OpointSpreading.FloatRange: {
-            let { x, y, z } = e.velocity;
+            let x = e.vx, y = e.vy, z = e.vz;
             x = opoint.__gen_spread_x?.get(this) ?? x;
             y = opoint.__gen_spread_y?.get(this) ?? y;
             z = opoint.__gen_spread_z?.get(this) ?? z;
@@ -896,9 +906,9 @@ export class Entity {
               e.ctrl.chasing = allies[0];
             break;
         }
-        const x = opoint.inherit_speed_x ? e.velocity.x + this.velocity.x * opoint.inherit_speed_x : null;
-        const y = opoint.inherit_speed_y ? e.velocity.y + this.velocity.y * opoint.inherit_speed_y : null;
-        const z = opoint.inherit_speed_z ? e.velocity.z + this.velocity.z * opoint.inherit_speed_z : null;
+        const x = opoint.inherit_speed_x ? e.vx + this.vx * opoint.inherit_speed_x : null;
+        const y = opoint.inherit_speed_y ? e.vy + this.vy * opoint.inherit_speed_y : null;
+        const z = opoint.inherit_speed_z ? e.vz + this.vz * opoint.inherit_speed_z : null;
         e.set_velocity(x, y, z);
       }
     }
@@ -1059,9 +1069,9 @@ export class Entity {
     if (vym == SpeedMode.Extra && acc_y) vy += acc_y;
     if (vzm == SpeedMode.Extra && acc_z) vz += acc_z;
 
-    this.prev_velocity.x = this.velocity.x = rf(vx);
-    this.prev_velocity.y = this.velocity.y = rf(vy);
-    this.prev_velocity.z = this.velocity.z = rf(vz);
+    this.prev_vx = this.vx = rf(vx);
+    this.prev_vy = this.vy = rf(vy);
+    this.prev_vz = this.vz = rf(vz);
     switch (opoint.kind) {
       case OpointKind.Pick:
         emitter.drop_holding();
@@ -1134,7 +1144,7 @@ export class Entity {
   }
 
   handle_velocity_decay(accx: number, accz: number = accx, factor: number = 1): void {
-    let { x, z } = this.velocity;
+    let x = this.vx, z = this.vz;
     const { atom_time } = this.world.dataset;
     x = rf(x * pow(factor, atom_time));
     z = rf(z * pow(factor, atom_time));
@@ -1166,8 +1176,8 @@ export class Entity {
     if (this.bearer || this.catcher || this.shaking || this.motionless) return;
     const { gravity_enabled = true } = this.frame;
     if (this.y <= this.ground_y || !gravity_enabled) return;
-    this.velocity.y = rf(
-      this.velocity.y - this.gravity * this._atom_time,
+    this.vy = rf(
+      this.vy - this.gravity * this._atom_time,
     );
   }
   handle_air_control(): void {
@@ -1197,8 +1207,8 @@ export class Entity {
     if (accel_x > 0 && max_x > 0) {
       const lr = this.ctrl.LR;
       if (lr) {
-        const vx = this.velocity.x;
-        this.velocity.x = lr > 0
+        const vx = this.vx;
+        this.vx = lr > 0
           ? min(vx + accel_x, max(vx, max_x))
           : max(vx - accel_x, min(vx, -max_x));
       }
@@ -1206,8 +1216,8 @@ export class Entity {
     if (accel_z > 0 && max_z > 0) {
       const ud = this.ctrl.UD;
       if (ud) {
-        const vz = this.velocity.z;
-        this.velocity.z = ud > 0
+        const vz = this.vz;
+        this.vz = ud > 0
           ? min(vz + accel_z, max(vz, max_z))
           : max(vz - accel_z, min(vz, -max_z));
       }
@@ -1270,7 +1280,7 @@ export class Entity {
     if (acc_y) acc_y = rf(acc_y * atom_time);
     if (acc_z) acc_z = rf(acc_z * atom_time);
 
-    let { x: vx, y: vy, z: vz } = this.velocity;
+    let vx = this.vx, vy = this.vy, vz = this.vz;
     const { UD, LR, jd } = this._ctrl;
     const { facing } = this;
     if (dvx == void 0) {
@@ -1303,9 +1313,9 @@ export class Entity {
     else if (UD == 0 && SpeedCtrl.Disable == ctrl_z)
       vz = calc_v(vz, dvz, vzm, acc_z, 1);
 
-    this.velocity.x = rf(vx);
-    this.velocity.y = rf(vy);
-    this.velocity.z = rf(vz);
+    this.vx = rf(vx);
+    this.vy = rf(vy);
+    this.vz = rf(vz);
   }
 
   dismiss_fusion(frame_id: string): void {
@@ -1797,18 +1807,18 @@ export class Entity {
      等升到顶点/开始下落（velocity.y <= 0）再判并贴回地面。
     */
     const just_land = !is_on_ground &&
-      this.velocity.y <= 0 &&
+      this.vy <= 0 &&
       this.y <= _ground_y
 
     // 落地
     if (just_land) {
       this.is_on_ground = true;
       this.y = _ground_y;
-      this.landing_velocity.x = this.velocity.x
-      this.landing_velocity.y = this.velocity.y
-      this.landing_velocity.z = this.velocity.z
-      this.velocity.y = 0;
-      this.prev_velocity.y = 0;
+      this.land_vx = this.vx
+      this.land_vy = this.vy
+      this.land_vz = this.vz
+      this.vy = 0;
+      this.prev_vy = 0;
       this._state?.on_landing?.(this);
 
       this.play_sound(this._data.base.drop_sounds);
@@ -1854,8 +1864,8 @@ export class Entity {
   }
   update_position(): void {
     if (this.bearer || this.catcher || this.shaking || this.motionless) return;
-    let { x: vx, z: vz } = this.velocity;
-    const { y: vy } = this.velocity;
+    let vx = this.vx, vz = this.vz;
+    const vy = this.vy;
     const atom_time = this._atom_time;
     for (const [, v] of this.blockers) {
       if (
@@ -1863,24 +1873,26 @@ export class Entity {
         (vx > 0 && v.attacker.x > this.x)
       ) {
         vx = 0;
-        this.prev_velocity.x = 0;
+        this.prev_vx = 0;
       }
       if (
         (vz < 0 && v.attacker.z < this.z) ||
         (vz > 0 && v.attacker.z > this.z)
       ) {
         vz = 0;
-        this.prev_velocity.z = 0;
+        this.prev_vz = 0;
       }
     }
     if (!this.shaking && !this.motionless) {
       let { x, y, z } = this;
-      x += (vx + this.prev_velocity.x) * 0.5 * atom_time
-      y += (vy + this.prev_velocity.y) * 0.5 * atom_time;
-      z += (vz + this.prev_velocity.z) * 0.5 * atom_time;
+      x += (vx + this.prev_vx) * 0.5 * atom_time
+      y += (vy + this.prev_vy) * 0.5 * atom_time;
+      z += (vz + this.prev_vz) * 0.5 * atom_time;
       this.set_position(x, y, z);
     }
-    this.prev_velocity.set(vx, vy, vz);
+    this.prev_vx = vx;
+    this.prev_vy = vy;
+    this.prev_vz = vz;
   }
 
   /**
@@ -2069,7 +2081,7 @@ export class Entity {
       this.enter_frame_by_id("245", true);
     }
     if (this.copies.size) {
-      const gones: string[] = []
+      const gones: number[] = []
       for (const id of this.copies) {
         const copy = this.world.entity_map.get(id);
         if (!copy?.mounted) gones.push(id)
@@ -2190,9 +2202,9 @@ export class Entity {
     weapon.bearer = this;
     weapon.dropping = false;
     weapon.follow_bearer()
-    summary_mgr.get(this.id).picking_sum += 1
+    summary_mgr.get_entity(this.id).picking_sum += 1
     if (!is_independent(this.team))
-      summary_mgr.get(this.team).picking_sum += 1;
+      summary_mgr.get_team(this.team).picking_sum += 1;
   }
 
   follow_bearer() {
@@ -2340,17 +2352,17 @@ export class Entity {
       case FacingFlag.Right:
         return facing;
       case FacingFlag.VX: {
-        const vx = this.velocity.x
+        const vx = this.vx
         return vx > 0 ? 1 : vx < 0 ? -1 : this.facing
       }
       case FacingFlag.AntiVX: {
-        const vx = this.velocity.x
+        const vx = this.vx
         return vx > 0 ? -1 : vx < 0 ? 1 : this.facing
       }
       case FacingFlag.Trend: {
         const { LR } = this.ctrl;
         if (LR) return LR;
-        const vx = this.velocity.x;
+        const vx = this.vx;
         return vx > 0 ? 1 : vx < 0 ? -1 : this.facing;
       }
       case FacingFlag.SameAsBearer:
@@ -2445,10 +2457,10 @@ export class Entity {
   set_velocity(_x?: number | null, _y?: number | null, _z?: number | null) {
     // eslint-disable-next-line no-debugger
     if (is_f_num(_x) || is_f_num(_y) || is_f_num(_z)) debugger;
-    if (_x !== null && _x !== void 0) this.prev_velocity.x = this.velocity.x = rf(_x)
-    if (_y !== null && _y !== void 0) this.prev_velocity.y = this.velocity.y = rf(_y)
-    if (_z !== null && _z !== void 0) this.prev_velocity.z = this.velocity.z = rf(_z)
-    if (this.velocity.y > 0) this.leave_ground();
+    if (_x !== null && _x !== void 0) this.prev_vx = this.vx = rf(_x)
+    if (_y !== null && _y !== void 0) this.prev_vy = this.vy = rf(_y)
+    if (_z !== null && _z !== void 0) this.prev_vz = this.vz = rf(_z)
+    if (this.vy > 0) this.leave_ground();
   }
   set_position(_x?: number | null, _y?: number | null, _z?: number | null) {
     // eslint-disable-next-line no-debugger
@@ -2535,7 +2547,7 @@ export class Entity {
     return this.world.entity_map.get(emittier_id);
   }
 
-  get_v_rest(a_id: string): number {
+  get_v_rest(a_id: number): number {
     return this.vrests.get(a_id)?.rest || 0;
   }
   add_v_rest(c: Collision) {
@@ -2543,7 +2555,7 @@ export class Entity {
     if (c.itr.kind === ItrKind.Block) this.blockers.set(c.aid, c);
     if (c.itr.kind === ItrKind.SuperPunchMe) this.superpunchs.set(c.aid, c);
   }
-  del_v_rest(a_id: string) {
+  del_v_rest(a_id: number) {
     this.vrests.delete(a_id);
     this.blockers.delete(a_id);
     this.superpunchs.delete(a_id);
@@ -2594,12 +2606,12 @@ export class Entity {
     nums[NSlot.PREV_POS_X] = this.prev_x;
     nums[NSlot.PREV_POS_Y] = this.prev_y;
     nums[NSlot.PREV_POS_Z] = this.prev_z;
-    nums[NSlot.VEL_X] = this.velocity.x;
-    nums[NSlot.VEL_Y] = this.velocity.y;
-    nums[NSlot.VEL_Z] = this.velocity.z;
-    nums[NSlot.PREV_VEL_X] = this.prev_velocity.x;
-    nums[NSlot.PREV_VEL_Y] = this.prev_velocity.y;
-    nums[NSlot.PREV_VEL_Z] = this.prev_velocity.z;
+    nums[NSlot.VEL_X] = this.vx;
+    nums[NSlot.VEL_Y] = this.vy;
+    nums[NSlot.VEL_Z] = this.vz;
+    nums[NSlot.PREV_VEL_X] = this.prev_vx;
+    nums[NSlot.PREV_VEL_Y] = this.prev_vy;
+    nums[NSlot.PREV_VEL_Z] = this.prev_vz;
 
     nums[NSlot.MP] = this._mp;
     nums[NSlot.MP_MAX] = this._mp_max;
@@ -2655,19 +2667,19 @@ export class Entity {
     nums[NSlot.DEAD_GONE] = this.dead_gone;
     nums[NSlot.CTRL_VISIBLE] = this.ctrl_visible;
     nums[NSlot.MOTIONLESS_TICKS] = this._motionless_ticks;
-    nums[NSlot.LANDING_VEL_X] = this.landing_velocity.x;
-    nums[NSlot.LANDING_VEL_Y] = this.landing_velocity.y;
-    nums[NSlot.LANDING_VEL_Z] = this.landing_velocity.z;
+    nums[NSlot.LANDING_VEL_X] = this.land_vx;
+    nums[NSlot.LANDING_VEL_Y] = this.land_vy;
+    nums[NSlot.LANDING_VEL_Z] = this.land_vz;
 
-    strs[SSlot.ID] = this.id;
+    nums[NSlot.ID] = this.id;
     strs[SSlot.DATA_ID] = this._data.id;
     strs[SSlot.FRAME_ID] = this.frame.id;
     strs[SSlot.PREV_FRAME_ID] = this.prev_frame.id;
     strs[SSlot.LANDING_FRAME_ID] = this._landing_frame;
-    strs[SSlot.CATCHING_ID] = this.catching?.id ?? '';
-    strs[SSlot.CATCHER_ID] = this.catcher?.id ?? '';
-    strs[SSlot.BEARER_ID] = this.bearer?.id ?? '';
-    strs[SSlot.HOLDING_ID] = this.holding?.id ?? '';
+    nums[NSlot.CATCHING_ID] = this.catching?.id ?? 0;
+    nums[NSlot.CATCHER_ID] = this.catcher?.id ?? 0;
+    nums[NSlot.BEARER_ID] = this.bearer?.id ?? 0;
+    nums[NSlot.HOLDING_ID] = this.holding?.id ?? 0;
     strs[SSlot.TEAM] = this._team;
     strs[SSlot.NAME] = this._name ?? '';
     strs[SSlot.AFTER_BLINK] = this._after_blink;
@@ -2731,8 +2743,12 @@ export class Entity {
     this.prev_x = nums[NSlot.PREV_POS_X]
     this.prev_y = nums[NSlot.PREV_POS_Y]
     this.prev_z = nums[NSlot.PREV_POS_Z]
-    this.velocity.set(nums[NSlot.VEL_X], nums[NSlot.VEL_Y], nums[NSlot.VEL_Z]);
-    this.prev_velocity.set(nums[NSlot.PREV_VEL_X], nums[NSlot.PREV_VEL_Y], nums[NSlot.PREV_VEL_Z]);
+    this.vx = nums[NSlot.VEL_X];
+    this.vy = nums[NSlot.VEL_Y];
+    this.vz = nums[NSlot.VEL_Z];
+    this.prev_vx = nums[NSlot.PREV_VEL_X];
+    this.prev_vy = nums[NSlot.PREV_VEL_Y];
+    this.prev_vz = nums[NSlot.PREV_VEL_Z];
 
     this._mp = nums[NSlot.MP];
     this._mp_max = nums[NSlot.MP_MAX];
@@ -2787,22 +2803,20 @@ export class Entity {
     this.dead_gone = nums[NSlot.DEAD_GONE];
     this.ctrl_visible = nums[NSlot.CTRL_VISIBLE];
     this._motionless_ticks = nums[NSlot.MOTIONLESS_TICKS] ?? 0;
-    this.landing_velocity.set(
-      nums[NSlot.LANDING_VEL_X] ?? 0,
-      nums[NSlot.LANDING_VEL_Y] ?? 0,
-      nums[NSlot.LANDING_VEL_Z] ?? 0
-    );
+    this.land_vx = nums[NSlot.LANDING_VEL_X] ?? 0;
+    this.land_vy = nums[NSlot.LANDING_VEL_Y] ?? 0;
+    this.land_vz = nums[NSlot.LANDING_VEL_Z] ?? 0;
 
-    this.id = strs[SSlot.ID];
+    this.id = nums[NSlot.ID];
     const data = this.lfw.datas.find(strs[SSlot.DATA_ID]);
     if (data) this._data = data;
     this.frame = this.find_frame_by_id(strs[SSlot.FRAME_ID]) ?? this.frame;
     this.prev_frame = this.find_frame_by_id(strs[SSlot.PREV_FRAME_ID]) ?? this.prev_frame;
     this._landing_frame = strs[SSlot.LANDING_FRAME_ID]
-    this.catching = this.world.entity_map.get(strs[SSlot.CATCHING_ID]) ?? null;
-    this.catcher = this.world.entity_map.get(strs[SSlot.CATCHER_ID]) ?? null;
-    this.bearer = this.world.entity_map.get(strs[SSlot.BEARER_ID]) ?? null;
-    this.holding = this.world.entity_map.get(strs[SSlot.HOLDING_ID]) ?? null;
+    this.catching = this.world.entity_map.get(nums[NSlot.CATCHING_ID]) ?? null;
+    this.catcher = this.world.entity_map.get(nums[NSlot.CATCHER_ID]) ?? null;
+    this.bearer = this.world.entity_map.get(nums[NSlot.BEARER_ID]) ?? null;
+    this.holding = this.world.entity_map.get(nums[NSlot.HOLDING_ID]) ?? null;
     this._team = strs[SSlot.TEAM];
     this._name = strs[SSlot.NAME] || null;
     this._after_blink = strs[SSlot.AFTER_BLINK];
@@ -2823,18 +2837,19 @@ export class Entity {
     this.copies.clear();
     if (strs[SSlot.COPIES])
       for (const id of strs[SSlot.COPIES].split(','))
-        this.copies.add(id);
+        this.copies.add(Number(id));
     this.dead_join = strs[SSlot.DEAD_JOIN]
       ? JSON.parse(strs[SSlot.DEAD_JOIN]) as IDeadJoin
       : null;
     this.emitters.length = 0;
     if (strs[SSlot.EMITTERS])
-      this.emitters.push(...strs[SSlot.EMITTERS].split(','));
+      for (const id of strs[SSlot.EMITTERS].split(','))
+        this.emitters.push(Number(id));
     this.fuse_bys = null;
     if (strs[SSlot.FUSE_BYS]) {
       const list: Entity[] = [];
       for (const id of strs[SSlot.FUSE_BYS].split(',')) {
-        const e = this.world.find_entity(id);
+        const e = this.world.find_entity(Number(id));
         if (e) list.push(e);
       }
       this.fuse_bys = list.length ? list : null;

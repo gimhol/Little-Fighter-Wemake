@@ -41,7 +41,7 @@ export interface IItemSnapshot {
   data_id: string | null;
   released: boolean;
   end_delay: ITimesSnapshot;
-  objects: string[];
+  objects: number[];
   randomings: IRandomingSnapshot[];
 }
 
@@ -86,10 +86,10 @@ export interface IWorldSnapshot {
   team_situations: [string, unknown][];
   alive_teams: string[];
   ground_weapon_counts: [number, number][];
-  summary: [string, ISummarySnapshot][];
+  summary: [string | number, ISummarySnapshot][];
   camera: ICameraSnapshot;
   stage: IStageSnapshot;
-  player_fighters: [string, string][];
+  player_fighters: [string, number][];
   cmds: string[];
   sim_uis: [string, unknown][];
   randomings: [TRandomingPoolKind, string, IRandomingSnapshot][];

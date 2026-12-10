@@ -29,9 +29,8 @@ export class WeaponState_Base extends State_Base {
     e.handle_ground_velocity_decay();
   }
 
-  hit_ground_rebouncing(e: Entity, nf: string | undefined, velocity: IVector3) {
+  hit_ground_rebouncing(e: Entity, nf: string | undefined, vx: number, vy: number, vz: number) {
 
-    const { y: vy, x: vx, z: vz } = velocity;
     const { base, indexes } = e.data;
     const wt = e.base_type as WT
 

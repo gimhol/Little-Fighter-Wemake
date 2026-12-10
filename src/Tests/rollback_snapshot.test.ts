@@ -228,7 +228,7 @@ describe("rollback snapshot: Item", () => {
 describe("rollback snapshot: SummaryMgr", () => {
   test("伤害/击杀统计可还原", () => {
     const mgr = new SummaryMgr();
-    const a = { id: "a", team: "t1" } as never;
+    const a = { id: 1, team: "t1" } as never;
     mgr.add_damage_sum(a, 10);
     mgr.add_kill_sum(a);
     const snap = mgr.to_snapshot();
@@ -236,8 +236,8 @@ describe("rollback snapshot: SummaryMgr", () => {
 
     mgr.add_damage_sum(a, 5);
     mgr.read_snapshot(snap);
-    expect(mgr.get("a").damage_sum).toBe(10);
-    expect(mgr.get("a").kill_sum).toBe(1);
+    expect(mgr.get_entity(1).damage_sum).toBe(10);
+    expect(mgr.get_entity(1).kill_sum).toBe(1);
   });
 });
 

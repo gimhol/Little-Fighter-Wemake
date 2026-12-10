@@ -49,7 +49,7 @@ export class FighterStatBar extends UIComponent<IFighterStatBarProps> {
   protected mp_healing: boolean = false;
   protected dead: boolean = false;
   protected direction: string = '';
-  protected _eid: string | undefined;
+  protected _eid: number | undefined;
   protected _head?: string;
   protected _name?: string;
   protected _name_version: number = -1;

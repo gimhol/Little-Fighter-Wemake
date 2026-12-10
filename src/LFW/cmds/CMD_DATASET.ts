@@ -14,8 +14,10 @@ function text(v: unknown): string {
 
 /** `#101` 与 `101` 都认；残影 / 傀儡不在 entity_map 里，再兜一圈 */
 function find_entity_any(world: World, raw: string): Entity | undefined {
-  const id = raw.startsWith('#') ? raw.slice(1) : raw;
-  if (!id) return void 0;
+  const text = raw.startsWith('#') ? raw.slice(1) : raw;
+  if (!text) return void 0;
+  const id = Number(text);
+  if (!Number.isFinite(id)) return void 0;
   const direct = world.find_entity(id);
   if (direct) return direct;
   for (const e of world.ghosts) if (e?.id === id) return e;

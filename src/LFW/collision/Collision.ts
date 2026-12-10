@@ -65,11 +65,11 @@ export interface ICollisionFunc {
   (collision: Collision): void
 }
 export interface Collision extends ICollisionInits, ICollisionSnapshot {
-  id: string;
+  id: number;
   lfw: LFW;
   world: World;
-  aid: string;
-  vid: string;
+  aid: number;
+  vid: number;
   attacker: Entity;
   victim: Entity;
   itr: Readonly<IItrInfo>;

@@ -78,7 +78,7 @@ export class SummaryLogic extends UIComponent {
       this.team_sum(e.team).reserve += value - prev;
     },
   };
-  private _summary_cb_map = new Map<string, ISummaryCallbacks>();
+  private _summary_cb_map = new Map<number, ISummaryCallbacks>();
   on_fighter_add(e: Entity) {
     const team_sum = this.team_sum(e.team)
     team_sum.hp += e.hp;
@@ -109,14 +109,14 @@ export class SummaryLogic extends UIComponent {
         }
       }
       this._summary_cb_map.set(e.id, cbs)
-      summary_mgr.get(e.id).callbacks.add(cbs)
+      summary_mgr.get_entity(e.id).callbacks.add(cbs)
     }
   }
   on_fighter_del(e: Entity) {
     e.callbacks.del(this._fighter_cb);
     const cbs = this._summary_cb_map.get(e.id);
     if (cbs) {
-      summary_mgr.get(e.id).callbacks.del(cbs)
+      summary_mgr.get_entity(e.id).callbacks.del(cbs)
       this._summary_cb_map.delete(e.id)
     }
   }

@@ -308,7 +308,7 @@ export class Director {
   }
 
   private _player_id(template: string, e: Entity, index: number): string {
-    if (template === "$new_id") return this.lfw.new_id;
+    if (template === "$new_id") return String(this.lfw.new_id);
     if (template === "$keep") return e.ctrl.player_id;
     return template.replace(/\{i\}/g, String(index));
   }
