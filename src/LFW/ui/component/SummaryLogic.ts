@@ -1,4 +1,3 @@
-import type { ISummaryCallbacks } from "../../entity/Summary";
 import { summary_mgr } from "../../entity/SummaryMgr";
 import type { Entity} from "../../entity";
 import { type IEntityCallbacks, is_fighter, is_fighter_data } from "../../entity";
@@ -53,7 +52,6 @@ export class SummaryLogic extends UIComponent {
     },
     on_hp_changed: (e, value, prev) => {
       const team_sum = this.team_sum(e.team);
-      team_sum.hp += max(value, 0) - prev;
       if (prev <= 0 && value > 0) {
         // 复活
         team_sum.deads--;
@@ -62,19 +60,7 @@ export class SummaryLogic extends UIComponent {
         team_sum.lives++;
       }
     },
-    on_mp_changed: (e, value, prev) => {
-      if (prev > value) {
-        const diif = prev - value
-        this.team_sum(e.team).mp_usage += diif;
-        this.fighter_sum(e).mp_usage += diif;
-        this.player_sum(e).mp_usage += diif;
-      }
-    },
-    on_reserve_changed: (e, value, prev) => {
-      this.team_sum(e.team).reserve += value - prev;
-    },
   };
-  private _summary_cb_map = new Map<number, ISummaryCallbacks>();
   on_entities_added(entities: readonly Entity[]) {
     for (const e of entities)
       if (is_fighter(e)) this.add_fighter(e);
@@ -91,8 +77,6 @@ export class SummaryLogic extends UIComponent {
   }
   add_fighter(e: Entity) {
     const team_sum = this.team_sum(e.team)
-    team_sum.hp += e.hp;
-    team_sum.reserve += e.reserve;
     team_sum.lives++
     e.callbacks.add(this._fighter_cb);
 
@@ -101,34 +85,10 @@ export class SummaryLogic extends UIComponent {
       this.losing_teams.delete(team_sum);
       this.fighter_sum(e).spawns++;
       this.player_sum(e).spawns++;
-      const cbs: ISummaryCallbacks = {
-        on_damage_sum_changed: (value, prev) => {
-          this.team_sum(e.team).damages += value - prev;
-          this.fighter_sum(e).damages += value - prev;
-          this.player_sum(e).damages += value - prev;
-        },
-        on_kill_sum_changed: (value, prev) => {
-          this.team_sum(e.team).kills += value - prev;
-          this.fighter_sum(e).kills += value - prev;
-          this.player_sum(e).kills += value - prev;
-        },
-        on_picking_sum_changed: (value, prev) => {
-          this.team_sum(e.team).pickings += value - prev;
-          this.fighter_sum(e).pickings += value - prev;
-          this.player_sum(e).pickings += value - prev;
-        }
-      }
-      this._summary_cb_map.set(e.id, cbs)
-      summary_mgr.get_entity(e.id).callbacks.add(cbs)
     }
   }
   del_fighter(e: Entity) {
     e.callbacks.del(this._fighter_cb);
-    const cbs = this._summary_cb_map.get(e.id);
-    if (cbs) {
-      summary_mgr.get_entity(e.id).callbacks.del(cbs)
-      this._summary_cb_map.delete(e.id)
-    }
   }
   override on_start(): void {
     super.on_start?.();
@@ -168,20 +128,47 @@ export class SummaryLogic extends UIComponent {
         t.lives = 0;
         t.hp = 0;
       }
-      for (const [, f] of this.fighters) f.hp_lost = 0;
-      for (const [, p] of this.players) p.hp_lost = 0;
+      for (const [, f] of this.fighters) {
+        f.hp_lost = 0;
+        f.mp_usage = 0;
+        f.damages = 0;
+        f.kills = 0;
+        f.pickings = 0;
+      }
+      for (const [, p] of this.players) {
+        p.hp_lost = 0;
+        p.mp_usage = 0;
+        p.damages = 0;
+        p.kills = 0;
+        p.pickings = 0;
+      }
       for (const e of this.world.entities) {
         if (!is_fighter(e)) continue;
         const t = this.team_sum(e.team)
         t.hp += e.hp
         t.reserve += e.reserve
-        const hp_lost = summary_mgr.get_entity(e.id).hp_lost
-        this.fighter_sum(e).hp_lost += hp_lost
-        this.player_sum(e).hp_lost += hp_lost
+        const sum = summary_mgr.get_entity(e.id)
+        const f = this.fighter_sum(e)
+        const p = this.player_sum(e)
+        f.hp_lost += sum.hp_lost;
+        f.mp_usage += sum.mp_usage;
+        f.damages += sum.damage_sum;
+        f.kills += sum.kill_sum;
+        f.pickings += sum.picking_sum;
+        p.hp_lost += sum.hp_lost;
+        p.mp_usage += sum.mp_usage;
+        p.damages += sum.damage_sum;
+        p.kills += sum.kill_sum;
+        p.pickings += sum.picking_sum;
         if (e.hp > 0) t.lives += 1;
       }
       for (const [team, t] of this.teams) {
-        t.hp_lost = summary_mgr.get_team(team).hp_lost;
+        const sum = summary_mgr.get_team(team);
+        t.hp_lost = sum.hp_lost;
+        t.mp_usage = sum.mp_usage;
+        t.damages = sum.damage_sum;
+        t.kills = sum.kill_sum;
+        t.pickings = sum.picking_sum;
       }
     }
   }
