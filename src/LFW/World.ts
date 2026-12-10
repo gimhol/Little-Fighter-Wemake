@@ -1099,7 +1099,8 @@ export class World {
     for (const [section, count] of this.ground_weapon_counts)
       snap.ground_weapon_counts.push([section, count]);
     snap.summary = summary_mgr.to_snapshot();
-    snap.camera = this.camera.to_snapshot();
+    this.camera.write_nums(snap.nums, WSlot.CAMERA);
+    snap.strs[WStrSlot.CAMERA_BG_ID] = this.bg?.data.id ?? '';
     snap.stage = this.stage.to_snapshot();
     snap.player_fighters = [];
     for (const [pid, player] of this.lfw.players) {
@@ -1117,7 +1118,7 @@ export class World {
 
   restore_snapshot(snap: IWorldSnapshot): boolean {
     if (!snap.nums[WSlot.SAFE]) return false;
-    if (snap.camera.bg_id !== (this.bg?.data.id ?? '')) return false;
+    if (snap.strs[WStrSlot.CAMERA_BG_ID] !== (this.bg?.data.id ?? '')) return false;
     this.restoring = true;
     try {
       const buffs = create_buff_instances(this, snap);
@@ -1125,7 +1126,7 @@ export class World {
       apply_buffs(this, buffs);
       if (!this.stage.read_snapshot(snap.stage)) return false;
       this.lfw.datas.restore_randomings(snap.randomings);
-      this.camera.read_snapshot(snap.camera);
+      this.camera.read_nums(snap.nums, WSlot.CAMERA);
       this._game_time.read_nums(snap.nums, WSlot.GAME_TIME_VALUE);
       this._lifetime = snap.nums[WSlot.LIFETIME];
       this.dataset.restore(snap.dataset);

@@ -1,6 +1,6 @@
 import { Ditto } from '.';
-import { type IVector2, type IVector2Like } from './defines';
-import type { ICameraSnapshot } from './rollback/IWorldSnapshot';
+import { UNSET_NUMBER, type IVector2, type IVector2Like } from './defines';
+import { WSlot, WStrSlot } from './rollback/IWorldSnapshot';
 import { abs, clamp, max, min, round, scene_center_y, sign } from './utils';
 import type { World } from './World';
 
@@ -156,36 +156,55 @@ export class Camera {
     } while (0);
   }
 
-  to_snapshot(): ICameraSnapshot {
+  write_nums(nums: number[], offset: number): void {
     const bg = this.world.bg;
-    return {
-      bg_id: bg?.data.id ?? '',
-      px: this.position.x,
-      py: this.position.y,
-      dx: this.destination.x,
-      dy: this.destination.y,
-      vx: this.velocity.x,
-      vy: this.velocity.y,
-      locked: this._locked ? [this._locked.x, this._locked.y] : null,
-      dested: this._dested ? [this._dested.x, this._dested.y] : null,
-      content_left: bg?.content_left ?? null,
-      content_right: bg?.content_right ?? null,
-    };
+    nums[offset] = this.position.x;
+    nums[offset + 1] = this.position.y;
+    nums[offset + 2] = this.destination.x;
+    nums[offset + 3] = this.destination.y;
+    nums[offset + 4] = this.velocity.x;
+    nums[offset + 5] = this.velocity.y;
+    nums[offset + 6] = this._locked?.x ?? 0;
+    nums[offset + 7] = this._locked?.y ?? 0;
+    nums[offset + 8] = this._locked ? 1 : 0;
+    nums[offset + 9] = this._dested?.x ?? 0;
+    nums[offset + 10] = this._dested?.y ?? 0;
+    nums[offset + 11] = this._dested ? 1 : 0;
+    nums[offset + 12] = bg?.content_left ?? UNSET_NUMBER;
+    nums[offset + 13] = bg?.content_right ?? UNSET_NUMBER;
   }
 
-  read_snapshot(s: ICameraSnapshot): void {
-    this.position.x = s.px;
-    this.position.y = s.py;
-    this.destination.x = s.dx;
-    this.destination.y = s.dy;
-    this.velocity.x = s.vx;
-    this.velocity.y = s.vy;
-    this._locked = s.locked ? Ditto.vec2(s.locked[0], s.locked[1]) : null;
-    this._dested = s.dested ? Ditto.vec2(s.dested[0], s.dested[1]) : null;
+  read_nums(nums: number[], offset: number): void {
+    this.position.x = nums[offset];
+    this.position.y = nums[offset + 1];
+    this.destination.x = nums[offset + 2];
+    this.destination.y = nums[offset + 3];
+    this.velocity.x = nums[offset + 4];
+    this.velocity.y = nums[offset + 5];
+    if (nums[offset + 8]) {
+      if (this._locked) {
+        this._locked.x = nums[offset + 6];
+        this._locked.y = nums[offset + 7];
+      } else {
+        this._locked = Ditto.vec2(nums[offset + 6], nums[offset + 7]);
+      }
+    } else {
+      this._locked = null;
+    }
+    if (nums[offset + 11]) {
+      if (this._dested) {
+        this._dested.x = nums[offset + 9];
+        this._dested.y = nums[offset + 10];
+      } else {
+        this._dested = Ditto.vec2(nums[offset + 9], nums[offset + 10]);
+      }
+    } else {
+      this._dested = null;
+    }
     const bg = this.world.bg;
     if (bg) {
-      bg.content_left = s.content_left;
-      bg.content_right = s.content_right;
+      bg.content_left = nums[offset + 12] === UNSET_NUMBER ? null : nums[offset + 12];
+      bg.content_right = nums[offset + 13] === UNSET_NUMBER ? null : nums[offset + 13];
     }
   }
 }

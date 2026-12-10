@@ -21,20 +21,6 @@ export interface IBuffRecordSnapshot {
   snapshot: IBuffSnapshot;
 }
 
-export interface ICameraSnapshot {
-  bg_id: string;
-  px: number;
-  py: number;
-  dx: number;
-  dy: number;
-  vx: number;
-  vy: number;
-  locked: [number, number] | null;
-  dested: [number, number] | null;
-  content_left: number | null;
-  content_right: number | null;
-}
-
 export interface IItemSnapshot {
   phase_idx: number;
   object_idx: number;
@@ -83,14 +69,17 @@ export const WSlot = {
   ALIVE_PLAYERS_COUNT: 11,
   SAFE: 12,
   RNG: 13,
+  CAMERA: 13 + MT_NUM_SLOTS,
 } as const;
-export const W_NUM_SLOTS = 13 + MT_NUM_SLOTS;
+export const CAMERA_NUM_SLOTS = 14;
+export const W_NUM_SLOTS = 13 + MT_NUM_SLOTS + CAMERA_NUM_SLOTS;
 
 export const WStrSlot = {
   GAME_MODE: 0,
   RNG_MARK: 1,
+  CAMERA_BG_ID: 2,
 } as const;
-export const W_STR_SLOTS = 2;
+export const W_STR_SLOTS = 3;
 
 export interface IWorldSnapshot {
   nums: number[];
@@ -104,7 +93,6 @@ export interface IWorldSnapshot {
   alive_teams: number[];
   ground_weapon_counts: [number, number][];
   summary: ISummaryMgrSnapshot;
-  camera: ICameraSnapshot;
   stage: IStageSnapshot;
   player_fighters: [string, number][];
   cmds: string[];
