@@ -46,7 +46,7 @@ export class BotState_Picking extends BotState_Base {
     switch (me.state) {
       case StateEnum.Running: {
         /* 跑不动了(比如前面有东西挡着) */
-        const stuck = abs(me.x - me.prev_position.x) < 1;
+        const stuck = abs(me.x - me.prev_x) < 1;
         /* 跑反了、够近了、前面是墙/悬崖、跑不动：刹车，剩下的交给走的逻辑 */
         if (rx <= 0 || !far || stuck || !c.step_safe(dir, 0) || c.danger_ahead(dir, 0)) {
           c.keys_up(AGK).click(me.facing > 0 ? GK.L : GK.R);

@@ -75,8 +75,9 @@ export class Entity {
   protected _mix_strength: number = 0;
   protected _greyscale: number = 0;
 
-  readonly prev_position: IVector3 = Ditto.vec3(0, 0, 0);
-  readonly position: unknown = '';
+  prev_x: number = 0;
+  prev_y: number = 0;
+  prev_z: number = 0;
   x: number = 0;
   y: number = 0;
   z: number = 0;
@@ -606,11 +607,9 @@ export class Entity {
     this._reserve = 0
     this._mounted = 0;
     this._ghosted = 0;
-    this.prev_position.set(
-      Number.MIN_SAFE_INTEGER,
-      Number.MIN_SAFE_INTEGER,
-      Number.MIN_SAFE_INTEGER
-    )
+    this.prev_x = Number.MIN_SAFE_INTEGER
+    this.prev_y = Number.MIN_SAFE_INTEGER
+    this.prev_z = Number.MIN_SAFE_INTEGER
     this.x = 0;
     this.y = 0;
     this.z = 0;
@@ -994,7 +993,9 @@ export class Entity {
     z = r.z;
 
     this.set_position(x, y, z);
-    this.prev_position.set(x, y, z);
+    this.prev_x = x;
+    this.prev_y = y;
+    this.prev_z = z;
 
     const result = this.get_next_frame(opoint.action);
     const which = result?.which;
@@ -1430,7 +1431,9 @@ export class Entity {
       z = r.z;
     }
     this.set_position(x, y, z);
-    this.prev_position.set(x, y, z);
+    this.prev_x = x;
+    this.prev_y = y;
+    this.prev_z = z;
   }
 
   drop_holding(): void {
@@ -1617,7 +1620,9 @@ export class Entity {
     this.holding?.follow_bearer();
     this.collision_list.length = 0;
     this.collided_list.length = 0;
-    this.prev_position.set(this.x, this.y, this.z);
+    this.prev_x = this.x;
+    this.prev_y = this.y;
+    this.prev_z = this.z;
     this.update_aabb();
     if (this.lfw.mt.debugging)
       this.lfw.mt.case(`e_${this.id}_${this.name}_end`)
@@ -1750,7 +1755,9 @@ export class Entity {
     this._atom_time = tick_atom_time;
     if (!this.bearer && !this.catcher)
       this.update_landable();
-    this.prev_position.set(this.x, this.y, this.z);
+    this.prev_x = this.x
+    this.prev_y = this.y
+    this.prev_z = this.z
   }
 
   protected update_aabb() {
@@ -2448,8 +2455,11 @@ export class Entity {
     if (_y !== null && _y !== void 0) this.y = rf(_y)
     if (_z !== null && _z !== void 0) this.z = rf(_z)
     this.restrict();
-    if (this.prev_position.x === Number.MIN_SAFE_INTEGER)
-      this.prev_position.set(this.x, this.y, this.z);
+    if (this.prev_x === Number.MIN_SAFE_INTEGER) {
+      this.prev_x = this.x
+      this.prev_y = this.y
+      this.prev_z = this.z
+    }
   }
   restrict() {
     const { x, y, z, terrain } = this.world.restrict(this);
@@ -2579,9 +2589,9 @@ export class Entity {
     nums[NSlot.POS_X] = this.x;
     nums[NSlot.POS_Y] = this.y;
     nums[NSlot.POS_Z] = this.z;
-    nums[NSlot.PREV_POS_X] = this.prev_position.x;
-    nums[NSlot.PREV_POS_Y] = this.prev_position.y;
-    nums[NSlot.PREV_POS_Z] = this.prev_position.z;
+    nums[NSlot.PREV_POS_X] = this.prev_x;
+    nums[NSlot.PREV_POS_Y] = this.prev_y;
+    nums[NSlot.PREV_POS_Z] = this.prev_z;
     nums[NSlot.VEL_X] = this.velocity.x;
     nums[NSlot.VEL_Y] = this.velocity.y;
     nums[NSlot.VEL_Z] = this.velocity.z;
@@ -2701,7 +2711,9 @@ export class Entity {
     this.x = nums[NSlot.POS_X]
     this.y = nums[NSlot.POS_Y]
     this.z = nums[NSlot.POS_Z]
-    this.prev_position.set(nums[NSlot.PREV_POS_X], nums[NSlot.PREV_POS_Y], nums[NSlot.PREV_POS_Z]);
+    this.prev_x = nums[NSlot.PREV_POS_X]
+    this.prev_y = nums[NSlot.PREV_POS_Y]
+    this.prev_z = nums[NSlot.PREV_POS_Z]
     this.velocity.set(nums[NSlot.VEL_X], nums[NSlot.VEL_Y], nums[NSlot.VEL_Z]);
     this.prev_velocity.set(nums[NSlot.PREV_VEL_X], nums[NSlot.PREV_VEL_Y], nums[NSlot.PREV_VEL_Z]);
 

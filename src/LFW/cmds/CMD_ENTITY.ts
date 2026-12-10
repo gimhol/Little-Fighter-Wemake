@@ -98,7 +98,7 @@ function report(e: Entity): string {
   const group = `${e.group ?? ''}`;
   add('team', `${e.team}  group=${usable(group) ? group : '-'}`);
 
-  add('position', `${vec3(e)}  prev=${vec3(e.prev_position)}`);
+  add('position', `${vec3(e)}  prev=${vec3({ x: e.prev_x, y: e.prev_y, z: e.prev_z })}`);
   add('velocity', `${vec3(e.velocity)}  prev=${vec3(e.prev_velocity ?? e.velocity)}`);
 
   // `e.state` 取的是帧自带的 state；`--state` 改的是当前状态（`_state`），两者不一致时补一句

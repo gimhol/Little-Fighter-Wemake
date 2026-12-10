@@ -18,9 +18,13 @@ export interface IEntitySnapshot {
   mix_color: string;
   mix_strength: number;
   greyscale: number;
-  prev_position: IVector3Like,
-  position: IVector3Like,
-  prev_velocity: IVector3Like,
+  prev_x: number;
+  prev_y: number;
+  prev_z: number;
+  x: number;
+  y: number;
+  z: number;
+  prev_velocity: IVector3Like;
   velocity: IVector3Like,
   copies: string[],
   vrests: [string, string][],

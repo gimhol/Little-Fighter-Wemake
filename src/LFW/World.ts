@@ -594,7 +594,7 @@ export class World {
     }
 
     const rising = e.velocity.y > 0;
-    const prev_y = e.prev_position.y;
+    const prev_y = e.prev_y;
 
     // 防御 + 下：同时按住防御与下方向才会穿过 through 平台
     let drop_through = false;
@@ -629,8 +629,8 @@ export class World {
 
     // 被地形挡住：只处理水平方向。按上一帧在阻挡地形的哪一侧，退回那一侧的面；
     // 上一帧就在地形内部的那一轴不动，竖向穿透交给 update_landable 落地。
-    const prev_x = e.prev_position.x;
-    const prev_z = e.prev_position.z;
+    const prev_x = e.prev_x;
+    const prev_z = e.prev_z;
     if (prev_x <= seg.x1) x = seg.x1 - 1;
     else if (prev_x >= seg.x2) x = seg.x2 + 1;
     if (prev_z <= seg.z1) z = seg.z1 - 1;
