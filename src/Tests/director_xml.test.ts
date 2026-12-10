@@ -83,7 +83,7 @@ const DIRECTOR: IDirectorData = {
       player_id: "p_{i}",
       layout: { type: "line", axis: "x", length: "width - 120" },
       values: {
-        team: ["1", "2"],
+        team: [1, 2],
         hp: 50,
         as_key_role: false,
         name: ["A", "B"],
@@ -111,7 +111,7 @@ const DIRECTOR: IDirectorData = {
       },
       {
         actions: [
-          { op: "cycle", target: "@fighters", property: "team", values: ["1", "2", ""] },
+          { op: "cycle", target: "@fighters", property: "team", values: [1, 2, 0] },
           { op: "place", target: "jan", at: "jan", dx: -8, requires: "bearer" },
           { op: "pickup", target: "jan", weapon: "jan", if_empty: true },
           { op: "throw_spot", target: "jan", from: "jan" },

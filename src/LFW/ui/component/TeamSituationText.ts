@@ -1,5 +1,5 @@
 import { get_team_text_color } from "../../base/get_team_text_color";
-import { TeamEnum, team_of } from "../../defines/TeamEnum";
+import { TeamEnum } from "../../defines/TeamEnum";
 import type { Stage } from "../../stage";
 import { floor, max } from '../../utils/math/base';
 import type { ITeamSumInfo } from "./ITeamSumInfo";
@@ -17,8 +17,8 @@ export class TeamSituationText extends UIComponent {
   private _color?: string;
   override on_start(): void {
     super.on_start?.();
-    const raw = this.str(0);
-    this._team = raw == null || raw === '' ? null : team_of(raw);
+    const raw = this.num(0);
+    this._team = raw;
     if (this._team !== null) {
       this.set_team(this._team)
     } else {

@@ -1,6 +1,5 @@
 import { LocalController } from "../controller/LocalController";
 import { CMD } from "../defines/CMD";
-import { team_of } from "../defines/TeamEnum";
 import { Ditto } from "../ditto/Instance";
 import { is_human_ctrl } from "../entity";
 import { CMDS } from "./CMDS";
@@ -42,7 +41,7 @@ CMDS.register(CMD.SET_PUPPET, help, (ctx) => {
   }
 
   f.name = player_info.name;
-  if (team) f.team = team_of(team);
+  if (team) f.team = Number(team);
   if (f.data !== data) f.transform(data);
   if (!is_human_ctrl(f.ctrl) || f.ctrl.player_id != player_id)
     f.ctrl = lfw.factory.acquire_ctrl(LocalController, player_id, f);

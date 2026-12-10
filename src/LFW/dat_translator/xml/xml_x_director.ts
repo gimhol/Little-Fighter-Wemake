@@ -77,6 +77,14 @@ function parse_literal(text: string): unknown {
   }
 }
 
+function to_team_number(value: unknown): number {
+  return Number(value);
+}
+
+function normalize_team_value(value: unknown): unknown {
+  return Array.isArray(value) ? value.map(to_team_number) : to_team_number(value);
+}
+
 function parse_values(el: IXMLElement | undefined): Record<string, unknown> | undefined {
   if (!el) return void 0;
   const ret: Record<string, unknown> = {};
@@ -90,6 +98,7 @@ function parse_values(el: IXMLElement | undefined): Record<string, unknown> | un
     const parsed = parse_value(child);
     if (parsed) ret[parsed[0]] = parsed[1];
   }
+  if ("team" in ret) ret.team = normalize_team_value(ret.team);
   return Object.keys(ret).length ? ret : void 0;
 }
 
@@ -369,6 +378,7 @@ function xml_2_action(el: IXMLElement): TActionData | undefined {
         property,
         values: json != null ? parse_literal(json) as unknown[] : el.strs_attr("values") ?? [],
       };
+      if (property === "team") ret.values = ret.values.map(to_team_number);
       return ret;
     }
     case "throw_spot": {

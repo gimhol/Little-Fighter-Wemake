@@ -1,7 +1,7 @@
 import { FSM } from "../../base/FSM";
 import { Defines, EntityGroup, GameKey, OID, type IEntityData } from "../../defines";
 import { FacingFlag } from "../../defines/FacingFlag";
-import { team_of } from "../../defines/TeamEnum";
+import { TE } from "../../defines/TeamEnum";
 import type { IPropsMeta } from "../../defines/ISchema";
 import type { IStageInfo } from "../../defines/IStageInfo";
 import type { IStagePhaseInfo } from "../../defines/IStagePhaseInfo";
@@ -43,7 +43,7 @@ interface DemoSituation {
   stage_mode: boolean;
   bg?: string;
   stage?: string;
-  teams?: ReadonlyArray<string>,
+  teams?: ReadonlyArray<number>,
   oids?: ReadonlyArray<string>,
 }
 export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
@@ -75,44 +75,44 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
     if (this._situations) return this._situations;
     return this._situations = new Randoming<DemoSituation>('demo_situation_randoming', [
       /* 闯关 */
-      { title: '1 Players Stage Mode', stage_mode: true, teams: new Array(1).fill('1') },
-      { title: '2 Players Stage Mode', stage_mode: true, teams: new Array(2).fill('1') },
-      { title: '3 Players Stage Mode', stage_mode: true, teams: new Array(3).fill('1') },
-      { title: '4 Players Stage Mode', stage_mode: true, teams: new Array(4).fill('1') },
-      { title: '5 Players Stage Mode', stage_mode: true, teams: new Array(5).fill('1') },
-      { title: '6 Players Stage Mode', stage_mode: true, teams: new Array(6).fill('1') },
-      { title: '7 Players Stage Mode', stage_mode: true, teams: new Array(7).fill('1') },
-      { title: '8 Players Stage Mode', stage_mode: true, teams: new Array(8).fill('1') },
+      { title: '1 Players Stage Mode', stage_mode: true, teams: new Array(1).fill(TE.Team_1) },
+      { title: '2 Players Stage Mode', stage_mode: true, teams: new Array(2).fill(TE.Team_1) },
+      { title: '3 Players Stage Mode', stage_mode: true, teams: new Array(3).fill(TE.Team_1) },
+      { title: '4 Players Stage Mode', stage_mode: true, teams: new Array(4).fill(TE.Team_1) },
+      { title: '5 Players Stage Mode', stage_mode: true, teams: new Array(5).fill(TE.Team_1) },
+      { title: '6 Players Stage Mode', stage_mode: true, teams: new Array(6).fill(TE.Team_1) },
+      { title: '7 Players Stage Mode', stage_mode: true, teams: new Array(7).fill(TE.Team_1) },
+      { title: '8 Players Stage Mode', stage_mode: true, teams: new Array(8).fill(TE.Team_1) },
 
       /* 各自为战 */
-      { title: '2 Players, VS Mode', stage_mode: false, teams: range(1, 2).map(v => '' + v) },
-      { title: '3 Players, VS Mode', stage_mode: false, teams: range(1, 3).map(v => '' + v) },
-      { title: '4 Players, VS Mode', stage_mode: false, teams: range(1, 4).map(v => '' + v) },
-      { title: '5 Players, VS Mode', stage_mode: false, teams: range(1, 5).map(v => '' + v) },
-      { title: '6 Players, VS Mode', stage_mode: false, teams: range(1, 6).map(v => '' + v) },
-      { title: '7 Players, VS Mode', stage_mode: false, teams: range(1, 7).map(v => '' + v) },
-      { title: '8 Players, VS Mode', stage_mode: false, teams: range(1, 8).map(v => '' + v) },
+      { title: '2 Players, VS Mode', stage_mode: false, teams: range(1, 2) },
+      { title: '3 Players, VS Mode', stage_mode: false, teams: range(1, 3) },
+      { title: '4 Players, VS Mode', stage_mode: false, teams: range(1, 4) },
+      { title: '5 Players, VS Mode', stage_mode: false, teams: range(1, 5) },
+      { title: '6 Players, VS Mode', stage_mode: false, teams: range(1, 6) },
+      { title: '7 Players, VS Mode', stage_mode: false, teams: range(1, 7) },
+      { title: '8 Players, VS Mode', stage_mode: false, teams: range(1, 8) },
 
       /* 两队交战 */
-      { title: "2 Teams, 4 Players, VS Mode", stage_mode: false, teams: ['1', '1', '2', '2'] },
-      { title: "3 Teams, 6 Players, VS Mode", stage_mode: false, teams: ['1', '1', '1', '2', '2', '2'] },
-      { title: "4 Teams, 8 Players, VS Mode", stage_mode: false, teams: ['1', '1', '1', '1', '2', '2', '2', '2'] },
+      { title: "2 Teams, 4 Players, VS Mode", stage_mode: false, teams: [1, 1, 2, 2] },
+      { title: "3 Teams, 6 Players, VS Mode", stage_mode: false, teams: [1, 1, 1, 2, 2, 2] },
+      { title: "4 Teams, 8 Players, VS Mode", stage_mode: false, teams: [1, 1, 1, 1, 2, 2, 2, 2] },
 
       /* 三队交战 */
-      { title: "3 Teams, 6 Players, VS Mode", stage_mode: false, teams: ['1', '1', '2', '2', '3', '3'] },
+      { title: "3 Teams, 6 Players, VS Mode", stage_mode: false, teams: [1, 1, 2, 2, 3, 3] },
 
       /* 四队交战 */
-      { title: "4 Teams, 8 Players, VS Mode", stage_mode: false, teams: ['1', '1', '2', '2', '3', '3', '4', '4'] },
+      { title: "4 Teams, 8 Players, VS Mode", stage_mode: false, teams: [1, 1, 2, 2, 3, 3, 4, 4] },
 
       /* Julian VS 10 Fighters */
       {
         title: "Julian VS 10 Fighters",
         stage_mode: false,
         teams: [
-          '2', '2', '2', '2', '2',
-          '2', '2', '2', '2', '2',
-          '1', '1', '1', '1', '1',
-          '1', '1', '1', '1', '1'
+          2, 2, 2, 2, 2,
+          2, 2, 2, 2, 2,
+          1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1
         ],
         oids: [
           OID.Julian, OID.Justin, OID.Justin, OID.Justin, OID.Justin,
@@ -127,10 +127,10 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
         title: " VS 8 Fighters",
         stage_mode: false,
         teams: [
-          '2', '2', '2', '2',
-          '2', '2', '2', '2',
-          '1', '1', '1', '1',
-          '1', '1', '1', '1'
+          2, 2, 2, 2,
+          2, 2, 2, 2,
+          1, 1, 1, 1,
+          1, 1, 1, 1
         ],
         oids: [
           OID.Firzen, OID.Jan, OID.Sorcerer, OID.Sorcerer,
@@ -146,10 +146,10 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
         title: "LouisEX VS 9 Fighters",
         stage_mode: false,
         teams: [
-          '2', '2', '2', '2',
-          '2', '2', '2',
-          '1', '1', '1', '1', '1',
-          '1', '1', '1', '1',
+          2, 2, 2, 2,
+          2, 2, 2,
+          1, 1, 1, 1, 1,
+          1, 1, 1, 1,
         ],
         oids: [
           OID.LouisEX, OID.Monk, OID.Monk, OID.Monk,
@@ -279,7 +279,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       const player = this.lfw.player('' + i)
       const fighter = this.lfw.factory.create_entity_with_bot(player.id, this.world, fighter_data);
       if (!fighter) continue;
-      fighter.team = team == null ? this.lfw.new_team : team_of(team);
+      fighter.team = team ?? this.lfw.new_team;
       this.lfw.mt.mark = 'demo_startup_fighter_facing'
       fighter.facing = is_stage_mode ?
         FacingFlag.Right :

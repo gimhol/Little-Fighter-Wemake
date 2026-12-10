@@ -2,7 +2,6 @@ import { CheatEnum, Defines, EntityGroup, FacingFlag, GK, StateEnum, TeamEnum, t
 import { type Entity } from "../../../entity";
 import { as_key_role } from "../../../entity/entity_helper";
 import { LFW } from "../../../LFW";
-import { team_of } from "../../../defines/TeamEnum";
 import type { IUIKeyEvent } from "../../IUIKeyEvent";
 import type { UINode } from "../../UINode";
 import { Picture } from "../Picture";
@@ -365,7 +364,7 @@ export class MoveTableLogic extends UIComponent {
     entity.facing = list.facing ?? FacingFlag.R;
     as_key_role(entity, false);
     entity.attach();
-    entity.team = list.team == null ? TeamEnum.Team_1 : team_of(list.team);
+    entity.team = list.team ?? TeamEnum.Team_1;
     entity.mp_max = DEMO_MP;
     entity.mp = DEMO_MP;
     entity.ctrl_visible = 1;
@@ -423,7 +422,7 @@ export class MoveTableLogic extends UIComponent {
     entity.facing = s.facing ?? (x >= ax ? FacingFlag.L : FacingFlag.R);
     as_key_role(entity, false);
     entity.attach();
-    entity.team = s.team == null ? TeamEnum.Team_2 : team_of(s.team);
+    entity.team = s.team ?? TeamEnum.Team_2;
     if (s.hp === undefined) entity.hp_max = entity.hp = DEFAULT_ENTITY_HP;
     else entity.hp = s.hp;
     if (s.stat_bar) entity.stat_bar = 1;
