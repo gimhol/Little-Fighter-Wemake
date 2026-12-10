@@ -1,5 +1,5 @@
 import type { IBuffSnapshot } from "../buff/IBuffSnapshot";
-import type { GameMode, IWorldDataset } from "../defines";
+import type { IWorldDataset } from "../defines";
 import type { IDialogInfo } from "../defines/IDialogInfo";
 import type { IEntityAuxSnapshot } from "../entity/IEntityAuxSnapshot";
 import type { ISummarySnapshot } from "../entity/Summary";
@@ -68,21 +68,36 @@ export interface IStageSnapshot {
   items: IItemSnapshot[];
 }
 
+export const WSlot = {
+  FRAME: 0,
+  LIFETIME: 1,
+  GAME_TIME_VALUE: 2,
+  GAME_TIME_MIN: 3,
+  GAME_TIME_MAX: 4,
+  GAME_TIME_LIFES: 5,
+  GAME_TIME_REMAINS: 6,
+  PAUSED: 7,
+  FN_LOCKED: 8,
+  NEXT_ID: 9,
+  NEXT_TEAM: 10,
+  ALIVE_PLAYERS_COUNT: 11,
+  SAFE: 12,
+} as const;
+export const W_NUM_SLOTS = 13;
+
+export const WStrSlot = {
+  GAME_MODE: 0,
+} as const;
+export const W_STR_SLOTS = 1;
+
 export interface IWorldSnapshot {
-  frame: number;
-  lifetime: number;
-  game_time: ITimesSnapshot;
+  nums: number[];
+  strs: string[];
   dataset: IWorldDataset;
-  paused: 0 | 1 | 2;
-  fn_locked: 0 | 1;
-  game_mode?: GameMode;
-  next_id: number;
-  next_team: number;
   rng: IMersenneTwisterInfo;
   entities: IEntityRecordSnapshot[];
   ghosts: IEntityRecordSnapshot[];
   buffs: IBuffRecordSnapshot[];
-  alive_players_count: number;
   alive_players_count_by_team: [number, number][];
   team_situations: [number, unknown][];
   alive_teams: number[];
@@ -94,5 +109,4 @@ export interface IWorldSnapshot {
   cmds: string[];
   sim_uis: [string, unknown][];
   randomings: [TRandomingPoolKind, string, IRandomingSnapshot][];
-  safe: boolean;
 }

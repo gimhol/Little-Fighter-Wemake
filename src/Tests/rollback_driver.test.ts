@@ -29,6 +29,7 @@ jest.mock("@/pages/network/LFWNetworkDriver", () => {
 });
 
 import { RollbackNetworkDriver } from "@/pages/network/RollbackNetworkDriver";
+import { WSlot, W_NUM_SLOTS } from "@/LFW/rollback/IWorldSnapshot";
 import { MsgEnum, type IRespTick } from "@/Net";
 import type { LFW } from "@/LFW/LFW";
 import type { Connection } from "@/pages/network/Connection";
@@ -66,10 +67,13 @@ function make_world(): IFakeWorld {
       if (this.replaying) this.steps_while_replaying++;
     },
     capture_snapshot(frame: number) {
-      return { frame, safe: true };
+      const nums = new Array<number>(W_NUM_SLOTS).fill(0);
+      nums[WSlot.FRAME] = frame;
+      nums[WSlot.SAFE] = 1;
+      return { nums, safe: true };
     },
     restore_snapshot(snap: any) {
-      this.restore_calls.push(snap.frame);
+      this.restore_calls.push(snap.nums[WSlot.FRAME]);
       return true;
     },
   };
@@ -185,7 +189,12 @@ describe("RollbackNetworkDriver", () => {
   test("快照不安全（闯关模式）时降级为等待权威输入", () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => { });
     const world = make_world();
-    world.capture_snapshot = (frame: number) => ({ frame, safe: false });
+    world.capture_snapshot = (frame: number) => {
+      const nums = new Array<number>(W_NUM_SLOTS).fill(0);
+      nums[WSlot.FRAME] = frame;
+      nums[WSlot.SAFE] = 0;
+      return { nums, strs: [] };
+    };
     const { driver } = make_driver(world);
     driver.on_tick(frame_resp(0));
     driver.on_tick(frame_resp(1));
@@ -205,7 +214,12 @@ describe("RollbackNetworkDriver", () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => { });
     const world = make_world();
     let safe = false;
-    world.capture_snapshot = (frame: number) => ({ frame, safe });
+    world.capture_snapshot = (frame: number) => {
+      const nums = new Array<number>(W_NUM_SLOTS).fill(0);
+      nums[WSlot.FRAME] = frame;
+      nums[WSlot.SAFE] = safe ? 1 : 0;
+      return { nums, strs: [] };
+    };
     const { driver } = make_driver(world);
     driver.on_tick(frame_resp(0));
     driver.on_tick(frame_resp(1));

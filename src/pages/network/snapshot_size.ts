@@ -1,4 +1,4 @@
-import type { IEntityRecordSnapshot, IWorldSnapshot } from "@/LFW/rollback/IWorldSnapshot";
+import { WSlot, type IEntityRecordSnapshot, type IWorldSnapshot } from "@/LFW/rollback/IWorldSnapshot";
 
 const SIZE_NUMBER = 8;
 const SIZE_BOOLEAN = 4;
@@ -142,7 +142,7 @@ export function snapshot_report(snap: IWorldSnapshot): ISnapshotReport {
     bytes: estimate_value_size(value, new WeakSet()),
   }));
   return {
-    frame: snap.frame,
+    frame: snap.nums[WSlot.FRAME],
     bytes: estimate_snapshot_size(snap),
     sections,
     entities: {

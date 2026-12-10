@@ -1,4 +1,4 @@
-import type { IWorldSnapshot } from "@/LFW/rollback/IWorldSnapshot";
+import { WSlot, type IWorldSnapshot } from "@/LFW/rollback/IWorldSnapshot";
 import { hash_world_parts, type IWorldHash } from "@/LFW/rollback/state_hash";
 import { estimate_snapshot_breakdown, estimate_snapshot_size, snapshot_report as build_snapshot_report } from "./snapshot_size";
 import { MsgEnum, type IBotEvent, type IRespTick, type TRejoinTick } from "@/Net";
@@ -316,7 +316,7 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     const reuse = this._pool.pop();
     const snap = lfw.world.capture_snapshot(frame, reuse);
     this._snapshots.set(frame, snap);
-    if (!snap.safe) {
+    if (!snap.nums[WSlot.SAFE]) {
       console.warn(
         `[${TAG}] snapshot unsafe at frame ${frame}` +
         ` (stage="${lfw.world.stage.id}"), suspend prediction`
@@ -460,7 +460,7 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     const { lfw } = this;
     if (!lfw || this._predictive || this._failed) return;
     const snap = lfw.world.capture_snapshot(this._frame, this._pool.pop());
-    if (!snap.safe) {
+    if (!snap.nums[WSlot.SAFE]) {
       this._pool.push(snap);
       return;
     }

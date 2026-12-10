@@ -8,6 +8,7 @@ import type {
   IEntityRecordSnapshot,
   IWorldSnapshot
 } from "./IWorldSnapshot";
+import { W_NUM_SLOTS, W_STR_SLOTS } from "./IWorldSnapshot";
 
 function new_entity_record(): IEntityRecordSnapshot {
   return {
@@ -19,20 +20,13 @@ function new_entity_record(): IEntityRecordSnapshot {
 
 export function create_empty_world_snapshot(): IWorldSnapshot {
   return {
-    frame: -1,
-    lifetime: 0,
-    game_time: { nums: [] },
+    nums: new Array<number>(W_NUM_SLOTS).fill(0),
+    strs: new Array<string>(W_STR_SLOTS).fill(''),
     dataset: null as never,
-    paused: 0,
-    fn_locked: 0,
-    game_mode: void 0,
-    next_id: 0,
-    next_team: 0,
     rng: null as never,
     entities: [],
     ghosts: [],
     buffs: [],
-    alive_players_count: 0,
     alive_players_count_by_team: [],
     team_situations: [],
     alive_teams: [],
@@ -44,7 +38,6 @@ export function create_empty_world_snapshot(): IWorldSnapshot {
     cmds: [],
     sim_uis: [],
     randomings: [],
-    safe: true,
   };
 }
 

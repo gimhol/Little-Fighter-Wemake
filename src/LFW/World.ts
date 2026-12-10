@@ -49,7 +49,7 @@ import { between, floor, max, min, round } from './utils/math/base';
 import { clamp } from './utils/math/clamp';
 import { Times } from './utils/Times';
 import { apply_buffs, capture_buffs, capture_entities, create_buff_instances, create_empty_world_snapshot, restore_entities } from './rollback/WorldSnapshot';
-import type { IWorldSnapshot } from './rollback/IWorldSnapshot';
+import { WSlot, WStrSlot, type IWorldSnapshot } from './rollback/IWorldSnapshot';
 import { WorldDataset } from "./WorldDataset";
 const LOOKUP_UPDATE_INTERVAL = 2;
 const MAX_DEBUG_ENTITIES = 355
@@ -1075,20 +1075,20 @@ export class World {
 
   capture_snapshot(frame: number, out?: IWorldSnapshot): IWorldSnapshot {
     const snap = out ?? create_empty_world_snapshot();
-    snap.frame = frame;
-    snap.lifetime = this._lifetime;
-    snap.game_time = this._game_time.to_snapshot();
-    snap.dataset = this.dataset.dump_dataset();
-    snap.paused = this._paused;
-    snap.fn_locked = this._fn_locked;
-    snap.game_mode = this.lfw.game_mode;
-    snap.next_id = this.lfw.id_counter;
-    snap.next_team = this.lfw.team_counter;
+    snap.nums[WSlot.FRAME] = frame;
+    snap.nums[WSlot.LIFETIME] = this._lifetime;
+    this._game_time.write_nums(snap.nums, WSlot.GAME_TIME_VALUE);
+    snap.nums[WSlot.PAUSED] = this._paused;
+    snap.nums[WSlot.FN_LOCKED] = this._fn_locked;
+    snap.strs[WStrSlot.GAME_MODE] = this.lfw.game_mode ?? '';
+    snap.nums[WSlot.NEXT_ID] = this.lfw.id_counter;
+    snap.nums[WSlot.NEXT_TEAM] = this.lfw.team_counter;
+    snap.nums[WSlot.ALIVE_PLAYERS_COUNT] = this.alive_players_count;
     snap.rng = this.lfw.mt.pure();
+    snap.dataset = this.dataset.dump_dataset();
     capture_entities(snap.entities, this.entities);
     capture_entities(snap.ghosts, this.ghosts);
     capture_buffs(snap.buffs, this.buffs);
-    snap.alive_players_count = this.alive_players_count;
     snap.alive_players_count_by_team = [];
     for (const [team, count] of this.alive_players_count_by_team)
       snap.alive_players_count_by_team.push([team, count]);
@@ -1110,12 +1110,12 @@ export class World {
     for (const ui of this.lfw.sim_uis)
       snap.sim_uis.push([ui.sim_id, ui.to_sim_snapshot()]);
     snap.randomings = this.lfw.datas.snapshot_randomings();
-    snap.safe = !this.stage.is_stage_finish && !this.stage.is_chapter_finish;
+    snap.nums[WSlot.SAFE] = !this.stage.is_stage_finish && !this.stage.is_chapter_finish ? 1 : 0;
     return snap;
   }
 
   restore_snapshot(snap: IWorldSnapshot): boolean {
-    if (!snap.safe) return false;
+    if (!snap.nums[WSlot.SAFE]) return false;
     if (snap.camera.bg_id !== (this.bg?.data.id ?? '')) return false;
     this.restoring = true;
     try {
@@ -1125,16 +1125,16 @@ export class World {
       if (!this.stage.read_snapshot(snap.stage)) return false;
       this.lfw.datas.restore_randomings(snap.randomings);
       this.camera.read_snapshot(snap.camera);
-      this._game_time.read_snapshot(snap.game_time);
-      this._lifetime = snap.lifetime;
+      this._game_time.read_nums(snap.nums, WSlot.GAME_TIME_VALUE);
+      this._lifetime = snap.nums[WSlot.LIFETIME];
       this.dataset.restore(snap.dataset);
-      this.lfw.game_mode = snap.game_mode;
-      this.lfw.id_counter = snap.next_id;
-      this.lfw.team_counter = snap.next_team;
+      this.lfw.game_mode = (snap.strs[WStrSlot.GAME_MODE] || void 0) as typeof this.lfw.game_mode;
+      this.lfw.id_counter = snap.nums[WSlot.NEXT_ID];
+      this.lfw.team_counter = snap.nums[WSlot.NEXT_TEAM];
       this.lfw.mt.load(snap.rng);
-      this._paused = snap.paused;
-      this._fn_locked = snap.fn_locked;
-      this.alive_players_count = snap.alive_players_count;
+      this._paused = snap.nums[WSlot.PAUSED] as 0 | 1 | 2;
+      this._fn_locked = snap.nums[WSlot.FN_LOCKED] as 0 | 1;
+      this.alive_players_count = snap.nums[WSlot.ALIVE_PLAYERS_COUNT];
       this.alive_players_count_by_team.clear();
       for (const [team, count] of snap.alive_players_count_by_team)
         this.alive_players_count_by_team.set(team, count);
