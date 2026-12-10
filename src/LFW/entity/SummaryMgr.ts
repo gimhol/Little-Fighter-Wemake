@@ -15,13 +15,13 @@ const EMPTY_SUMMARY: ISummarySnapshot = {
 export class SummaryMgr {
   protected _graves: Summary[] = [];
   protected _entities = new Map<number, Summary>();
-  protected _teams = new Map<string, Summary>();
+  protected _teams = new Map<number, Summary>();
   public get_entity(id: number): Summary {
     let ret = this._entities.get(id);
     if (!ret) this._entities.set(id, ret = this.acquire(id));
     return ret;
   }
-  public get_team(team: string): Summary {
+  public get_team(team: number): Summary {
     let ret = this._teams.get(team);
     if (!ret) this._teams.set(team, ret = this.acquire(team));
     return ret;
@@ -37,7 +37,7 @@ export class SummaryMgr {
     this._entities.delete(id);
     this._graves.push(item);
   }
-  public release_team(team: string): void {
+  public release_team(team: number): void {
     const item = this._teams.get(team);
     if (!item) return;
     item.release();

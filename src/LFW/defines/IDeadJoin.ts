@@ -1,5 +1,5 @@
 export interface IDeadJoin {
   hp?: number;
-  team?: string;
+  team?: number;
   reserve?: number;
 }

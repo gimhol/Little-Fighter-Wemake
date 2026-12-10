@@ -37,7 +37,7 @@ export interface IDanmuCheerEvent {
   time: number;
 }
 
-const TEAMS8: readonly string[] = [
+const TEAMS8: readonly number[] = [
   TE.Team_1, TE.Team_2, TE.Team_3, TE.Team_4,
   TE.Team_5, TE.Team_6, TE.Team_7, TE.Team_8,
 ];
@@ -60,10 +60,10 @@ export class DanmuGameLogic extends SummaryLogic {
 
   private _staring_countdown = new Times(0, 60 * 30);
   private _gameover_countdown = new Times(0, 60 * 5);
-  private _teams = new Set<string>();
+  private _teams = new Set<number>();
   readonly join_queue = new JoinQueue(50);
-  private _team_caps = new Map<string, number>();
-  private _join_fallen: string | null = null;
+  private _team_caps = new Map<number, number>();
+  private _join_fallen: number | null = null;
   private _survivors: IEntrant[] | null = null;
   private _waiting_respawn = false;
   private _waiting_next_stage = false;
@@ -159,7 +159,7 @@ export class DanmuGameLogic extends SummaryLogic {
         for (let i = 0; i < DanmuGameLogic.FFA_SEEDS && pool.length; ++i) {
           const data = this.lfw.mt.take(pool);
           if (!data) break;
-          this.lfw.fighters.add(data, 1, '').forEach(fighter_enter)
+          this.lfw.fighters.add(data, 1).forEach(fighter_enter)
         }
         break;
       }
@@ -280,13 +280,13 @@ export class DanmuGameLogic extends SummaryLogic {
     v.blinking = 120;
     v.invulnerable = 120;
   }
-  protected _find_join_team(): string | undefined {
+  protected _find_join_team(): number | undefined {
     const fighters = this.lfw.fighters.all;
     const mode = this.mode;
     if (mode === "ffa")
-      return fighters.length < DanmuGameLogic.MAX_FIGHTERS ? '' : void 0;
+      return fighters.length < DanmuGameLogic.MAX_FIGHTERS ? this.lfw.new_team : void 0;
     if (mode === "teams8") {
-      const counts = new Map<string, number>();
+      const counts = new Map<number, number>();
       for (const f of fighters)
         counts.set(f.team, (counts.get(f.team) ?? 0) + 1);
       return pick_join_team(counts, this._team_caps, this._join_fallen, TEAMS8);
@@ -371,7 +371,7 @@ export class DanmuGameLogic extends SummaryLogic {
     const lower = key.toLowerCase();
     return datas.find((v) => v.id === key || v.base.name?.toLowerCase() === lower);
   }
-  protected _spawn_entrant(entrant: IEntrant, team: string, data?: IEntityData): Entity | undefined {
+  protected _spawn_entrant(entrant: IEntrant, team: number, data?: IEntityData): Entity | undefined {
     const fighter_data = data ?? this._regular_data(entrant.oid) ?? this._regular_data();
     const fighters = fighter_data
       ? this.lfw.fighters.add(fighter_data, 1, team)

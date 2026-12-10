@@ -1,4 +1,5 @@
 import { CMD, type IEntityData } from "../../defines";
+import { TE } from "../../defines/TeamEnum";
 import { EntityGroup } from '../../defines/EntityGroup';
 import type { Entity} from "../../entity";
 import { type IEntityCallbacks } from "../../entity";
@@ -14,13 +15,10 @@ export class LittleFunnyAutoGame extends UIComponent {
   private _datas: IEntityData[] = [];
   private _lr: number = 0 | 1;
   private _ox: number = 0 | 1;
-  private _teams: {
-    ['1']: ITeamInfo,
-    ['2']: ITeamInfo,
-  } = {
-      1: { soldiers: [] },
-      2: { soldiers: [] }
-    }
+  private _teams: Record<1 | 2, ITeamInfo> = {
+    1: { soldiers: [] },
+    2: { soldiers: [] }
+  }
 
   private _fighter_cbs: IEntityCallbacks = {
     on_dead: (e) => {
@@ -28,7 +26,7 @@ export class LittleFunnyAutoGame extends UIComponent {
       if (this.stopped || this.paused) return;
       const lr = this._lr = (this._lr + 1) % 2;
       const team = e.team
-      if (team == '1' || team == '2') {
+      if (team === TE.Team_1 || team === TE.Team_2) {
         if (this._teams[team].boss == e) {
           const fighter = this.add_random_fighter(lr, team);
           if (!fighter) return;
@@ -66,34 +64,34 @@ export class LittleFunnyAutoGame extends UIComponent {
     while (this._teams[1].soldiers.length < ce2) {
       this.lfw.mt.mark = 'lfag_3000_1';
       const newguy = freeguys.pop() ?? this.add_random_fighter(
-        this._lr = (this._lr + 1) % 2, '1', this.lfw.mt.pick(_3000)
+        this._lr = (this._lr + 1) % 2, TE.Team_1, this.lfw.mt.pick(_3000)
       )
       if (!newguy) break;
-      if (newguy.team !== '1') {
+      if (newguy.team !== TE.Team_1) {
         this.world.etc(newguy.x, newguy.y, newguy.z, '6')
-        newguy.team = '1'
+        newguy.team = TE.Team_1
       }
       this._teams[1].soldiers.push(newguy)
     }
     while (this._teams[2].soldiers.length < ce1) {
       this.lfw.mt.mark = 'lfag_3000_2';
       const newguy = freeguys.pop() ?? this.add_random_fighter(
-        this._lr = (this._lr + 1) % 2, '2', this.lfw.mt.pick(_3000)
+        this._lr = (this._lr + 1) % 2, TE.Team_2, this.lfw.mt.pick(_3000)
       )
       if (!newguy) break;
-      if (newguy.team !== '2') {
+      if (newguy.team !== TE.Team_2) {
         this.world.etc(newguy.x, newguy.y, newguy.z, '6')
-        newguy.team = '2'
+        newguy.team = TE.Team_2
       }
       this._teams[2].soldiers.push(newguy)
     }
     for (const guy of freeguys) {
-      guy.team = '3';
+      guy.team = TE.Team_3;
     }
   }
   private _director = new ActionDirector().offset(5000, () => {
-    this._teams[1].boss = this.add_random_fighter(0, '1')
-    this._teams[2].boss = this.add_random_fighter(1, '2')
+    this._teams[1].boss = this.add_random_fighter(0, TE.Team_1)
+    this._teams[2].boss = this.add_random_fighter(1, TE.Team_2)
     this._handle_soldiers();
   })
   override update(dt: number): void {
@@ -120,7 +118,7 @@ export class LittleFunnyAutoGame extends UIComponent {
     this._teams[2].soldiers.length = 0
     this.lfw.push_cmd(CMD.LOCK_CAM)
   }
-  add_random_fighter(lr: number, team: '1' | '2', data?: IEntityData) {
+  add_random_fighter(lr: number, team: 1 | 2, data?: IEntityData) {
     if (!data) {
       if (!this._datas.length)
         this._datas.push(...this.lfw.datas.fighters)

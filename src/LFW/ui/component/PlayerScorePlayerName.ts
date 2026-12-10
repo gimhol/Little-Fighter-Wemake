@@ -17,7 +17,7 @@ export class PlayerScorePlayerName extends UIComponent {
     const fighter = this.node.lookup_component(PlayerScore)?.fighter;
     const text: string = fighter?.name ?? '-';
     const team = fighter?.team;
-    const team_info = Defines.TeamInfoMap[team as TeamEnum] ?? Defines.TeamInfoMap[TeamEnum.Independent]
+    const team_info = Defines.TeamInfoMap[team ?? TeamEnum.Independent] ?? Defines.TeamInfoMap[TeamEnum.Independent]
     // 字号、描边宽度/透明度在 UI 里，这里只按队伍换颜色
     this.node.outlineColor = team_info.txt_outline_color;
     this.node.style.fill_style = team_info.txt_color;

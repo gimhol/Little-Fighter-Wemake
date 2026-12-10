@@ -168,7 +168,7 @@ export class Entity {
    * @protected
    * @type {string}
    */
-  protected _team!: string;
+  protected _team: number = 0;
   protected _mp: number = 0;
   protected _mp_max: number = 0;
   protected _hp: number = 0;
@@ -480,7 +480,7 @@ export class Entity {
    * @type {string}
    * @memberof Entity
    */
-  get team(): string {
+  get team(): number {
     return this._team;
   }
 
@@ -494,7 +494,7 @@ export class Entity {
     if (v == this._team) return;
     const o = this._team;
     this._team = v;
-    this.variant = Number(this._team) || 0
+    this.variant = this._team >= 1 && this._team <= 8 ? this._team : 0
     this.callbacks.call("on_team_changed", this, v, o);
     ++this._render_effect_time;
   }
@@ -2680,7 +2680,7 @@ export class Entity {
     nums[NSlot.CATCHER_ID] = this.catcher?.id ?? 0;
     nums[NSlot.BEARER_ID] = this.bearer?.id ?? 0;
     nums[NSlot.HOLDING_ID] = this.holding?.id ?? 0;
-    strs[SSlot.TEAM] = this._team;
+    nums[NSlot.TEAM] = this._team;
     strs[SSlot.NAME] = this._name ?? '';
     strs[SSlot.AFTER_BLINK] = this._after_blink;
     strs[SSlot.DISMISS_DATA_ID] = this.dismiss_data?.id ?? '';
@@ -2817,7 +2817,7 @@ export class Entity {
     this.catcher = this.world.entity_map.get(nums[NSlot.CATCHER_ID]) ?? null;
     this.bearer = this.world.entity_map.get(nums[NSlot.BEARER_ID]) ?? null;
     this.holding = this.world.entity_map.get(nums[NSlot.HOLDING_ID]) ?? null;
-    this._team = strs[SSlot.TEAM];
+    this._team = nums[NSlot.TEAM];
     this._name = strs[SSlot.NAME] || null;
     this._after_blink = strs[SSlot.AFTER_BLINK];
     this.dismiss_data = strs[SSlot.DISMISS_DATA_ID]

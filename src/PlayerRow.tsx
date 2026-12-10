@@ -40,7 +40,7 @@ export function PlayerRow(props: Props) {
   const [keys, set_keys] = useState<Record<GameKey, string>>(info.keys);
   const [name, set_name] = useState<string>(info.name);
   const [editing_key, set_editing_key] = useState<GameKey | undefined>();
-  const [team, set_team] = useState<string>();
+  const [team, set_team] = useState<number>();
   const [oid, set_oid] = useState<string>();
   const [puppet, set_puppet] = useState<Entity>()
   const [ctrl, set_ctrl] = useState<BaseController>()
@@ -53,7 +53,7 @@ export function PlayerRow(props: Props) {
       const p = lfw.world.puppets.get(info.id)
       set_puppet(p)
       set_ctrl(p?.ctrl)
-      set_team(p?.team ?? '')
+      set_team(p?.team ?? 0)
     },
     on_puppet_del: (pid) => {
       if (pid != info.id) return;
@@ -63,13 +63,13 @@ export function PlayerRow(props: Props) {
   }, [info])
 
   useCallbacks(puppet?.callbacks, {
-    on_team_changed: (_, value) => set_team(value ?? ''),
+    on_team_changed: (_, value) => set_team(value ?? 0),
     on_ctrl_changed: (value) => set_ctrl(value),
   })
   useEffect(() => {
     const p = lfw.world.puppets.get(info.id)
     set_puppet(p)
-    set_team(p?.team ?? '')
+    set_team(p?.team ?? 0)
     set_ctrl(p?.ctrl)
   }, [lfw, info])
   useEffect(() => {
@@ -151,7 +151,7 @@ export function PlayerRow(props: Props) {
           />
           <TeamSelect
             placeholder={t("Team")}
-            value={(team && team in TeamEnum) ? team : TeamEnum.Independent}
+            value={team ?? TeamEnum.Independent}
             onChange={(v) => {
               set_team(v)
               if (!puppet) return;

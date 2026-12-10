@@ -3,6 +3,7 @@ import { LocalController } from "../controller/LocalController";
 import { AGK, Defines, OID, StateEnum } from "../defines";
 import type { IHitKeyMap, IWpointInfo } from "../defines";
 import { CMD } from "../defines/CMD";
+import { team_of } from "../defines/TeamEnum";
 import type {
   IActorData,
   IAutoWhenData,
@@ -290,6 +291,10 @@ export class Director {
         as_key_role(e, value);
         continue;
       }
+      if (key === "team") {
+        e.team = team_of(value as string | number);
+        continue;
+      }
       (e as unknown as Record<string, unknown>)[key] = value;
     }
   }
@@ -451,8 +456,11 @@ export class Director {
     for (const e of this.resolve(target)) {
       const record = e as unknown as Record<string, unknown>;
       const current = record[property];
-      const index = values.indexOf(current);
-      record[property] = index < 0 ? values[0] : values[(index + 1) % values.length];
+      const candidates = property === "team"
+        ? values.map((v) => team_of(v as string | number))
+        : values;
+      const index = candidates.indexOf(current);
+      record[property] = index < 0 ? candidates[0] : candidates[(index + 1) % candidates.length];
     }
   }
 

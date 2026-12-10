@@ -104,7 +104,7 @@ export default function SettingsRows(props: ISettingsRowsProps) {
 
   const [weapon_id, set_weapon_id] = useState<string>("");
   const [c_id, set_character_id] = useState<string>("");
-  const [team, set_team] = useLocalString<string>("debug_bot_team", "");
+  const [team, set_team] = useLocalNumber<number>("debug_bot_team", 0);
   const [bot_ctrl, set_bot_ctrl] = useLocalString<string>("debug_bot_ctrl", "");
   const [, set_dwds] = useImmer<Partial<IWorldDataset>>({})
   const [cwds, set_cwds] = useImmer<Partial<IWorldDataset>>({})

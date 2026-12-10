@@ -16,7 +16,7 @@ export class WeaponsHelper extends ObjectsHelper {
   override add(
     data?: IEntityData | string,
     num: number = 1,
-    team?: string,
+    team?: number,
   ): Entity[] {
     if (typeof data === "string")
       data = this.lfw.datas.find_weapon(data);

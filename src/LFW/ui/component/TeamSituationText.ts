@@ -1,5 +1,5 @@
 import { get_team_text_color } from "../../base/get_team_text_color";
-import { TeamEnum } from "../../defines/TeamEnum";
+import { TeamEnum, team_of } from "../../defines/TeamEnum";
 import type { Stage } from "../../stage";
 import { floor, max } from '../../utils/math/base';
 import type { ITeamSumInfo } from "./ITeamSumInfo";
@@ -9,7 +9,7 @@ import { UIComponent } from "./UIComponent";
 export class TeamSituationText extends UIComponent {
   static override readonly TAGS: string[] = ["TeamSituationText"]
 
-  private _team: string | null = null;
+  private _team: number | null = null;
   /** 队伍色随数据变化；字号、描边等静态样式在 UI 文件里 */
   private _team_color: string = 'white';
   private _sum: ITeamSumInfo | undefined;
@@ -17,8 +17,9 @@ export class TeamSituationText extends UIComponent {
   private _color?: string;
   override on_start(): void {
     super.on_start?.();
-    this._team = this.str(0);
-    if (this._team) {
+    const raw = this.str(0);
+    this._team = raw == null || raw === '' ? null : team_of(raw);
+    if (this._team !== null) {
       this.set_team(this._team)
     } else {
       this.world.callbacks.add(this)
@@ -30,7 +31,7 @@ export class TeamSituationText extends UIComponent {
       this.world.callbacks.del(this)
     }
   }
-  set_team(team: string) {
+  set_team(team: number) {
     this._team_color = get_team_text_color(team, get_team_text_color(TeamEnum.Team_2))
     this._sum = this.node.root.search_component(SummaryLogic)?.team_sum(team)
     this.rr();

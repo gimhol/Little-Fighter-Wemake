@@ -14,14 +14,14 @@ export class CharactersHelper extends ObjectsHelper {
   override add(
     data: IEntityData | string | undefined,
     num: number = 1,
-    team?: string,
+    team?: number,
   ): Entity[] {
     if (typeof data === "string")
       data = this.lfw.datas.find_fighter(data);
     if (!data) return [];
     return this.lfw.entities.add(data, num, team);
   }
-  add_random(num = 1, team?: string, filter?: (e: IEntityData) => boolean): Entity[] {
+  add_random(num = 1, team?: number, filter?: (e: IEntityData) => boolean): Entity[] {
     const ret: Entity[] = [];
     while (--num >= 0) {
       const d = this.lfw.mt.pick(

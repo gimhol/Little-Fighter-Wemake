@@ -3,6 +3,7 @@ import type { ILFWCallback } from "../../../ILFWCallback";
 import { PlayerInfo } from "../../../PlayerInfo";
 import { FSM } from "../../../base/FSM";
 import { CheatEnum, EntityGroup as EG, type IEntityData, TeamEnum } from "../../../defines";
+import { team_of } from "../../../defines/TeamEnum";
 import { Defines } from "../../../defines/defines";
 import { Randoming } from "../../../helper";
 import { between, max, min } from "../../../utils/math";
@@ -25,7 +26,7 @@ import { SlotStep } from "./SlotStep";
 export interface ICharMenuLogicProps {
   min_player?: number;
   max_player?: number;
-  teams?: string[];
+  teams?: (string | number)[];
   /** 限定可选角色 OID 列表（如 B站生存排行只允许主线斗士） */
   oids?: string[];
   auto_join?: boolean;
@@ -61,8 +62,8 @@ export class CharMenuLogic extends UIComponent<ICharMenuLogicProps> {
   get max_coms(): number { return Math.max(0, this.max_player - this.players.size) }
   get min_coms(): number { return Math.max(0, this.min_player - this.players.size) }
 
-  get teams(): string[] { return this.props.teams ?? Defines.Teams.map(v => v.toString()) }
-  set teams(v: string[]) { this.props.teams = v }
+  get teams(): number[] { return (this.props.teams ?? Defines.Teams).map(team_of) }
+  set teams(v: (string | number)[]) { this.props.teams = v }
 
   get oids(): string[] | undefined { return this.props.oids }
   set oids(v: string[] | undefined) {
@@ -234,7 +235,7 @@ export class CharMenuLogic extends UIComponent<ICharMenuLogicProps> {
       if (team_name) {
         if (state.step >= SlotStep.TeamSel) {
           const team_info = Defines.TeamInfoMap[state.team]
-          const team_txt = this.lfw.t(team_info?.i18n ?? state.team)
+          const team_txt = this.lfw.t(team_info?.i18n ?? String(state.team))
           team_name.join(team_txt, is_com, state.step > SlotStep.TeamSel)
         } else {
           team_name.quit()

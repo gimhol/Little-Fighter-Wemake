@@ -23,7 +23,7 @@ export interface ISumInfo {
   pickings: number;
   spawns: number;
   deads: number;
-  team: string;
+  team: number;
 
   /** 
    * 最后一个角色的死亡时间 

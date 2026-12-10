@@ -24,7 +24,7 @@ export class Stage {
   readonly lfw: LFW;
   readonly data: Readonly<IStageInfo>;
   readonly next_stage?: IStageInfo;
-  readonly team: string;
+  readonly team: number;
   readonly callbacks = new Callbacks<IStageCallbacks>();
   private _disposers: (() => void)[] = [];
   private _phase_idx: number = 0;
@@ -210,7 +210,7 @@ export class Stage {
     const _respawn_x = respawn_x?.[this.world.dataset.difficulty];
     const loop_players_fighters = hp_recovery || hp_respawn || mp_recovery
     if (loop_players_fighters) {
-      const teams = new Set<string>()
+      const teams = new Set<number>()
       for (const [, f] of this.world.puppets)
         teams.add(f.team)
       for (const f of this.world.entities) {
@@ -263,7 +263,7 @@ export class Stage {
     const player_z = is_num(phase.player_jump_to_z) ? phase.player_jump_to_z : void 0;
     const player_f = is_num(phase.player_facing) ? phase.player_facing : void 0;
 
-    const teams = new Set<string>();
+    const teams = new Set<number>();
     for (const [, v] of this.lfw.world.puppets)
       teams.add(v.team);
     for (const entity of this.world.entities) {
@@ -398,7 +398,7 @@ export class Stage {
     for (const f of this._disposers) f();
     for (const item of this.items) item.release();
     const temp: Entity[] = [];
-    const player_teams = new Set<string>();
+    const player_teams = new Set<number>();
     for (const [, v] of this.lfw.world.puppets) {
       player_teams.add(v.team);
     }
