@@ -90,11 +90,6 @@ export class SummaryLogic extends UIComponent {
 
     if (this._refresh_timer.add()) {
       // NOTE: 计算逻辑似乎有BUG. 故此处每N帧重新计算一些数据
-      for (const [, t] of this.teams) {
-        t.reserve = 0;
-        t.lives = 0;
-        t.hp = 0;
-      }
       for (const [, f] of this.fighters) {
         f.hp_lost = 0;
         f.mp_usage = 0;
@@ -113,9 +108,6 @@ export class SummaryLogic extends UIComponent {
       const alive_players = new Map<string, number>();
       for (const e of this.world.entities) {
         if (!is_fighter(e)) continue;
-        const t = this.team_sum(e.team)
-        t.hp += e.hp
-        t.reserve += e.reserve
         const sum = summary_mgr.get_entity(e.id)
         const f = this.fighter_sum(e)
         const p = this.player_sum(e)
@@ -130,7 +122,6 @@ export class SummaryLogic extends UIComponent {
         p.kills += sum.kill_sum;
         p.pickings += sum.picking_sum;
         if (e.hp > 0) {
-          t.lives += 1;
           alive_fighters.set(e.data.id, (alive_fighters.get(e.data.id) ?? 0) + 1);
           alive_players.set(e.ctrl.player_id, (alive_players.get(e.ctrl.player_id) ?? 0) + 1);
         }
@@ -142,7 +133,11 @@ export class SummaryLogic extends UIComponent {
         p.deads = max(0, p.spawns - (alive_players.get(id) ?? 0));
       }
       for (const [team, t] of this.teams) {
+        const situation = this.world.team_situations.get(team);
         const sum = summary_mgr.get_team(team);
+        t.lives = situation?.alives ?? 0;
+        t.hp = situation?.hp ?? 0;
+        t.reserve = situation?.reserve ?? 0;
         t.deads = max(0, t.spawns - t.lives);
         t.hp_lost = sum.hp_lost;
         t.mp_usage = sum.mp_usage;
