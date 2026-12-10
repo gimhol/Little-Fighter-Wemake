@@ -127,7 +127,7 @@ function rank_is_host(): boolean {
 /** 本地真人玩家（在场上的优先，最多两个）：双人榜提交两个人的名字与角色；联机时包括其他客户端的玩家 */
 function rank_players(lfw: LFW) {
   const players = Array.from(lfw.players.values()).filter(v => !v.is_com)
-  const on_field = players.filter(v => v.fighter)
+  const on_field = players.filter(v => lfw.world.puppets.has(v.id))
   return (on_field.length ? on_field : players.filter(v => v.local)).slice(0, 2)
 }
 
@@ -138,7 +138,7 @@ function rank_player_name(lfw: LFW, player = rank_players(lfw)[0]): string {
 
 /** 玩家创建时的原始角色名（变身/换数据后仍取原角色） */
 function rank_player_fighter(lfw: LFW, player = rank_players(lfw)[0]): string {
-  const fighter = player?.fighter
+  const fighter = player ? lfw.world.puppets.get(player.id) : void 0
   const data = fighter
     ? lfw.datas.find(fighter.origin_data_id) ?? fighter.data
     : void 0

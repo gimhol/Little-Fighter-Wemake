@@ -47,18 +47,16 @@ export function PlayerRow(props: Props) {
   const [key_settings_show, set_key_settings_show] = useState(false);
   const [dummy, set_dummy] = useState<DummyEnum>(DummyEnum.None)
 
+  const sync_puppet = () => {
+    const p = lfw.world.puppets.get(info.id)
+    set_puppet(p)
+    set_ctrl(p?.ctrl)
+    set_team(p?.team ?? 0)
+  }
   useCallbacks(lfw.world.callbacks, {
-    on_puppet_add: (pid) => {
+    on_player_fighter_changed: (pid) => {
       if (pid != info.id) return;
-      const p = lfw.world.puppets.get(info.id)
-      set_puppet(p)
-      set_ctrl(p?.ctrl)
-      set_team(p?.team ?? 0)
-    },
-    on_puppet_del: (pid) => {
-      if (pid != info.id) return;
-      set_puppet(void 0)
-      set_ctrl(void 0)
+      sync_puppet()
     },
   }, [info])
 

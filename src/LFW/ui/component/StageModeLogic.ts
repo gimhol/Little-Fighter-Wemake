@@ -95,9 +95,6 @@ export class StageModeLogic extends UIComponent {
     this.gogogo_loop = this.node.search_component(ComponentsPlayer, "play_gogogo_loop")
     this.rank_hint_cheat = this.node.search_node("survival_rank_hint_cheat")
     this.rank_hint_mods = this.node.search_node("survival_rank_hint_mods")
-    for (const [, f] of this.world.puppets) {
-      this.world_callbacks.on_fighter_add?.(f)
-    }
 
     const stat_bars = this.node.search_components(FighterStatBar)
     let player_count = 0;

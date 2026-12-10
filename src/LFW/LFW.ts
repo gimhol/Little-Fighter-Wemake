@@ -379,7 +379,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   }
 
   set_player_bot(player_id: string, bot: boolean): boolean {
-    const fighter = this.players.get(player_id)?.fighter;
+    const fighter = this.world.puppets.get(player_id);
     if (!fighter) return false;
     if (bot) {
       if (is_bot_ctrl(fighter.ctrl)) return true;

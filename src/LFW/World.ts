@@ -303,24 +303,29 @@ export class World {
       }
     }
   }
+  bind_player_fighter(player_id: string, next: Entity | undefined, notify: boolean = true): void {
+    const prev = this.puppets.get(player_id);
+    if (prev === next) return;
+    if (prev) this.puppets.delete(player_id);
+    if (next) this.puppets.set(player_id, next);
+    if (notify) this.callbacks.call("on_player_fighter_changed", player_id, prev, next);
+  }
   add_entities(...entities: Entity[]) {
+    const added: Entity[] = [];
+    const binds: [string, Entity][] = [];
     for (const e of entities) {
       if (this.entity_map.has(e.id)) continue;
 
-      if (is_fighter(e)) {
-        this.callbacks.call("on_fighter_add", e);
-        const player = this.lfw.players.get(e.ctrl.player_id)
-        if (player) { // ugly. -Gim
-          player.fighter = e;
-          this.puppets.set(e.ctrl.player_id, e);
-          this.callbacks.call("on_puppet_add", e.ctrl.player_id);
-        }
-      }
+      if (is_fighter(e) && this.lfw.players.has(e.ctrl.player_id))
+        binds.push([e.ctrl.player_id, e]);
       if (e.ghosted) this.ghosts.push(e);
       else this.entities.push(e);
       this.entity_map.set(e.id, e)
       this.renderer.add_entity(e);
+      added.push(e);
     }
+    for (const [pid, e] of binds) this.bind_player_fighter(pid, e);
+    if (added.length) this.callbacks.call("on_entities_added", added);
   }
 
   list_entities(name: string, predicate: (o: Entity) => boolean): ReadonlyArray<Entity> {
@@ -918,16 +923,18 @@ export class World {
 
     this.collisions.forEach(c => collisions_keeper.handle(c));
 
+    const removed: Entity[] = [];
+    const unbinds: string[] = [];
     for (const entity of this._gones) {
       this.entity_map.delete(entity.id)
-      if (is_fighter(entity))
-        this.callbacks.call("on_fighter_del", entity);
-      const player = this.lfw.players.get(entity.ctrl.player_id)
-      if (player) player.fighter = void 0
       const puppet = this.puppets.get(entity.ctrl.player_id)
-      if (puppet === entity) this.puppets.delete(entity.ctrl.player_id);
-      this.callbacks.call("on_puppet_del", entity.ctrl.player_id);
+      if (puppet === entity) unbinds.push(entity.ctrl.player_id);
       this.renderer.del_entity(entity);
+      removed.push(entity);
+    }
+    for (const pid of unbinds) this.bind_player_fighter(pid, void 0);
+    if (removed.length) this.callbacks.call("on_entities_removed", removed);
+    for (const entity of removed) {
       entity.release();
       this.lfw.factory.recycle_entity(entity)
     }

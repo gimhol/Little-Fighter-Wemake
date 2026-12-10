@@ -1,7 +1,8 @@
 import type { ISummaryCallbacks } from "../../entity/Summary";
 import { summary_mgr } from "../../entity/SummaryMgr";
 import type { Entity} from "../../entity";
-import { type IEntityCallbacks, is_fighter } from "../../entity";
+import { type IEntityCallbacks, is_fighter, is_fighter_data } from "../../entity";
+import type { IEntityData } from "../../defines";
 import type { IWorldCallbacks } from "../../IWorldCallbacks";
 import { max } from '../../utils/math/base';
 import { Times } from '../../utils/Times';
@@ -35,8 +36,9 @@ export class SummaryLogic extends UIComponent {
     return ret;
   }
   private _world_cb: IWorldCallbacks = {
-    on_fighter_del: e => this.on_fighter_del(e),
-    on_fighter_add: e => this.on_fighter_add(e),
+    on_entities_added: entities => this.on_entities_added(entities),
+    on_entities_removed: entities => this.on_entities_removed(entities),
+    on_entity_changed: (e, prev_data) => this.on_entity_changed(e, prev_data),
   };
   private _fighter_cb: IEntityCallbacks = {
     on_dead: (e) => {
@@ -79,7 +81,21 @@ export class SummaryLogic extends UIComponent {
     },
   };
   private _summary_cb_map = new Map<number, ISummaryCallbacks>();
-  on_fighter_add(e: Entity) {
+  on_entities_added(entities: readonly Entity[]) {
+    for (const e of entities)
+      if (is_fighter(e)) this.add_fighter(e);
+  }
+  on_entities_removed(entities: readonly Entity[]) {
+    for (const e of entities)
+      if (is_fighter(e)) this.del_fighter(e);
+  }
+  on_entity_changed(e: Entity, prev_data: IEntityData) {
+    const was_fighter = is_fighter_data(prev_data);
+    const is_fighter_now = is_fighter(e);
+    if (!was_fighter && is_fighter_now) this.add_fighter(e);
+    else if (was_fighter && !is_fighter_now) this.del_fighter(e);
+  }
+  add_fighter(e: Entity) {
     const team_sum = this.team_sum(e.team)
     team_sum.hp += e.hp;
     team_sum.reserve += e.reserve;
@@ -112,7 +128,7 @@ export class SummaryLogic extends UIComponent {
       summary_mgr.get_entity(e.id).callbacks.add(cbs)
     }
   }
-  on_fighter_del(e: Entity) {
+  del_fighter(e: Entity) {
     e.callbacks.del(this._fighter_cb);
     const cbs = this._summary_cb_map.get(e.id);
     if (cbs) {
@@ -124,7 +140,7 @@ export class SummaryLogic extends UIComponent {
     super.on_start?.();
     for (const e of this.world.entities) {
       if (is_fighter(e)) {
-        this.on_fighter_add(e)
+        this.add_fighter(e)
       }
     }
     this.world.callbacks.add(this._world_cb);

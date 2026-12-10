@@ -172,7 +172,7 @@ CMDS.register(CMD.INFO, help_info, (ctx) => {
   }
 
   const players = [...lfw.players.values()]
-    .filter((it) => it.fighter)
+    .filter((it) => world.puppets.has(it.id))
     .map((it) => {
       let text = it.id;
       if (it.name && it.name !== it.id) text += `(${it.name})`;
