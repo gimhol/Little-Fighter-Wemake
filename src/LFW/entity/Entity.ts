@@ -2515,6 +2515,7 @@ export class Entity {
     this._data = data;
     this.reset_armor()
     this.callbacks.call("on_data_changed", this._data, prev, this)
+    if (prev !== data && !this.world.restoring) this.world.callbacks.call("on_entity_changed", this, prev);
   }
 
   play_sound(sounds: string | string[] | undefined, pos: IVector3Like = this): void {

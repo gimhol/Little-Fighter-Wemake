@@ -301,7 +301,6 @@ export namespace Defines {
     [x: string | number]: ITeamInfo | undefined;
   }
   export const Teams = [
-    Defines.TeamEnum.Independent,
     Defines.TeamEnum.Team_1,
     Defines.TeamEnum.Team_2,
     Defines.TeamEnum.Team_3,

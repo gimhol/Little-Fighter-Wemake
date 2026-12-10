@@ -23,8 +23,8 @@ export class VsModeLogic extends UIComponent {
     const stat_bars = this.node.search_components(FighterStatBar)
 
     let player_count = 0;
-    for (const [, { fighter: f }] of this.lfw.players)
-      if (f) ++player_count
+    for (const player of this.lfw.players.values())
+      if (this.lfw.world.puppets.has(player.id)) ++player_count
     for (let i = 0; i < stat_bars.length; i++) {
       const stat_bar = stat_bars[i];
       let enabled = false;
@@ -40,7 +40,8 @@ export class VsModeLogic extends UIComponent {
       --i;
     }
 
-    for (const [, { fighter }] of this.lfw.players) {
+    for (const player of this.lfw.players.values()) {
+      const fighter = this.lfw.world.puppets.get(player.id)
       if (!fighter) continue;
       const stat_bar = stat_bars.shift()
       if (!stat_bar) break;

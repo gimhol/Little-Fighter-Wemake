@@ -14,7 +14,7 @@ export class FighterHead extends Picture {
   get player_id() { return this.info.args[0] || this.node.find_parent(v => v.values?.player_id)?.values?.player_id || ''; }
   get player(): PlayerInfo { return this.lfw.players.get(this.player_id)!; }
   get head() {
-    const fighter_data = this.player?.fighter?.data;
+    const fighter_data = this.lfw.world.puppets.get(this.player_id)?.data;
     if (!fighter_data) return Defines.BuiltIn_Imgs.RFACE;
     const head = fighter_data.base.head;
     return head ?? Defines.BuiltIn_Imgs.RFACE;

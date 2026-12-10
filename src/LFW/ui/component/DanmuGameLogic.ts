@@ -1,7 +1,7 @@
 import { CMD } from "../../defines/CMD";
 import { Defines, EntityGroup, OID, type IEntityData } from "../../defines";
 import { TeamEnum as TE } from "../../defines/TeamEnum";
-import { is_fighter, type IEntityCallbacks } from "../../entity";
+import { is_fighter, is_fighter_data, type IEntityCallbacks } from "../../entity";
 import type { Entity } from "../../entity/Entity";
 import type { ISummaryCallbacks } from "../../entity/Summary";
 import { summary_mgr } from "../../entity/SummaryMgr";
@@ -93,20 +93,29 @@ export class DanmuGameLogic extends SummaryLogic {
     for (const fighter of fighters)
       this._teams.add(fighter.team);
   }
-  override on_fighter_add(e: Entity) {
-    super.on_fighter_add(e);
+  override on_entities_added(entities: readonly Entity[]) {
+    super.on_entities_added(entities);
     this.update_teams()
   }
-  override on_fighter_del(e: Entity) {
-    super.on_fighter_del(e);
-    this._untrack_viewer(e);
-    this._join_fallen = e.team;
+  override on_entities_removed(entities: readonly Entity[]) {
+    super.on_entities_removed(entities);
+    for (const e of entities) {
+      if (!is_fighter(e)) continue;
+      this._untrack_viewer(e);
+      this._join_fallen = e.team;
+    }
     this.update_teams()
-    if (!this._cam_ctrl || this._cam_ctrl?.staring !== e) return
-    // 聚焦角色被移除后，聚焦下一个角色
-    this._staring_countdown.reset();
-    this.lfw.mt.mark = 'dmg_staring';
-    this._cam_ctrl.staring = this.lfw.mt.pick(this._staring_candidates())
+    for (const e of entities) {
+      if (!is_fighter(e)) continue;
+      if (!this._cam_ctrl || this._cam_ctrl.staring !== e) continue;
+      this._staring_countdown.reset();
+      this.lfw.mt.mark = 'dmg_staring';
+      this._cam_ctrl.staring = this.lfw.mt.pick(this._staring_candidates())
+    }
+  }
+  override on_entity_changed(e: Entity, prev_data: IEntityData) {
+    super.on_entity_changed(e, prev_data);
+    if (is_fighter(e) !== is_fighter_data(prev_data)) this.update_teams();
   }
   override on_start(): void {
     super.on_start?.();

@@ -5,10 +5,8 @@ import { type GameKey } from './defines/GameKey';
 import type { IPurePlayerInfo } from "./defines/IPurePlayerInfo";
 import { read_cache_string, type ICacheData } from "./ditto/cache/ICacheData";
 import { Ditto } from './ditto/Instance';
-import type { Entity } from './entity/Entity';
 import type { IPlayerInfoCallback } from "./IPlayerInfoCallback";
 import { is_str } from './utils/type_check/is_str';
-import type { Unsafe } from "./utils/type_check/Unsafe";
 import { encodeUTF8 } from "./utils/utf8";
 
 export class PlayerInfo {
@@ -22,7 +20,6 @@ export class PlayerInfo {
   protected _info: IPurePlayerInfo;
   protected _is_com: boolean = false;
   protected _pressed_keys = new Map<GameKey, Set<string>>();
-  private _fighter: Unsafe<Entity>;
   get id(): string { return this._info.id; }
   get storage_key() { return "player_info_" + this.id; }
   get name(): string { return this._info.name; }
@@ -33,8 +30,6 @@ export class PlayerInfo {
   set is_com(v: boolean) { this._is_com = v; }
   get ctrl(): CtrlDevice { return this._info.ctrl; }
   set ctrl(v: CtrlDevice) { this._info.ctrl = v; }
-  get fighter(): Unsafe<Entity> { return this._fighter; }
-  set fighter(v: Unsafe<Entity>) { this._fighter = v; }
 
   constructor(id: string, name: string = id, local: boolean = true, mine: boolean = true) {
     this.local = local;

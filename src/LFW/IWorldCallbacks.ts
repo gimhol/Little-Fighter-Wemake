@@ -1,5 +1,6 @@
 import type { IWorldDataset } from "./defines/IWorldDataset";
 import type { ISettings } from "./defines/ISettings";
+import type { IEntityData } from "./defines/IEntityData";
 import type { World } from "./World";
 import type { Entity } from './entity/Entity';
 import type { Stage } from "./stage/Stage";
@@ -24,9 +25,6 @@ export interface IWorldCallbacks {
   on_cam_move?(x: number, y: number): void;
 
   on_pause_change?(pause: boolean): void;
-
-  on_puppet_add?(player_id: string): void;
-  on_puppet_del?(player_id: string): void;
 
   /**
    * 渲染帧率变化回调
@@ -62,8 +60,10 @@ export interface IWorldCallbacks {
     zworld: World
   ): void;
 
-  on_fighter_add?(entity: Entity): void;
-  on_fighter_del?(entity: Entity): void;
+  on_entities_added?(entities: readonly Entity[]): void;
+  on_entities_removed?(entities: readonly Entity[]): void;
+  on_entity_changed?(entity: Entity, prev_data: IEntityData): void;
+  on_player_fighter_changed?(player_id: string, prev: Entity | undefined, next: Entity | undefined): void;
   on_fn_locked_change?(locked: 0 | 1): void;
   on_counts?(): void;
 }
