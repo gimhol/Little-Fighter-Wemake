@@ -14,6 +14,9 @@ import { StageGroup as SG } from "./StageGroup";
 import { TeamEnum as _TeamEnum } from "./TeamEnum";
 import { WT } from "./WeaponType";
 
+/** 数值字段的“未设置”哨兵：负最小安全整数 */
+export const UNSET_NUMBER = Number.MIN_SAFE_INTEGER;
+
 /** TFrameIdPair 是否有点蠢？ */
 export interface TFrameIdPair extends IPairByFace<string> { }
 /** TFrameIdListPair 是否有点蠢？ */

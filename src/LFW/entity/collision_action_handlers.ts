@@ -1,6 +1,7 @@
 import { Ditto } from "..";
 import type { IActionHandler } from "../base/IActionHandler";
 import { grant_buff } from "../buff/grant_buff";
+import { UNSET_NUMBER } from "../defines";
 import { ActionType as AT } from "../defines/actions/ActionType";
 import type { IAction_ABuff } from "../defines/actions/IAction_ABuff";
 import type { IAction_VBuff } from "../defines/actions/IAction_VBuff";
@@ -85,7 +86,7 @@ export const collision_action_handlers: IActionHandler = {
     fighter_1.hp = min(hp, fighter_1.hp_max);
     fighter_1.hp_r = min(hp_r, fighter_1.hp_max);
     fighter_1.fuse_bys = ensure(fighter_1.fuse_bys, fighter_2);
-    fighter_1.dismiss_time = time ?? -1;
+    fighter_1.dismiss_time = time ?? UNSET_NUMBER;
     fighter_1.mp = fighter_1.mp_max;
     fighter_2.invisible =
       fighter_2.motionless =

@@ -27,6 +27,7 @@ import {
   SE,
   SpeedCtrl, SpeedMode,
   StateEnum, type TEntityEnum, type TFace, type TNextFrame,
+  UNSET_NUMBER,
   WpointKind
 } from "../defines";
 import type { ITerrainInfo } from "../defines/ITerrainInfo";
@@ -72,7 +73,7 @@ export class Entity {
   protected _outline_color: string = '';
   protected _outline_alpha: number = 0.8;
   protected _outline_width: number = 1;
-  protected _outline_enabled: number = -1;
+  protected _outline_enabled: number = UNSET_NUMBER;
   protected _mix_color: string = '';
   protected _mix_strength: number = 0;
   protected _greyscale: number = 0;
@@ -114,12 +115,12 @@ export class Entity {
   protected readonly _mp_r_tick: Times = new Times();
   public drink: DrinkInfo | null = null;
   public fuse_bys: Entity[] | null = null;
-  public dismiss_time: number = -1;
+  public dismiss_time: number = UNSET_NUMBER;
   public dismiss_data: IEntityData | null = null;
 
   public stat_bar: number = 0;
   protected _resting: number = 0;
-  protected _resting_max: number = -1;
+  protected _resting_max: number = UNSET_NUMBER;
   protected readonly _resting_tick: Times = new Times();
   protected _toughness: number = 0;
   protected _toughness_max: number = 0;
@@ -128,14 +129,14 @@ export class Entity {
   protected _toughness_resting: number = 0;
   protected _toughness_resting_max: number = 0;
   protected _fall_value: number = 0;
-  protected _fall_value_max: number = -1;
+  protected _fall_value_max: number = UNSET_NUMBER;
   protected readonly _fall_r_tick: Times = new Times();
   protected _fall_r_value: number = 0;
   protected _defend_value: number = 0;
-  protected _defend_value_max: number = -1
+  protected _defend_value_max: number = UNSET_NUMBER
   protected readonly _defend_r_tick: Times = new Times();
   protected _defend_r_value: number = 0;
-  protected _defend_ratio: number = -1;
+  protected _defend_ratio: number = UNSET_NUMBER;
   public fallinjury: number = 0;
   public throwinjury: number = 0;
   /** TODO: 感觉可以考虑用scale来表达这个，这样还可以搞其他事情。 -Gim */
@@ -197,7 +198,7 @@ export class Entity {
    * 当抓住一个被击晕的人时，此值充满。
    */
   protected _catch_time: number = 0;
-  protected _catch_time_max: number = -1;
+  protected _catch_time_max: number = UNSET_NUMBER;
 
   /**
    * 隐身计数，每帧-1
@@ -304,7 +305,7 @@ export class Entity {
   set outline_alpha(v: number) { this._outline_alpha = v; this._render_effect_time++; }
   get outline_width(): number { return this._outline_width; }
   set outline_width(v: number) { this._outline_width = v; this._render_effect_time++; }
-  get outline_enabled(): number { return this._outline_enabled >= 0 ? this._outline_enabled : this.world.settings.outline_enabled; }
+  get outline_enabled(): number { return this._outline_enabled !== UNSET_NUMBER ? this._outline_enabled : this.world.settings.outline_enabled; }
   set outline_enabled(v: number) { this._outline_enabled = v; this._render_effect_time++; }
   get mix_color(): string { return this._mix_color; }
   set mix_color(v: string) { this._mix_color = v; this._render_effect_time++; }
@@ -331,7 +332,7 @@ export class Entity {
   get bdy(): IBdyInfo[] | undefined { return this.frame.bdy; }
   get toughness_resting_max(): number { return this._toughness_resting_max; }
   set toughness_resting_max(v: number) { this._toughness_resting_max = rf(v); }
-  get resting_max(): number { return this._resting_max >= 0 ? this._resting_max : this.world.dataset.resting_max; }
+  get resting_max(): number { return this._resting_max !== UNSET_NUMBER ? this._resting_max : this.world.dataset.resting_max; }
   set resting_max(v: number) { this._resting_max = rf(v); }
   get resting() { return this._resting; }
   set resting(v: number) { this._resting = rf(v); }
@@ -365,9 +366,9 @@ export class Entity {
     if (o === v) return;
     this._toughness_resting = v;
   }
-  get catch_time_max(): number { return this._catch_time_max >= 0 ? this._catch_time_max : this.world.dataset.catch_time_max; }
+  get catch_time_max(): number { return this._catch_time_max !== UNSET_NUMBER ? this._catch_time_max : this.world.dataset.catch_time_max; }
   set catch_time_max(v: number) { this._catch_time_max = rf(v); }
-  get fall_value_max(): number { return this._fall_value_max >= 0 ? this._fall_value_max : this.world.dataset.fall_value_max; }
+  get fall_value_max(): number { return this._fall_value_max !== UNSET_NUMBER ? this._fall_value_max : this.world.dataset.fall_value_max; }
   set fall_value_max(v: number) { this._fall_value_max = rf(v); }
   get defend_value(): number { return this._defend_value; }
   set defend_value(v: number) {
@@ -379,9 +380,9 @@ export class Entity {
       this.toughness_resting = this.toughness_resting_max;
     }
   }
-  get defend_value_max(): number { return this._defend_value_max >= 0 ? this._defend_value_max : this.world.dataset.defend_value_max }
+  get defend_value_max(): number { return this._defend_value_max !== UNSET_NUMBER ? this._defend_value_max : this.world.dataset.defend_value_max }
   set defend_value_max(v: number) { this._defend_value_max = rf(v); }
-  get defend_ratio(): number { return this._defend_ratio >= 0 ? this._defend_ratio : this.world.dataset.defend_ratio; }
+  get defend_ratio(): number { return this._defend_ratio !== UNSET_NUMBER ? this._defend_ratio : this.world.dataset.defend_ratio; }
   set defend_ratio(v: number) { this._defend_ratio = rf(v); }
 
   get name(): string {
@@ -622,7 +623,7 @@ export class Entity {
     this.y = 0;
     this.z = 0;
     this.fuse_bys = null;
-    this.dismiss_time = -1;
+    this.dismiss_time = UNSET_NUMBER;
     this.dismiss_data = null;
     this.copies.clear()
     this.stat_bar = 0;
@@ -728,7 +729,7 @@ export class Entity {
     this._outline_color = '';
     this._outline_alpha = 0.8;
     this._outline_width = 1;
-    this._outline_enabled = -1;
+    this._outline_enabled = UNSET_NUMBER;
     this._mix_color = '';
     this._mix_strength = 0;
     this._greyscale = 0;
@@ -1338,7 +1339,7 @@ export class Entity {
     }
     if (this.dismiss_data) this.transform(this.dismiss_data);
     this.enter_frame_by_id(frame_id, true);
-    this.dismiss_time = -1;
+    this.dismiss_time = UNSET_NUMBER;
     this.dismiss_data = null;
     this.fuse_bys = null;
   }
@@ -2136,7 +2137,7 @@ export class Entity {
     for (const buf of this.buffs.values()) buf.del_victim(this);
     this.buffs.clear();
     this.fuse_bys = null;
-    this.dismiss_time = -1;
+    this.dismiss_time = UNSET_NUMBER;
     this.dismiss_data = null;
     this.copies.clear();
     this.catcher = null;
