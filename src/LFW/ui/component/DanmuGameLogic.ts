@@ -517,11 +517,6 @@ export class DanmuGameLogic extends SummaryLogic {
     const finished = this.mode !== "coop" && this._teams.size <= 1;
     if (finished) {
       if (this._gameover_countdown.add()) {
-        if (this._teams.size) {
-          for (const [k, v] of this.teams) {
-            if (this._teams.has(k)) v.wins += 1
-          }
-        }
         this.update_bg()
       }
     } else {

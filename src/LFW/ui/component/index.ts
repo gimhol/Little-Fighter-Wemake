@@ -1,16 +1,12 @@
 /*** AUTO EXPORT START ***/
 export * from "./ComponentFSMState";
 export * from "./IPlayable";
-export * from "./ISumInfo";
-export * from "./ITeamSumInfo";
 export * from "./IUICompnentCallbacks";
 export * from "./SmoothNumber";
 export * from "./StageDialogListener";
 export * from "./UIComponent";
 export * from "./UIComponentExpressionBuilder";
 export * from "./UIProps";
-export * from "./make_sum_info";
-export * from "./make_team_sum_info";
 export * from "./rank_time";
 export * from "./DemoModeLogic";
 export * from "./StageModeLogic";
