@@ -88,11 +88,11 @@ export interface IEntitySnapshot {
   arest: number;
   motionless: number;
   shaking: number;
-  bounced: boolean;
+  bounced: number;
   lying_a_count: number;
   lying_d_count: number;
   lying_c_count: number;
-  drop_hurted: boolean;
+  drop_hurted: number;
   catch_time: number;
   catch_time_max: number | null;
   invisible_duration: number;
@@ -107,7 +107,7 @@ export interface IEntitySnapshot {
   ctrl_visible: boolean | null;
   ground_y: number;
   prev_ground_y: number;
-  is_on_ground: boolean;
+  is_on_ground: number;
   armor: IArmorInfo | null;
   jumping: { x: number, y: number, z: number, t: number }
 }

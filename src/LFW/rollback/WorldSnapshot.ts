@@ -127,13 +127,13 @@ export function restore_entities(world: World, snap: IWorldSnapshot): void {
   for (const e of world.ghosts) world.entity_map.set(e.id, e);
 
   for (const player of lfw.players.values()) player.fighter = void 0;
-  for (const e of world.entities) e.puppet = false;
-  for (const e of world.ghosts) e.puppet = false;
+  for (const e of world.entities) e.puppet = 0;
+  for (const e of world.ghosts) e.puppet = 0;
   for (const [pid, eid] of snap.player_fighters) {
     const e = by_id.get(eid);
     if (!e) continue;
     world.puppets.set(pid, e);
-    e.puppet = true;
+    e.puppet = 1;
     const player = lfw.players.get(pid);
     if (player) player.fighter = e;
   }

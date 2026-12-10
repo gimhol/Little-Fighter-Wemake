@@ -6,7 +6,7 @@ import { WeaponState_Base } from "./WeaponState_Base";
 
 export class WeaponState_InTheSky extends WeaponState_Base {
   override enter(e: Entity): void {
-    e.drop_hurted = false;
+    e.drop_hurted = 0;
   }
   override on_landing(e: Entity): void {
     const { on_landing } = e.frame;
@@ -41,7 +41,7 @@ export class WeaponState_InTheSky extends WeaponState_Base {
         indexes?.throwings
       )
       if (nf) {
-        e.dropping = false;
+        e.dropping = 0;
         e.enter_frame(nf);
       }
     }

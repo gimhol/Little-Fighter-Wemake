@@ -51,7 +51,7 @@ export class WeaponState_Base extends State_Base {
     const dvz = round_float(vz * bounce_z);
 
     if (!e.drop_hurted) {
-      e.drop_hurted = true;
+      e.drop_hurted = 1;
       if (base.drop_hurt) {
         e.hp = e.hp - base.drop_hurt;
         e.hp_r = e.hp_r - base.drop_hurt;

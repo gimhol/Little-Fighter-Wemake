@@ -184,12 +184,12 @@ export class Entity {
   /**
    * 燃烧/坠落状态中，本次是否已弹跳过（防止重复弹跳）
    */
-  public bounced: boolean = false;
+  public bounced: number = 0;
   public lying_a_count: number = 0;
   public lying_d_count: number = 0;
   public lying_c_count: number = 0;
-  public drop_hurted: boolean = false;
-  public dropping: boolean = false;
+  public drop_hurted: number = 0;
+  public dropping: number = 0
 
   /**
    * 抓人剩余值
@@ -278,16 +278,16 @@ export class Entity {
   public ground_y: number = 0;
   public prev_ground_y: number = 0;
   /** 是否在地面上 */
-  is_on_ground: boolean = false;
+  is_on_ground: number = 0;
 
   readonly buffs = new Map<string, Buff>()
   readonly marks = new Map<string, string>();
   renderer: IEntityRenderer | undefined;
-  puppet: boolean = false;
+  puppet: number = 0;
   jumping = { x: 0, y: 0, z: 0, t: 0 }
   terrain: ITerrainInfo;
   protected _atom_time: number;
-  protected _from_wait_block: boolean = false;
+  protected _from_wait_block: number = 0;
 
 
   get lifetime() {
@@ -599,7 +599,7 @@ export class Entity {
     for (const buf of this.buffs.values()) buf.del_victim(this)
     this.buffs.clear();
     const { world, lfw } = this;
-    this.is_on_ground = false;
+    this.is_on_ground = 0;
     this.terrain = TerrainWorld.horizon;
     this._data = data;
     this._origin_data_id = data.id;
@@ -664,12 +664,12 @@ export class Entity {
     this.superpunchs.clear()
     this.motionless = 0;
     this.shaking = 0;
-    this.bounced = false;
+    this.bounced = 0;
     this.lying_a_count = 0;
     this.lying_d_count = 0;
     this.lying_c_count = 0;
-    this.drop_hurted = false;
-    this.dropping = false;
+    this.drop_hurted = 0;
+    this.dropping = 0;
     this._states = states;
     this._hp_r_tick.max = this.dataset('hp_r_ticks')
     this._hp_r_tick.value = 0;
@@ -1096,7 +1096,7 @@ export class Entity {
 
     this.set_position(this.x, this.y, this.z)
     if (this.y > this.ground_y) this.leave_ground();
-    else this.is_on_ground = true;
+    else this.is_on_ground = 1;
     if (this.frame.id == FrameId.None)
       this.enter_frame(Defines.NEXT_FRAME_AUTO);
 
@@ -1453,7 +1453,7 @@ export class Entity {
     this.lfw.mt.mark = "dh_1";
     const { holding } = this;
 
-    holding.dropping = true;
+    holding.dropping = 1;
     holding.bearer = null;
     this.holding = null;
 
@@ -1696,7 +1696,7 @@ export class Entity {
   }
 
   update_wait(): void {
-    this._from_wait_block = true;
+    this._from_wait_block = 1;
     const wait_delta = this._state?.get_wait?.(this) ?? this._atom_time;
     if (this.wait > 0) {
       if (
@@ -1721,7 +1721,7 @@ export class Entity {
     } else {
       this.set_frame(this.find_auto_frame())
     }
-    this._from_wait_block = false;
+    this._from_wait_block = 0;
   }
 
   update_ghost(): void {
@@ -1739,7 +1739,7 @@ export class Entity {
       if (this._blinking <= 0) this._blinking = 0;
     }
     this._state?.pre_update?.(this);
-    this._from_wait_block = true;
+    this._from_wait_block = 1;
     const wait_delta = this._state?.get_wait?.(this) ?? this._atom_time;
     if (this.wait > 0) {
       this.wait = rf(this.wait - wait_delta)
@@ -1749,7 +1749,7 @@ export class Entity {
     } else {
       this.set_frame(this.find_auto_frame())
     }
-    this._from_wait_block = false;
+    this._from_wait_block = 0;
 
     const tick_atom_time = this._atom_time;
     const sub_steps =
@@ -1812,7 +1812,7 @@ export class Entity {
 
     // 落地
     if (just_land) {
-      this.is_on_ground = true;
+      this.is_on_ground = 1;
       this.y = _ground_y;
       this.land_vx = this.vx
       this.land_vy = this.vy
@@ -2200,7 +2200,7 @@ export class Entity {
     if (this.holding) return;
     this.holding = weapon;
     weapon.bearer = this;
-    weapon.dropping = false;
+    weapon.dropping = 0;
     weapon.follow_bearer()
     summary_mgr.get_entity(this.id).picking_sum += 1
     if (!is_independent(this.team))
@@ -2263,7 +2263,7 @@ export class Entity {
 
       bearer.holding = null;
       this.bearer = null;
-      this.dropping = false;
+      this.dropping = 0;
       return;
     }
 
@@ -2504,7 +2504,7 @@ export class Entity {
   leave_ground(): void {
     if (eqlt(this.y, this.ground_y))
       this.y = rf(this.ground_y + 0.1);
-    this.is_on_ground = false;
+    this.is_on_ground = 0;
   }
 
   transform(data: IEntityData) {
@@ -2655,13 +2655,13 @@ export class Entity {
     this._fall_r_tick.write_nums(nums, NSlot.FALL_R_TICK_VALUE);
     this._defend_r_tick.write_nums(nums, NSlot.DEFEND_R_TICK_VALUE);
 
-    nums[NSlot.BOUNCED] = this.bounced ? 1 : 0;
+    nums[NSlot.BOUNCED] = this.bounced;
     nums[NSlot.LYING_A_COUNT] = this.lying_a_count;
     nums[NSlot.LYING_D_COUNT] = this.lying_d_count;
     nums[NSlot.LYING_C_COUNT] = this.lying_c_count;
-    nums[NSlot.DROP_HURTED] = this.drop_hurted ? 1 : 0;
-    nums[NSlot.DROPPING] = this.dropping ? 1 : 0;
-    nums[NSlot.IS_ON_GROUND] = this.is_on_ground ? 1 : 0;
+    nums[NSlot.DROP_HURTED] = this.drop_hurted;
+    nums[NSlot.DROPPING] = this.dropping;
+    nums[NSlot.IS_ON_GROUND] = this.is_on_ground;
     nums[NSlot.NAME_VISIBLE] = this.name_visible;
     nums[NSlot.WAKEUP_INVULN] = this.wakeup_invuln;
     nums[NSlot.DEAD_GONE] = this.dead_gone;
@@ -2791,13 +2791,13 @@ export class Entity {
     this._fall_r_tick.read_nums(nums, NSlot.FALL_R_TICK_VALUE);
     this._defend_r_tick.read_nums(nums, NSlot.DEFEND_R_TICK_VALUE);
 
-    this.bounced = nums[NSlot.BOUNCED] !== 0;
+    this.bounced = nums[NSlot.BOUNCED];
     this.lying_a_count = nums[NSlot.LYING_A_COUNT];
     this.lying_d_count = nums[NSlot.LYING_D_COUNT];
     this.lying_c_count = nums[NSlot.LYING_C_COUNT];
-    this.drop_hurted = nums[NSlot.DROP_HURTED] !== 0;
-    this.dropping = nums[NSlot.DROPPING] !== 0;
-    this.is_on_ground = nums[NSlot.IS_ON_GROUND] !== 0;
+    this.drop_hurted = nums[NSlot.DROP_HURTED];
+    this.dropping = nums[NSlot.DROPPING];
+    this.is_on_ground = nums[NSlot.IS_ON_GROUND];
     this.name_visible = nums[NSlot.NAME_VISIBLE];
     this.wakeup_invuln = nums[NSlot.WAKEUP_INVULN];
     this.dead_gone = nums[NSlot.DEAD_GONE];
