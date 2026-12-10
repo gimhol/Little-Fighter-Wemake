@@ -24,8 +24,12 @@ export interface IEntitySnapshot {
   x: number;
   y: number;
   z: number;
-  prev_velocity: IVector3Like;
-  velocity: IVector3Like,
+  prev_vx: number;
+  prev_vy: number;
+  prev_vz: number;
+  vx: number;
+  vy: number;
+  vz: number;
   copies: string[],
   vrests: [string, string][],
   blockers: [string, string][]

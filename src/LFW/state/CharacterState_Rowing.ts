@@ -19,7 +19,7 @@ export class CharacterState_Rowing extends CharacterState_Base {
     if (prev_frame.state !== SE.Falling) return;
     const vx = e.dataset('rowing_distance') * e.dataset('bfall_x_f')
     const vy = e.dataset('rowing_height') * e.dataset('bfall_h_f')
-    const { x: prev_vx, y: prev_vy } = e.velocity;
+    const { vx: prev_vx, vy: prev_vy } = e;
     const next_vx = prev_vx >= 0 ? vx : -vx;
     const next_vy = calc_v(prev_vy, vy, SpeedMode.Default, 0)
     e.set_velocity(next_vx, next_vy);

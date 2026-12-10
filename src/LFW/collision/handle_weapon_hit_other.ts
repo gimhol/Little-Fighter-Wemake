@@ -18,8 +18,8 @@ export function handle_weapon_hit_other(collision: Collision): void {
         const vy = 5;
         attacker.set_velocity(vx, vy, 0)
       } else {
-        const vx = -0.3 * attacker.velocity.x;
-        const vy = 0.3 * attacker.velocity.y;
+        const vx = -0.3 * attacker.vx;
+        const vy = 0.3 * attacker.vy;
         attacker.set_velocity(vx, vy, 0)
       }
       const nf = attacker.find_align_frame(

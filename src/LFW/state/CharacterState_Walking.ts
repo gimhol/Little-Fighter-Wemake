@@ -24,12 +24,12 @@ export class CharacterState_Walking extends CharacterState_Base {
     super.update(e);
     const { LR, UD } = e.ctrl;
     if (LR) {
-      const vx = round_float(e.velocity.x * e.ctrl.LR_factor);
-      e.velocity.x = e.prev_velocity.x = vx;
+      const vx = round_float(e.vx * e.ctrl.LR_factor);
+      e.vx = e.prev_vx = vx;
     }
     if (UD) {
-      const vz = round_float(e.velocity.z * e.ctrl.UD_factor);
-      e.velocity.z = e.prev_velocity.z = vz;
+      const vz = round_float(e.vz * e.ctrl.UD_factor);
+      e.vz = e.prev_vz = vz;
     }
 
     if (!UD && !LR && !e.wait) {

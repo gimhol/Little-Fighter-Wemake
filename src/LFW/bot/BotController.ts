@@ -233,7 +233,7 @@ export class BotController extends BaseController {
     const chasing = this.chasings.get();
     if (!chasing) return 0;
     const wt = this.entity.holding?.base_type;
-    const sp = this.entity.facing * this.entity.velocity.x * 8
+    const sp = this.entity.facing * this.entity.vx * 8
     if (
       wt === WT.Baseball ||
       wt === WT.Drink
@@ -682,12 +682,12 @@ export class BotController extends BaseController {
 
 
     const hit = is_ray_hit(e, this.entity, {
-      x: max(abs(e.velocity.x), 1),
-      z: e.velocity.z,
+      x: max(abs(e.vx), 1),
+      z: e.vz,
       min_x: -20,
-      max_x: max(abs(10 * e.velocity.x), 60),
+      max_x: max(abs(10 * e.vx), 60),
       min_z: -2 * D.DAFUALT_QUBE_LENGTH,
-      max_z: max(abs(10 * e.velocity.z), 2 * D.DAFUALT_QUBE_LENGTH)
+      max_z: max(abs(10 * e.vz), 2 * D.DAFUALT_QUBE_LENGTH)
     })
     if (!hit) return 0;
 
@@ -779,8 +779,8 @@ export class BotController extends BaseController {
    */
   danger_ahead(dx: -1 | 0 | 1, dz: -1 | 0 | 1): boolean {
     if (!dx && !dz) return false;
-    const { x, y, z, velocity } = this.me;
-    const dist = max(PROBE_FAR, round((abs(velocity.x) + abs(velocity.z)) * 3));
+    const { x, y, z, vx, vz } = this.me;
+    const dist = max(PROBE_FAR, round((abs(vx) + abs(vz)) * 3));
     const probe = this.terrain.probe(x + dx * dist, z + dz * dist, y, this._probe_b);
     return probe.cliff || probe.dy < -MAX_STEP_DOWN;
   }
@@ -991,7 +991,7 @@ export class BotController extends BaseController {
    */
   guess_entity_pos(entity: Entity) {
     const { x: px, z: pz, y: py } = entity;
-    const { x: vx, z: vz, y: vy } = entity.velocity;
+    const { vx, vy, vz } = entity;
     let x = 0;
     let z = 0;
     let y = 0;

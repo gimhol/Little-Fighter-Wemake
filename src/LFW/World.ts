@@ -546,7 +546,7 @@ export class World {
     e.x = x;
     e.z = z;
     e.y = seg.cliff_respawn_y ?? this.bg.height;
-    e.velocity.y = 0;
+    e.vy = 0;
     if (frame_id) e.enter_frame_by_id(frame_id);
   }
 
@@ -593,7 +593,7 @@ export class World {
       }
     }
 
-    const rising = e.velocity.y > 0;
+    const rising = e.vy > 0;
     const prev_y = e.prev_y;
 
     // 防御 + 下：同时按住防御与下方向才会穿过 through 平台

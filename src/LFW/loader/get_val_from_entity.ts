@@ -9,8 +9,8 @@ import { get_val_from_world } from "./get_val_from_world";
 
 export const entity_val_getters: Record<E_Val, (e: Entity) => any> = {
   [E_Val.TrendX]: e => {
-    if (e.velocity.x < 0) return -e.facing;
-    if (e.velocity.x > 0) return e.facing;
+    if (e.vx < 0) return -e.facing;
+    if (e.vx > 0) return e.facing;
     return 0;
   },
   [E_Val.PressFB]: e => e.ctrl.LR * e.facing,
@@ -38,9 +38,9 @@ export const entity_val_getters: Record<E_Val, (e: Entity) => any> = {
   [E_Val.HitOnSth]: e => e.collision_list.length,
   [E_Val.HP]: e => e.hp,
   [E_Val.MP]: e => e.mp,
-  [E_Val.VX]: e => e.velocity.x,
-  [E_Val.VY]: e => e.velocity.y,
-  [E_Val.VZ]: e => e.velocity.z,
+  [E_Val.VX]: e => e.vx,
+  [E_Val.VY]: e => e.vy,
+  [E_Val.VZ]: e => e.vz,
   [E_Val.FrameState]: e => e.state,
   [E_Val.Shaking]: e => e.shaking,
   [E_Val.Holding]: e => e.holding ? 1 : 0,

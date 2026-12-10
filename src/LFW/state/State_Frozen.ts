@@ -27,7 +27,7 @@ export class State_Frozen extends StateBase_Proxy {
     }
     const { data: { indexes },
     } = e;
-    const { y: vy } = e.landing_velocity;
+    const { land_vy: vy } = e;
     if (vy <= e.world.dataset.cha_bc_tst_spd_y * 2) {
       e.enter_frame_by_id(indexes?.bouncing?.[-1][0]);
       e.set_velocity(null, e.world.dataset.cha_bc_spd)

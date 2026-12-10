@@ -23,7 +23,7 @@ export class Buff_MagicFlute extends Buff {
   }
   override on_update(attacker?: Entity, victim?: Entity): void {
     if (!victim) return;
-    const vy = calc_v(victim.velocity.y, 3, SpeedMode.AccTo, 3, 1)
+    const vy = calc_v(victim.vy, 3, SpeedMode.AccTo, 3, 1)
     victim.set_velocity(null, vy)
     victim.handle_velocity_decay(0.25);
     switch (victim.data.type) {

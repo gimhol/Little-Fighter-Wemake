@@ -8,7 +8,7 @@ export function handle_itr_kind_whirlwind(c: Collision) {
   const { attacker, victim } = c;
   if (is_ball(victim)) return;
 
-  let { x: vx, y: vy, z: vz } = victim.velocity;
+  let { vx, vy, vz } = victim;
   const dz = round(attacker.z - victim.z);
   const dx = round(attacker.x - victim.x);
   const x_direction = normalize(dx);

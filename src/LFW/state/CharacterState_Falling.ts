@@ -25,7 +25,7 @@ export class CharacterState_Falling extends CharacterState_Base {
     e.drop_holding();
 
     if (e.hp <= 0 && e.fuse_bys?.length) {
-      const { x: vx, y: vy, z: vz } = e.velocity;
+      const { vx, vy, vz } = e;
       let next_vx = vx;
       for (const fighter of e.fuse_bys) {
         next_vx *= -1
@@ -54,7 +54,7 @@ export class CharacterState_Falling extends CharacterState_Base {
 
   update_falling(e: Entity): void {
     if (e.wait <= 0) {
-      const { x, y } = e.velocity;
+      const { vx: x, vy: y } = e;
       let falling_frame_idx = 1; // ---
       if (y > 3) falling_frame_idx = 0; // ↗
       if (y < -3) falling_frame_idx = 2; // ↘
@@ -89,7 +89,7 @@ export class CharacterState_Falling extends CharacterState_Base {
       find_direction(f, indexes?.falling) ||
       find_direction(f, indexes?.critical_hit) ||
       facing;
-    const { y: vy, x: vx } = e.landing_velocity;
+    const { land_vy: vy, land_vx: vx } = e;
     if (
       !e.bounced && (
         vy <= e.world.dataset.cha_bc_tst_spd_y ||

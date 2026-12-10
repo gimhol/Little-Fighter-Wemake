@@ -15,7 +15,7 @@ export class CharacterState_Burning extends CharacterState_Base {
   }
   override update(e: Entity): void {
     super.update(e);
-    const vx = e.velocity.x
+    const vx = e.vx
     if (vx) e.facing = vx > 0 ? -1 : 1;
   }
   override leave(e: Entity): void {
@@ -28,7 +28,7 @@ export class CharacterState_Burning extends CharacterState_Base {
       e.enter_frame(on_landing);
       return;
     }
-    const { landing_velocity: { y: vy, x: vx } } = e
+    const { land_vy: vy, land_vx: vx } = e
     const {
       data: { indexes },
     } = e;
