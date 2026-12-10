@@ -42,7 +42,7 @@ import { cross_bounding } from "../utils/cross_bounding";
 import { is_f_num, is_positive, is_str } from "../utils/type_check";
 import { DrinkInfo } from "./DrinkInfo";
 import { EnterFrameResult } from "./EnterFrameResult";
-import { NSlot, num_or_null, SSlot } from "./EntitySnapshot";
+import { NSlot, SSlot } from "./EntitySnapshot";
 import type { IEntityAuxSnapshot } from "./IEntityAuxSnapshot";
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
@@ -72,7 +72,7 @@ export class Entity {
   protected _outline_color: string = '';
   protected _outline_alpha: number = 0.8;
   protected _outline_width: number = 1;
-  protected _outline_enabled: number | null = null;
+  protected _outline_enabled: number = -1;
   protected _mix_color: string = '';
   protected _mix_strength: number = 0;
   protected _greyscale: number = 0;
@@ -114,12 +114,12 @@ export class Entity {
   protected readonly _mp_r_tick: Times = new Times();
   public drink: DrinkInfo | null = null;
   public fuse_bys: Entity[] | null = null;
-  public dismiss_time: number | null = null;
+  public dismiss_time: number = -1;
   public dismiss_data: IEntityData | null = null;
 
   public stat_bar: number = 0;
   protected _resting: number = 0;
-  protected _resting_max: number | null = null
+  protected _resting_max: number = -1;
   protected readonly _resting_tick: Times = new Times();
   protected _toughness: number = 0;
   protected _toughness_max: number = 0;
@@ -128,14 +128,14 @@ export class Entity {
   protected _toughness_resting: number = 0;
   protected _toughness_resting_max: number = 0;
   protected _fall_value: number = 0;
-  protected _fall_value_max: number | null = null;
+  protected _fall_value_max: number = -1;
   protected readonly _fall_r_tick: Times = new Times();
   protected _fall_r_value: number = 0;
   protected _defend_value: number = 0;
-  protected _defend_value_max: number | null = null
+  protected _defend_value_max: number = -1
   protected readonly _defend_r_tick: Times = new Times();
   protected _defend_r_value: number = 0;
-  protected _defend_ratio: number | null = null
+  protected _defend_ratio: number = -1;
   public fallinjury: number = 0;
   public throwinjury: number = 0;
   /** TODO: 感觉可以考虑用scale来表达这个，这样还可以搞其他事情。 -Gim */
@@ -197,7 +197,7 @@ export class Entity {
    * 当抓住一个被击晕的人时，此值充满。
    */
   protected _catch_time: number = 0;
-  protected _catch_time_max: number | null = null;
+  protected _catch_time_max: number = -1;
 
   /**
    * 隐身计数，每帧-1
@@ -304,8 +304,8 @@ export class Entity {
   set outline_alpha(v: number) { this._outline_alpha = v; this._render_effect_time++; }
   get outline_width(): number { return this._outline_width; }
   set outline_width(v: number) { this._outline_width = v; this._render_effect_time++; }
-  get outline_enabled(): number | null { return this._outline_enabled ?? this.world.settings.outline_enabled; }
-  set outline_enabled(v: number | null) { this._outline_enabled = v; this._render_effect_time++; }
+  get outline_enabled(): number { return this._outline_enabled >= 0 ? this._outline_enabled : this.world.settings.outline_enabled; }
+  set outline_enabled(v: number) { this._outline_enabled = v; this._render_effect_time++; }
   get mix_color(): string { return this._mix_color; }
   set mix_color(v: string) { this._mix_color = v; this._render_effect_time++; }
   get mix_strength(): number { return this._mix_strength; }
@@ -331,7 +331,7 @@ export class Entity {
   get bdy(): IBdyInfo[] | undefined { return this.frame.bdy; }
   get toughness_resting_max(): number { return this._toughness_resting_max; }
   set toughness_resting_max(v: number) { this._toughness_resting_max = rf(v); }
-  get resting_max(): number { return this._resting_max ?? this.world.dataset.resting_max; }
+  get resting_max(): number { return this._resting_max >= 0 ? this._resting_max : this.world.dataset.resting_max; }
   set resting_max(v: number) { this._resting_max = rf(v); }
   get resting() { return this._resting; }
   set resting(v: number) { this._resting = rf(v); }
@@ -365,9 +365,9 @@ export class Entity {
     if (o === v) return;
     this._toughness_resting = v;
   }
-  get catch_time_max(): number { return this._catch_time_max ?? this.world.dataset.catch_time_max; }
+  get catch_time_max(): number { return this._catch_time_max >= 0 ? this._catch_time_max : this.world.dataset.catch_time_max; }
   set catch_time_max(v: number) { this._catch_time_max = rf(v); }
-  get fall_value_max(): number { return this._fall_value_max ?? this.world.dataset.fall_value_max; }
+  get fall_value_max(): number { return this._fall_value_max >= 0 ? this._fall_value_max : this.world.dataset.fall_value_max; }
   set fall_value_max(v: number) { this._fall_value_max = rf(v); }
   get defend_value(): number { return this._defend_value; }
   set defend_value(v: number) {
@@ -379,9 +379,9 @@ export class Entity {
       this.toughness_resting = this.toughness_resting_max;
     }
   }
-  get defend_value_max(): number { return this._defend_value_max ?? this.world.dataset.defend_value_max }
+  get defend_value_max(): number { return this._defend_value_max >= 0 ? this._defend_value_max : this.world.dataset.defend_value_max }
   set defend_value_max(v: number) { this._defend_value_max = rf(v); }
-  get defend_ratio(): number { return this._defend_ratio ?? this.world.dataset.defend_ratio; }
+  get defend_ratio(): number { return this._defend_ratio >= 0 ? this._defend_ratio : this.world.dataset.defend_ratio; }
   set defend_ratio(v: number) { this._defend_ratio = rf(v); }
 
   get name(): string {
@@ -622,20 +622,20 @@ export class Entity {
     this.y = 0;
     this.z = 0;
     this.fuse_bys = null;
-    this.dismiss_time = null;
+    this.dismiss_time = -1;
     this.dismiss_data = null;
     this.copies.clear()
     this.stat_bar = 0;
     this._toughness_resting_max = Defines.DEFAULT_TOUGHNESS_RESTING_MAX;
-    this._resting_max = data.base.resting_max ?? null;
+    this._resting_max = data.base.resting_max ?? -1;
     this._resting = 0;
     this._toughness = 0;
     this._toughness_max = 0;
     this._toughness_resting = 0;
-    this._fall_value_max = data.base.fall_value_max ?? null;
-    this._defend_value_max = data.base.defend_value_max ?? null;
-    this._defend_ratio = data.base.defend_ratio ?? null;
-    this._catch_time_max = data.base.catch_time_max ?? null;
+    this._fall_value_max = data.base.fall_value_max ?? -1;
+    this._defend_value_max = data.base.defend_value_max ?? -1;
+    this._defend_ratio = data.base.defend_ratio ?? -1;
+    this._catch_time_max = data.base.catch_time_max ?? -1;
     this.throwinjury = 0;
     this.facing = 1;
     this.frame = EMPTY_FRAME_INFO;
@@ -689,7 +689,7 @@ export class Entity {
 
     this._hp_max = this.dataset('hp_max');
     this._mp_max = this.dataset('mp_max');
-    this._defend_ratio = data.base.defend_ratio ?? null
+    this._defend_ratio = data.base.defend_ratio ?? -1
     this.jumping.x = 0
     this.jumping.y = 0
     this.jumping.z = 0
@@ -728,7 +728,7 @@ export class Entity {
     this._outline_color = '';
     this._outline_alpha = 0.8;
     this._outline_width = 1;
-    this._outline_enabled = null;
+    this._outline_enabled = -1;
     this._mix_color = '';
     this._mix_strength = 0;
     this._greyscale = 0;
@@ -1338,7 +1338,7 @@ export class Entity {
     }
     if (this.dismiss_data) this.transform(this.dismiss_data);
     this.enter_frame_by_id(frame_id, true);
-    this.dismiss_time = null;
+    this.dismiss_time = -1;
     this.dismiss_data = null;
     this.fuse_bys = null;
   }
@@ -1519,15 +1519,16 @@ export class Entity {
       fighter.y = y;
       fighter.z = z;
     }
-    if (this.dismiss_time) {
-      this.dismiss_time = rf(this.dismiss_time - this._atom_time);
-    }
 
+    if (this.dismiss_time <= 0) return false;
+    const prev = this.dismiss_time;
+    this.dismiss_time = rf(prev - this._atom_time);
     const should_dismiss =
-      ((this.dismiss_time !== null && this.dismiss_time <= 0) ||
+      (
+        this.dismiss_time <= 0 ||
         this.ctrl.sametime_keys_test("dja") ||
-        this.ctrl.sequence_keys_test("ja")) &&
-      y == 0;
+        this.ctrl.sequence_keys_test("ja")
+      )
     if (should_dismiss) this.dismiss_fusion("112");
     return should_dismiss;
   }
@@ -2135,7 +2136,7 @@ export class Entity {
     for (const buf of this.buffs.values()) buf.del_victim(this);
     this.buffs.clear();
     this.fuse_bys = null;
-    this.dismiss_time = null;
+    this.dismiss_time = -1;
     this.dismiss_data = null;
     this.copies.clear();
     this.catcher = null;
@@ -2583,19 +2584,19 @@ export class Entity {
     nums[NSlot.MOUNTED] = this._mounted;
     nums[NSlot.GHOSTED] = this._ghosted;
     nums[NSlot.RESTING] = this._resting;
-    nums[NSlot.RESTING_MAX] = this._resting_max ?? NaN;
+    nums[NSlot.RESTING_MAX] = this._resting_max;
     nums[NSlot.TOUGHNESS] = this._toughness;
     nums[NSlot.TOUGHNESS_MAX] = this._toughness_max;
     nums[NSlot.TOUGHNESS_R_VALUE] = this._toughness_r_value;
     nums[NSlot.TOUGHNESS_RESTING] = this._toughness_resting;
     nums[NSlot.TOUGHNESS_RESTING_MAX] = this._toughness_resting_max;
     nums[NSlot.FALL_VALUE] = this._fall_value;
-    nums[NSlot.FALL_VALUE_MAX] = this._fall_value_max ?? NaN;
+    nums[NSlot.FALL_VALUE_MAX] = this._fall_value_max;
     nums[NSlot.FALL_R_VALUE] = this._fall_r_value;
     nums[NSlot.DEFEND_VALUE] = this._defend_value;
-    nums[NSlot.DEFEND_VALUE_MAX] = this._defend_value_max ?? NaN;
+    nums[NSlot.DEFEND_VALUE_MAX] = this._defend_value_max;
     nums[NSlot.DEFEND_R_VALUE] = this._defend_r_value;
-    nums[NSlot.DEFEND_RATIO] = this._defend_ratio ?? NaN;
+    nums[NSlot.DEFEND_RATIO] = this._defend_ratio;
 
     nums[NSlot.FALLINJURY] = this.fallinjury;
     nums[NSlot.THROWINJURY] = this.throwinjury;
@@ -2625,8 +2626,8 @@ export class Entity {
     nums[NSlot.SHAKING] = this.shaking;
 
     nums[NSlot.CATCH_TIME] = this._catch_time;
-    nums[NSlot.CATCH_TIME_MAX] = this._catch_time_max ?? NaN;
-    nums[NSlot.DISMISS_TIME] = this.dismiss_time ?? NaN;
+    nums[NSlot.CATCH_TIME_MAX] = this._catch_time_max;
+    nums[NSlot.DISMISS_TIME] = this.dismiss_time;
 
     nums[NSlot.INVISIBLE_DURATION] = this._invisible;
     nums[NSlot.INVULNERABLE_DURATION] = this._invulnerable;
@@ -2714,27 +2715,23 @@ export class Entity {
     this.transform_index = nums[NSlot.TRANSFORM_INDEX];
     this._lifetime = nums[NSlot.LIFETIME];
     this._spawn_time = nums[NSlot.SPAWN_TIME];
-
     this._reserve = nums[NSlot.RESERVE];
     this._mounted = nums[NSlot.MOUNTED];
     this._ghosted = nums[NSlot.GHOSTED];
-
     this._resting = nums[NSlot.RESTING];
-    this._resting_max = num_or_null(nums[NSlot.RESTING_MAX]);
+    this._resting_max = nums[NSlot.RESTING_MAX];
     this._toughness = nums[NSlot.TOUGHNESS];
     this._toughness_max = nums[NSlot.TOUGHNESS_MAX];
     this._toughness_r_value = nums[NSlot.TOUGHNESS_R_VALUE];
     this._toughness_resting = nums[NSlot.TOUGHNESS_RESTING];
     this._toughness_resting_max = nums[NSlot.TOUGHNESS_RESTING_MAX];
-
     this._fall_value = nums[NSlot.FALL_VALUE];
-    this._fall_value_max = num_or_null(nums[NSlot.FALL_VALUE_MAX]);
+    this._fall_value_max = nums[NSlot.FALL_VALUE_MAX];
     this._fall_r_value = nums[NSlot.FALL_R_VALUE];
     this._defend_value = nums[NSlot.DEFEND_VALUE];
-    this._defend_value_max = num_or_null(nums[NSlot.DEFEND_VALUE_MAX]);
+    this._defend_value_max = nums[NSlot.DEFEND_VALUE_MAX];
     this._defend_r_value = nums[NSlot.DEFEND_R_VALUE];
-    this._defend_ratio = num_or_null(nums[NSlot.DEFEND_RATIO]);
-
+    this._defend_ratio = nums[NSlot.DEFEND_RATIO];
     this.fallinjury = nums[NSlot.FALLINJURY];
     this.throwinjury = nums[NSlot.THROWINJURY];
     this.facing = nums[NSlot.FACING] as TFace;
@@ -2762,8 +2759,8 @@ export class Entity {
     this.shaking = nums[NSlot.SHAKING];
 
     this._catch_time = nums[NSlot.CATCH_TIME];
-    this._catch_time_max = num_or_null(nums[NSlot.CATCH_TIME_MAX]);
-    this.dismiss_time = num_or_null(nums[NSlot.DISMISS_TIME]);
+    this._catch_time_max = nums[NSlot.CATCH_TIME_MAX];
+    this.dismiss_time = nums[NSlot.DISMISS_TIME];
 
     this._invisible = nums[NSlot.INVISIBLE_DURATION];
     this._invulnerable = nums[NSlot.INVULNERABLE_DURATION];
