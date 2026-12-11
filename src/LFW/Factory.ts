@@ -107,6 +107,16 @@ export class Factory {
   acquire_entity(type: Key): Entity | undefined {
     return this.graves_maps.get(type)?.take()
   }
+  create_entity_by_oid(world: World, oid: string, states?: States): Entity | undefined {
+    const data = world.lfw.datas.find(oid);
+    if (!data) Ditto.warn(`[create_entity_by_oid] "${oid}" data not found!`);
+    if (!data) return void 0;
+    const creator = Factory.entity_creators.get(data.type)
+    if (!creator) Ditto.warn(`[create_entity_by_oid] creator not found! type: ${data.type}`);
+    if (!creator) return void 0;
+    const ret = creator(world, data, states);
+    return ret;
+  }
   create_entity(world: World, data: IEntityData, states?: States): Entity | undefined {
     return Factory.entity_creators.get(data.type)?.(world, data, states);
   }

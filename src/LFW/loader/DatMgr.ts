@@ -225,15 +225,6 @@ class Inner {
         await this.lfw.images.load_img(src, src);
         if (this.cancelled) throw new Error("cancelled");
       }
-      for (const k of Object.keys(Defines.BuiltIn_Dats)) {
-        const src = (Defines.BuiltIn_Dats as any)[k];
-        if (!is_non_blank_str(src)) continue;
-        this.lfw.emit_progress(`${src}`, 0);
-        const raw = await this.lfw.resources.import_json<IEntityData>(src).then(r => r.data)
-        const cooked = await this._cook_data(raw) as IEntityData;
-        this._add_object(src, cooked);
-        if (this.cancelled) throw new Error("cancelled");
-      }
       this._builtins_loaded = true;
     }
     const data = await this.solve_index_files(index_files);

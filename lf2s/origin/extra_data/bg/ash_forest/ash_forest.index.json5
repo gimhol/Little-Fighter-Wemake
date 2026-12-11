@@ -1,0 +1,9 @@
+{
+  backgrounds: [
+    {
+      id: "ash_forest",
+      type: "bg",
+      file: "bg/ash_forest/ash_forest.bg.xml",
+    },
+  ],
+}

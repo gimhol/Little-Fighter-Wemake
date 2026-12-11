@@ -1,0 +1,9 @@
+{
+  backgrounds: [
+    {
+      id: "castle_crypt",
+      type: "bg",
+      file: "bg/castle_crypt/castle_crypt.bg.xml",
+    },
+  ],
+}

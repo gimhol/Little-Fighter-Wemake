@@ -1,0 +1,9 @@
+{
+  backgrounds: [
+    {
+      id: "leeonroad",
+      type: "bg",
+      file: "bg/leeonroad/leeonroad.bg.json5",
+    },
+  ],
+}

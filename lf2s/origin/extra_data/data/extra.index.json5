@@ -5,6 +5,18 @@
       type: "",
       file: "data/fx.obj.json5",
     },
+    {
+      // 编辑器/样例内容：原先在 prel 里，移到数据包（需 data 加载后才有）
+      id: "gim",
+      type: "0",
+      file: "data/gim.obj.json5",
+    },
+    {
+      // 火花特效：原先靠 BuiltIn_Dats 在启动时单独加载，现改为普通数据项
+      id: "spark",
+      type: "4",
+      file: "data/spark.obj.json5",
+    },
   ],
   // 原创「平替」地图（背景在 bg/<id>/<id>.index.json5 里各自登记）
   stages: [
@@ -22,6 +34,16 @@
       id: "sunken_shrine",
       type: "stage",
       file: "data/sunken_shrine.stage.json5",
+    },
+    {
+      id: "tutorial",
+      type: "stage",
+      file: "data/tutorial.stage.json5",
+    },
+    {
+      id: "castle_crypt",
+      type: "stage",
+      file: "data/castle_crypt.stage.json5",
     },
   ],
 }

@@ -369,9 +369,14 @@ export namespace Defines {
     RFACE = "!sprite/RFACE@4x.png",
     CHARACTER_THUMB = "sprite/CHARACTER_THUMB.png",
   }
-  export enum BuiltIn_Dats {
-    Spark = "data/spark.obj.json5"
-  }
+  /**
+   * 火花特效对象的 id。
+   *
+   * 该对象由数据包（`extra_data/data/spark.obj.json5`）的索引登记，
+   * 不再在启动时单独加载 —— 所以 prel（首屏包）不依赖它，
+   * `World.spark()` 在数据包加载前找不到对象时会告警并跳过。
+   */
+  export const SPARK_OID = "spark";
   export enum BuiltIn_Broadcast {
     ResetGPL = "reset_gpl",
     UpdateRandom = "update_random",

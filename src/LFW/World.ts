@@ -80,7 +80,6 @@ export class World {
   readonly settings: Settings = new Settings()
   readonly callbacks = new Callbacks<IWorldCallbacks>();
   private _sleeping: boolean = false;
-  private _spark_data?: IEntityData;
   private _etc_data?: IEntityData;
   private _bg: Background;
   private _terrain_world?: TerrainWorld;
@@ -1002,19 +1001,8 @@ export class World {
    */
   spark(x: number, y: number, z: number, f: string): void {
     if (this.entities.length + this.ghosts.length > MAX_DEBUG_ENTITIES) return;
-    const oid = Defines.BuiltIn_Dats.Spark
-    if (!this._spark_data)
-      this._spark_data = this.lfw.datas.find(oid);
-    const data = this._spark_data
-    if (!data) {
-      Ditto.warn(`[${World.TAG}::spark] "${oid}" data not found!`);
-      return;
-    }
-    const e = this.lfw.factory.create_entity(this, data);
-    if (!e) {
-      Ditto.warn(`[${World.TAG}::spark] failed`);
-      return;
-    }
+    const e = this.lfw.factory.create_entity_by_oid(this, Defines.SPARK_OID);
+    if (!e) return;
     e.outline_alpha = 0;
     e.outline_width = 0;
     e.outline_color = '';
