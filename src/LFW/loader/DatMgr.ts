@@ -216,9 +216,6 @@ class Inner {
     return data;
   }
   async load(index_files: string[]) {
-    // 内置图片（RFACE / CHARACTER_THUMB）不再预加载：
-    // UI 侧走 ui_load_img，缓存 key 是 `path?x=<裁切参数>`，与这里裸路径的 key 不同，
-    // 预加载既命不中，又会让缺图时的 await 直接打断启动。首次用到时按需加载即可。
     const data = await this.solve_index_files(index_files);
     if (this.cancelled) throw new Error("cancelled");
     const total = data.bots.length
