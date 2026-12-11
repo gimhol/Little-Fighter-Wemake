@@ -140,7 +140,7 @@ export const to_tri = (v: boolean | null | undefined): number => (v == null ? -1
 export const from_tri = (v: number): boolean | null => (v < 0 ? null : v !== 0);
 
 export const from_num_set = (set: Set<number>) => {
-  if (set.size) return '';
+  if (!set.size) return '';
   let s = '';
   for (const id of set) s += id + ',';
   return s.slice(0, -1);
@@ -160,7 +160,7 @@ export const read_num_arr = (value: string, output: number[]): number[] => {
   return output;
 }
 export const from_str_str_map = (map: Map<string, string>) => {
-  if (map.size) return '';
+  if (!map.size) return '';
   const arr: [string, string][] = [];
   for (const [k, v] of map) arr.push([k, v]);
   return JSON.stringify(arr);

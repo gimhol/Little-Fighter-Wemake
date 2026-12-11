@@ -2748,15 +2748,15 @@ export class Entity {
     this.wakeup_invuln = nums[i + NSlot.WAKEUP_INVULN];
     this.dead_gone = nums[i + NSlot.DEAD_GONE];
     this.ctrl_visible = nums[i + NSlot.CTRL_VISIBLE];
-    this._motionless_ticks = nums[i + NSlot.MOTIONLESS_TICKS] ?? 0;
-    this.land_vx = nums[i + NSlot.LANDING_VEL_X] ?? 0;
-    this.land_vy = nums[i + NSlot.LANDING_VEL_Y] ?? 0;
-    this.land_vz = nums[i + NSlot.LANDING_VEL_Z] ?? 0;
+    this._motionless_ticks = nums[i + NSlot.MOTIONLESS_TICKS];
+    this.land_vx = nums[i + NSlot.LANDING_VEL_X];
+    this.land_vy = nums[i + NSlot.LANDING_VEL_Y];
+    this.land_vz = nums[i + NSlot.LANDING_VEL_Z];
     this.id = nums[i + NSlot.ID];
-    this.catching = this.world.entity_map.get(nums[i + NSlot.CATCHING_ID]) ?? null;
-    this.catcher = this.world.entity_map.get(nums[i + NSlot.CATCHER_ID]) ?? null;
-    this.bearer = this.world.entity_map.get(nums[i + NSlot.BEARER_ID]) ?? null;
-    this.holding = this.world.entity_map.get(nums[i + NSlot.HOLDING_ID]) ?? null;
+    this.catching = this.world.find_entity(nums[i + NSlot.CATCHING_ID]) ?? null;
+    this.catcher = this.world.find_entity(nums[i + NSlot.CATCHER_ID]) ?? null;
+    this.bearer = this.world.find_entity(nums[i + NSlot.BEARER_ID]) ?? null;
+    this.holding = this.world.find_entity(nums[i + NSlot.HOLDING_ID]) ?? null;
     this._team = nums[i + NSlot.TEAM];
 
     const data = this.lfw.datas.find(strs[j + SSlot.DATA_ID]);
