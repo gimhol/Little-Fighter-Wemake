@@ -13,6 +13,7 @@ import type { IEditBotActionFunc } from "./IEditBotAction";
  * @param {number} [desire=0.1]
  * @param {(...('F' | 'B' | LGK)[])} keys
  * @return {IEditBotActionFunc} 
+ * @deprecated 感觉还不如直接写，再想想 - Gim
  */
 export function bot_ball_cancelling(action_id: string, desire: number = DESIRE_RATIO, ...keys: ('F' | 'B' | LGK)[]): IEditBotActionFunc {
   return (fn) => {

@@ -4,6 +4,7 @@ import { CondMaker } from "../CondMaker";
 import { DESIRE_RATIO } from "./constants";
 import type { IEditBotActionFunc } from "./IEditBotAction";
 
+/** @deprecated 感觉还不如直接写，再想想 - Gim */
 export function bot_idle_action(
   action_id: string,
   keys: ("F" | "B" | LGK)[],

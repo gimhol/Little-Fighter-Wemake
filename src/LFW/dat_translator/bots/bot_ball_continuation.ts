@@ -3,6 +3,7 @@ import { CondMaker } from "../CondMaker";
 import { DESIRE_RATIO } from "./constants";
 import type { IEditBotActionFunc } from "./IEditBotAction";
 
+/** @deprecated 感觉还不如直接写，再想想 - Gim */
 export function bot_ball_continuation(
   action_id: string,
   desire: number = DESIRE_RATIO,

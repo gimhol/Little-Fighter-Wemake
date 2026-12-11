@@ -9,6 +9,7 @@ import type { IEditBotActionFunc } from "./IEditBotAction";
 
 type Key1 = '^' | '>' | 'v' | 'j';
 type Key2 = 'a' | 'j';
+/** @deprecated 感觉还不如直接写，再想想 - Gim */
 export function bot_chasing_skill_action(
   keys_str: `d${Key1}${Key2}`,
   action_id: string = keys_str,

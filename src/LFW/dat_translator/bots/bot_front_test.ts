@@ -6,6 +6,7 @@ import { CondMaker } from "../CondMaker";
 import { DESIRE_RATIO } from "./constants";
 import type { IEditBotActionFunc } from "./IEditBotAction";
 
+/** @deprecated 感觉还不如直接写，再想想 - Gim */
 export function bot_front_test(
   action_id: IBotAction['action_id'],
   keys: IBotAction['keys'],

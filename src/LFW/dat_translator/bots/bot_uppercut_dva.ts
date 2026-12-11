@@ -13,6 +13,7 @@ const ID = 'dva' as const
  * 矩形范围，检测成功将会按下D^A
  *
  * @export
+ * @deprecated 感觉还不如直接写，再想想 - Gim
  * @param {number} min_mp 至少需要多少mp
  * @param {number} [desire=0.0666] 欲望值
  * @param {number} [min_x=90] 最小距离 

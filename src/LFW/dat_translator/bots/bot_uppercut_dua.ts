@@ -15,6 +15,7 @@ const ID = 'd^a' as const
  * @param {number} [max_x=120] 最大距离
  * @param {number} [max_d=30] Z距离
  * @return {IBotAction}
+ * @deprecated 感觉还不如直接写，再想想 - Gim
  */
 export function bot_uppercut_dua(
   min_mp: number,

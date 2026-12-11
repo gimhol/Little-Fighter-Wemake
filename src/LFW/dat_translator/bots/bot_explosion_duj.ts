@@ -18,6 +18,7 @@ const ID = 'd^j' as const
  * @param {number} [max_x=120] 前方距离
  * @param {number} [z_len=120] Z轴范围
  * @return {IBotAction}
+ * @deprecated 感觉还不如直接写，再想想 - Gim
  */
 export function bot_explosion_duj(
   min_mp: number,

@@ -14,6 +14,7 @@ const ID = 'd>j' as const
  * @param {number} [max_x] 最大x，与敌人x距离大于此值将不会触发
  * @param {number} [zable] 
  * @return {IEditBotActionFunc}
+ * @deprecated 感觉还不如直接写，再想想 - Gim
  */
 export function bot_ball_dfj(
   min_mp: number,

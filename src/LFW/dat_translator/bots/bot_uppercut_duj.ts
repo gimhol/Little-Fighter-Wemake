@@ -16,6 +16,7 @@ const ID = 'd^j' as const
  * @param {number} [min_x=90] 最小距离 
  * @param {number} [max_x=120] 最大距离
  * @return {IBotAction}
+ * @deprecated 感觉还不如直接写，再想想 - Gim
  */
 export function bot_uppercut_duj(
   min_mp: number,
