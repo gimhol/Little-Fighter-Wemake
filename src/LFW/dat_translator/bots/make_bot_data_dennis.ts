@@ -19,7 +19,7 @@ export function make_bot_data_dennis(): BotMaker {
     bot_ball_continuation("d>a+a", 0.8, 40),
 
     // dva
-    bot_uppercut_dva(75, 1 / 60, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X),
+    bot_uppercut_dva(75, 1 / 60),
 
     // d>j
     bot_ball_dfj(75, 1 / 60, 50, 300)((a, c) => {
