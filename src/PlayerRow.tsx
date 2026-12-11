@@ -153,7 +153,7 @@ export function PlayerRow(props: Props) {
             onChange={(v) => {
               set_team(v)
               if (!puppet) return;
-              puppet.team = v ?? lfw.new_team;
+              puppet.team = v || lfw.new_team;
             }}
           />
           <Button onClick={on_click_toggle}>{t(puppet ? "Del" : "Add")}</Button>
