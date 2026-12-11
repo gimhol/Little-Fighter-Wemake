@@ -68,7 +68,7 @@ export class BotState_Picking extends BotState_Base {
 
     /* 还远：按欲望值决定要不要跑过去 */
     if (far) {
-      const run_desire = c.should_run('sr_p', target);
+      const run_desire = c.should_run('sr_p', target.x);
       if (run_desire > 0) {
         c.dbh(GK.R).end(GK.R).key_up(GK.L);
         return;

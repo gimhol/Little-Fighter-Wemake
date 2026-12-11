@@ -1,4 +1,4 @@
-import { AGK, Defines, GK, SE, WeaponEnum as WT } from "../../defines";
+import { AGK, Defines, GK, SE, UNSET_NUMBER, WeaponEnum as WT } from "../../defines";
 import { BSE } from "../../defines/BotStateEnum";
 import { round } from '../../utils/math/base';
 import { clamp } from '../../utils/math/clamp';
@@ -18,12 +18,12 @@ export class BotState_Idle extends BotState_Base {
     this.ctrl.idle_min_z = round(this.me.lfw.mt.range(far, midz))
     this.ctrl.idle_max_z = round(this.me.lfw.mt.range(midz, near))
 
-    const { goingto, behavior } = this.ctrl;
-    if (behavior === BotBehavior.Stay && goingto) {
-      this.ctrl.idle_min_x = round(goingto.x - Defines.AI_COME_RANGE_IN_X);
-      this.ctrl.idle_max_x = round(goingto.x + Defines.AI_COME_RANGE_IN_X);
-      this.ctrl.idle_min_z = round(goingto.z - Defines.AI_COME_RANGE_IN_Z);
-      this.ctrl.idle_max_z = round(goingto.z + Defines.AI_COME_RANGE_IN_Z);
+    const { goingto_x, goingto_z, behavior } = this.ctrl;
+    if (behavior === BotBehavior.Stay && goingto_x != UNSET_NUMBER && goingto_z != UNSET_NUMBER) {
+      this.ctrl.idle_min_x = round(goingto_x - Defines.AI_COME_RANGE_IN_X);
+      this.ctrl.idle_max_x = round(goingto_x + Defines.AI_COME_RANGE_IN_X);
+      this.ctrl.idle_min_z = round(goingto_z - Defines.AI_COME_RANGE_IN_Z);
+      this.ctrl.idle_max_z = round(goingto_z + Defines.AI_COME_RANGE_IN_Z);
     }
   }
   override leave(): void {

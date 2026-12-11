@@ -1,4 +1,4 @@
-import { AGK, BSE, GK, StateEnum } from "../../defines";
+import { AGK, BSE, GK, StateEnum, UNSET_NUMBER } from "../../defines";
 import { BotState_Base } from "./BotState";
 
 
@@ -22,13 +22,11 @@ export class BotState_Following extends BotState_Base {
     const { ctrl: c } = this;
     const me = c.entity;
 
-    const pos = c.following ?? c.goingto;
-    if (!pos) return BSE.Idle;
-
-    const { x: en_x, z: en_z } = pos;
-
-
-    const should_run = me.frame.state == StateEnum.Walking && this.ctrl.should_run('sr_f', pos)
+    const en_x = c.following?.x ?? c.goingto_x;
+    const en_z = c.following?.z ?? c.goingto_z;
+    if (en_x == UNSET_NUMBER || en_z == UNSET_NUMBER)
+      return BSE.Idle;
+    const should_run = me.frame.state == StateEnum.Walking && this.ctrl.should_run('sr_f', en_x)
     if (should_run) c.dbh(should_run > 0 ? GK.R : GK.L)
     else c.walk_toward(en_x, en_z, 10);
 

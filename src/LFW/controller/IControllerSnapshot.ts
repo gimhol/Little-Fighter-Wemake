@@ -5,8 +5,10 @@ import type { IControllerDoubleClicksSnapshot } from "./IControllerDoubleClicksS
 export type TControllerKind = 'invalid' | 'local' | 'ball' | 'bot';
 
 export interface IBallControllerSnapshot {
-  chasing: number | null;
-  chase_point: [number, number, number] | null;
+  chasing: number;
+  chase_x: number;
+  chase_y: number;
+  chase_z: number;
   frame: string;
   gave_up: boolean;
   dir_x: number;
@@ -18,7 +20,9 @@ export interface IBallControllerSnapshot {
 export interface IBotControllerSnapshot {
   fsm: IFSMSnapshot<string | number>;
   behavior: string;
-  goingto: [number, number, number] | null;
+  goingto_x: number;
+  goingto_y: number;
+  goingto_z: number;
   following: number | null;
   watching: number | null;
   en_out_of_range: boolean;

@@ -21,6 +21,7 @@ import {
   type IVector3Like,
   O_ID,
   SE,
+  UNSET_NUMBER,
   WT
 } from "./defines";
 import { SyncRenderEnum } from "./defines/SyncRenderEnum";
@@ -181,7 +182,7 @@ export class World {
     for (const e of this.entities) {
       const { ctrl } = e;
       if (!is_bot_ctrl(ctrl)) continue;
-      if (!ctrl.goingto) continue;
+      if (ctrl.goingto_x == UNSET_NUMBER) continue;
       ctrl.come(e.x, e.y, e.z)
     }
   }

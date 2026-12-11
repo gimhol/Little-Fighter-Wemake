@@ -1,10 +1,9 @@
 
-import { ChaseStrategy, EMPTY_FRAME_INFO, FID, FrameBehavior, GK, type IChaseInfo, type IFrameInfo, type IVector3 } from "../defines";
+import { ChaseStrategy, EMPTY_FRAME_INFO, FID, FrameBehavior, GK, UNSET_NUMBER, type IChaseInfo, type IFrameInfo } from "../defines";
 import { ChaseLost } from "../defines/ChaseLost";
-import { Ditto } from "../ditto";
 import type { Entity } from "../entity/Entity";
 import { closer_one, manhattan_xz } from "../helper";
-import { is_f_num, round_float } from "../utils";
+import { round_float as rf } from "../utils";
 import { BaseController } from "./BaseController";
 import type { ControllerResult } from "./ControllerResult";
 import type {
@@ -14,31 +13,17 @@ import type {
 const { L, R, U, D, j, d } = GK
 export class BallController extends BaseController {
   readonly __is_ball_ctrl__ = true;
-
-  override get ctrl_kind(): TControllerKind { return 'ball' }
+  override readonly ctrl_kind: TControllerKind = 'ball';
   chasing: Entity | null = null;
-  /**
-   * 跟踪点。
-   *
-   * 惰性初始化：首次访问时取自身当前位置。
-   * 不能在构造/reset 时取 —— 那时实体还没被摆到出生点，位置是 (0,0,0)，
-   * 无目标(hover)时球会一路朝原点飞（Z=0 在舞台 z 范围外，表现为沿 Z 轴冲出屏幕）。
-   */
-  protected _chase_point: IVector3 | null = null;
-  get chase_point(): IVector3 {
-    const { x, y, z } = this.entity;
-    if (!this._chase_point)
-      this._chase_point = Ditto.vec3(x, y, z);
-    else
-      this._chase_point.set(x, y, z)
-    return this._chase_point;
-  }
+  chase_x: number = UNSET_NUMBER;
+  chase_y: number = UNSET_NUMBER;
+  chase_z: number = UNSET_NUMBER;
   frame: IFrameInfo = EMPTY_FRAME_INFO;
   gave_up = false;
-  dir_x: 0 | 1 | -1 = 0;
-  dir_y: 0 | 1 | -1 = 0;
-  dir_z: 0 | 1 | -1 = 0;
-  leave_dir: 0 | 1 | -1 = 0;
+  dir_x: number = 0;
+  dir_y: number = 0;
+  dir_z: number = 0;
+  leave_dir: number = 0;
 
   override reset(player_id: string, entity: Entity): void {
     super.reset(player_id, entity);
@@ -49,18 +34,15 @@ export class BallController extends BaseController {
     this.dir_z = 0;
     this.leave_dir = 0;
     this.frame = EMPTY_FRAME_INFO;
-    this._chase_point = null;
+    this.chase_x = UNSET_NUMBER;
+    this.chase_y = UNSET_NUMBER;
+    this.chase_z = UNSET_NUMBER;
   }
 
   set_chase_point(x: number, y: number, z: number) {
-    if (this.disabled) return;
-    // eslint-disable-next-line no-debugger
-    if (is_f_num(x) || is_f_num(y) || is_f_num(z)) debugger;
-    this.chase_point.set(
-      round_float(x),
-      round_float(y),
-      round_float(z)
-    )
+    this.chase_x = rf(x);
+    this.chase_y = rf(y);
+    this.chase_z = rf(z);
   }
 
   aim_at(e: Entity, oy: number = 0) {
@@ -144,7 +126,7 @@ export class BallController extends BaseController {
       this.gave_up = false;
       if (this.frame.chase && !chase) {
         this.stop_chasing()
-        this.chase_point.set(this.entity.x, this.entity.y, this.entity.z);
+        this.set_chase_point(this.entity.x, this.entity.y, this.entity.z);
       }
     } else if (hp <= 0 && chase) {
       this.stop_chasing()
@@ -172,26 +154,28 @@ export class BallController extends BaseController {
       this.aim_at(chasing, oy);
     }
 
-    const { x, y, z } = this.chase_point;
+    if (this.chase_x == UNSET_NUMBER) this.chase_x = this.entity.x;
+    if (this.chase_y == UNSET_NUMBER) this.chase_y = this.entity.y;
+    if (this.chase_z == UNSET_NUMBER) this.chase_z = this.entity.z;
 
     if (hp > 0 && (this.chasing || (chase.lost & ChaseLost.Hover))) {
       const over_x = chase.overshoot?.x ?? 0;
       const over_y = chase.overshoot?.y ?? 0;
       const over_z = chase.overshoot?.z ?? 0;
 
-      const dx = x - me.x;
+      const dx = this.chase_x - me.x;
       this.dir_x = this.calc_dir(dx, over_x, this.dir_x);
       if (this.dir_x > 0) this.key_down(R).key_up(L)
       else if (this.dir_x < 0) this.key_down(L).key_up(R)
       else this.key_up(L, R)
 
-      const dz = z - me.z;
+      const dz = this.chase_z - me.z;
       this.dir_z = this.calc_dir(dz, over_z, this.dir_z);
       if (this.dir_z > 0) this.key_down(D).key_up(U)
       else if (this.dir_z < 0) this.key_down(U).key_up(D)
       else this.key_up(U, D)
 
-      const dy = y - me.y;
+      const dy = this.chase_y - me.y;
       this.dir_y = this.calc_dir(dy, over_y, this.dir_y);
       if (this.dir_y > 0) this.key_down(j).key_up(d)
       else if (this.dir_y < 0) this.key_down(d).key_up(j)
@@ -202,14 +186,14 @@ export class BallController extends BaseController {
       if (this.leave_dir < 0) this.key_down(L).key_up(R, U, D)
       else this.key_down(R).key_up(L, U, D)
 
-      const dy = y - me.y;
+      const dy = this.chase_y - me.y;
       if (dy < 0) this.key_down(d).key_up(j)
       else if (dy > 0) this.key_down(j).key_up(d)
       else this.key_up(j, d)
     }
     this.chasing = chasing;
   }
-  calc_dir(delta: number, over: number, prev: 0 | 1 | -1): 0 | 1 | -1 {
+  calc_dir(delta: number, over: number, prev: number): number {
     let dir = prev;
     if (!dir && delta) dir = delta > 0 ? 1 : -1;
     if (dir > 0 && delta < -over) dir = -1;
@@ -225,10 +209,11 @@ export class BallController extends BaseController {
 
   override to_snapshot(): IControllerSnapshot {
     const ret = super.to_snapshot();
-    const p = this._chase_point;
     ret.ball = {
-      chasing: this.chasing?.id ?? null,
-      chase_point: p ? [p.x, p.y, p.z] : null,
+      chasing: this.chasing?.id || UNSET_NUMBER,
+      chase_x: this.chase_x,
+      chase_y: this.chase_y,
+      chase_z: this.chase_z,
       frame: this.frame.id,
       gave_up: this.gave_up,
       dir_x: this.dir_x,
@@ -242,21 +227,16 @@ export class BallController extends BaseController {
     super.read_snapshot(s);
     const b = s.ball;
     if (!b) return this;
-    const { chasing, chase_point, frame, ...rest } = b;
-    this.chasing = chasing ? (this.world.find_entity(chasing) ?? null) : null;
-    if (chase_point) {
-      const p = this._chase_point ?? Ditto.vec3(0, 0, 0);
-      p.set(chase_point[0], chase_point[1], chase_point[2]);
-      this._chase_point = p;
-    } else {
-      this._chase_point = null;
-    }
-    this.frame = this.entity.data.frames[frame] ?? EMPTY_FRAME_INFO;
-    this.gave_up = rest.gave_up;
-    this.dir_x = rest.dir_x as 0 | 1 | -1;
-    this.dir_y = rest.dir_y as 0 | 1 | -1;
-    this.dir_z = rest.dir_z as 0 | 1 | -1;
-    this.leave_dir = rest.leave_dir as 0 | 1 | -1;
+    this.chasing = (b.chasing == UNSET_NUMBER ? null : this.world.find_entity(b.chasing) || null);
+    this.chase_x = b.chase_x
+    this.chase_y = b.chase_y
+    this.chase_z = b.chase_z
+    this.frame = this.entity.data.frames[b.frame] ?? EMPTY_FRAME_INFO;
+    this.gave_up = b.gave_up;
+    this.dir_x = b.dir_x;
+    this.dir_y = b.dir_y;
+    this.dir_z = b.dir_z;
+    this.leave_dir = b.leave_dir;
     return this;
   }
 }

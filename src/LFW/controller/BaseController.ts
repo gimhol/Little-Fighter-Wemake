@@ -137,7 +137,7 @@ export class BaseController {
 
   get key_list() { return this._readable_key_list; }
 
-  get ctrl_kind(): TControllerKind { return 'invalid' }
+  readonly ctrl_kind: TControllerKind = 'invalid'
 
   to_snapshot(): IControllerSnapshot {
     const seq_keys: { idx: number; hit: number }[] = [];

@@ -12,16 +12,14 @@ import {
   Difficulty,
   DIFFICULTY_MAX,
   GK,
-  type IBotAction, type IBotData,
-  type IVector2Like,
-  type IVector3,
-  type LGK,
-  type TFace,
   OID,
   StateEnum,
-  WT
+  UNSET_NUMBER,
+  WT,
+  type IBotAction, type IBotData,
+  type LGK,
+  type TFace
 } from "../defines";
-import { Ditto } from "../ditto";
 import type { Entity } from "../entity";
 import { is_ball, is_fighter, is_human_ctrl, is_weapon } from "../entity";
 import { closer_one } from "../helper";
@@ -97,7 +95,9 @@ export class BotController extends BaseController {
   protected _dummy: DummyEnum = DummyEnum.None;
 
   behavior: BotBehavior = BotBehavior.Move;
-  goingto: IVector3 | null = null;
+  goingto_x: number = UNSET_NUMBER;
+  goingto_y: number = UNSET_NUMBER;
+  goingto_z: number = UNSET_NUMBER;
   following: Entity | null = null;
   watching: Entity | null = null;
   en_out_of_range: boolean = false;
@@ -308,7 +308,9 @@ export class BotController extends BaseController {
     this.avoidings.clear();
     this.defends.clear();
     this.pickups.clear();
-    this.goingto = null;
+    this.goingto_x = UNSET_NUMBER;
+    this.goingto_y = UNSET_NUMBER;
+    this.goingto_z = UNSET_NUMBER;
     this.following = null;
     this.watching = null;
     this.behavior = BotBehavior.Move;
@@ -366,10 +368,9 @@ export class BotController extends BaseController {
     return en_x > x ? x < r : x > l;
   }
 
-  should_run(where: string, target: IVector2Like): -1 | 1 | 0 {
+  should_run(where: string, target_x: number): -1 | 1 | 0 {
     this.desire(where)
-    if (!target) return 0;
-    let dx = round(abs(this.entity.x - target.x) - this.dataset.r_x_min)
+    let dx = round(abs(this.entity.x - target_x) - this.dataset.r_x_min)
     let should_run = false
     const r_x_r = this.dataset.r_x_max - this.dataset.r_x_min
     if (r_x_r === 0) {
@@ -381,15 +382,16 @@ export class BotController extends BaseController {
     }
     if (dx < 0) should_run = false;
     if (!should_run) return 0;
-    return this.entity.x > target.x ? -1 : 1
+    return this.entity.x > target_x ? -1 : 1
   }
 
   /** 是否已进入目标区域 */
   is_enter_goto_range(entity: Entity): boolean {
-    const pos = this.following ?? this.goingto;
-    if (!pos) return false
+    const en_x = this.following?.x ?? this.goingto_x;
+    const en_z = this.following?.z ?? this.goingto_z;
+    if (en_x == UNSET_NUMBER || en_z == UNSET_NUMBER)
+      return false;
     const { x, z } = entity;
-    const { x: en_x, z: en_z } = pos
     let offset_x: number = 0;
     let offset_z: number = 0;
     if (this.fsm.state?.key === BSE.Following) {
@@ -411,10 +413,11 @@ export class BotController extends BaseController {
 
   /** 是否已远离目标区域 */
   is_leave_goto_range(entity: Entity): boolean {
-    const pos = this.following ?? this.goingto;
-    if (!pos) return false
+    const en_x = this.following?.x ?? this.goingto_x;
+    const en_z = this.following?.z ?? this.goingto_z;
+    if (en_x == UNSET_NUMBER || en_z == UNSET_NUMBER)
+      return false;
     const { x, z } = entity;
-    const { x: en_x, z: en_z } = pos
 
     let offset_x: number = 0;
     let offset_z: number = 0;
@@ -437,11 +440,11 @@ export class BotController extends BaseController {
   }
 
   is_leave_chase_range(target: Entity): boolean {
-    const pos = this.following ?? this.goingto;
-    if (!pos) return false;
-
+    const en_x = this.following?.x ?? this.goingto_x;
+    const en_z = this.following?.z ?? this.goingto_z;
+    if (en_x == UNSET_NUMBER || en_z == UNSET_NUMBER)
+      return false;
     const { x, z } = target;
-    const { x: en_x, z: en_z } = pos
     let offset_x: number = 0;
     let offset_z: number = 0;
     if (this.fsm.state?.key === BSE.Following) {
@@ -1247,22 +1250,30 @@ export class BotController extends BaseController {
   /* “指令”系列感觉实现得不太对 -Gim */
   follow(e: Entity): void {
     this.following = e;
-    this.goingto = null;
+    this.goingto_x = UNSET_NUMBER;
+    this.goingto_y = UNSET_NUMBER;
+    this.goingto_z = UNSET_NUMBER;
     this.behavior = BotBehavior.Move;
   }
   move(): void {
     this.behavior = BotBehavior.Move;
-    this.goingto = null;
+    this.goingto_x = UNSET_NUMBER;
+    this.goingto_y = UNSET_NUMBER;
+    this.goingto_z = UNSET_NUMBER;
     this.following = null;
   }
   stay(): void {
     this.behavior = BotBehavior.Stay;
     const { x, y, z } = this.entity;
-    this.goingto = Ditto.vec3(x, y, z)
+    this.goingto_x = round(x);
+    this.goingto_y = round(y);
+    this.goingto_z = round(z);
     this.following = null;
   }
   come(x: number, y: number, z: number): void {
-    this.goingto = Ditto.vec3(x, y, z)
+    this.goingto_x = round(x);
+    this.goingto_y = round(y);
+    this.goingto_z = round(z);
     this.following = null
   }
   _case(mark: string, ...args: any[]): void {
@@ -1323,14 +1334,16 @@ export class BotController extends BaseController {
     return m;
   }
 
-  override get ctrl_kind(): TControllerKind { return 'bot' }
+  override readonly ctrl_kind: TControllerKind = 'bot';
 
   override to_snapshot(): IControllerSnapshot {
     const ret = super.to_snapshot();
     ret.bot = {
       fsm: this.fsm.to_snapshot(),
       behavior: this.behavior,
-      goingto: this.goingto ? [this.goingto.x, this.goingto.y, this.goingto.z] : null,
+      goingto_x: this.goingto_x,
+      goingto_y: this.goingto_y,
+      goingto_z: this.goingto_z,
       following: this.following?.id ?? null,
       watching: this.watching?.id ?? null,
       en_out_of_range: this.en_out_of_range,
@@ -1371,7 +1384,9 @@ export class BotController extends BaseController {
     };
     this.fsm.from_snapshot(b.fsm as IFSMSnapshot<BSE>);
     this.behavior = b.behavior as BotBehavior;
-    this.goingto = b.goingto ? Ditto.vec3(b.goingto[0], b.goingto[1], b.goingto[2]) : null;
+    this.goingto_x = b.goingto_x;
+    this.goingto_y = b.goingto_y;
+    this.goingto_z = b.goingto_z;
     this.following = find(b.following);
     this.watching = find(b.watching);
     this.en_out_of_range = b.en_out_of_range;
