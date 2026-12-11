@@ -323,6 +323,7 @@ export class BotController extends BaseController {
     this._dummy = DummyEnum.None;
     this._bot_id = void 0;
     this._bot = void 0;
+    this._dataset.reset();
     this._terrain = void 0;
     this._stuck_time = 0;
     this._stuck_side = 1;
@@ -1055,14 +1056,14 @@ export class BotController extends BaseController {
     const { bot, bot_id = oid } = this.entity.data.base;
     if (bot && bot === this._bot) return
     if (bot && bot !== this._bot) {
-      Object.assign(this.dataset, BotDataSet.Default, bot.dataset)
+      Object.assign(this.dataset.reset(), bot.dataset)
       this._bot = bot;
       this._bot_id = void 0;
       return;
     }
     if (this._bot_id === bot_id) return
     this._bot_id = bot_id;
-    Object.assign(this.dataset, BotDataSet.Default)
+    this.dataset.reset()
     if (!bot_id) return this._bot = void 0;
     this._bot = this.lfw.datas.find_bot(bot_id)
     Object.assign(this.dataset, this._bot?.dataset)
@@ -1405,7 +1406,6 @@ export class BotController extends BaseController {
     this._last_z = b.last_z;
     this._bot_id = void 0;
     this._bot = void 0;
-    this._dataset = new BotDataSet();
     this.check_bot();
     this.chasings.targets = targets(b.chasings);
     this.avoidings.targets = targets(b.avoidings);

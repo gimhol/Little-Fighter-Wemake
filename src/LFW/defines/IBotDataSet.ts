@@ -170,6 +170,46 @@ export class BotDataSet implements Required<IBotDataSet> {
   pick_weapon_f_x: number = 25;
   pick_weapon_b_x: number = -25;
   pick_weapon_z: number = 25;
+
+  reset(): this {
+    const d = BotDataSet.Default;
+    this.r_stop_desire = d.r_stop_desire;
+    this.defend_desire_base = d.defend_desire_base;
+    this.defend_desire_step = d.defend_desire_step;
+    this.w_atk_x = d.w_atk_x;
+    this.w_atk_m_x = d.w_atk_m_x;
+    this.w_atk_r_x = d.w_atk_r_x;
+    this.w_atk_min_z = d.w_atk_min_z;
+    this.w_atk_max_z = d.w_atk_max_z;
+    this.r_atk_desire = d.r_atk_desire;
+    this.j_atk_desire = d.j_atk_desire;
+    this.r_atk_x = d.r_atk_x;
+    this.r_atk_min_z = d.r_atk_min_z;
+    this.r_atk_max_z = d.r_atk_max_z;
+    this.d_atk_min_x = d.d_atk_min_x;
+    this.d_atk_max_x = d.d_atk_max_x;
+    this.d_atk_min_z = d.d_atk_min_z;
+    this.d_atk_max_z = d.d_atk_max_z;
+    this.j_atk_x = d.j_atk_x;
+    this.j_atk_min_z = d.j_atk_min_z;
+    this.j_atk_max_z = d.j_atk_max_z;
+    this.j_atk_min_y = d.j_atk_min_y;
+    this.j_atk_max_y = d.j_atk_max_y;
+    this.jump_desire = d.jump_desire;
+    this.dash_desire = d.dash_desire;
+    this.r_desire_min = d.r_desire_min;
+    this.r_desire_max = d.r_desire_max;
+    this.r_x_min = d.r_x_min;
+    this.r_x_max = d.r_x_max;
+    this.avoid_in_x = d.avoid_in_x;
+    this.avoid_in_z = d.avoid_in_z;
+    this.avoid_out_x = d.avoid_out_x;
+    this.avoid_out_z = d.avoid_out_z;
+    this.pick_weapon_f_x = d.pick_weapon_f_x;
+    this.pick_weapon_b_x = d.pick_weapon_b_x;
+    this.pick_weapon_z = d.pick_weapon_z;
+    return this;
+  }
 }
 
 export const bot_dataset_fields = fields<IBotDataSet>({
