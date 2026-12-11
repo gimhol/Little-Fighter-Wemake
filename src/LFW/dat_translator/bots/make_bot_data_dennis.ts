@@ -32,7 +32,7 @@ export function make_bot_data_dennis(): BotMaker {
     }),
 
     // run_atk+dva
-    bot_uppercut_dva(75)(e => {
+    bot_uppercut_dva(75, 0.3)(e => {
       e.action_id = 'run_atk+dva'
       return e
     }),
