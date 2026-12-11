@@ -746,7 +746,15 @@ export class Entity {
     this._toughness_r_tick.max = armor?.toughness_r_tick ?? this.dataset('toughness_r_tick');
     this._toughness_r_tick.value = 0;
   }
-
+  reset_hp(hp_max: number, hp_r: number = hp_max, hp: number = hp_r): void {
+    this.hp_max = hp_max;
+    this.hp_r = hp_r;
+    this.hp = hp;
+  }
+  reset_mp(mp_max: number, mp: number = mp_max): void {
+    this.mp_max = mp_max;
+    this.mp = mp;
+  }
   set_catching(v: Entity | null): this {
     if (this.catching === v) return this;
     this.catching = v;
@@ -1036,12 +1044,12 @@ export class Entity {
     o_dvy = o_dvy / weight;
     const ud = is_fighter(emitter) ? emitter.ctrl.UD : 0;
 
-    if (is_num(opoint.max_hp))
-      this.hp = this.hp_r = this.hp_max = opoint.max_hp;
-    if (is_num(opoint.hp)) this.hp = this.hp_r = opoint.hp;
-    if (is_num(opoint.max_mp)) this.mp = this.mp_max = opoint.max_mp;
-    if (is_num(opoint.mp)) this.mp = opoint.mp;
-
+    const {
+      max_hp = this.hp_max, hp_r = this.hp_r, hp = this.hp_r,
+      max_mp = this.mp_max, mp = this.mp
+    } = opoint;
+    this.reset_hp(max_hp, hp_r, hp)
+    this.reset_mp(max_mp, mp)
     const { dvy = 0, dvz = 0, dvx = 0 } = this;
     const {
       vxm,

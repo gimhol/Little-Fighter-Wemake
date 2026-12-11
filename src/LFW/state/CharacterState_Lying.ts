@@ -46,7 +46,8 @@ export class CharacterState_Lying extends CharacterState_Base {
     if (e.dead_join && e.hp <= 0) {
       e.motionless = 30
       e.invulnerable = 30
-      e.hp = e.hp_r = e.hp_max = e.dead_join.hp ?? e.hp_max;
+      e.reset_hp(e.dead_join.hp ?? e.hp_max);
+      e.reset_mp(e.mp_max);
       e.team = e.dead_join.team ?? TeamEnum.Team_1;
       e.reserve = e.dead_join.reserve ?? 0;
       e.lfw.world.etc(e.x, e.y, e.z, '6')

@@ -112,7 +112,7 @@ export interface IOpointInfo {
    * 将覆盖原实体的最大血量
    */
   max_hp?: number;
-
+  hp_r?: number;
   /**
    * 生成后的血量
    * 将覆盖原实体的血量
@@ -279,6 +279,7 @@ export const opoint_info_fields = fields<IOpointInfo>({
   dvz: flt("初速度Z"),
   multi: todo,
   max_hp: int("最大血量"),
+  hp_r: int("hp_r"),
   hp: int("血量"),
   max_mp: int("最大蓝量"),
   mp: int("蓝量"),

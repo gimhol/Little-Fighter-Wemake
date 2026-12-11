@@ -170,8 +170,8 @@ export class Item {
         default: _hp = hp;
       }
     }
-    if (is_num(_hp)) e.hp = e.hp_r = e.hp_max = _hp;
-    if (is_num(mp)) e.mp = e.mp_max = mp;
+    if (is_num(_hp)) e.reset_hp(_hp)
+    if (is_num(mp)) e.reset_mp(mp)
 
     if (is_fighter(e))
       e.name = e.data.base.name;

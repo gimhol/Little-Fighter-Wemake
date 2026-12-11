@@ -1,7 +1,7 @@
 import { CMD, type IEntityData } from "../../defines";
 import { TE } from "../../defines/TeamEnum";
 import { EntityGroup } from '../../defines/EntityGroup';
-import type { Entity} from "../../entity";
+import type { Entity } from "../../entity";
 import { type IEntityCallbacks } from "../../entity";
 import { ActionDirector } from '../../director/ActionDirector';
 import { UIComponent } from "./UIComponent";
@@ -133,7 +133,7 @@ export class LittleFunnyAutoGame extends UIComponent {
     const x = (this._ox = (this._ox + 1) % 2) * -facing
     fighter.callbacks.add(this._fighter_cbs)
     fighter.set_position(lr * this.world.bg.width + x)
-    fighter.hp = fighter.hp_r = fighter.hp_max = 150 * (data.base.ce ?? 1);
+    fighter.reset_hp(150 * (data.base.ce ?? 1));
     fighter.stat_bar = 0;
     fighter.wakeup_invuln = 1;
     fighter.blinking = 64

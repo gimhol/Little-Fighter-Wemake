@@ -176,8 +176,8 @@ export function EntityPreviewer() {
     e.team = TeamEnum.Team_1;
     as_key_role(e, false);
     e.ctrl_visible = 0;
-    e.hp_max = e.hp = DEMO_HP;
-    e.mp_max = e.mp = DEMO_MP;
+    e.reset_hp(DEMO_HP)
+    e.reset_mp(DEMO_MP)
     recenter(e);
     e.attach();
     set_entity(e);

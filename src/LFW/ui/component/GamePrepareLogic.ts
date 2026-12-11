@@ -216,12 +216,12 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
       const xx1 = is_stage_mode ? 40 : 1 * cam_w / 3;
       const xx2 = is_stage_mode ? 80 : 2 * cam_w / 3;
       if (is_survival_rank) {
-        fighter.hp = fighter.hp_max = 2000
-        fighter.mp = fighter.mp_max = 1000
+        fighter.reset_hp(2000);
+        fighter.reset_mp(1000);
       } else if (is_stage_mode) {
         const { difficulty } = this.world.dataset
-        fighter.hp = fighter.hp_max = hp_map[difficulty] ?? 500
-        fighter.mp = fighter.mp_max = mp_map[difficulty] ?? 500
+        fighter.reset_hp(hp_map[difficulty] ?? 500);
+        fighter.reset_mp(mp_map[difficulty] ?? 500);
       }
       this.lfw.mt.mark = 'gpl_fighter_x';
       const raw_x = this.lfw.mt.range(xx1, xx2) + cam_x;

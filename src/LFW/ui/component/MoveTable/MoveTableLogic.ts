@@ -423,8 +423,7 @@ export class MoveTableLogic extends UIComponent {
     as_key_role(entity, false);
     entity.attach();
     entity.team = s.team ?? TeamEnum.Team_2;
-    if (s.hp === undefined) entity.hp_max = entity.hp = DEFAULT_ENTITY_HP;
-    else entity.hp = s.hp;
+    entity.reset_hp(s.hp ?? DEFAULT_ENTITY_HP)
     if (s.stat_bar) entity.stat_bar = 1;
 
     if (s.frame) {
