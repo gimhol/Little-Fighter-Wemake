@@ -17,8 +17,7 @@ export function handle_weapon_is_hit(collision: Collision): void {
   }
 
   const is_fly = itr.fall && itr.fall >= Defines.DEFAULT_FALL_VALUE_CRITICAL;
-  victim.world.spark(
-    ...collision.victim.spark_point(a_cube, b_cube),
+  victim.world.spark2(a_cube, b_cube,
     is_fly ? SparkEnum.SilentCriticalHit : SparkEnum.SilentHit
   );
 

@@ -1,9 +1,9 @@
 
-import type { Collision } from "./Collision";
 import { Defines, ItrEffect, SparkEnum, type TFace, WeaponEnum } from "../defines";
 import { turn_face } from "../entity";
 import { is_fighter } from "../entity/type_check";
 import { calc_itr_velocity } from "./calc_itr_velocity";
+import type { Collision } from "./Collision";
 
 export function handle_fall(collision: Collision) {
   const { itr, victim, a_cube, b_cube } = collision;
@@ -14,7 +14,6 @@ export function handle_fall(collision: Collision) {
   const [vx, vy, vz, facing] = calc_itr_velocity(collision)
   victim.set_velocity(vx, vy, vz)
   const is_critical = !!(itr.fall && itr.fall >= Defines.DEFAULT_FALL_VALUE_CRITICAL)
-  const spark_pos = victim.spark_point(a_cube, b_cube);
   const v_is_fighter = is_fighter(victim);
   const is_sharp = itr.effect === ItrEffect.Sharp;
   let effect = SparkEnum.Hit;
@@ -27,7 +26,7 @@ export function handle_fall(collision: Collision) {
   else
     effect = SparkEnum.HitFall;
 
-  victim.world.spark(...spark_pos, effect)
+  victim.world.spark2(a_cube, b_cube, effect)
 
   const { fire, critical_hit } = victim.data.indexes || {}
 

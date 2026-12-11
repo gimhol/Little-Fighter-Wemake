@@ -41,11 +41,11 @@ export function handle_armor(collision: Collision): boolean {
     shaking_ratio = Defines.DEFAULT_ARMOR_SHAKING_RATIO,
     dead_sounds = hit_sounds
   } = armor;
-  const [x, y, z] = victim.spark_point(a_cube, b_cube);
   const spark_type = fall >= Defines.DEFAULT_FALL_VALUE_CRITICAL ?
     SparkEnum.SilentCriticalHit :
     SparkEnum.SilentHit;
-  victim.world.spark(x, y, z, spark_type);
+  const [x, y, z] = victim.world.spark2(a_cube, b_cube, spark_type);
+
   const sounds = victim.toughness > 0 ? hit_sounds : dead_sounds;
   if (sounds) for (const s of sounds) victim.lfw.sounds.play(s, x, y, z);
   const {

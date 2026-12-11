@@ -18,7 +18,8 @@ import {
   GONE_FRAME_INFO,
   HitFlag,
   type IArmorInfo,
-  type IBdyInfo, type IBounding, type ICpoint, type IDeadJoin, type IEntityData,
+  type IBdyInfo,
+  type ICpoint, type IDeadJoin, type IEntityData,
   type IFrameInfo, type IItrInfo, type INextFrame, type INextFrameResult, type IOpointInfo,
   is_independent, is_survival_rank_mode, ItrKind, type IVector3,
   type IVector3Like,
@@ -39,7 +40,6 @@ import type { State_Base } from "../state/State_Base";
 import { TerrainWorld } from "../terrain/TerrainWorld";
 import { abs, clamp, clamp_add, eqlt, find, is_num, max, min, pow, round_float as rf, round } from "../utils";
 import { Times } from "../utils/Times";
-import { cross_bounding } from "../utils/cross_bounding";
 import { is_f_num, is_positive, is_str } from "../utils/type_check";
 import { DrinkInfo } from "./DrinkInfo";
 import { EnterFrameResult } from "./EnterFrameResult";
@@ -390,7 +390,7 @@ export class Entity {
       return this._name;
     const { ctrl } = this;
     if (is_human_ctrl(ctrl))
-      return ctrl.player.name || `Player ${ctrl.player.id}`
+      return ctrl.player.name;
     return this.data.base.name ?? ''
   }
 
@@ -2014,7 +2014,7 @@ export class Entity {
       return true;
     }
     if (throwinjury === -1 && (!is_survival_rank_mode(this.lfw.game_mode) || !is_boss(this.catching))) {
-      this.transfrom_to_another(catching._data);
+      this.transfrom_to_next(catching._data);
       this.drop_catching()
       catching.catcher = null;
       catching.prev_cpoint_a = null;
@@ -2065,7 +2065,7 @@ export class Entity {
 
   }
 
-  transfrom_to_another(data?: IEntityData): boolean {
+  transfrom_to_next(data?: IEntityData): boolean {
     const datas = this.transforms = data ?
       [this._data, data] :
       this.transforms;
@@ -2093,24 +2093,6 @@ export class Entity {
         this.copies.delete(d)
     }
     return true;
-  }
-
-
-  spark_point(r0: IBounding, r1: IBounding) {
-    const cross: IBounding = cross_bounding(r0, r1);
-    const {
-      left: l,
-      right: r,
-      top: t,
-      bottom: b,
-      near: n,
-      far: f,
-    } = cross
-    this.lfw.mt.mark = 'sp_1'
-    const x = this.lfw.mt.range(l, r);
-    const y = 2 + rf((b + t) / 2);
-    const z = max(f, n) + 3;
-    return [x, y, z] as const;
   }
   clean_holding() {
     if (!this.holding) return;
@@ -2311,7 +2293,7 @@ export class Entity {
     if (Array.isArray(flags.sound)) this.play_sound(flags.sound);
     if (flags.blink_time) this.blinking = flags.blink_time;
     if (flags.reset_keys) this.ctrl.reset_key_list();
-    if (flags.transfrom_to_another) this.transfrom_to_another();
+    if (flags.transfrom_to_next) this.transfrom_to_next();
     return frame ? EnterFrameResult.Entered : EnterFrameResult.Fallback;
   }
 
@@ -2598,11 +2580,9 @@ export class Entity {
     nums[NSlot.DEFEND_VALUE_MAX] = this._defend_value_max;
     nums[NSlot.DEFEND_R_VALUE] = this._defend_r_value;
     nums[NSlot.DEFEND_RATIO] = this._defend_ratio;
-
     nums[NSlot.FALLINJURY] = this.fallinjury;
     nums[NSlot.THROWINJURY] = this.throwinjury;
     nums[NSlot.FACING] = this.facing;
-
     nums[NSlot.POS_X] = this.x;
     nums[NSlot.POS_Y] = this.y;
     nums[NSlot.POS_Z] = this.z;
@@ -2615,40 +2595,32 @@ export class Entity {
     nums[NSlot.PREV_VEL_X] = this.prev_vx;
     nums[NSlot.PREV_VEL_Y] = this.prev_vy;
     nums[NSlot.PREV_VEL_Z] = this.prev_vz;
-
     nums[NSlot.MP] = this._mp;
     nums[NSlot.MP_MAX] = this._mp_max;
     nums[NSlot.HP] = this._hp;
     nums[NSlot.HP_R] = this._hp_r;
     nums[NSlot.HP_MAX] = this._hp_max;
-
     nums[NSlot.AREST] = this._arest;
     nums[NSlot.MOTIONLESS] = this.motionless;
     nums[NSlot.SHAKING] = this.shaking;
-
     nums[NSlot.CATCH_TIME] = this._catch_time;
     nums[NSlot.CATCH_TIME_MAX] = this._catch_time_max;
     nums[NSlot.DISMISS_TIME] = this.dismiss_time;
-
     nums[NSlot.INVISIBLE_DURATION] = this._invisible;
     nums[NSlot.INVULNERABLE_DURATION] = this._invulnerable;
     nums[NSlot.BLINKING_DURATION] = this._blinking;
-
     nums[NSlot.JUMP_X] = this.jumping.x;
     nums[NSlot.JUMP_Y] = this.jumping.y;
     nums[NSlot.JUMP_Z] = this.jumping.z;
     nums[NSlot.JUMP_T] = this.jumping.t;
-
     nums[NSlot.GROUND_Y] = this.ground_y;
     nums[NSlot.PREV_GROUND_Y] = this.prev_ground_y;
-
     nums[NSlot.AABB_MIN_X] = this.aabb_min_x;
     nums[NSlot.AABB_MAX_X] = this.aabb_max_x;
     nums[NSlot.AABB_MIN_Z] = this.aabb_min_z;
     nums[NSlot.AABB_MAX_Z] = this.aabb_max_z;
     nums[NSlot.L_LEN] = this.l_len;
     nums[NSlot.R_LEN] = this.r_len;
-
     nums[NSlot.STAT_BAR_TYPE] = this.stat_bar ?? NaN;
 
     this._hp_r_tick.write_nums(nums, NSlot.HP_R_TICK_VALUE);
@@ -2673,7 +2645,6 @@ export class Entity {
     nums[NSlot.LANDING_VEL_X] = this.land_vx;
     nums[NSlot.LANDING_VEL_Y] = this.land_vy;
     nums[NSlot.LANDING_VEL_Z] = this.land_vz;
-
     nums[NSlot.ID] = this.id;
     strs[SSlot.DATA_ID] = this._data.id;
     strs[SSlot.FRAME_ID] = this.frame.id;

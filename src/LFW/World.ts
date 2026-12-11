@@ -27,7 +27,6 @@ import { SyncRenderEnum } from "./defines/SyncRenderEnum";
 import { Ditto } from './ditto/Instance';
 import type { IWorldRenderer } from "./ditto/render/IWorldRenderer";
 import type { Entity } from "./entity";
-import { summary_mgr } from "./entity/SummaryMgr";
 import {
   is_ball,
   is_ball_ctrl,
@@ -36,8 +35,12 @@ import {
   is_human_ctrl,
   is_weapon
 } from "./entity";
+import { spark_point } from './entity/entity_helper';
+import { summary_mgr } from "./entity/SummaryMgr";
 import type { IWorldCallbacks } from "./IWorldCallbacks";
 import type { LFW } from "./LFW";
+import { type IWorldSnapshot, WSlot, WStrSlot } from './rollback/IWorldSnapshot';
+import { apply_buffs, capture_buffs, capture_entities, create_buff_instances, create_empty_world_snapshot, restore_entities } from './rollback/WorldSnapshot';
 import { Settings } from "./Settings";
 import { Stage } from "./stage/Stage";
 import { TerrainWorld } from "./terrain/TerrainWorld";
@@ -48,8 +51,6 @@ import { NestedMultiMap } from './utils/container_help/nested_multi_map';
 import { between, floor, max, min, round } from './utils/math/base';
 import { clamp } from './utils/math/clamp';
 import { Times } from './utils/Times';
-import { apply_buffs, capture_buffs, capture_entities, create_buff_instances, create_empty_world_snapshot, restore_entities } from './rollback/WorldSnapshot';
-import { WSlot, WStrSlot, type IWorldSnapshot } from './rollback/IWorldSnapshot';
 import { WorldDataset } from "./WorldDataset";
 const LOOKUP_UPDATE_INTERVAL = 2;
 const MAX_DEBUG_ENTITIES = 355
@@ -1020,6 +1021,11 @@ export class World {
     e.enter_frame_by_id(f);
     e.attach(true);
   }
+  spark2(r0: IBounding, r1: IBounding, f: string): readonly [number, number, number] {
+    const pos = spark_point(r0, r1, this.lfw.mt)
+    this.spark(...pos, f);
+    return pos;
+  }
   etc(x: number, y: number, z: number, f: string): void {
     if (!this._etc_data) this._etc_data = this.lfw.datas.find(O_ID.Etc);
     const data = this._etc_data;
@@ -1103,7 +1109,7 @@ export class World {
     snap.strs[WStrSlot.CAMERA_BG_ID] = this.bg?.data.id ?? '';
     snap.stage = this.stage.to_snapshot();
     snap.player_fighters = [];
-    for (const [pid, player] of this.lfw.players) {
+    for (const [pid] of this.lfw.players) {
       const fighter = this.puppets.get(pid);
       if (fighter) snap.player_fighters.push([pid, fighter.id]);
     }

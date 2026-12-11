@@ -87,9 +87,17 @@ export interface INextFrame extends IVelocityInfo {
    */
   blink_time?: number;
 
+  /**
+   * 重置按键状态
+   * 
+   * @type {?number}
+   */
   reset_keys?: number;
 
-  transfrom_to_another?: number;
+  /**
+   * 
+   */
+  transfrom_to_next?: number;
 
   /**
    * 根据判断表达式 生成的表达式实例
@@ -119,7 +127,7 @@ export const next_frame_fields = fields<INextFrame>({
   sound: str('音效', { nullable: true, array: 'auto' }),
   blink_time: int('闪烁时长', { nullable: true }),
   reset_keys: int('重置按键', { nullable: true }),
-  transfrom_to_another: int('变身目标', { nullable: true }),
+  transfrom_to_next: int('变身目标', { nullable: true }),
   __judger: todo,
   __gen_facing: todo,
   ...fields_map_2_fields_obj(velocity_info_fields),

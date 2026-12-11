@@ -26,7 +26,7 @@ export async function preprocess_entity_data(ctx: IEntityDataContext): Promise<I
     data.pre_hitkeys ??= {
       ja: {
         reset_keys: 1,
-        transfrom_to_another: 1,
+        transfrom_to_next: 1,
         expression: new CondMaker<E_Val>()
           .add(E_Val.TransformListSize, '==', 2)
           .and(E_Val.IsOnGround, '==', 1)

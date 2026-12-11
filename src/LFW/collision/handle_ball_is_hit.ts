@@ -18,7 +18,7 @@ export function handle_ball_is_hit_a(collision: Collision): void {
       victim.team = attacker.team;
       break;
   }
-  victim.world.spark(...victim.spark_point(a_cube, b_cube),
+  victim.world.spark2(a_cube, b_cube,
     itr.fall && itr.fall > Defines.DEFAULT_FALL_VALUE_CRITICAL ?
       SparkEnum.SilentCriticalHit :
       SparkEnum.SilentHit
@@ -34,7 +34,7 @@ export function handle_ball_is_hit_b(collision: Collision): void {
     victim.hp = victim.hp_r = 0;
   }
   victim.set_velocity(0, 0, 0)
-  victim.world.spark(...victim.spark_point(a_cube, b_cube),
+  victim.world.spark2(a_cube, b_cube,
     itr.fall && itr.fall > Defines.DEFAULT_FALL_VALUE_CRITICAL ?
       SparkEnum.SilentCriticalHit :
       SparkEnum.SilentHit

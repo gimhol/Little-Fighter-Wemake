@@ -7,7 +7,7 @@ export class State_TransformToCatching extends State_Base {
     super(state)
   }
   override update(e: Entity): void {
-    e.transfrom_to_another();
+    e.transfrom_to_next();
     e.enter_frame(e.find_auto_frame());
   }
 }

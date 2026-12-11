@@ -26,13 +26,12 @@ export function handle_itr_normal_bdy_defend(collision: Collision) {
   handle_injury(collision, victim.defend_ratio);
   handle_rest(collision)
   handle_stiffness(collision)
-  const [x, y, z] = victim.spark_point(a_cube, b_cube);
   const [vx] = calc_itr_velocity(collision);
   if (vx) victim.set_velocity(vx / 2);
   if (victim.defend_value <= 0) {
     // 破防
     victim.defend_value = 0;
-    victim.world.spark(x, y, z, SparkEnum.BrokenDefend);
+    victim.world.spark2(a_cube, b_cube, SparkEnum.BrokenDefend);
     itr.actions?.forEach((action) => {
       if (action.type === AT.A_DEFEND)
         collision_action_handlers[AT.A_NEXT_FRAME](action, collision);
@@ -46,7 +45,7 @@ export function handle_itr_normal_bdy_defend(collision: Collision) {
         collision_action_handlers[AT.V_NEXT_FRAME](action, collision);
     })
   } else {
-    victim.world.spark(x, y, z, SparkEnum.DefendHit);
+    victim.world.spark2(a_cube, b_cube, SparkEnum.DefendHit);
     itr.actions?.forEach((action) => {
       if (action.type === AT.A_DEFEND)
         collision_action_handlers[AT.A_NEXT_FRAME](action, collision);
