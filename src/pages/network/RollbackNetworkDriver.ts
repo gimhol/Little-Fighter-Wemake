@@ -370,6 +370,18 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     for (const k of this._peer_hashes.keys()) if (k < input_min) this._peer_hashes.delete(k);
   }
 
+  protected _drop_hashes_from(frame: number): void {
+    for (const k of this._hashes.keys()) if (k >= frame) this._hashes.delete(k);
+    for (const k of this._final_hashes.keys()) if (k >= frame) this._final_hashes.delete(k);
+    if (!this._last_final || this._last_final.frame < frame) return;
+    this._last_final = void 0;
+    for (const [k, parts] of this._final_hashes) {
+      if (!this._last_final || k > this._last_final.frame)
+        this._last_final = { frame: k, parts };
+    }
+    this._reported_frame = this._last_final?.frame ?? -1;
+  }
+
   protected _rollback_to(frame: number): boolean {
     const { lfw } = this;
     if (!lfw) return false;
@@ -385,7 +397,7 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     this._drop_snapshots_from(frame);
     this._frame = frame;
     this._rollbacks++;
-    for (const k of this._hashes.keys()) if (k >= frame) this._hashes.delete(k);
+    this._drop_hashes_from(frame);
     for (const [k] of this._simulated) if (k >= frame) this._simulated.delete(k);
     return true;
   }

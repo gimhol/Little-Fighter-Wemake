@@ -359,4 +359,27 @@ describe("RollbackNetworkDriver", () => {
     expect(world.restore_calls.length).toBeGreaterThan(0);
     expect(driver.stats.mismatch).toBe(0);
   });
+
+  test("回滚清理失效的 final hash，避免旧 hash 触发假 desync", () => {
+    const world = make_world();
+    const { driver } = make_driver(world);
+    for (let seq = 0; seq < 6; seq++) driver.on_tick(frame_resp(seq));
+    for (let i = 0; i < 4; i++) tick(driver);
+
+    const inner = driver as any;
+    const frame = Math.min(...inner._snapshots.keys());
+    const parts = { all: 1, rng: 1, entities: 1, world: 1 };
+    inner._hashes.set(frame, 1);
+    inner._final_hashes.set(frame, parts);
+    inner._final_hashes.set(frame + 1, parts);
+    inner._last_final = { frame: frame + 1, parts };
+    inner._reported_frame = frame + 1;
+
+    expect(inner._rollback_to(frame)).toBe(true);
+    expect(inner._hashes.has(frame)).toBe(false);
+    expect(inner._final_hashes.has(frame)).toBe(false);
+    expect(inner._final_hashes.has(frame + 1)).toBe(false);
+    expect(inner._last_final?.frame ?? -1).toBeLessThan(frame);
+    expect(inner._reported_frame).toBeLessThan(frame);
+  });
 });
