@@ -27,6 +27,8 @@ function same_cmds(a: readonly string[], b: readonly string[]): boolean {
 export class RollbackNetworkDriver extends LFWNetworkDriver {
   static readonly SNAPSHOT_WINDOW = 32;
   static readonly MAX_PIPELINE = 16;
+  static readonly CATCHUP_MAX_STEPS = 64;
+  static readonly CATCHUP_BUDGET_MS = 8;
 
   readonly input_delay: number;
 
@@ -55,6 +57,8 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
   protected _rollbacks = 0;
   protected _peak_depth = 0;
   protected _pending?: IPendingFrame;
+  protected _catching_up = false;
+  protected _catchup_until = -1;
 
   constructor(input_delay: number = 2) {
     super();
@@ -68,12 +72,13 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
 
   override get rejoin_seq(): number { return this._confirmed + 1 }
 
-  get stats(): { confirmed: number; frame: number; present: number; predicted: boolean; mismatch: number; desyncs: number } {
+  get stats(): { confirmed: number; frame: number; present: number; predicted: boolean; catching_up: boolean; mismatch: number; desyncs: number } {
     return {
       confirmed: this._confirmed,
       frame: this._frame,
       present: this._present,
       predicted: this._predictive,
+      catching_up: this._catching_up,
       mismatch: this._mismatch,
       desyncs: this._desyncs,
     };
@@ -86,6 +91,7 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
       confirmed: this._confirmed,
       present: this._present,
       stalled: !this._predictive || this._starved,
+      catching_up: this._catching_up,
       rollbacks: this._rollbacks,
       peak_depth: this._peak_depth,
       mismatch: this._mismatch,
@@ -182,6 +188,8 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     this._desyncs = 0;
     this._mismatch = 0;
     this._pending = void 0;
+    this._catching_up = false;
+    this._catchup_until = -1;
     for (let seq = 0; seq < this.input_delay; seq++) this._local.set(seq, []);
     this.set_catchup(0);
     for (let seq = 1; seq < this.input_delay; seq++) this.send_input(seq, []);
@@ -190,13 +198,22 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
 
   begin_rejoin(resps: TRejoinTick[], next_seq: number): void {
     const { lfw } = this;
-    if (!lfw) return;
+    if (!lfw || this._failed) return;
+    void next_seq;
     this._suspended = false;
     for (const resp of resps) this._ingest(resp as unknown as IRespTick);
     this._resend_future_inputs();
+    for (let seq = this._confirmed + 1; seq <= this._confirmed + this.input_delay; seq++) {
+      if (this._inputs.has(seq) || this._local.has(seq)) continue;
+      this.send_input(seq, []);
+    }
     this._starved = this._confirmed < 0;
-    if (!this._starved) lfw.world.awake();
-    void next_seq;
+    this._stall_warned = false;
+    if (this._starved) return;
+    this._catchup_until = this._confirmed + 1;
+    this._catching_up = this._catchup_until > this._frame;
+    if (!this._catching_up) this._catchup_until = -1;
+    lfw.world.awake();
   }
 
   protected on_tick_data(resp: IRespTick | IRespKeyTick): void {
@@ -272,6 +289,7 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
   protected _capture_local_input(target_frame: number): void {
     const { lfw, conn } = this;
     if (!lfw || !conn) return;
+    if (this._catching_up && target_frame < this._confirmed) return;
     const me = conn.client;
     const seq = target_frame + this.input_delay;
     if (this._local.has(seq)) return;
@@ -367,15 +385,48 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     this._drop_snapshots_from(frame);
     this._frame = frame;
     this._rollbacks++;
+    for (const k of this._hashes.keys()) if (k >= frame) this._hashes.delete(k);
     for (const [k] of this._simulated) if (k >= frame) this._simulated.delete(k);
     return true;
   }
 
-  protected _step_frame(frame: number): void {
+  protected _apply_dirty(): boolean {
+    const from = this._dirty;
+    if (from < 0 || from >= this._frame) return true;
+    this._dirty = -1;
+    return this._rollback_to(from);
+  }
+
+  protected _replay_backlog(): void {
+    if (!this._apply_dirty()) return;
+    if (!this._predictive) return;
+    const t0 = performance.now();
+    for (let n = 0; n < RollbackNetworkDriver.CATCHUP_MAX_STEPS; n++) {
+      if (this._frame >= this._catchup_until) break;
+      const frame = this._frame;
+      const capture = frame >= this._catchup_until - RollbackNetworkDriver.SNAPSHOT_WINDOW;
+      this._step_frame(frame, capture);
+      if (!this._predictive || this._failed) return;
+      this._frame = frame + 1;
+      if (performance.now() - t0 >= RollbackNetworkDriver.CATCHUP_BUDGET_MS) break;
+    }
+    if (this._frame >= this._catchup_until) {
+      this._catching_up = false;
+      this._catchup_until = -1;
+    }
+    this._present = this._frame;
+  }
+
+  protected _step_frame(frame: number, capture = true): void {
     const { lfw } = this;
     if (!lfw) return;
     const { world } = lfw;
-    if (!this._snapshots.has(frame)) this._capture_snapshot(frame);
+    if (capture) {
+      if (!this._snapshots.has(frame)) this._capture_snapshot(frame);
+    } else if (world.stage.is_stage_finish || world.stage.is_chapter_finish) {
+      this._suspend(frame);
+      return;
+    }
     if (!this._predictive) return;
     const input = this._frame_input(frame);
     if (input.bot_events.length)
@@ -451,6 +502,8 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
   protected _fail(reason: string): void {
     if (this._failed) return;
     this._failed = true;
+    this._catching_up = false;
+    this._catchup_until = -1;
     console.error(`[${TAG}] ${reason}`);
     this.dump_snapshots();
     this.lfw?.world.sleep();
@@ -482,6 +535,12 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     }
     if (!this._predictive) return this._before_update_unpredicted();
 
+    if (this._catching_up) {
+      this._replay_backlog();
+      if (this._failed) return lfw.world.sleep();
+      if (!this._predictive) return;
+    }
+
     this._present++;
     const target = this._present - 1;
     const depth = this._present - this._confirmed;
@@ -506,11 +565,7 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
 
     this._capture_local_input(target);
 
-    if (this._dirty >= 0 && this._dirty < this._frame) {
-      const from = this._dirty;
-      this._dirty = -1;
-      if (!this._rollback_to(from)) return;
-    }
+    if (!this._apply_dirty()) return;
 
     while (this._frame < target && this._predictive) {
       const frame = this._frame;

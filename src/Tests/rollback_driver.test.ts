@@ -238,4 +238,125 @@ describe("RollbackNetworkDriver", () => {
     expect(driver.stats.frame).toBe(3);
     warn.mockRestore();
   });
+
+  test("归队后一次 update 批量重演积压帧，追平即停止", () => {
+    const world = make_world();
+    const { driver, sent } = make_driver(world);
+    for (let seq = 0; seq < 6; seq++) driver.on_tick(frame_resp(seq));
+    for (let i = 0; i < 4; i++) tick(driver);
+    expect(driver.stats.frame).toBe(4);
+    expect(driver.stats.catching_up).toBe(false);
+
+    driver.begin_rejoin(
+      Array.from({ length: 20 }, (_, i) => frame_resp(6 + i)),
+      26,
+    );
+    expect(driver.stats.confirmed).toBe(25);
+    expect(driver.stats.catching_up).toBe(true);
+    expect(sent.filter(v => v.seq === 26 || v.seq === 27).map(v => v.cmds)).toEqual([[], []]);
+
+    tick(driver);
+    expect(driver.stats.catching_up).toBe(false);
+    expect(driver.stats.frame).toBe(27);
+    expect(sent[sent.length - 1].seq).toBe(28);
+  });
+
+  test("积压超过单次预算时分批追，且不回发过期输入", () => {
+    const world = make_world();
+    const { driver, sent } = make_driver(world);
+    for (let seq = 0; seq < 6; seq++) driver.on_tick(frame_resp(seq));
+    for (let i = 0; i < 4; i++) tick(driver);
+
+    driver.begin_rejoin(
+      Array.from({ length: 100 }, (_, i) => frame_resp(6 + i)),
+      106,
+    );
+    expect(driver.stats.confirmed).toBe(105);
+
+    const before = sent.length;
+    tick(driver);
+    expect(driver.stats.catching_up).toBe(true);
+    expect(driver.stats.frame).toBe(69);
+    expect(sent.length).toBe(before);
+
+    tick(driver);
+    expect(driver.stats.catching_up).toBe(false);
+    expect(driver.stats.frame).toBe(107);
+    expect(sent[sent.length - 1].seq).toBe(108);
+  });
+
+  test("快进不逐帧存快照，只保留窗口尾部", () => {
+    const world = make_world();
+    const { driver } = make_driver(world);
+    for (let seq = 0; seq < 6; seq++) driver.on_tick(frame_resp(seq));
+    for (let i = 0; i < 4; i++) tick(driver);
+
+    driver.begin_rejoin(
+      Array.from({ length: 100 }, (_, i) => frame_resp(6 + i)),
+      106,
+    );
+    tick(driver);
+    tick(driver);
+    expect(driver.stats.catching_up).toBe(false);
+
+    const snapshots = (driver as unknown as { _snapshots: Map<number, unknown> })._snapshots;
+    expect(snapshots.size).toBeGreaterThan(0);
+    expect(snapshots.size).toBeLessThanOrEqual(RollbackNetworkDriver.SNAPSHOT_WINDOW + 2);
+    expect(Math.min(...snapshots.keys())).toBeGreaterThanOrEqual(
+      driver.stats.frame - RollbackNetworkDriver.SNAPSHOT_WINDOW,
+    );
+  });
+
+  test("追帧目标钉在归队时的 confirmed，不被新到的 tick 带跑", () => {
+    const world = make_world();
+    const { driver, sent } = make_driver(world);
+    for (let seq = 0; seq < 6; seq++) driver.on_tick(frame_resp(seq));
+    for (let i = 0; i < 4; i++) tick(driver);
+
+    driver.begin_rejoin(
+      Array.from({ length: 20 }, (_, i) => frame_resp(6 + i)),
+      26,
+    );
+    expect(driver.stats.confirmed).toBe(25);
+
+    driver.on_tick(frame_resp(26));
+    driver.on_tick(frame_resp(27));
+    expect(driver.stats.confirmed).toBe(27);
+
+    tick(driver);
+    expect(driver.stats.catching_up).toBe(false);
+    expect(driver.stats.frame).toBe(27);
+    expect(sent[sent.length - 1].seq).toBe(28);
+  });
+
+  test("回滚后换成权威输入的重演不算 replay mismatch", () => {
+    const world = make_world();
+    const hashable = world as unknown as {
+      entities: unknown[];
+      ghosts: unknown[];
+      buffs: Map<unknown, unknown>;
+      game_time: number;
+      lfw?: { cmds: string[] };
+    };
+    Object.assign(hashable, {
+      entities: [],
+      ghosts: [],
+      buffs: new Map(),
+      game_time: 0,
+    });
+    world.step = () => { hashable.game_time += hashable.lfw?.cmds.length ? 1 : 0; };
+
+    const { driver, lfw } = make_driver(world);
+    hashable.lfw = lfw;
+    driver.self_check = true;
+
+    for (const seq of [0, 1, 3, 4]) driver.on_tick(frame_resp(seq));
+    for (let i = 0; i < 5; i++) tick(driver);
+
+    driver.on_tick(frame_resp(2, ["KEY_EVENT --p=1 --s=1 --c=a --n=a"]));
+    tick(driver);
+
+    expect(world.restore_calls.length).toBeGreaterThan(0);
+    expect(driver.stats.mismatch).toBe(0);
+  });
 });

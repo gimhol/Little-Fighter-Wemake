@@ -415,6 +415,8 @@ export class Connection implements INetworking {
         this._resume_client_id = void 0;
         if (resp.client) this._client = resp.client;
         if (resp.room) this.callbacks.call('on_room_change', this.room = resp.room, this);
+        const driver = this.driver;
+        if (driver) driver.begin_rejoin(resps, resp.next_seq ?? driver.rejoin_seq);
         this.callbacks.call('on_rejoin', { ...resp, resps }, this);
       })
       .catch((e) => {
