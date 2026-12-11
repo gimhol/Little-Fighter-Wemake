@@ -1045,8 +1045,8 @@ export class Entity {
     const ud = is_fighter(emitter) ? emitter.ctrl.UD : 0;
 
     const {
-      max_hp = this.hp_max, hp_r = this.hp_r, hp = this.hp_r,
-      max_mp = this.mp_max, mp = this.mp
+      max_hp = this.hp_max, hp = max_hp, hp_r = hp,
+      max_mp = this.mp_max, mp = max_mp
     } = opoint;
     this.reset_hp(max_hp, hp_r, hp)
     this.reset_mp(max_mp, mp)
