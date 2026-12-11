@@ -8,6 +8,11 @@ interface ICacheInfo {
   dst: string[],
   src_md5: string,
   dst_md5: string[],
+  /**
+   * 额外盐：同一组 src/dst 在不同转换策略下需要分别缓存时使用
+   * （目前用于音频：策略版本变化只让音频缓存失效，不牵连图片/dat）。
+   */
+  extra?: string,
 }
 function is_cache_info(v: unknown): v is ICacheInfo {
   if (!v) return false;
@@ -27,13 +32,15 @@ class CacheInfo {
   mgr: CacheInfos;
   src: string;
   dst: string[];
+  extra: string;
 
-  get salt() { return this.mgr.salt }
+  get salt() { return this.extra ? `${this.mgr.salt};${this.extra}` : this.mgr.salt }
 
-  constructor(cache_infos: CacheInfos, raw: Pick<ICacheInfo, 'dst' | 'src'>) {
+  constructor(cache_infos: CacheInfos, raw: Pick<ICacheInfo, 'dst' | 'src'> & { extra?: string }) {
     this.mgr = cache_infos;
     this.src = raw.src
     this.dst = [...raw.dst]
+    this.extra = raw.extra ?? ""
   }
 
   toJSON(): ICacheInfo {
@@ -41,11 +48,12 @@ class CacheInfo {
       src: this.src,
       dst: this.dst,
       src_md5: "",
-      dst_md5: []
+      dst_md5: [],
+      ...(this.extra ? { extra: this.extra } : {}),
     }
   }
   async changed(): Promise<boolean> {
-    const prev = this.mgr.get_raw_info(this.src, this.dst);
+    const prev = this.mgr.get_raw_info(this.src, this.dst, this.extra);
     const src_md5 = await this.src_md5();
     if (prev.src !== this.src) return true;
     if (prev.src_md5 != src_md5) return true;
@@ -68,16 +76,17 @@ class CacheInfo {
     return ret;
   }
   async update() {
-    const { src, dst } = this;
+    const { src, dst, extra } = this;
     const src_md5 = await file_md5_str(this.src, this.salt).catch(() => "");
     const dst_md5 = await this.dst_md5()
     this.mgr.set_raw_info({
       src, dst, src_md5, dst_md5,
+      ...(extra ? { extra } : {}),
     });
   }
   static async create(
     mgr: CacheInfos,
-    raw: Pick<ICacheInfo, "dst" | "src">,
+    raw: Pick<ICacheInfo, "dst" | "src"> & { extra?: string },
   ) {
     return new CacheInfo(mgr, raw);
   }
@@ -112,34 +121,36 @@ export class CacheInfos {
     this.raw = raw;
     for (const key in raw) this._unuseds.set(key, raw[key])
   }
-  key(src: string, dst: string[]): string {
-    return md5(src + '#' + dst.join('#'));
+  key(src: string, dst: string[], extra = ""): string {
+    // extra 为空时保持旧 key 不变，避免无谓地让历史缓存全部失效
+    return md5([src, ...dst, ...(extra ? [extra] : [])].join('#'));
   }
-  async get_info(src: string, dst: string[]): Promise<CacheInfo> {
-    const key = this.key(src, dst);
+  async get_info(src: string, dst: string[], extra = ""): Promise<CacheInfo> {
+    const key = this.key(src, dst, extra);
     let ret = this.cache_info_map.get(key);
     if (!ret) {
       this.cache_info_map.set(
         key,
-        (ret = await CacheInfo.create(this, { src, dst })),
+        (ret = await CacheInfo.create(this, { src, dst, extra })),
       );
     }
     this._unuseds.delete(key)
     return ret;
   }
-  get_raw_info(src: string, dst: string[]): ICacheInfo {
-    const key = this.key(src, dst);
+  get_raw_info(src: string, dst: string[], extra = ""): ICacheInfo {
+    const key = this.key(src, dst, extra);
     const value = this.raw[key];
     if (is_cache_info(value)) return value
     return {
       src,
       dst,
       src_md5: "",
-      dst_md5: dst.map(() => "")
+      dst_md5: dst.map(() => ""),
+      ...(extra ? { extra } : {}),
     }
   }
   set_raw_info(info: ICacheInfo): ICacheInfo {
-    const key = this.key(info.src, info.dst);
+    const key = this.key(info.src, info.dst, info.extra ?? "");
     return this.raw[key] = info;
   }
   async save() {

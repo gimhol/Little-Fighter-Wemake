@@ -9,7 +9,7 @@ import type { ILegacyPictureInfo } from "../../src/LFW/defines/ILegacyPictureInf
 import { conf } from "./conf";
 import { CacheInfos } from "./utils/cache_infos";
 import { classify } from "./utils/classify";
-import { convert_audio } from "./utils/convert_audio";
+import { audio_cache_extra, convert_audio, print_audio_summary } from "./utils/convert_audio";
 import type { IConvertDatContext} from "./utils/convert_dat_file";
 import { convert_dat_file, find_pre_generated_file, write_obj_bot_file } from "./utils/convert_dat_file";
 import { convert_data_txt, write_index_file } from "./utils/convert_data_txt";
@@ -209,6 +209,7 @@ export async function make_data() {
   }
 
   const sounds = ress.get_files(...AUDIO_SUFFIX.split(','))
+  const audio_salt = audio_cache_extra();
   for (const src_path of sounds) {
     const dst_path = convert_audio.get_dst_path(
       TMP_DAT_DIR,
@@ -216,7 +217,7 @@ export async function make_data() {
       src_path
     );
     track_output(dst_path);
-    const cache_info = await cache_infos.get_info(src_path, [dst_path]);
+    const cache_info = await cache_infos.get_info(src_path, [dst_path], audio_salt);
     const is_changed = await cache_info.changed();
     if (!is_changed) {
       log("Not changed:", src_path, "=>\n    " + dst_path);
@@ -225,6 +226,7 @@ export async function make_data() {
     await convert_audio(dst_path, src_path);
     await cache_info.update();
   }
+  print_audio_summary();
 
   for (const src_path of ress.get_files(...COPYS_SUFFIX.split(','))) {
     const dst_path = src_path.replace(IN_LF2_DIR, TMP_DAT_DIR);

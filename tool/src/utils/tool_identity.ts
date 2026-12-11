@@ -4,7 +4,8 @@ import { find_real_cmd } from "./find_real_cmd";
 
 const md5_cache = new Map<string, Promise<string>>();
 
-const CONVERT_VERSION = 4;
+/** 转换规则/产物格式变化时 +1，用于让构建缓存整体失效 */
+const CONVERT_VERSION = 5;
 
 export function tool_md5(path: string): Promise<string> {
   let ret = md5_cache.get(path);
@@ -16,10 +17,12 @@ export function tool_md5(path: string): Promise<string> {
 }
 
 export async function make_tool_salt(): Promise<string> {
-  const { FFMPEG_CMD, MAGICK_CMD, FFMPEG_OPTS } = conf();
+  const { FFMPEG_CMD, MAGICK_CMD } = conf();
   const ffmpeg = FFMPEG_CMD ? find_real_cmd(FFMPEG_CMD) : "";
   const magick = MAGICK_CMD ? find_real_cmd(MAGICK_CMD) : "";
   const ffmpeg_md5 = ffmpeg ? await tool_md5(ffmpeg) : "";
   const magick_md5 = magick ? await tool_md5(magick) : "";
-  return `${ffmpeg_md5};${magick_md5};${FFMPEG_OPTS ?? ""};${CONVERT_VERSION}`;
+  // 注意：FFMPEG_OPTS* 与音频策略版本不再放这里（否则改音频参数会牵连图片/dat 重建），
+  // 它们进 audio_cache_extra()，只让音频缓存失效。
+  return [ffmpeg_md5, magick_md5, CONVERT_VERSION].join(";");
 }

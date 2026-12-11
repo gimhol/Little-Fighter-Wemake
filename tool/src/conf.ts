@@ -73,7 +73,34 @@ export interface IConf {
    * @memberof IConf
    */
   FFMPEG_CMD?: string;
+
+  /**
+   * 全局强制参数。留空（默认）则按音源动态决定参数，见 `utils/audio_policy.ts`：
+   * 有损源与源码率持平、PCM 源按采样率×声道给预算。填了就原样使用（旧行为）。
+   *
+   * @default ''
+   * @type {string}
+   * @memberof IConf
+   */
   FFMPEG_OPTS?: string;
+
+  /**
+   * 只对 `bgm/` 下的背景音乐强制参数；优先级低于 FFMPEG_OPTS、高于动态策略。
+   *
+   * @default ''
+   * @type {string}
+   * @memberof IConf
+   */
+  FFMPEG_OPTS_BGM?: string;
+
+  /**
+   * 只对音效强制参数；优先级低于 FFMPEG_OPTS、高于动态策略。
+   *
+   * @default ''
+   * @type {string}
+   * @memberof IConf
+   */
+  FFMPEG_OPTS_SFX?: string;
   /**
    * 
    * @default `magick`
@@ -156,7 +183,16 @@ const key_arg_records: Record<keyof IConf, Omit<IArgInfo, 'key'>> = {
   },
   FFMPEG_OPTS: {
     type: String,
-    default: '-codec:a libmp3lame -b:a 128k -ar 44100'
+    // 留空 = 按音源动态决定（audio_policy.ts）；旧配置里写死 128k 的话会覆盖动态策略
+    default: ''
+  },
+  FFMPEG_OPTS_BGM: {
+    type: String,
+    default: ''
+  },
+  FFMPEG_OPTS_SFX: {
+    type: String,
+    default: ''
   },
   MAGICK_CMD: {
     type: String,
