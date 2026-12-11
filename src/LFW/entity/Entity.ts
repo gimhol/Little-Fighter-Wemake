@@ -628,15 +628,15 @@ export class Entity {
     this.copies.clear()
     this.stat_bar = 0;
     this._toughness_resting_max = Defines.DEFAULT_TOUGHNESS_RESTING_MAX;
-    this._resting_max = data.base.resting_max ?? -1;
+    this._resting_max = data.base.resting_max ?? UNSET_NUMBER;
     this._resting = 0;
     this._toughness = 0;
     this._toughness_max = 0;
     this._toughness_resting = 0;
-    this._fall_value_max = data.base.fall_value_max ?? -1;
-    this._defend_value_max = data.base.defend_value_max ?? -1;
-    this._defend_ratio = data.base.defend_ratio ?? -1;
-    this._catch_time_max = data.base.catch_time_max ?? -1;
+    this._fall_value_max = data.base.fall_value_max ?? UNSET_NUMBER;
+    this._defend_value_max = data.base.defend_value_max ?? UNSET_NUMBER;
+    this._defend_ratio = data.base.defend_ratio ?? UNSET_NUMBER;
+    this._catch_time_max = data.base.catch_time_max ?? UNSET_NUMBER;
     this.throwinjury = 0;
     this.facing = 1;
     this.frame = EMPTY_FRAME_INFO;
@@ -690,7 +690,7 @@ export class Entity {
 
     this._hp_max = this.dataset('hp_max');
     this._mp_max = this.dataset('mp_max');
-    this._defend_ratio = data.base.defend_ratio ?? -1
+    this._defend_ratio = data.base.defend_ratio ?? UNSET_NUMBER
     this.jumping.x = 0
     this.jumping.y = 0
     this.jumping.z = 0
