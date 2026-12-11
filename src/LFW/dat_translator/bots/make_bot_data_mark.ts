@@ -1,6 +1,7 @@
 import { BotVal, GK, OID } from "../../defines";
 import { range } from "../../utils";
 import { foreach } from "../../utils/container_help/foreach";
+import { probability } from "../../utils/math/probability";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_ball_dfj } from "./bot_ball_dfj";
 import { bot_chasing_action } from "./bot_chasing_action";
@@ -10,7 +11,7 @@ import { frames } from "./frames";
 export function make_bot_data_mark(): BotMaker {
   return new BotMaker(OID.Mark).set_actions(
     // d>a
-    bot_ball_dfa(0, void 0, 0, 80, 0.1)(a => {
+    bot_ball_dfa(0, probability(150, 1), 0, 80, 0.1)(a => {
       foreach(a.eray, r => r.max_d = 1600)
       return a
     }),
@@ -18,7 +19,7 @@ export function make_bot_data_mark(): BotMaker {
     bot_chasing_action('d>a+a', [GK.a], 0, 1 / 15),
 
     // d>j
-    bot_ball_dfj(50, void 0, 20, 200, 0.1)((a, c) => {
+    bot_ball_dfj(50, probability(180, 1), 20, 200, 0.1)((a, c) => {
       foreach(a.eray, r => r.max_d = 1600)
       a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
       return a
