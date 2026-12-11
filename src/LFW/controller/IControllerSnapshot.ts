@@ -23,8 +23,8 @@ export interface IBotControllerSnapshot {
   goingto_x: number;
   goingto_y: number;
   goingto_z: number;
-  following: number | null;
-  watching: number | null;
+  following: number;
+  watching: number;
   en_out_of_range: boolean;
   idle_min_x: number;
   idle_max_x: number;
@@ -35,7 +35,7 @@ export interface IBotControllerSnapshot {
   stuck_side: number;
   climb_cd: number;
   jump_hold: number;
-  unreachable: number | null;
+  unreachable: number;
   unreachable_until: number;
   last_x: number;
   last_z: number;

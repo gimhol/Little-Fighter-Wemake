@@ -1344,8 +1344,8 @@ export class BotController extends BaseController {
       goingto_x: this.goingto_x,
       goingto_y: this.goingto_y,
       goingto_z: this.goingto_z,
-      following: this.following?.id ?? null,
-      watching: this.watching?.id ?? null,
+      following: this.following?.id ?? UNSET_NUMBER,
+      watching: this.watching?.id ?? UNSET_NUMBER,
       en_out_of_range: this.en_out_of_range,
       idle_min_x: this.idle_min_x,
       idle_max_x: this.idle_max_x,
@@ -1356,7 +1356,7 @@ export class BotController extends BaseController {
       stuck_side: this._stuck_side,
       climb_cd: this._climb_cd,
       jump_hold: this._jump_hold,
-      unreachable: this._unreachable?.id ?? null,
+      unreachable: this._unreachable?.id ?? UNSET_NUMBER,
       unreachable_until: this._unreachable_until,
       last_x: this._last_x,
       last_z: this._last_z,
@@ -1387,8 +1387,8 @@ export class BotController extends BaseController {
     this.goingto_x = b.goingto_x;
     this.goingto_y = b.goingto_y;
     this.goingto_z = b.goingto_z;
-    this.following = find(b.following);
-    this.watching = find(b.watching);
+    this.following = b.following == UNSET_NUMBER ? null : find(b.following);
+    this.watching = b.watching == UNSET_NUMBER ? null : find(b.watching);
     this.en_out_of_range = b.en_out_of_range;
     this.idle_min_x = b.idle_min_x;
     this.idle_max_x = b.idle_max_x;
@@ -1399,7 +1399,7 @@ export class BotController extends BaseController {
     this._stuck_side = b.stuck_side < 0 ? -1 : 1;
     this._climb_cd = b.climb_cd;
     this._jump_hold = b.jump_hold;
-    this._unreachable = find(b.unreachable);
+    this._unreachable = b.unreachable == UNSET_NUMBER ? null : find(b.unreachable);
     this._unreachable_until = b.unreachable_until;
     this._last_x = b.last_x;
     this._last_z = b.last_z;
