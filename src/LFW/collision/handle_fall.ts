@@ -6,7 +6,7 @@ import { calc_itr_velocity } from "./calc_itr_velocity";
 import type { Collision } from "./Collision";
 
 export function handle_fall(collision: Collision) {
-  const { itr, victim, a_cube, b_cube } = collision;
+  const { itr, bdy, victim, a_cube, b_cube } = collision;
   victim.toughness = 0;
   victim.fall_value = 0;
   victim.defend_value = 0;
@@ -16,17 +16,22 @@ export function handle_fall(collision: Collision) {
   const is_critical = !!(itr.fall && itr.fall >= Defines.DEFAULT_FALL_VALUE_CRITICAL)
   const v_is_fighter = is_fighter(victim);
   const is_sharp = itr.effect === ItrEffect.Sharp;
-  let effect = SparkEnum.Hit;
-  if (v_is_fighter && is_sharp && is_critical)
-    effect = SparkEnum.CriticalBleed;
+  const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
+  let spark_fid: string = SparkEnum.Hit;
+  if (itr.spark_fid)
+    spark_fid = itr.spark_fid;
+  else if (bdy.spark_fid)
+    spark_fid = bdy.spark_fid;
+  else if (v_is_fighter && is_sharp && is_critical)
+    spark_fid = SparkEnum.CriticalBleed;
   else if (v_is_fighter && is_sharp)
-    effect = SparkEnum.BleedFall;
+    spark_fid = SparkEnum.BleedFall;
   else if (is_critical)
-    effect = SparkEnum.CriticalHit;
+    spark_fid = SparkEnum.CriticalHit;
   else
-    effect = SparkEnum.HitFall;
+    spark_fid = SparkEnum.HitFall;
 
-  victim.world.spark2(a_cube, b_cube, effect)
+  victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid)
 
   const { fire, critical_hit } = victim.data.indexes || {}
 

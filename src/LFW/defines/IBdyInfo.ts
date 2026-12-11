@@ -58,6 +58,9 @@ export interface IBdyInfo extends Partial<IQube> {
 
   on_hit_ground?: TNextFrame;
   
+  spark_oid?: string,
+  spark_fid?: string,
+
   /**
    * 代码生成，用于bdy碰撞盒显示
    * [LFW]
@@ -107,6 +110,8 @@ export const bdy_info_fields = fields<IBdyInfo>({
   actions: todo,
   test: str("测试表达式"),
   code: str("Code"),
+  spark_oid: str("spark_oid"),
+  spark_fid: str("spark_fid"),
   on_hit_ground: todo,
 
   __tester: todo,

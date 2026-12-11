@@ -998,9 +998,9 @@ export class World {
    * @return {void}
    * @memberof World
    */
-  spark(x: number, y: number, z: number, f: string): void {
+  spark(x: number, y: number, z: number, f: string, o: string = Defines.SPARK_OID): void {
     if (this.entities.length + this.ghosts.length > MAX_DEBUG_ENTITIES) return;
-    const e = this.lfw.factory.create_entity_by_oid(this, Defines.SPARK_OID);
+    const e = this.lfw.factory.create_entity_by_oid(this, o);
     if (!e) return;
     e.outline_alpha = 0;
     e.outline_width = 0;
@@ -1009,9 +1009,9 @@ export class World {
     e.enter_frame_by_id(f);
     e.attach(true);
   }
-  spark2(r0: IBounding, r1: IBounding, f: string): readonly [number, number, number] {
+  spark2(r0: IBounding, r1: IBounding, f: string, o: string = Defines.SPARK_OID): readonly [number, number, number] {
     const pos = spark_point(r0, r1, this.lfw.mt)
-    this.spark(...pos, f);
+    this.spark(...pos, f, o);
     return pos;
   }
   etc(x: number, y: number, z: number, f: string): void {

@@ -97,7 +97,7 @@ export interface IItrInfo extends Partial<IQube> {
   caughtact?: TNextFrame;
 
   on_hit_ground?: TNextFrame;
-  
+
   actions?: TAction[];
 
   /**
@@ -107,6 +107,8 @@ export interface IItrInfo extends Partial<IQube> {
 
   code?: number,
 
+  spark_oid?: string,
+  spark_fid?: string,
   /**
    * 测试碰撞是否满足条件
    * 
@@ -119,7 +121,7 @@ export interface IItrInfo extends Partial<IQube> {
    * @see {IItrInfo.test}
    */
   __tester?: IExpression<any>;
-  
+
   /** @deprecated 改用ref */
   prefab_id?: string;
 }
@@ -188,4 +190,6 @@ export const itr_info_fields = fields<IItrInfo>({
   ref: str("预制信息ID"),
   __indicator_info: todo,
   prefab_id: str("预制信息ID"),
+  spark_oid: str("spark_oid"),
+  spark_fid: str("spark_fid"),
 })

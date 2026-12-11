@@ -31,7 +31,9 @@ export function handle_itr_normal_bdy_defend(collision: Collision) {
   if (victim.defend_value <= 0) {
     // 破防
     victim.defend_value = 0;
-    victim.world.spark2(a_cube, b_cube, SparkEnum.BrokenDefend);
+    const spark_fid = itr.spark_fid ?? bdy.spark_fid ?? SparkEnum.BrokenDefend;
+    const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
+    victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid);
     itr.actions?.forEach((action) => {
       if (action.type === AT.A_DEFEND)
         collision_action_handlers[AT.A_NEXT_FRAME](action, collision);
@@ -45,7 +47,9 @@ export function handle_itr_normal_bdy_defend(collision: Collision) {
         collision_action_handlers[AT.V_NEXT_FRAME](action, collision);
     })
   } else {
-    victim.world.spark2(a_cube, b_cube, SparkEnum.DefendHit);
+    const spark_fid = itr.spark_fid ?? bdy.spark_fid ?? SparkEnum.DefendHit;
+    const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
+    victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid);
     itr.actions?.forEach((action) => {
       if (action.type === AT.A_DEFEND)
         collision_action_handlers[AT.A_NEXT_FRAME](action, collision);
