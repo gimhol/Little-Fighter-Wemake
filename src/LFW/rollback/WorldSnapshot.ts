@@ -1,7 +1,7 @@
 import type { Buff } from "../buff/Buff";
 import { create_ctrl_from_snapshot } from "../controller/create_ctrl_from_snapshot";
-import { NSlot, NUM_SLOTS, SSlot, STR_SLOTS } from "../entity/EntitySnapshot";
 import type { Entity } from "../entity/Entity";
+import { NSlot, NUM_SLOTS, SSlot, STR_SLOTS } from "../entity/EntitySnapshot";
 import type { World } from "../World";
 import type {
   IBuffRecordSnapshot,
@@ -48,7 +48,7 @@ export function capture_entities(
   for (let i = 0; i < list.length; i++) {
     const rec = out[i];
     const e = list[i];
-    e.to_snapshot(rec.nums, rec.strs);
+    e.to_snapshot(rec.nums, 0, rec.strs, 0);
     rec.aux = e.to_aux_snapshot();
   }
 }
@@ -99,7 +99,7 @@ export function restore_entities(world: World, snap: IWorldSnapshot): void {
       if (!e) continue;
     }
     if (!e.mounted) e.mount_for_rollback();
-    e.read_snapshot(r.nums, r.strs);
+    e.read_snapshot(r.nums, 0, r.strs, 0);
     by_id.set(id, e);
   }
 
@@ -126,7 +126,7 @@ export function restore_entities(world: World, snap: IWorldSnapshot): void {
   for (const r of records) {
     const e = by_id.get(r.nums[NSlot.ID]);
     if (!e) continue;
-    e.read_snapshot(r.nums, r.strs);
+    e.read_snapshot(r.nums, 0, r.strs, 0);
     e.read_aux_snapshot(r.aux);
   }
 

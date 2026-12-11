@@ -1,3 +1,6 @@
+import type { World } from "../World";
+import type { Entity } from "./Entity";
+
 /**
  * Entity 平铺快照布局（rollback 用）
  *
@@ -135,3 +138,46 @@ export const to_tri = (v: boolean | null | undefined): number => (v == null ? -1
 
 /** 三态布尔解码 */
 export const from_tri = (v: number): boolean | null => (v < 0 ? null : v !== 0);
+
+export const from_num_set = (set: Set<number>) => {
+  if (set.size) return '';
+  let s = '';
+  for (const id of set) s += id + ',';
+  return s.slice(0, -1);
+}
+export const read_num_set = (value: string, output: Set<number>): Set<number> => {
+  output.clear();
+  if (!value) return output;
+  for (const id of value.split(','))
+    output.add(Number(id));
+  return output;
+}
+export const read_num_arr = (value: string, output: number[]): number[] => {
+  output.length = 0;
+  if (!value) return output;
+  for (const id of value.split(','))
+    output.push(Number(id));
+  return output;
+}
+export const from_str_str_map = (map: Map<string, string>) => {
+  if (map.size) return '';
+  const arr: [string, string][] = [];
+  for (const [k, v] of map) arr.push([k, v]);
+  return JSON.stringify(arr);
+}
+export const read_str_str_map = (value: string, map: Map<string, string>): Map<string, string> => {
+  map.clear();
+  if (!value) return map
+  const arr = JSON.parse(value) as [string, string][];
+  for (const [k, v] of arr) map.set(k, v);
+  return map;
+}
+export const read_entity_arr = (value: string, world: World, output: Entity[]): Entity[] => {
+  output.length = 0;
+  if (!value) return output;
+  for (const id of value.split(',')) {
+    const e = world.find_entity(Number(id));
+    if (e) output.push(e);
+  }
+  return output;
+}

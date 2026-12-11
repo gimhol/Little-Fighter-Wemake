@@ -43,7 +43,7 @@ import { Times } from "../utils/Times";
 import { is_f_num, is_positive, is_str } from "../utils/type_check";
 import { DrinkInfo } from "./DrinkInfo";
 import { EnterFrameResult } from "./EnterFrameResult";
-import { NSlot, SSlot } from "./EntitySnapshot";
+import { from_num_set, from_str_str_map, NSlot, read_entity_arr, read_num_arr, read_num_set, read_str_str_map, SSlot } from "./EntitySnapshot";
 import type { IEntityAuxSnapshot } from "./IEntityAuxSnapshot";
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
@@ -114,7 +114,7 @@ export class Entity {
   protected readonly _hp_r_tick: Times = new Times();
   protected readonly _mp_r_tick: Times = new Times();
   public drink: DrinkInfo | null = null;
-  public fuse_bys: Entity[] | null = null;
+  public fuse_bys: Entity[] = [];
   public dismiss_time: number = UNSET_NUMBER;
   public dismiss_data: IEntityData | null = null;
 
@@ -622,7 +622,7 @@ export class Entity {
     this.x = 0;
     this.y = 0;
     this.z = 0;
-    this.fuse_bys = null;
+    this.fuse_bys.length = 0;
     this.dismiss_time = UNSET_NUMBER;
     this.dismiss_data = null;
     this.copies.clear()
@@ -1320,7 +1320,7 @@ export class Entity {
   }
 
   dismiss_fusion(frame_id: string): void {
-    if (!this.fuse_bys?.length) return;
+    if (!this.fuse_bys.length) return;
     const size = this.fuse_bys.length + 1;
     const hp = round(this.hp / size);
     const hp_r = round(this.hp_r / size);
@@ -1341,7 +1341,7 @@ export class Entity {
     this.enter_frame_by_id(frame_id, true);
     this.dismiss_time = UNSET_NUMBER;
     this.dismiss_data = null;
-    this.fuse_bys = null;
+    this.fuse_bys.length = 0;
   }
 
   find_align_frame(
@@ -1512,7 +1512,7 @@ export class Entity {
   }
 
   check_fusion_dismissing(): boolean {
-    if (!this.fuse_bys?.length) return false;
+    if (!this.fuse_bys.length) return false;
 
     const { x, y, z } = this;
     for (const fighter of this.fuse_bys) {
@@ -2118,7 +2118,7 @@ export class Entity {
     this.marks.clear();
     for (const buf of this.buffs.values()) buf.del_victim(this);
     this.buffs.clear();
-    this.fuse_bys = null;
+    this.fuse_bys.length = 0;
     this.dismiss_time = UNSET_NUMBER;
     this.dismiss_data = null;
     this.copies.clear();
@@ -2557,245 +2557,220 @@ export class Entity {
     return itr.fall ?? this.dataset('itr_fall')
   }
 
-  to_snapshot(nums: number[], strs: string[]): void {
-    nums[NSlot.WAIT] = this.wait;
-    nums[NSlot.VARIANT] = this.variant;
-    nums[NSlot.TRANSFORM_INDEX] = this.transform_index;
-    nums[NSlot.LIFETIME] = this._lifetime;
-    nums[NSlot.SPAWN_TIME] = this._spawn_time;
-    nums[NSlot.RESERVE] = this._reserve;
-    nums[NSlot.MOUNTED] = this._mounted;
-    nums[NSlot.GHOSTED] = this._ghosted;
-    nums[NSlot.RESTING] = this._resting;
-    nums[NSlot.RESTING_MAX] = this._resting_max;
-    nums[NSlot.TOUGHNESS] = this._toughness;
-    nums[NSlot.TOUGHNESS_MAX] = this._toughness_max;
-    nums[NSlot.TOUGHNESS_R_VALUE] = this._toughness_r_value;
-    nums[NSlot.TOUGHNESS_RESTING] = this._toughness_resting;
-    nums[NSlot.TOUGHNESS_RESTING_MAX] = this._toughness_resting_max;
-    nums[NSlot.FALL_VALUE] = this._fall_value;
-    nums[NSlot.FALL_VALUE_MAX] = this._fall_value_max;
-    nums[NSlot.FALL_R_VALUE] = this._fall_r_value;
-    nums[NSlot.DEFEND_VALUE] = this._defend_value;
-    nums[NSlot.DEFEND_VALUE_MAX] = this._defend_value_max;
-    nums[NSlot.DEFEND_R_VALUE] = this._defend_r_value;
-    nums[NSlot.DEFEND_RATIO] = this._defend_ratio;
-    nums[NSlot.FALLINJURY] = this.fallinjury;
-    nums[NSlot.THROWINJURY] = this.throwinjury;
-    nums[NSlot.FACING] = this.facing;
-    nums[NSlot.POS_X] = this.x;
-    nums[NSlot.POS_Y] = this.y;
-    nums[NSlot.POS_Z] = this.z;
-    nums[NSlot.PREV_POS_X] = this.prev_x;
-    nums[NSlot.PREV_POS_Y] = this.prev_y;
-    nums[NSlot.PREV_POS_Z] = this.prev_z;
-    nums[NSlot.VEL_X] = this.vx;
-    nums[NSlot.VEL_Y] = this.vy;
-    nums[NSlot.VEL_Z] = this.vz;
-    nums[NSlot.PREV_VEL_X] = this.prev_vx;
-    nums[NSlot.PREV_VEL_Y] = this.prev_vy;
-    nums[NSlot.PREV_VEL_Z] = this.prev_vz;
-    nums[NSlot.MP] = this._mp;
-    nums[NSlot.MP_MAX] = this._mp_max;
-    nums[NSlot.HP] = this._hp;
-    nums[NSlot.HP_R] = this._hp_r;
-    nums[NSlot.HP_MAX] = this._hp_max;
-    nums[NSlot.AREST] = this._arest;
-    nums[NSlot.MOTIONLESS] = this.motionless;
-    nums[NSlot.SHAKING] = this.shaking;
-    nums[NSlot.CATCH_TIME] = this._catch_time;
-    nums[NSlot.CATCH_TIME_MAX] = this._catch_time_max;
-    nums[NSlot.DISMISS_TIME] = this.dismiss_time;
-    nums[NSlot.INVISIBLE_DURATION] = this._invisible;
-    nums[NSlot.INVULNERABLE_DURATION] = this._invulnerable;
-    nums[NSlot.BLINKING_DURATION] = this._blinking;
-    nums[NSlot.JUMP_X] = this.jumping.x;
-    nums[NSlot.JUMP_Y] = this.jumping.y;
-    nums[NSlot.JUMP_Z] = this.jumping.z;
-    nums[NSlot.JUMP_T] = this.jumping.t;
-    nums[NSlot.GROUND_Y] = this.ground_y;
-    nums[NSlot.PREV_GROUND_Y] = this.prev_ground_y;
-    nums[NSlot.AABB_MIN_X] = this.aabb_min_x;
-    nums[NSlot.AABB_MAX_X] = this.aabb_max_x;
-    nums[NSlot.AABB_MIN_Z] = this.aabb_min_z;
-    nums[NSlot.AABB_MAX_Z] = this.aabb_max_z;
-    nums[NSlot.L_LEN] = this.l_len;
-    nums[NSlot.R_LEN] = this.r_len;
-    nums[NSlot.STAT_BAR_TYPE] = this.stat_bar ?? NaN;
+  to_snapshot(nums: number[], i: number, strs: string[], j: number): void {
+    nums[i + NSlot.WAIT] = this.wait;
+    nums[i + NSlot.VARIANT] = this.variant;
+    nums[i + NSlot.TRANSFORM_INDEX] = this.transform_index;
+    nums[i + NSlot.LIFETIME] = this._lifetime;
+    nums[i + NSlot.SPAWN_TIME] = this._spawn_time;
+    nums[i + NSlot.RESERVE] = this._reserve;
+    nums[i + NSlot.MOUNTED] = this._mounted;
+    nums[i + NSlot.GHOSTED] = this._ghosted;
+    nums[i + NSlot.RESTING] = this._resting;
+    nums[i + NSlot.RESTING_MAX] = this._resting_max;
+    nums[i + NSlot.TOUGHNESS] = this._toughness;
+    nums[i + NSlot.TOUGHNESS_MAX] = this._toughness_max;
+    nums[i + NSlot.TOUGHNESS_R_VALUE] = this._toughness_r_value;
+    nums[i + NSlot.TOUGHNESS_RESTING] = this._toughness_resting;
+    nums[i + NSlot.TOUGHNESS_RESTING_MAX] = this._toughness_resting_max;
+    nums[i + NSlot.FALL_VALUE] = this._fall_value;
+    nums[i + NSlot.FALL_VALUE_MAX] = this._fall_value_max;
+    nums[i + NSlot.FALL_R_VALUE] = this._fall_r_value;
+    nums[i + NSlot.DEFEND_VALUE] = this._defend_value;
+    nums[i + NSlot.DEFEND_VALUE_MAX] = this._defend_value_max;
+    nums[i + NSlot.DEFEND_R_VALUE] = this._defend_r_value;
+    nums[i + NSlot.DEFEND_RATIO] = this._defend_ratio;
+    nums[i + NSlot.FALLINJURY] = this.fallinjury;
+    nums[i + NSlot.THROWINJURY] = this.throwinjury;
+    nums[i + NSlot.FACING] = this.facing;
+    nums[i + NSlot.POS_X] = this.x;
+    nums[i + NSlot.POS_Y] = this.y;
+    nums[i + NSlot.POS_Z] = this.z;
+    nums[i + NSlot.PREV_POS_X] = this.prev_x;
+    nums[i + NSlot.PREV_POS_Y] = this.prev_y;
+    nums[i + NSlot.PREV_POS_Z] = this.prev_z;
+    nums[i + NSlot.VEL_X] = this.vx;
+    nums[i + NSlot.VEL_Y] = this.vy;
+    nums[i + NSlot.VEL_Z] = this.vz;
+    nums[i + NSlot.PREV_VEL_X] = this.prev_vx;
+    nums[i + NSlot.PREV_VEL_Y] = this.prev_vy;
+    nums[i + NSlot.PREV_VEL_Z] = this.prev_vz;
+    nums[i + NSlot.MP] = this._mp;
+    nums[i + NSlot.MP_MAX] = this._mp_max;
+    nums[i + NSlot.HP] = this._hp;
+    nums[i + NSlot.HP_R] = this._hp_r;
+    nums[i + NSlot.HP_MAX] = this._hp_max;
+    nums[i + NSlot.AREST] = this._arest;
+    nums[i + NSlot.MOTIONLESS] = this.motionless;
+    nums[i + NSlot.SHAKING] = this.shaking;
+    nums[i + NSlot.CATCH_TIME] = this._catch_time;
+    nums[i + NSlot.CATCH_TIME_MAX] = this._catch_time_max;
+    nums[i + NSlot.DISMISS_TIME] = this.dismiss_time;
+    nums[i + NSlot.INVISIBLE_DURATION] = this._invisible;
+    nums[i + NSlot.INVULNERABLE_DURATION] = this._invulnerable;
+    nums[i + NSlot.BLINKING_DURATION] = this._blinking;
+    nums[i + NSlot.JUMP_X] = this.jumping.x;
+    nums[i + NSlot.JUMP_Y] = this.jumping.y;
+    nums[i + NSlot.JUMP_Z] = this.jumping.z;
+    nums[i + NSlot.JUMP_T] = this.jumping.t;
+    nums[i + NSlot.GROUND_Y] = this.ground_y;
+    nums[i + NSlot.PREV_GROUND_Y] = this.prev_ground_y;
+    nums[i + NSlot.AABB_MIN_X] = this.aabb_min_x;
+    nums[i + NSlot.AABB_MAX_X] = this.aabb_max_x;
+    nums[i + NSlot.AABB_MIN_Z] = this.aabb_min_z;
+    nums[i + NSlot.AABB_MAX_Z] = this.aabb_max_z;
+    nums[i + NSlot.L_LEN] = this.l_len;
+    nums[i + NSlot.R_LEN] = this.r_len;
+    nums[i + NSlot.STAT_BAR_TYPE] = this.stat_bar ?? NaN;
+    this._hp_r_tick.write_nums(nums, i + NSlot.HP_R_TICK_VALUE);
+    this._mp_r_tick.write_nums(nums, i + NSlot.MP_R_TICK_VALUE);
+    this._resting_tick.write_nums(nums, i + NSlot.RESTING_TICK_VALUE);
+    this._toughness_r_tick.write_nums(nums, i + NSlot.TOUGHNESS_R_TICK_VALUE);
+    this._fall_r_tick.write_nums(nums, i + NSlot.FALL_R_TICK_VALUE);
+    this._defend_r_tick.write_nums(nums, i + NSlot.DEFEND_R_TICK_VALUE);
+    nums[i + NSlot.BOUNCED] = this.bounced;
+    nums[i + NSlot.LYING_A_COUNT] = this.lying_a_count;
+    nums[i + NSlot.LYING_D_COUNT] = this.lying_d_count;
+    nums[i + NSlot.LYING_C_COUNT] = this.lying_c_count;
+    nums[i + NSlot.DROP_HURTED] = this.drop_hurted;
+    nums[i + NSlot.DROPPING] = this.dropping;
+    nums[i + NSlot.IS_ON_GROUND] = this.is_on_ground;
+    nums[i + NSlot.NAME_VISIBLE] = this.name_visible;
+    nums[i + NSlot.WAKEUP_INVULN] = this.wakeup_invuln;
+    nums[i + NSlot.DEAD_GONE] = this.dead_gone;
+    nums[i + NSlot.CTRL_VISIBLE] = this.ctrl_visible;
+    nums[i + NSlot.MOTIONLESS_TICKS] = this._motionless_ticks;
+    nums[i + NSlot.LANDING_VEL_X] = this.land_vx;
+    nums[i + NSlot.LANDING_VEL_Y] = this.land_vy;
+    nums[i + NSlot.LANDING_VEL_Z] = this.land_vz;
+    nums[i + NSlot.ID] = this.id;
+    nums[i + NSlot.CATCHING_ID] = this.catching?.id ?? 0;
+    nums[i + NSlot.CATCHER_ID] = this.catcher?.id ?? 0;
+    nums[i + NSlot.BEARER_ID] = this.bearer?.id ?? 0;
+    nums[i + NSlot.HOLDING_ID] = this.holding?.id ?? 0;
+    nums[i + NSlot.TEAM] = this._team;
 
-    this._hp_r_tick.write_nums(nums, NSlot.HP_R_TICK_VALUE);
-    this._mp_r_tick.write_nums(nums, NSlot.MP_R_TICK_VALUE);
-    this._resting_tick.write_nums(nums, NSlot.RESTING_TICK_VALUE);
-    this._toughness_r_tick.write_nums(nums, NSlot.TOUGHNESS_R_TICK_VALUE);
-    this._fall_r_tick.write_nums(nums, NSlot.FALL_R_TICK_VALUE);
-    this._defend_r_tick.write_nums(nums, NSlot.DEFEND_R_TICK_VALUE);
-
-    nums[NSlot.BOUNCED] = this.bounced;
-    nums[NSlot.LYING_A_COUNT] = this.lying_a_count;
-    nums[NSlot.LYING_D_COUNT] = this.lying_d_count;
-    nums[NSlot.LYING_C_COUNT] = this.lying_c_count;
-    nums[NSlot.DROP_HURTED] = this.drop_hurted;
-    nums[NSlot.DROPPING] = this.dropping;
-    nums[NSlot.IS_ON_GROUND] = this.is_on_ground;
-    nums[NSlot.NAME_VISIBLE] = this.name_visible;
-    nums[NSlot.WAKEUP_INVULN] = this.wakeup_invuln;
-    nums[NSlot.DEAD_GONE] = this.dead_gone;
-    nums[NSlot.CTRL_VISIBLE] = this.ctrl_visible;
-    nums[NSlot.MOTIONLESS_TICKS] = this._motionless_ticks;
-    nums[NSlot.LANDING_VEL_X] = this.land_vx;
-    nums[NSlot.LANDING_VEL_Y] = this.land_vy;
-    nums[NSlot.LANDING_VEL_Z] = this.land_vz;
-    nums[NSlot.ID] = this.id;
-    strs[SSlot.DATA_ID] = this._data.id;
-    strs[SSlot.FRAME_ID] = this.frame.id;
-    strs[SSlot.PREV_FRAME_ID] = this.prev_frame.id;
-    strs[SSlot.LANDING_FRAME_ID] = this._landing_frame;
-    nums[NSlot.CATCHING_ID] = this.catching?.id ?? 0;
-    nums[NSlot.CATCHER_ID] = this.catcher?.id ?? 0;
-    nums[NSlot.BEARER_ID] = this.bearer?.id ?? 0;
-    nums[NSlot.HOLDING_ID] = this.holding?.id ?? 0;
-    nums[NSlot.TEAM] = this._team;
-    strs[SSlot.NAME] = this._name ?? '';
-    strs[SSlot.AFTER_BLINK] = this._after_blink;
-    strs[SSlot.DISMISS_DATA_ID] = this.dismiss_data?.id ?? '';
-    strs[SSlot.TRANSFORM_0_ID] = this.transforms?.[0]?.id ?? '';
-    strs[SSlot.TRANSFORM_1_ID] = this.transforms?.[1]?.id ?? '';
-    if (this.copies.size) {
-      let s = '';
-      for (const id of this.copies) s += id + ',';
-      strs[SSlot.COPIES] = s.slice(0, -1);
-    } else {
-      strs[SSlot.COPIES] = '';
-    }
-    strs[SSlot.DEAD_JOIN] = this.dead_join ? JSON.stringify(this.dead_join) : '';
-    strs[SSlot.EMITTERS] = this.emitters.length ? this.emitters.join(',') : '';
-    strs[SSlot.FUSE_BYS] = this.fuse_bys?.length
-      ? this.fuse_bys.map(v => v.id).join(',')
-      : '';
-    if (this.marks.size) {
-      const arr: [string, string][] = [];
-      for (const [k, v] of this.marks) arr.push([k, v]);
-      strs[SSlot.MARKS] = JSON.stringify(arr);
-    } else {
-      strs[SSlot.MARKS] = '';
-    }
+    strs[j + SSlot.DATA_ID] = this._data.id;
+    strs[j + SSlot.FRAME_ID] = this.frame.id;
+    strs[j + SSlot.PREV_FRAME_ID] = this.prev_frame.id;
+    strs[j + SSlot.LANDING_FRAME_ID] = this._landing_frame;
+    strs[j + SSlot.NAME] = this._name ?? '';
+    strs[j + SSlot.AFTER_BLINK] = this._after_blink;
+    strs[j + SSlot.DISMISS_DATA_ID] = this.dismiss_data?.id ?? '';
+    strs[j + SSlot.TRANSFORM_0_ID] = this.transforms?.[0]?.id ?? '';
+    strs[j + SSlot.TRANSFORM_1_ID] = this.transforms?.[1]?.id ?? '';
+    strs[j + SSlot.COPIES] = from_num_set(this.copies);
+    strs[j + SSlot.DEAD_JOIN] = this.dead_join ? JSON.stringify(this.dead_join) : '';
+    strs[j + SSlot.EMITTERS] = this.emitters.join(',') || '';
+    strs[j + SSlot.FUSE_BYS] = this.fuse_bys.map(v => v.id).join(',');
+    strs[j + SSlot.MARKS] = from_str_str_map(this.marks)
   }
 
-  read_snapshot(nums: number[], strs: string[]): void {
-    this.wait = nums[NSlot.WAIT];
-    this.variant = nums[NSlot.VARIANT];
-    this.transform_index = nums[NSlot.TRANSFORM_INDEX];
-    this._lifetime = nums[NSlot.LIFETIME];
-    this._spawn_time = nums[NSlot.SPAWN_TIME];
-    this._reserve = nums[NSlot.RESERVE];
-    this._mounted = nums[NSlot.MOUNTED];
-    this._ghosted = nums[NSlot.GHOSTED];
-    this._resting = nums[NSlot.RESTING];
-    this._resting_max = nums[NSlot.RESTING_MAX];
-    this._toughness = nums[NSlot.TOUGHNESS];
-    this._toughness_max = nums[NSlot.TOUGHNESS_MAX];
-    this._toughness_r_value = nums[NSlot.TOUGHNESS_R_VALUE];
-    this._toughness_resting = nums[NSlot.TOUGHNESS_RESTING];
-    this._toughness_resting_max = nums[NSlot.TOUGHNESS_RESTING_MAX];
-    this._fall_value = nums[NSlot.FALL_VALUE];
-    this._fall_value_max = nums[NSlot.FALL_VALUE_MAX];
-    this._fall_r_value = nums[NSlot.FALL_R_VALUE];
-    this._defend_value = nums[NSlot.DEFEND_VALUE];
-    this._defend_value_max = nums[NSlot.DEFEND_VALUE_MAX];
-    this._defend_r_value = nums[NSlot.DEFEND_R_VALUE];
-    this._defend_ratio = nums[NSlot.DEFEND_RATIO];
-    this.fallinjury = nums[NSlot.FALLINJURY];
-    this.throwinjury = nums[NSlot.THROWINJURY];
-    this.facing = nums[NSlot.FACING] as TFace;
-    this.x = nums[NSlot.POS_X]
-    this.y = nums[NSlot.POS_Y]
-    this.z = nums[NSlot.POS_Z]
-    this.prev_x = nums[NSlot.PREV_POS_X]
-    this.prev_y = nums[NSlot.PREV_POS_Y]
-    this.prev_z = nums[NSlot.PREV_POS_Z]
-    this.vx = nums[NSlot.VEL_X];
-    this.vy = nums[NSlot.VEL_Y];
-    this.vz = nums[NSlot.VEL_Z];
-    this.prev_vx = nums[NSlot.PREV_VEL_X];
-    this.prev_vy = nums[NSlot.PREV_VEL_Y];
-    this.prev_vz = nums[NSlot.PREV_VEL_Z];
+  read_snapshot(nums: number[], i: number, strs: string[], j: number): void {
+    this.wait = nums[i + NSlot.WAIT];
+    this.variant = nums[i + NSlot.VARIANT];
+    this.transform_index = nums[i + NSlot.TRANSFORM_INDEX];
+    this._lifetime = nums[i + NSlot.LIFETIME];
+    this._spawn_time = nums[i + NSlot.SPAWN_TIME];
+    this._reserve = nums[i + NSlot.RESERVE];
+    this._mounted = nums[i + NSlot.MOUNTED];
+    this._ghosted = nums[i + NSlot.GHOSTED];
+    this._resting = nums[i + NSlot.RESTING];
+    this._resting_max = nums[i + NSlot.RESTING_MAX];
+    this._toughness = nums[i + NSlot.TOUGHNESS];
+    this._toughness_max = nums[i + NSlot.TOUGHNESS_MAX];
+    this._toughness_r_value = nums[i + NSlot.TOUGHNESS_R_VALUE];
+    this._toughness_resting = nums[i + NSlot.TOUGHNESS_RESTING];
+    this._toughness_resting_max = nums[i + NSlot.TOUGHNESS_RESTING_MAX];
+    this._fall_value = nums[i + NSlot.FALL_VALUE];
+    this._fall_value_max = nums[i + NSlot.FALL_VALUE_MAX];
+    this._fall_r_value = nums[i + NSlot.FALL_R_VALUE];
+    this._defend_value = nums[i + NSlot.DEFEND_VALUE];
+    this._defend_value_max = nums[i + NSlot.DEFEND_VALUE_MAX];
+    this._defend_r_value = nums[i + NSlot.DEFEND_R_VALUE];
+    this._defend_ratio = nums[i + NSlot.DEFEND_RATIO];
+    this.fallinjury = nums[i + NSlot.FALLINJURY];
+    this.throwinjury = nums[i + NSlot.THROWINJURY];
+    this.facing = nums[i + NSlot.FACING] as TFace;
+    this.x = nums[i + NSlot.POS_X]
+    this.y = nums[i + NSlot.POS_Y]
+    this.z = nums[i + NSlot.POS_Z]
+    this.prev_x = nums[i + NSlot.PREV_POS_X]
+    this.prev_y = nums[i + NSlot.PREV_POS_Y]
+    this.prev_z = nums[i + NSlot.PREV_POS_Z]
+    this.vx = nums[i + NSlot.VEL_X];
+    this.vy = nums[i + NSlot.VEL_Y];
+    this.vz = nums[i + NSlot.VEL_Z];
+    this.prev_vx = nums[i + NSlot.PREV_VEL_X];
+    this.prev_vy = nums[i + NSlot.PREV_VEL_Y];
+    this.prev_vz = nums[i + NSlot.PREV_VEL_Z];
+    this._mp = nums[i + NSlot.MP];
+    this._mp_max = nums[i + NSlot.MP_MAX];
+    this._hp = nums[i + NSlot.HP];
+    this._hp_r = nums[i + NSlot.HP_R];
+    this._hp_max = nums[i + NSlot.HP_MAX];
+    this._arest = nums[i + NSlot.AREST];
+    this.motionless = nums[i + NSlot.MOTIONLESS];
+    this.shaking = nums[i + NSlot.SHAKING];
+    this._catch_time = nums[i + NSlot.CATCH_TIME];
+    this._catch_time_max = nums[i + NSlot.CATCH_TIME_MAX];
+    this.dismiss_time = nums[i + NSlot.DISMISS_TIME];
+    this._invisible = nums[i + NSlot.INVISIBLE_DURATION];
+    this._invulnerable = nums[i + NSlot.INVULNERABLE_DURATION];
+    this._blinking = nums[i + NSlot.BLINKING_DURATION];
+    this.jumping.x = nums[i + NSlot.JUMP_X];
+    this.jumping.y = nums[i + NSlot.JUMP_Y];
+    this.jumping.z = nums[i + NSlot.JUMP_Z];
+    this.jumping.t = nums[i + NSlot.JUMP_T];
+    this.ground_y = nums[i + NSlot.GROUND_Y];
+    this.prev_ground_y = nums[i + NSlot.PREV_GROUND_Y];
+    this.aabb_min_x = nums[i + NSlot.AABB_MIN_X];
+    this.aabb_max_x = nums[i + NSlot.AABB_MAX_X];
+    this.aabb_min_z = nums[i + NSlot.AABB_MIN_Z];
+    this.aabb_max_z = nums[i + NSlot.AABB_MAX_Z];
+    this.l_len = nums[i + NSlot.L_LEN];
+    this.r_len = nums[i + NSlot.R_LEN];
+    this.stat_bar = nums[i + NSlot.STAT_BAR_TYPE];
+    this._hp_r_tick.read_nums(nums, i + NSlot.HP_R_TICK_VALUE);
+    this._mp_r_tick.read_nums(nums, i + NSlot.MP_R_TICK_VALUE);
+    this._resting_tick.read_nums(nums, i + NSlot.RESTING_TICK_VALUE);
+    this._toughness_r_tick.read_nums(nums, i + NSlot.TOUGHNESS_R_TICK_VALUE);
+    this._fall_r_tick.read_nums(nums, i + NSlot.FALL_R_TICK_VALUE);
+    this._defend_r_tick.read_nums(nums, i + NSlot.DEFEND_R_TICK_VALUE);
+    this.bounced = nums[i + NSlot.BOUNCED];
+    this.lying_a_count = nums[i + NSlot.LYING_A_COUNT];
+    this.lying_d_count = nums[i + NSlot.LYING_D_COUNT];
+    this.lying_c_count = nums[i + NSlot.LYING_C_COUNT];
+    this.drop_hurted = nums[i + NSlot.DROP_HURTED];
+    this.dropping = nums[i + NSlot.DROPPING];
+    this.is_on_ground = nums[i + NSlot.IS_ON_GROUND];
+    this.name_visible = nums[i + NSlot.NAME_VISIBLE];
+    this.wakeup_invuln = nums[i + NSlot.WAKEUP_INVULN];
+    this.dead_gone = nums[i + NSlot.DEAD_GONE];
+    this.ctrl_visible = nums[i + NSlot.CTRL_VISIBLE];
+    this._motionless_ticks = nums[i + NSlot.MOTIONLESS_TICKS] ?? 0;
+    this.land_vx = nums[i + NSlot.LANDING_VEL_X] ?? 0;
+    this.land_vy = nums[i + NSlot.LANDING_VEL_Y] ?? 0;
+    this.land_vz = nums[i + NSlot.LANDING_VEL_Z] ?? 0;
+    this.id = nums[i + NSlot.ID];
+    this.catching = this.world.entity_map.get(nums[i + NSlot.CATCHING_ID]) ?? null;
+    this.catcher = this.world.entity_map.get(nums[i + NSlot.CATCHER_ID]) ?? null;
+    this.bearer = this.world.entity_map.get(nums[i + NSlot.BEARER_ID]) ?? null;
+    this.holding = this.world.entity_map.get(nums[i + NSlot.HOLDING_ID]) ?? null;
+    this._team = nums[i + NSlot.TEAM];
 
-    this._mp = nums[NSlot.MP];
-    this._mp_max = nums[NSlot.MP_MAX];
-    this._hp = nums[NSlot.HP];
-    this._hp_r = nums[NSlot.HP_R];
-    this._hp_max = nums[NSlot.HP_MAX];
-
-    this._arest = nums[NSlot.AREST];
-    this.motionless = nums[NSlot.MOTIONLESS];
-    this.shaking = nums[NSlot.SHAKING];
-
-    this._catch_time = nums[NSlot.CATCH_TIME];
-    this._catch_time_max = nums[NSlot.CATCH_TIME_MAX];
-    this.dismiss_time = nums[NSlot.DISMISS_TIME];
-
-    this._invisible = nums[NSlot.INVISIBLE_DURATION];
-    this._invulnerable = nums[NSlot.INVULNERABLE_DURATION];
-    this._blinking = nums[NSlot.BLINKING_DURATION];
-
-    this.jumping.x = nums[NSlot.JUMP_X];
-    this.jumping.y = nums[NSlot.JUMP_Y];
-    this.jumping.z = nums[NSlot.JUMP_Z];
-    this.jumping.t = nums[NSlot.JUMP_T];
-
-    this.ground_y = nums[NSlot.GROUND_Y];
-    this.prev_ground_y = nums[NSlot.PREV_GROUND_Y];
-
-    this.aabb_min_x = nums[NSlot.AABB_MIN_X];
-    this.aabb_max_x = nums[NSlot.AABB_MAX_X];
-    this.aabb_min_z = nums[NSlot.AABB_MIN_Z];
-    this.aabb_max_z = nums[NSlot.AABB_MAX_Z];
-    this.l_len = nums[NSlot.L_LEN];
-    this.r_len = nums[NSlot.R_LEN];
-    this.stat_bar = nums[NSlot.STAT_BAR_TYPE];
-
-    this._hp_r_tick.read_nums(nums, NSlot.HP_R_TICK_VALUE);
-    this._mp_r_tick.read_nums(nums, NSlot.MP_R_TICK_VALUE);
-    this._resting_tick.read_nums(nums, NSlot.RESTING_TICK_VALUE);
-    this._toughness_r_tick.read_nums(nums, NSlot.TOUGHNESS_R_TICK_VALUE);
-    this._fall_r_tick.read_nums(nums, NSlot.FALL_R_TICK_VALUE);
-    this._defend_r_tick.read_nums(nums, NSlot.DEFEND_R_TICK_VALUE);
-
-    this.bounced = nums[NSlot.BOUNCED];
-    this.lying_a_count = nums[NSlot.LYING_A_COUNT];
-    this.lying_d_count = nums[NSlot.LYING_D_COUNT];
-    this.lying_c_count = nums[NSlot.LYING_C_COUNT];
-    this.drop_hurted = nums[NSlot.DROP_HURTED];
-    this.dropping = nums[NSlot.DROPPING];
-    this.is_on_ground = nums[NSlot.IS_ON_GROUND];
-    this.name_visible = nums[NSlot.NAME_VISIBLE];
-    this.wakeup_invuln = nums[NSlot.WAKEUP_INVULN];
-    this.dead_gone = nums[NSlot.DEAD_GONE];
-    this.ctrl_visible = nums[NSlot.CTRL_VISIBLE];
-    this._motionless_ticks = nums[NSlot.MOTIONLESS_TICKS] ?? 0;
-    this.land_vx = nums[NSlot.LANDING_VEL_X] ?? 0;
-    this.land_vy = nums[NSlot.LANDING_VEL_Y] ?? 0;
-    this.land_vz = nums[NSlot.LANDING_VEL_Z] ?? 0;
-
-    this.id = nums[NSlot.ID];
-    const data = this.lfw.datas.find(strs[SSlot.DATA_ID]);
+    const data = this.lfw.datas.find(strs[j + SSlot.DATA_ID]);
     if (data) this._data = data;
-    this.frame = this.find_frame_by_id(strs[SSlot.FRAME_ID]) ?? this.frame;
-    this.prev_frame = this.find_frame_by_id(strs[SSlot.PREV_FRAME_ID]) ?? this.prev_frame;
-    this._landing_frame = strs[SSlot.LANDING_FRAME_ID]
-    this.catching = this.world.entity_map.get(nums[NSlot.CATCHING_ID]) ?? null;
-    this.catcher = this.world.entity_map.get(nums[NSlot.CATCHER_ID]) ?? null;
-    this.bearer = this.world.entity_map.get(nums[NSlot.BEARER_ID]) ?? null;
-    this.holding = this.world.entity_map.get(nums[NSlot.HOLDING_ID]) ?? null;
-    this._team = nums[NSlot.TEAM];
-    this._name = strs[SSlot.NAME] || null;
-    this._after_blink = strs[SSlot.AFTER_BLINK];
-    this.dismiss_data = strs[SSlot.DISMISS_DATA_ID]
-      ? (this.lfw.datas.find(strs[SSlot.DISMISS_DATA_ID]) ?? null)
+    this.frame = this.find_frame_by_id(strs[j + SSlot.FRAME_ID]) ?? this.frame;
+    this.prev_frame = this.find_frame_by_id(strs[j + SSlot.PREV_FRAME_ID]) ?? this.prev_frame;
+    this._landing_frame = strs[j + SSlot.LANDING_FRAME_ID]
+    this._name = strs[j + SSlot.NAME] || null;
+    this._after_blink = strs[j + SSlot.AFTER_BLINK];
+    this.dismiss_data = strs[j + SSlot.DISMISS_DATA_ID]
+      ? (this.lfw.datas.find(strs[j + SSlot.DISMISS_DATA_ID]) ?? null)
       : null;
-
-    const t0 = strs[SSlot.TRANSFORM_0_ID];
-    const t1 = strs[SSlot.TRANSFORM_1_ID];
+    const t0 = strs[j + SSlot.TRANSFORM_0_ID];
+    const t1 = strs[j + SSlot.TRANSFORM_1_ID];
     if (t0 && t1) {
       const d0 = this.lfw.datas.find(t0);
       const d1 = this.lfw.datas.find(t1);
@@ -2804,31 +2779,13 @@ export class Entity {
       this.transforms = null;
     }
 
-    this.copies.clear();
-    if (strs[SSlot.COPIES])
-      for (const id of strs[SSlot.COPIES].split(','))
-        this.copies.add(Number(id));
-    this.dead_join = strs[SSlot.DEAD_JOIN]
-      ? JSON.parse(strs[SSlot.DEAD_JOIN]) as IDeadJoin
+    read_num_set(strs[j + SSlot.COPIES], this.copies)
+    this.dead_join = strs[j + SSlot.DEAD_JOIN]
+      ? JSON.parse(strs[j + SSlot.DEAD_JOIN]) as IDeadJoin
       : null;
-    this.emitters.length = 0;
-    if (strs[SSlot.EMITTERS])
-      for (const id of strs[SSlot.EMITTERS].split(','))
-        this.emitters.push(Number(id));
-    this.fuse_bys = null;
-    if (strs[SSlot.FUSE_BYS]) {
-      const list: Entity[] = [];
-      for (const id of strs[SSlot.FUSE_BYS].split(',')) {
-        const e = this.world.find_entity(Number(id));
-        if (e) list.push(e);
-      }
-      this.fuse_bys = list.length ? list : null;
-    }
-    this.marks.clear();
-    if (strs[SSlot.MARKS]) {
-      const arr = JSON.parse(strs[SSlot.MARKS]) as [string, string][];
-      for (const [k, v] of arr) this.marks.set(k, v);
-    }
+    read_num_arr(strs[j + SSlot.EMITTERS], this.emitters)
+    read_entity_arr(strs[j + SSlot.FUSE_BYS], this.world, this.fuse_bys)
+    read_str_str_map(strs[j + SSlot.MARKS], this.marks)
     this.armor = this._data.base.armor || null;
   }
 

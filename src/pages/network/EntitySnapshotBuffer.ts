@@ -18,7 +18,7 @@ export class EntitySnapshotBuffer {
       strs.push(new Array<string>(STR_SLOTS));
     }
     for (let i = 0; i < entities.length; i++)
-      entities[i].to_snapshot(nums[i], strs[i]);
+      entities[i].to_snapshot(nums[i], 0, strs[i], 0);
     this.count = entities.length;
   }
 
