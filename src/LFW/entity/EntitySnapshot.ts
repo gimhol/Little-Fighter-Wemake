@@ -181,3 +181,7 @@ export const read_entity_arr = (value: string, world: World, output: Entity[]): 
   }
   return output;
 }
+export const read_json = <T extends object>(value: string): T | null => {
+  if (!value) return null;
+  return JSON.parse(value) as T
+}

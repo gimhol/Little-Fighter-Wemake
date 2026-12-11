@@ -43,7 +43,7 @@ import { Times } from "../utils/Times";
 import { is_f_num, is_positive, is_str } from "../utils/type_check";
 import { DrinkInfo } from "./DrinkInfo";
 import { EnterFrameResult } from "./EnterFrameResult";
-import { from_num_set, from_str_str_map, NSlot, read_entity_arr, read_num_arr, read_num_set, read_str_str_map, SSlot } from "./EntitySnapshot";
+import { from_num_set, from_str_str_map, NSlot, read_entity_arr, read_json, read_num_arr, read_num_set, read_str_str_map, SSlot } from "./EntitySnapshot";
 import type { IEntityAuxSnapshot } from "./IEntityAuxSnapshot";
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
@@ -2780,9 +2780,7 @@ export class Entity {
     }
 
     read_num_set(strs[j + SSlot.COPIES], this.copies)
-    this.dead_join = strs[j + SSlot.DEAD_JOIN]
-      ? JSON.parse(strs[j + SSlot.DEAD_JOIN]) as IDeadJoin
-      : null;
+    this.dead_join = read_json(strs[j + SSlot.DEAD_JOIN])
     read_num_arr(strs[j + SSlot.EMITTERS], this.emitters)
     read_entity_arr(strs[j + SSlot.FUSE_BYS], this.world, this.fuse_bys)
     read_str_str_map(strs[j + SSlot.MARKS], this.marks)
