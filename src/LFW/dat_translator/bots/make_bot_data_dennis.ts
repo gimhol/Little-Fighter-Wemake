@@ -1,6 +1,5 @@
 import { BotVal, GameKey, OID, StateEnum } from "../../defines";
 import { range } from "../../utils";
-import { probability } from "../../utils/math/probability";
 import { bot_ball_continuation } from "./bot_ball_continuation";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_ball_dfj } from "./bot_ball_dfj";
@@ -22,7 +21,6 @@ export function make_bot_data_dennis(): BotMaker {
     // dva
     bot_uppercut_dva(75, 1 / 60, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X),
 
-
     // d>j
     bot_ball_dfj(75, 1 / 60, 50, 300)((a, c) => {
       a.eray?.push(
@@ -34,12 +32,12 @@ export function make_bot_data_dennis(): BotMaker {
     }),
 
     // run_atk+dva
-    bot_uppercut_dva(75, probability(6, 1), bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X)(e => {
+    bot_uppercut_dva(75)(e => {
       e.action_id = 'run_atk+dva'
       return e
     }),
     // run_atk+d>j
-    bot_ball_dfj(75, probability(6, 0.2), 10, 100)(e => {
+    bot_ball_dfj(75, 0.0365, 10, 100)(e => {
       e.action_id = 'run_atk+d>j'
       e.eray?.push(
         { ...e.eray![0], z: 0.3 },

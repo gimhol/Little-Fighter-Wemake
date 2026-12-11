@@ -1,5 +1,4 @@
 import { OID } from "../../defines";
-import { probability } from "../../utils/math/probability";
 import { bot_ball_cancelling } from "./bot_ball_cancelling";
 import { bot_ball_dfj } from "./bot_ball_dfj";
 import { bot_chasing_action } from "./bot_chasing_action";
@@ -30,7 +29,7 @@ export function make_bot_data_firzen(): BotMaker {
     bot_explosion_dua(100, void 0, -700, 700, 500),
 
     // disaster + ...a
-    bot_chasing_action('d^a+a', ['a'], void 0, probability(2, 0.1)),
+    bot_chasing_action('d^a+a', ['a'], void 0, 0.0513),
   ).set_frames(
     ["270", "271", "272", "273"],
     ['cancel_d>j']

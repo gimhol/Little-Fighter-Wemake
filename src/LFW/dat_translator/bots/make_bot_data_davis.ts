@@ -1,6 +1,5 @@
 import { BotVal, Defines, GameKey, O_ID, StateEnum } from "../../defines";
 import { range } from "../../utils";
-import { probability } from "../../utils/math/probability";
 import { bot_ball_continuation } from "./bot_ball_continuation";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_chasing_action } from "./bot_chasing_action";
@@ -19,7 +18,7 @@ export function make_bot_data_davis(): BotMaker {
     bot_ball_dfa(50, void 0, 50),
 
     // d>a+a
-    bot_ball_continuation("d>a+a", probability(3, 0.8), 50),
+    bot_ball_continuation("d>a+a", 0.4152, 50),
 
     // d^a
     bot_uppercut_dua(225, DESIRE_RATIO_X_4, bot_uppercut_dua.MIN_X, bot_uppercut_dua.MAX_X),
@@ -30,7 +29,7 @@ export function make_bot_data_davis(): BotMaker {
     // dva+j
     bot_uppercut_dva(
       25,
-      probability(5, 0.5),
+      0.1294,
       bot_uppercut_dva.MIN_X,
       bot_uppercut_dva.MAX_X
     )((action, cond) => {
@@ -54,7 +53,7 @@ export function make_bot_data_davis(): BotMaker {
       return action;
     }),
 
-    bot_chasing_action("dva+run", ["F", "F"], 0, probability(7, 0.5))
+    bot_chasing_action("dva+run", ["F", "F"], 0, 0.0943)
   ).set_states(
     [StateEnum.Rowing],
     ["d^a", "d^j"]

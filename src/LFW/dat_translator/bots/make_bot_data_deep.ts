@@ -1,6 +1,5 @@
 import { BotVal, GameKey, O_ID, StateEnum } from "../../defines";
 import { range } from "../../utils";
-import { probability } from "../../utils/math/probability";
 import { bot_ball_continuation } from "./bot_ball_continuation";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_ball_dfj } from "./bot_ball_dfj";
@@ -41,7 +40,7 @@ export function make_bot_data_deep(): BotMaker {
     // dva+j
     bot_uppercut_dva(
       150,
-      probability(4, 0.5),
+      0.1591,
       0.5,
       bot_uppercut_dva.MAX_X
     )((action, cond) => {

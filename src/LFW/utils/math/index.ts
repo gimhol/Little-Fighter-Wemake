@@ -9,7 +9,6 @@ export * from "./floor_float";
 export * from "./line_plane_intersection";
 export * from "./normalize";
 export * from "./normalize_plane";
-export * from "./probability";
 export * from "./project_to_line";
 export * from "./range";
 export * from "./round_float";
