@@ -1403,9 +1403,10 @@ export class BotController extends BaseController {
     this._unreachable_until = b.unreachable_until;
     this._last_x = b.last_x;
     this._last_z = b.last_z;
-    this._bot_id = b.bot_id ?? void 0;
+    this._bot_id = void 0;
     this._bot = void 0;
     this._dataset = new BotDataSet();
+    this.check_bot();
     this.chasings.targets = targets(b.chasings);
     this.avoidings.targets = targets(b.avoidings);
     this.defends.targets = targets(b.defends);
