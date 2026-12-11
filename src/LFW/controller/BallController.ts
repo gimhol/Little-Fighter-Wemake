@@ -54,13 +54,13 @@ export class BallController extends BaseController {
     if (this.disabled) return;
     const { chase } = this.entity.frame;
     if (!chase) return;
-    const { stratedy } = chase;
+    const { stratedy, oy = 0.5 } = chase;
     if (stratedy === ChaseStrategy.StopOnLost && this.gave_up) return;
 
     const current = this.chasing;
     const still_valid = this.should_chase(current) ? current : this.chasing = null;
     if (current && (stratedy === ChaseStrategy.UntilLost || (still_valid && stratedy === ChaseStrategy.StopOnLost))) {
-      this.aim_at(current);
+      this.aim_at(current, oy);
       return;
     }
     if (current && stratedy === ChaseStrategy.StopOnLost) {
@@ -101,7 +101,7 @@ export class BallController extends BaseController {
 
     if (!found) return;
     this.chasing = found;
-    this.aim_at(found);
+    this.aim_at(found, oy);
   }
 
   should_chase(other: Entity | null): boolean {

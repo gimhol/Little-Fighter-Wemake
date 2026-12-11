@@ -19,7 +19,7 @@ export function make_fb_julian_ball(frame: IFrameInfo) {
   frame.vym = SpeedMode.AccTo;
   frame.ctrl_x = frame.ctrl_y = frame.ctrl_z = 1;
   const fid = Number(frame.id);
-  frame.chase = { flag: HitFlag.EnemyFighter, lost: ChaseLost.Hover, overshoot: { x: 80, y: 80, z: 80 } };
+  frame.chase = { flag: HitFlag.EnemyFighter, lost: ChaseLost.Hover, overshoot: { x: 80, y: 5, z: 80 } };
   if (fid >= 50 && fid <= 59) {
     frame.key_down = { 'F': { id: '' + (fid - 50), wait: 'i', expression: hp_gt_0 } };
   } else if (fid >= 1 && fid <= 9) {
