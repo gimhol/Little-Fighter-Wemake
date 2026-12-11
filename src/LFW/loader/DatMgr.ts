@@ -26,7 +26,7 @@ import {
   is_weapon_data,
 } from "../entity/type_check";
 import { Randoming, type IRandomingSnapshot, type TRandomingPoolKind } from "../helper/Randoming";
-import { is_non_blank_str, is_str } from "../utils/type_check";
+import { is_str } from "../utils/type_check";
 import type { IEntityDataContext } from "./IEntityDataContext";
 import { check_stage_info } from "./check_stage_info";
 import { make_director_group } from "./normalize_directors";
@@ -75,7 +75,6 @@ class Inner {
   directors: IDirectorGroupData[] = [];
   randomings = new Map<string, Randoming<IEntityData>>();
   bg_randomings = new Map<string, Randoming<IBgData>>();
-  private _builtins_loaded = false;
   private _bg_datas = new Map<string, IBgData>();
 
   constructor(mgr: DatMgr, id: number) {
@@ -217,16 +216,9 @@ class Inner {
     return data;
   }
   async load(index_files: string[]) {
-    if (!this._builtins_loaded) {
-      for (const k of Object.keys(Defines.BuiltIn_Imgs)) {
-        const src = (Defines.BuiltIn_Imgs as any)[k];
-        if (!is_non_blank_str(src)) continue;
-        this.lfw.emit_progress(`${src}`, 0);
-        await this.lfw.images.load_img(src, src);
-        if (this.cancelled) throw new Error("cancelled");
-      }
-      this._builtins_loaded = true;
-    }
+    // 内置图片（RFACE / CHARACTER_THUMB）不再预加载：
+    // UI 侧走 ui_load_img，缓存 key 是 `path?x=<裁切参数>`，与这里裸路径的 key 不同，
+    // 预加载既命不中，又会让缺图时的 await 直接打断启动。首次用到时按需加载即可。
     const data = await this.solve_index_files(index_files);
     if (this.cancelled) throw new Error("cancelled");
     const total = data.bots.length
