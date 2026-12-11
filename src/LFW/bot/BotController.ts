@@ -1220,9 +1220,9 @@ export class BotController extends BaseController {
 
   protected is_bot_action_eray_pass(action: IBotAction): boolean {
     const { eray } = action;
-    if (!eray) return true;
+    if (!eray?.length) return true;
     const { en } = this;
-    if (!en) return false;
+    if (!en) return eray.every((r) => !!r.reverse);
     for (let i = 0; i < eray.length; i++) {
       if (is_ray_hit(this.entity, en, eray[i])) {
         return true;

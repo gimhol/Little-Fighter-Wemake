@@ -25,15 +25,17 @@ export function make_bot_data_mark(): BotMaker {
     }),
 
     // cancel_d>j
-    bot_ball_dfj(0, void 0, 0, 1000)((action, cond) => {
+    bot_ball_dfj(0)((action) => {
       action.action_id = 'cancel_d>j'
-      const ray = action.eray![0]
-      ray.reverse = true
-      action.eray?.push(
-        { ...ray, z: 0.2 },
-        { ...ray, z: -0.2 }
-      );
-      action.expression = cond.or(BotVal.EnemyDiffX, "<", -100).done();
+      action.eray = [{
+        x: 1,
+        z: 0,
+        min_x: 0,
+        max_x: 300,
+        max_d: 40 * 40,
+        reverse: true,
+      }];
+      action.expression = void 0;
       action.keys = [GK.Jump]
       return action;
     }),

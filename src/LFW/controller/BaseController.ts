@@ -581,8 +581,10 @@ export class BaseController {
         if (!seq || !nf) continue;
         if (!this.sametime_keys_test(seq)) continue;
         for (const k of seq) this.keys[k as GK]?.use();
+        this.keys.d.use();
         if (result.fire(nf, this.time, 'd' + seq, 'seq')) {
           for (const k of seq) this.keys[k as GK]?.use();
+          this.keys.d.use();
           this._key_list = '';
           this._readable_key_list = ''
           return true;
@@ -598,6 +600,7 @@ export class BaseController {
         if (!this.sequence_keys_test(seq)) continue;
         if (result.fire(nf, this.time, 'd' + seq, 'seq')) {
           for (const k of seq) this.keys[k as GK]?.use();
+          this.keys.d.use();
           this._key_list = '';
           this._readable_key_list = ''
           return true;
