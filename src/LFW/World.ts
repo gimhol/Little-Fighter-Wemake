@@ -15,11 +15,11 @@ import {
   FID,
   GK,
   GONE_FRAME_INFO,
-  type IBdyInfo, type IBgData, type IBounding, type IEntityData,
+  type IBdyInfo, type IBgData, type IBounding,
   type IFrameInfo, type IItrInfo,
   type ITerrainInfo,
   type IVector3Like,
-  O_ID,
+  OID,
   SE,
   UNSET_NUMBER,
   WT
@@ -80,7 +80,6 @@ export class World {
   readonly settings: Settings = new Settings()
   readonly callbacks = new Callbacks<IWorldCallbacks>();
   private _sleeping: boolean = false;
-  private _etc_data?: IEntityData;
   private _bg: Background;
   private _terrain_world?: TerrainWorld;
   private _stage: Stage;
@@ -1016,22 +1015,16 @@ export class World {
     return pos;
   }
   etc(x: number, y: number, z: number, f: string): void {
-    if (!this._etc_data) this._etc_data = this.lfw.datas.find(O_ID.Etc);
-    const data = this._etc_data;
-    if (!data) {
-      Ditto.warn(`[${World.TAG}::etc] oid "${O_ID.Etc}" data not found!`);
-      return;
-    }
-    const e = this.lfw.factory.create_entity(this, data)
-    if (!e) {
-      Ditto.warn(`[${World.TAG}::etc] failed`);
-      return;
-    }
+    const e = this.lfw.factory.create_entity_by_oid(this, OID.Etc)
+    if (!e) return;
+    e.outline_alpha = 0;
+    e.outline_width = 0;
+    e.outline_color = '';
     e.x = round(x);
     e.y = round(y);
     e.z = round(z);
     e.enter_frame_by_id(f);
-    e.attach(false);
+    e.attach(true);
   }
   get_bounding(e: Entity, f: IFrameInfo, i: IItrInfo | IBdyInfo): IBounding {
     const {
