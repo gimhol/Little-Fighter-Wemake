@@ -42,7 +42,7 @@
         { time: 100, keyups: "dUj" }
       ],
       entities: [
-        { oid: "30", dx: 80, team: "1", hp: 100, stat_bar: true },
+        { oid: "30", dx: 80, team: 1, hp: 100, stat_bar: true },
       ],
     },
     {
