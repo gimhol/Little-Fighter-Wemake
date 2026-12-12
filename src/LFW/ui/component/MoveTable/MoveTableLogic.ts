@@ -10,14 +10,14 @@ import { UIComponent } from "../UIComponent";
 
 const DEFAULT_BG = "bg_move_table";
 const DEFAULT_ENTITY_DX = 150;
-const DEFAULT_ENTITY_HP = 9999;
+const DEFAULT_ENTITY_HP = 500;
 const DEFAULT_STEP_WAIT = 100;
 const DEFAULT_LOOP_GAP = 150;
 const START_DELAY = 1000;
 const DEFAULT_END_DELAY = 2000;
 const MIN_INPUT_TIME = 200;
 const MAX_INPUT_TIME = 4000;
-const DEMO_MP = 1000000;
+const DEMO_MP = 500;
 const DEMO_RECT_LEFT = 399;
 const DEMO_RECT_RIGHT = 780;
 const DEMO_PAD = 45;
@@ -423,7 +423,11 @@ export class MoveTableLogic extends UIComponent {
     as_key_role(entity, false);
     entity.attach();
     entity.team = s.team ?? TeamEnum.Team_2;
-    entity.reset_hp(s.hp ?? DEFAULT_ENTITY_HP)
+    entity.reset_hp(
+      s.hp_max ?? DEFAULT_ENTITY_HP,
+      s.hp_r ?? DEFAULT_ENTITY_HP,
+      s.hp ?? DEFAULT_ENTITY_HP
+    )
     if (s.stat_bar) entity.stat_bar = 1;
 
     if (s.frame) {
