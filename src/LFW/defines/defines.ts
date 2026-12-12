@@ -212,7 +212,7 @@ export namespace Defines {
     base: {
       name: "VOID_BG",
       shadow: "",
-      height: CLASSIC_SCREEN_HEIGHT,
+      height: CLASSIC_SCREEN_HEIGHT * 2,
       left: 0,
       right: MODERN_SCREEN_WIDTH * 2,
       far: -40,
