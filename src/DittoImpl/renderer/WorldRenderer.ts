@@ -84,6 +84,7 @@ export class WorldRenderer implements IWorldRenderer {
   protected _cam_w = 0;
   protected _cam_h = 0;
   protected _scene_h = -1;
+  protected _center_y = NaN;
   indicators: number = 0;
 
   /** 实体分组复用缓冲（避免每帧 new） */
@@ -123,19 +124,19 @@ export class WorldRenderer implements IWorldRenderer {
     const cam_w = Math.max(1, this.world.camera.w || 0);
     const cam_h = Math.max(1, this.world.camera.h || 0);
     const scene_h = this.world.bg?.height ?? 0;
+    const center_y = this.world.camera.center_y * (this.world.bg?.zoom_y || 1);
     if (
       !force &&
       vw === this._view_w && vh === this._view_h &&
       cam_w === this._cam_w && cam_h === this._cam_h &&
-      scene_h === this._scene_h
+      scene_h === this._scene_h && center_y === this._center_y
     ) return;
     this._view_w = vw;
     this._view_h = vh;
     this._cam_w = cam_w;
     this._cam_h = cam_h;
     this._scene_h = scene_h;
-
-    const center_y = this.world.camera.center_y;
+    this._center_y = center_y;
 
     const world_cameras: OrthographicCamera[] = [
       this.camera as OrthographicCamera,

@@ -55,7 +55,7 @@ export class CameraCtrl extends UIComponent {
       this.focus_lr(1)
 
     if (this.auto && this.staring) {
-      const { w: cam_w, h: cam_h } = this.world.camera
+      const { world_w: cam_w, world_h: cam_h } = this.world.camera
       const cam_x = this.staring.x - cam_w / 2
       const cam_y = -0.5 * round(this.staring.z) - cam_h / 2
       this.lfw.push_cmd(CMD.DIST_CAM, `${cam_x},${cam_y}`)

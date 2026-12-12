@@ -141,8 +141,7 @@ export class BgLayerRender {
     if (absolute) {
       if (this.width_percent !== null) {
         const { world } = this.layer.bg;
-        const zoom_x = this.layer.bg.zoom_x || 1;
-        const target_w = world.camera.w / zoom_x * this.width_percent / 100;
+        const target_w = world.camera.w * this.width_percent / 100;
         const scale = target_w / (this.base_width || 1);
         if (this.mesh.scale.x !== scale) this.mesh.scale.x = scale;
         const target_x = this.layer.info.x;
@@ -151,11 +150,12 @@ export class BgLayerRender {
       return;
     }
     const { bg, info: { x, width: info_width, } } = this.layer;
-    const layer_width = this.width_percent !== null ? this.width : info_width;
+    const zoom_x = bg.zoom_x || 1;
+    const layer_width = (this.width_percent !== null ? this.width : (info_width ?? this.width)) * zoom_x;
     const { world } = bg;
-    const { width: bg_width } = world;
+    const bg_width = bg.width * zoom_x;
     const cam_w = world.camera.w;
-    const cam_x = world.camera.scroll_x;
+    const cam_x = world.camera.scroll_x * zoom_x;
     const parallax = bg_width > cam_w ?
       (bg_width - layer_width) * cam_x / (bg_width - cam_w) :
       (bg_width - layer_width) * cam_x

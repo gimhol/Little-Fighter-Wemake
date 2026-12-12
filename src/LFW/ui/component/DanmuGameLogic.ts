@@ -180,7 +180,7 @@ export class DanmuGameLogic extends SummaryLogic {
     const staring = this._cam_ctrl?.staring;
     if (staring && this._cam_ctrl?.auto != false) {
       const { left, right } = this.world.stage;
-      const cam_w = this.world.camera.w
+      const cam_w = this.world.camera.world_w
       let cam_x = staring.x - cam_w / 2
       const max_cam_left = left;
       const max_cam_right = right;
@@ -508,7 +508,7 @@ export class DanmuGameLogic extends SummaryLogic {
 
     const staring = this._cam_ctrl?.staring;
     if (staring && this._cam_ctrl?.auto != false) {
-      const cam_w = this.world.camera.w
+      const cam_w = this.world.camera.world_w
       this.lfw.push_cmd(CMD.DIST_CAM, `${staring.x - cam_w / 2}`)
     }
     else if (!staring)

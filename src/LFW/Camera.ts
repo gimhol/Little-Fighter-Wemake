@@ -24,16 +24,20 @@ export class Camera {
 
   get w(): number { return this.world.view_w / this._zoom }
   get h(): number { return this.world.view_h / this._zoom }
-  get center_y(): number { return scene_center_y(this.h, this.world.bg?.height ?? 0) }
+  get world_w(): number { return this.w / (this.world.bg?.zoom_x || 1) }
+  get world_h(): number { return this.h / (this.world.bg?.zoom_y || 1) }
+  get center_y(): number { return scene_center_y(this.world_h, this.world.bg?.height ?? 0) }
   get view_y(): number { return this.position.y + this.center_y }
   get center_x(): number | null {
-    const content_l = this.world.bg?.content_left;
-    const content_r = this.world.bg?.content_right;
+    const zoom_x = this.world.bg?.zoom_x || 1;
+    const content_l = this.world.bg?.content_left != null ? this.world.bg.content_left / zoom_x : null;
+    const content_r = this.world.bg?.content_right != null ? this.world.bg.content_right / zoom_x : null;
     if (content_l == null || content_r == null) return null;
     const map_l = Math.min(this.world.stage.cam_l, content_l);
     const map_r = Math.max(this.world.stage.cam_r, content_r);
-    if (map_r - map_l >= this.w) return null;
-    return (map_l + map_r - this.w) / 2;
+    const world_w = this.world_w;
+    if (map_r - map_l >= world_w) return null;
+    return (map_l + map_r - world_w) / 2;
   }
   get scroll_x(): number { return this.center_x != null ? 0 : this.position.x }
 
@@ -76,8 +80,8 @@ export class Camera {
       return;
     }
     const { stage, bg, dataset: { atom_time } } = this.world;
-    const cam_w = this.w;
-    const cam_h = this.h;
+    const cam_w = this.world_w;
+    const cam_h = this.world_h;
     do {
       const { cam_l, cam_r } = stage;
       const centered_x = this.center_x;
