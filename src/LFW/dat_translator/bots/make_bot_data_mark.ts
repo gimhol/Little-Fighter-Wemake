@@ -54,7 +54,7 @@ export function make_bot_data_mark(): BotMaker {
   ).set_frames(
     range(85, 89),
     ["d>a+a"]
-  ).set_dataset({ pick_weapon_f_x: 34, w_atk_x: 67, r_atk_x: 115 });
+  ).set_dataset({ pick_weapon_f_x: 34, w_atk_x: 67, r_atk_x: 115, d_atk_min_x: 16, d_atk_max_x: 57 });
 }
 
 BotMaker.register(OID.Mark, make_bot_data_mark)

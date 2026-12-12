@@ -33,7 +33,7 @@ export function make_bot_data_jack(): BotMaker {
   ).set_frames(
     range(240, 247),
     ["d>a+d>a"]
-  ).set_dataset({ pick_weapon_f_x: 41, w_atk_x: 65, r_atk_x: 124 });
+  ).set_dataset({ pick_weapon_f_x: 41, w_atk_x: 65, r_atk_x: 124, d_atk_min_x: 72, d_atk_max_x: 76 });
 }
 
 BotMaker.register(OID.Jack, make_bot_data_jack)

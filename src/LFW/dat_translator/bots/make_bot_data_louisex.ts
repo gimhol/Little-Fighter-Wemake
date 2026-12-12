@@ -29,7 +29,8 @@ export function make_bot_data_louisex(): BotMaker {
   ).set_dataset({
     w_atk_x: 104,
     j_atk_x: 90,
-    d_atk_max_x: 200,
+    d_atk_min_x: 0,
+    d_atk_max_x: 7,
     r_atk_x: 136,
     pick_weapon_f_x: 32,
   });

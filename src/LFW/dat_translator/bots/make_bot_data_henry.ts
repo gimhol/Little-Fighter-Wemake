@@ -11,6 +11,8 @@ export function make_bot_data_henry(): BotMaker {
     w_atk_r_x: 250,
     w_atk_x: 350,
     r_atk_x: 136,
+    d_atk_min_x: 37,
+    d_atk_max_x: 55,
     pick_weapon_f_x: 42
   }).set_actions(
     // d>a

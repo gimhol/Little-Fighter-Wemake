@@ -11,6 +11,8 @@ export function make_bot_data_rudolf(): BotMaker {
     w_atk_r_x: 150,
     w_atk_x: 300,
     r_atk_x: 145,
+    d_atk_min_x: 74,
+    d_atk_max_x: 96,
     r_desire_min: 500,
     r_desire_max: 3000,
     pick_weapon_f_x: 28,

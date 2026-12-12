@@ -25,7 +25,7 @@ export function make_bot_data_monk(): BotMaker {
   ).set_frames(
     range(240, 248),
     ["d>a+d>a"]
-  ).set_dataset({ pick_weapon_f_x: 34, w_atk_x: 65, r_atk_x: 100 });
+  ).set_dataset({ pick_weapon_f_x: 34, w_atk_x: 65, r_atk_x: 100, d_atk_min_x: 47, d_atk_max_x: 80 });
 }
 
 BotMaker.register(OID.Monk, make_bot_data_monk)

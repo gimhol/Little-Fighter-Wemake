@@ -1,6 +1,5 @@
-import { AGK, Defines, E_E, GK, StateEnum, WeaponEnum, WT } from "../../defines";
+import { AGK, Defines, GK, StateEnum, WeaponEnum, WT } from "../../defines";
 import { BotStateEnum, BSE } from "../../defines/BotStateEnum";
-import { is_fighter } from "../../entity";
 import { abs, between, round } from '../../utils/math/base';
 import { round_float } from '../../utils/math/round_float';
 import { BotBehavior } from "../BotController";
@@ -94,24 +93,14 @@ export class BotState_Chasing extends BotState_Base {
     }
 
 
-    /** 敌人与自己的距离Z */
-    const abs_dz = round_float(abs(my_z - en_z))
-
     const x_ok = between(rx, c.atk_b_x, c.atk_f_x)
     const z_ok = between(rz, c.dataset.w_atk_min_z, c.dataset.w_atk_max_z)
-
-    // 随机跳
-    if ((!x_ok || !z_ok) && en.data.type == E_E.Fighter) this.random_jumping('rj_c');
-
-    /** 持有武器的类型 */
-    const wt = me.holding?.base_type;
 
     c.en_out_of_range = me.team !== c.world.stage.team && (
       en_x < c.world.stage.player_l - 80 ||
       en_x > c.world.stage.player_r + 80
     )
 
-    const GK_F = me_facing > 0 ? GK.R : GK.L;
     // const GK_B = me_facing > 0 ? GK.L : GK.R;
     switch (state) {
       case StateEnum.Running: return this.update_running();
@@ -122,27 +111,75 @@ export class BotState_Chasing extends BotState_Base {
         if (me.catching) c.click(GK.a)
         break;
       case StateEnum.Standing:
-      case StateEnum.Walking: {
-        if (!c.en_out_of_range) {
-          const r_desire = c.should_run('sr_c', en.x);
-          if (!r_desire) break;
-          if (r_desire > 0) c.dbh(GK.R).end(GK.R).key_up(GK.L);
-          else if (r_desire < 0) c.dbh(GK.L).end(GK.L).key_up(GK.R);
-          return;
-        }
-
-        if (wt && between(abs_dz, 0, 30)) {
-          if (wt == WeaponEnum.Knife) {
-            if (this.ctrl.desire('rtwd') < throw_desire(wt)) {
-              c.key_down(GK_F).click(GK.a)
-              return;
-            }
-          }
-        }
-        break;
-      }
+      case StateEnum.Walking:
+        return this.update_standing_walking();
       default:
         c.keys_up(AGK);
+    }
+
+    if (x_ok && z_ok) c.click(GK.a)
+    c.move_to(
+      rx, rz,
+      c.w_atk_b_x, c.w_atk_f_x,
+      c.dataset.w_atk_min_z, c.dataset.w_atk_max_z
+    )
+    const { team, player_l, player_r } = this.stage
+    if (team === me.team) {
+      if (my_x < player_l) c.click(GK.R)
+      if (my_x > player_r) c.click(GK.L)
+    }
+  }
+
+  update_standing_walking(): BotStateEnum | undefined {
+    const { me, en, c } = this;
+    if (!en) return;
+
+    const { facing: me_facing } = me
+    const { x: my_x, z: my_z } = me;
+    const { next_x: en_x, next_z: en_z } = c.guess_entity_pos(en);
+
+    /** 
+     * 敌人与自己的距离Z
+     * 敌在上时为负
+     * 敌在下时为正
+     */
+    const rz = round(en_z - my_z)
+
+    /** 
+     * 敌人与自己的距离X
+     * 敌人在背后时为负数
+     * 敌人在正面时为正数
+     */
+    const rx = round(me_facing * (en_x - my_x))
+
+    /** 敌人与自己的距离Z */
+    const abs_dz = round_float(abs(my_z - en_z))
+
+    /** 持有武器的类型 */
+    const wt = me.holding?.base_type;
+    const GK_F = me_facing > 0 ? GK.R : GK.L;
+    const x_ok = between(rx, c.atk_b_x, c.atk_f_x)
+    const z_ok = between(rz, c.dataset.w_atk_min_z, c.dataset.w_atk_max_z)
+
+    // 随机跳
+    if (!x_ok || !z_ok) this.random_jumping('rj_c');
+
+    if (!c.en_out_of_range) {
+      const r_desire = c.should_run('sr_c', en.x);
+      if (r_desire > 0) {
+        c.dbh(GK.R).end(GK.R).key_up(GK.L);
+        return;
+      }
+      if (r_desire < 0) {
+        c.dbh(GK.L).end(GK.L).key_up(GK.R);
+        return;
+      }
+    }
+
+    /** 丢轻武 */
+    if (wt == WeaponEnum.Knife && between(abs_dz, 0, 30) && this.ctrl.desire('rtwd') < throw_desire(wt)) {
+      c.key_down(GK_F).click(GK.a)
+      return;
     }
 
     if (x_ok && z_ok) c.click(GK.a)
@@ -184,14 +221,18 @@ export class BotState_Chasing extends BotState_Base {
   private update_running(): BSE | undefined {
     const { me, en, c } = this;
     if (!en) return;
-    const wt = me.holding?.base_type;
-
     const { facing: me_facing } = me
     const { x: my_x, z: my_z } = me;
     const { x: en_x, z: en_z } = en;
-
     const GK_F = me_facing > 0 ? GK.R : GK.L;
     const GK_B = me_facing > 0 ? GK.L : GK.R;
+    const wt = me.holding?.base_type;
+
+    /* 概率丢武器 */
+    if (wt && this.ctrl.desire('rtwd_1') < throw_desire(wt)) {
+      c.click(GK_F).click(GK.a)
+      return
+    }
 
     /* 奔跑中无特殊情况时，不需要按'前'，此处松开'前' */
     c.key_up(GK_F);
@@ -210,17 +251,23 @@ export class BotState_Chasing extends BotState_Base {
      */
     const rx = round(me_facing * (en_x - my_x))
 
-    /** 目标已在攻击范围内 */
+    /** 目标已在跑攻范围内 */
     const x_ok = between(rx, c.w_atk_b_x, c.w_atk_f_x);
     const z_ok = between(rz, c.dataset.r_atk_min_z, c.dataset.r_atk_max_z);
 
-    if (x_ok && z_ok) {
-      if (is_fighter(en)) {
-        if (c.desire("chasing_1") < c.dataset.r_atk_desire)
-          c.click(GK.a);
-      } else {
-        c.click(GK.a);
-      }
+    const dash_vx = me.dataset('dash_distance') * me.dataset('dash_x_f');
+    const dash_atk_max = wt ? c.d_atk_max_x : c.dataset.d_atk_max_x + 8 * dash_vx;
+    if (
+      between(rx, c.d_atk_min_x + dash_vx, dash_atk_max) &&
+      between(rz, c.dataset.d_atk_min_z, c.dataset.d_atk_max_z) &&
+      c.desire('dash_c') < c.dataset.dash_desire
+    ) {
+      c.click(GK.j);
+      return;
+    }
+
+    if (x_ok && z_ok && c.desire("chasing_1") < c.dataset.r_atk_desire) {
+      c.click(GK.a);
       return;
     }
 
@@ -246,12 +293,6 @@ export class BotState_Chasing extends BotState_Base {
       }
     }
 
-    /* 概率丢武器 */
-    if (wt) {
-      const d = this.ctrl.desire('rtwd_1')
-      if (d < throw_desire(wt)) c.click(GK_F).click(GK.a)
-      return
-    }
   }
 
   update_jump(): BotStateEnum | undefined {

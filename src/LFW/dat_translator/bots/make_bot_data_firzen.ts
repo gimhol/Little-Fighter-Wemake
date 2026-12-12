@@ -48,7 +48,7 @@ export function make_bot_data_firzen(): BotMaker {
       'd^a',
       'd>j'
     ]
-  ).set_dataset({ pick_weapon_f_x: 28, w_atk_x: 59, r_atk_x: 127 })
+  ).set_dataset({ pick_weapon_f_x: 28, w_atk_x: 59, r_atk_x: 127, d_atk_min_x: 57, d_atk_max_x: 78 })
 }
 
 BotMaker.register(OID.Firzen, make_bot_data_firzen)
