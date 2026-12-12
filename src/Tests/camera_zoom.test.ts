@@ -2,6 +2,7 @@
 import { Vector2 } from 'three';
 import { Ditto } from '../LFW/ditto/Instance';
 import { Camera } from '../LFW/Camera';
+import { Defines } from '../LFW/defines/defines';
 
 jest.mock('../LFW', () => ({
   Ditto: jest.requireActual('../LFW/ditto/Instance').Ditto,
@@ -121,6 +122,16 @@ describe('足球场（zoom=0.5）跟随取景', () => {
     const screen_y_from_bottom = (rendered_y - cam.position.y) * zoom;
     expect(screen_x).toBeCloseTo(800 / 2, 6);
     expect(screen_y_from_bottom).toBeCloseTo(450 / 2, 6);
+  });
+});
+
+describe('VOID_BG', () => {
+  test('空场景贴屏幕底部，不因 zoom 被上移', () => {
+    const base = Defines.VOID_BG.base;
+    const cam = make_camera({
+      bg: { zoom_x: 0.5, zoom_y: 0.5, height: base.height ?? 0 },
+    });
+    expect(cam.center_y).toBe(0);
   });
 });
 
