@@ -31,7 +31,7 @@ export function make_bot_data_sorcerer(): BotMaker {
       ...frames.walkings
     ],
     ['d>a', 'd>j', 'd^j', 'dvj']
-  ).set_dataset({ pick_weapon_f_x: 33 });
+  ).set_dataset({ pick_weapon_f_x: 33, w_atk_x: 69, r_atk_x: 115 });
 }
 
 BotMaker.register(OID.Sorcerer, make_bot_data_sorcerer)

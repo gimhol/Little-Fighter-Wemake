@@ -89,6 +89,6 @@ export function make_bot_data_davis(): BotMaker {
     // jumphit
     range(290, 292),
     ["d^j+a"]
-  ).set_dataset({ pick_weapon_f_x: 31 })
+  ).set_dataset({ pick_weapon_f_x: 31, w_atk_x: 61, r_atk_x: 128 })
 }
 BotMaker.register(O_ID.Davis, make_bot_data_davis)

@@ -57,7 +57,7 @@ export function make_bot_data_john(): BotMaker {
   ).set_frames(
     frames.super_punch,
     ['s_punch+j', 's_punch+d>a', 's_punch+d>j']
-  ).set_dataset({ pick_weapon_f_x: 33 });
+  ).set_dataset({ pick_weapon_f_x: 33, w_atk_x: 77, r_atk_x: 127 });
 }
 
 BotMaker.register(OID.John, make_bot_data_john)

@@ -95,7 +95,7 @@ export function make_bot_data_deep(): BotMaker {
     // jump_sword: jump_part
     range(266, 267),
     ["d^j+a"]
-  ).set_dataset({ pick_weapon_f_x: 29 });
+  ).set_dataset({ pick_weapon_f_x: 29, w_atk_x: 74, r_atk_x: 114 });
 }
 
 BotMaker.register(O_ID.Deep, make_bot_data_deep)
