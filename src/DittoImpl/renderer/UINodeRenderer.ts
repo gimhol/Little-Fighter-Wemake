@@ -15,9 +15,6 @@ import { BLACK, OutlineMaterial, type IUIClipRect } from "./materials/OutlineMat
 import styles from "./ui_node_style.module.scss";
 import { UITextRenderer } from "./UITextRenderer";
 import type { WorldRenderer } from "./WorldRenderer";
-/** 平滑时间常数(ms)：约一帧(60fps)，每帧都移动、无停顿，避免 30UPS/60FPS 下 df 复位造成的抖动 */
-const SMOOTH_TAU = 1000 / 60;
-
 let clip_version = 0;
 
 interface IUserData {
@@ -254,7 +251,7 @@ export class UINodeRenderer implements IUINodeRenderer {
     const { x, y, z } = this.ui;
     this.mesh.position.set(x, -y, z)
     this.mesh.updateMatrix()
-    this.update_pos_scale()
+    this.update_pos_scale(0)
     this.mesh.visible = this.ui.visible;
     this.mesh.name = `layout(name= ${this.ui.name}, id=${this.ui.id})`
     this.apply();
@@ -429,7 +426,7 @@ export class UINodeRenderer implements IUINodeRenderer {
     if (this._css_obj)
       this._css_obj.center.set(this.ui.center.x, this.ui.center.y);
   }
-  protected update_pos_scale() {
+  protected update_pos_scale(dt: number) {
     const { pos, scale } = this.ui;
     const tx = pos.x, ty = -pos.y, tz = pos.z;
     const sx = scale.x, sy = scale.y, sz = scale.z;
@@ -439,6 +436,15 @@ export class UINodeRenderer implements IUINodeRenderer {
     ) return;
     this._p1.set(tx, ty, tz);
     this._s1.set(sx, sy, sz);
+    
+    /** 平滑时间常数(ms)：约一帧(60fps)，每帧都移动、无停顿，避免 30UPS/60FPS 下 df 复位造成的抖动 */
+    // const SMOOTH_TAU = 1000 / 60;
+    // const t = 1 - Math.exp(-dt / SMOOTH_TAU);
+    // this.mesh.position.lerp(this._p1, t);
+    // this.mesh.scale.lerp(this._s1, t);
+    void dt;
+    this.mesh.position.copy(this._p1);
+    this.mesh.scale.copy(this._s1);
   }
 
   update_texture_attributes(dt: number) {
@@ -463,14 +469,11 @@ export class UINodeRenderer implements IUINodeRenderer {
     if (repeatY !== void 0) t.repeat.setY(repeatY);
   }
 
-  render(dt: number, df: number) {
+  render(dt: number) {
     const { ui } = this;
     this.mesh.visible = ui.visible
     this.update_texture_attributes(dt)
-    this.update_pos_scale();
-    const t = 1 - Math.exp(-dt / SMOOTH_TAU);
-    this.mesh.position.lerp(this._p1, t);
-    this.mesh.scale.lerp(this._s1, t);
+    this.update_pos_scale(dt);
     this.update_matrix_if_changed();
 
     if (this.world.lifetime !== this._last_sync_lifetime) {
@@ -488,7 +491,7 @@ export class UINodeRenderer implements IUINodeRenderer {
 
     for (const child of ui.children) {
       if (child.visible || (child.visible != child.renderer.visible))
-        child.renderer.render(dt, df)
+        child.renderer.render(dt)
     }
   }
 

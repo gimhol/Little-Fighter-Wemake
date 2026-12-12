@@ -381,7 +381,7 @@ export class WorldRenderer implements IWorldRenderer {
       if (!layer) continue;
       const n = layer.live_count;
       for (let j = 0; j < n; j++)
-        layer.live_at(j)?.renderer.render(dt, this.dfactor);
+        layer.live_at(j)?.renderer.render(dt);
     }
 
     this.render_layers();

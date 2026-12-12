@@ -117,7 +117,7 @@ export class HeadlessUINodeRenderer implements IUINodeRenderer {
     };
   }
 
-  render(_dt: number, _df: number): void {
+  render(_dt: number): void {
     // 根节点被 WorldRenderer 调用；由它负责重建快照、统计帧数
     if (this._parent === null) {
       HeadlessUINodeRenderer.snapshot.length = 0;
@@ -128,7 +128,7 @@ export class HeadlessUINodeRenderer implements IUINodeRenderer {
     // 与真实渲染器一致：递归走模型树的 children
     for (let i = 0; i < children.length; i++) {
       if (!children[i].renderer) continue;
-      children[i].renderer.render(_dt, _df);
+      children[i].renderer.render(_dt);
     }
   }
 }
