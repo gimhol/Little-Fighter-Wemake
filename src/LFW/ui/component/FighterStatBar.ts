@@ -1,8 +1,7 @@
 import { Buff_Healing } from "../../buff/Buff_Healing";
 import { Buff_MpHealing } from "../../buff/Buff_MpHealing";
 import { Defines, T_E, type IPropsMeta } from "../../defines";
-import type { Entity} from "../../entity";
-import { is_bot_ctrl } from "../../entity";
+import type { Entity } from "../../entity";
 import { clamp } from "../../utils/math/clamp";
 import { UINode } from "../UINode";
 import { Picture } from "./Picture";
@@ -125,15 +124,12 @@ export class FighterStatBar extends UIComponent<IFighterStatBarProps> {
     const { name_txt } = this.props;
     if (!name_txt) return;
     const { entity } = this;
-    // 被电脑接管的玩家（非 COM 槽）仅显示上加 (bot) 后缀，不动玩家名本身，交回后自动恢复
     const ctrl = entity?.ctrl;
-    const player = ctrl ? this.lfw.players.get(ctrl.player_id) : void 0;
-    const taken_over = !!entity && is_bot_ctrl(ctrl) && !!player && !player.is_com;
-    const name0 = (entity?.name.trim() ?? 'NONE') + (taken_over ? '(bot)' : '');
-    const name1 = entity?.data.base.name.trim() ?? ''
-    let name = name0 || name1;
-    if (name0 !== name1 && name0 && name1)
-      name = `${name1} [${name0}]`
+    const player = ctrl?.player
+    const player_name = player?.name;
+    let name = entity?.data.base.name.trim() ?? '';
+    if (!player?.is_com && player_name) name += ' - ' + player_name;
+
     const version = name_txt.style.version;
     const outline = name_txt.outlineColor;
     if (name === this._name && version === this._name_version && outline === this._name_outline) return;

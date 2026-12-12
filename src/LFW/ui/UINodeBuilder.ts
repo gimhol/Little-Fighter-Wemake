@@ -1,12 +1,12 @@
 import type { LFW } from "../LFW";
-import { is_num } from "../utils/type_check/is_num";
 import type { ICookedUIInfo } from "../loader/ui/ICookedUIInfo";
+import { is_num } from "../utils/type_check/is_num";
+import type { UILayer } from "./UILayer";
 import { UINode } from "./UINode";
 import { parse_alignment } from "./alignment";
+import type { UIComponent } from "./component/UIComponent";
 import { normalize_flex_style } from "./flex_style";
 import type { IPxLengths } from "./px_unit";
-import type { UILayer } from "./UILayer";
-import type { UIComponent } from "./component/UIComponent";
 
 /**
  * 把 cook 阶段的 UI 树转换为 {@link UINode} 树
@@ -24,7 +24,6 @@ export class UINodeBuilder {
   static create(lfw: LFW, info: ICookedUIInfo, parent?: UINode, layer?: UILayer): UINode {
     const ret = new UINode(lfw, parent, layer);
     UINodeBuilder.fill(ret, info);
-
     const components: UIComponent[] = info.component
       ? lfw.factory.create_components(ret, info.component)
       : [];
