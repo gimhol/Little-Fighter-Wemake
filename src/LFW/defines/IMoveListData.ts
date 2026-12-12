@@ -9,6 +9,8 @@ export interface IMoveDemoEntity {
   z?: number;
   dz?: number;
   facing?: 1 | -1;
+  hp_max?: number;
+  hp_r?: number;
   hp?: number;
   stat_bar?: boolean;
   tired?: boolean;
