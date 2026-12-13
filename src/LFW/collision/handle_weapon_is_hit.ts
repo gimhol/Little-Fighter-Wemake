@@ -43,7 +43,7 @@ export function handle_weapon_is_hit(collision: Collision): void {
     vz = 0;
     attacker.facing = vx > 0 ? 1 : -1
     attacker.set_velocity(-vx, vy, 0);
-  } else if (w_on_w) {
+  } else if (w_on_w && collision.mutual) {
     const dx = victim.x - attacker.x;
     const dir = dx > 0 ? 1 : dx < 0 ? -1 : (attacker.vx >= 0 ? 1 : -1);
     vx = dir * WEAPON_BOUNCE_VX;
