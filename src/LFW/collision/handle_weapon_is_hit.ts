@@ -14,7 +14,7 @@ export function handle_weapon_is_hit(collision: Collision): void {
   handle_rest(collision)
   handle_stiffness(collision)
   handle_injury(collision)
-  const { itr, bdy, attacker, victim, a_cube, b_cube } = collision;
+  const { itr, bdy, attacker, victim } = collision;
 
   victim.dropping = 0;
   if (itr.bdefend && itr.bdefend >= Defines.DEFAULT_FORCE_BREAK_DEFEND_VALUE) {
@@ -24,7 +24,7 @@ export function handle_weapon_is_hit(collision: Collision): void {
   const is_fly = itr.fall && itr.fall >= Defines.DEFAULT_FALL_VALUE_CRITICAL;
   const spark_fid = itr.spark_fid ?? bdy.spark_fid ?? is_fly ? SparkEnum.SilentCriticalHit : SparkEnum.SilentHit
   const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
-  victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid);
+  victim.world.spark3(collision, spark_fid, spark_oid);
 
   const h_on_h = (
     attacker.base_type === WT.Heavy &&

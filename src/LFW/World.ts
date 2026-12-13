@@ -1021,6 +1021,9 @@ export class World {
     this.spark(...pos, f, o);
     return pos;
   }
+  spark3(c: Collision, f: string, o: string = Defines.SPARK_OID): readonly [number, number, number] {
+    return this.spark2(c.a_cube, c.b_cube, f, o);
+  }
   etc(x: number, y: number, z: number, f: string): void {
     const e = this.lfw.factory.create_entity_by_oid(this, OID.Etc)
     if (!e) return;
