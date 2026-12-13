@@ -116,6 +116,7 @@ export interface Collision extends ICollisionInits, ICollisionSnapshot {
   real_injury: number | null;
   real_injury_r: number | null;
   rest: number;
+  mutual?: boolean;
 }
 
 export function collision_new(o: Readonly<ICollisionInits>): Collision {
@@ -189,6 +190,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   c.injury_r = null;
   c.real_injury = null;
   c.real_injury_r = null;
+  c.mutual = false;
   return c as Collision; // 虽然有个as.... 但是...
 }
 
@@ -237,7 +239,8 @@ export function collision_to_snapshot(c: Collision): ICollisionSnapshot {
     dy: c.dy,
     dz: c.dz,
     m_distance: c.m_distance,
-    rest: c.rest
+    rest: c.rest,
+    mutual: c.mutual
   }
 }
 

@@ -901,8 +901,15 @@ export class World {
         const c2 = collision_get(b, a);
         const p1 = c1?.priority ?? Infinity;
         const p2 = c2?.priority ?? Infinity;
-        if (c1 && p1 <= p2) this.add_collision(c1)
-        if (c2 && p2 <= p1) this.add_collision(c2)
+        const mutual = !!(c1 && c2);
+        if (c1) {
+          c1.mutual = mutual;
+          if (p1 <= p2) this.add_collision(c1)
+        }
+        if (c2) {
+          c2.mutual = mutual;
+          if (p2 <= p1) this.add_collision(c2)
+        }
       }
     }
 

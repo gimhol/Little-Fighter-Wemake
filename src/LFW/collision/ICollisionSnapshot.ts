@@ -19,4 +19,5 @@ export interface ICollisionSnapshot {
   readonly dz: number;
   readonly m_distance: number;
   readonly rest: number;
+  readonly mutual?: boolean;
 }
