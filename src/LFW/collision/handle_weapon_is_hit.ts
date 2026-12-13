@@ -7,6 +7,7 @@ import { handle_stiffness } from "./handle_stiffness";
 
 const HEAVY_WEAPON_BOUNCE_VX = 1;
 const HEAVY_WEAPON_BOUNCE_VY = 3;
+const BASEBALL_HIT_SPEED = 20;
 
 export function handle_weapon_is_hit(collision: Collision): void {
   handle_rest(collision)
@@ -59,18 +60,12 @@ export function handle_weapon_is_hit(collision: Collision): void {
     attacker.data.id === OID.Weapon_Stick &&
     is_base_ball
   ) {
-    vx = attacker.facing * 2 // fast!
+    vx = attacker.facing * BASEBALL_HIT_SPEED // fast!
     victim.lfw.mt.mark = 'hwih_2'
     victim.enter_frame_by_id(victim.data.indexes?.throwings?.[0])
     victim.set_velocity(vx)
   }
 
 
-  if ((is_fly || heavy_on_heavy) && !victim.bearer) {
-    /* 
-    武器被单方面命中，直接修改队伍就好
-    武器谁先判定就变谁的队
-    */
-    victim.team = attacker.team;
-  }
+  victim.team = attacker.team;
 }

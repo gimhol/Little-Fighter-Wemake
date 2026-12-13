@@ -261,4 +261,39 @@
       </entry>
     </timeline>
   </director>
+  <director name="Baseball: Stick Smash" bg="pixel_ruler">
+    <actors>
+      <actor id="a" oid="mark" x="midX - 40" z="midZ">
+        <values>
+          <value name="name" type="str" value="A: 用棍子打空中的棒球" />
+          <value name="team" type="str" value="1" />
+          <value name="facing" type="num" value="1" />
+          <value name="stat_bar" type="num" value="0" />
+          <value name="as_key_role" type="bool" value="true" />
+        </values>
+      </actor>
+      <actor id="stick" oid="weapon_stick" x="midX - 48" z="midZ" />
+      <actor id="ball" oid="weapon_baseball" x="midX" z="midZ" />
+    </actors>
+    <groups>
+      <group name="fighters" actors="a" />
+    </groups>
+    <timeline>
+      <entry repeat="9999" interval="1200">
+        <entry>
+          <pickup target="a" weapon="stick" if_empty="true" />
+        </entry>
+        <entry>
+          <frame target="ball" id="0" />
+          <place target="ball" at="a" dx="26" dy="46" dz="0" />
+          <velocity target="ball" x="0" y="0" z="0" />
+          <input target="a" click="a" />
+        </entry>
+        <entry />
+        <entry>
+          <reset />
+        </entry>
+      </entry>
+    </timeline>
+  </director>
 </directors>
