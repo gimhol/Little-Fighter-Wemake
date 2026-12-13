@@ -371,15 +371,15 @@ export class BotController extends BaseController {
 
   should_run(where: string, target_x: number): -1 | 1 | 0 {
     this.desire(where)
-    let dx = round(abs(this.entity.x - target_x) - this.dataset.r_x_min)
-    let should_run = false
+    const dx = round(abs(this.entity.x - target_x) - this.dataset.r_x_min)
     const r_x_r = this.dataset.r_x_max - this.dataset.r_x_min
+    let should_run = false
     if (r_x_r === 0) {
       should_run = this.desire(`${where}1`) < this.dataset.r_x_min;
     } else {
-      dx = round(clamp(dx, 0, r_x_r) / r_x_r)
-      const min = this.dataset.r_desire_min + (this.dataset.r_desire_max - this.dataset.r_desire_min) * dx
-      should_run = this.desire(`${where}#${dx}`) < min;
+      const ratio = clamp(dx, 0, r_x_r) / r_x_r
+      const min = this.dataset.r_desire_min + (this.dataset.r_desire_max - this.dataset.r_desire_min) * ratio
+      should_run = this.desire(`${where}#${ratio}`) < min;
     }
     if (dx < 0) should_run = false;
     if (!should_run) return 0;
