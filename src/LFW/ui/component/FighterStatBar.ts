@@ -2,6 +2,7 @@ import { Buff_Healing } from "../../buff/Buff_Healing";
 import { Buff_MpHealing } from "../../buff/Buff_MpHealing";
 import { Defines, T_E, type IPropsMeta } from "../../defines";
 import type { Entity } from "../../entity";
+import { is_human_ctrl } from "../../entity/type_check";
 import { clamp } from "../../utils/math/clamp";
 import { UINode } from "../UINode";
 import { Picture } from "./Picture";
@@ -128,7 +129,7 @@ export class FighterStatBar extends UIComponent<IFighterStatBarProps> {
     const player = ctrl?.player
     const player_name = player?.name;
     let name = entity?.data.base.name.trim() ?? '';
-    if (!player?.is_com && player_name) name += ' - ' + player_name;
+    if (is_human_ctrl(ctrl) && player_name) name += ' - ' + player_name;
 
     const version = name_txt.style.version;
     const outline = name_txt.outlineColor;

@@ -12,6 +12,7 @@ import { as_key_role } from "../../entity/entity_helper";
 import { Randoming } from "../../helper/Randoming";
 import type { IWorldCallbacks } from "../../IWorldCallbacks";
 import type { LFW } from "../../LFW";
+import { PlayerInfo } from "../../PlayerInfo";
 import type { IStageCallbacks } from "../../stage/IStageCallbacks";
 import type { Stage } from "../../stage/Stage";
 import { max } from "../../utils";
@@ -67,6 +68,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
 
   protected _staring?: Entity | undefined;
   protected _free?: boolean
+  protected readonly _coms: PlayerInfo[] = [];
   protected static readonly _restart_delay_ms = 5000;
   protected static _situations: Randoming<DemoSituation> | null = null
   protected static _situation: DemoSituation | null = null
@@ -225,6 +227,8 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
     }
   }
   startup() {
+    for (const p of this._coms) this.lfw.players.delete(p.id);
+    this._coms.length = 0;
     this.fsm.use(ModeState.Running)
     this.props.focus_text_node?.set_visible(false)
     let stage: IStageInfo | undefined
@@ -276,7 +280,10 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       }
       if (!fighter_data) continue;
 
-      const player = this.lfw.player('' + i)
+      const player = new PlayerInfo(`com_${this.lfw.new_id}`, "com", false);
+      player.set_is_com(true, false);
+      this.lfw.players.set(player.id, player);
+      this._coms.push(player);
       const fighter = this.lfw.factory.create_entity_with_bot(player.id, this.world, fighter_data);
       if (!fighter) continue;
       fighter.team = team ?? this.lfw.new_team;
@@ -324,6 +331,8 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
   clearup() {
     this.lfw.world.stage.callbacks.del(this.stage_callbacks)
     this.lfw.world.callbacks.del(this.world_callbacks);
+    for (const p of this._coms) this.lfw.players.delete(p.id);
+    this._coms.length = 0;
     this.world.clear();
     DemoModeLogic.clear_situation()
   }
