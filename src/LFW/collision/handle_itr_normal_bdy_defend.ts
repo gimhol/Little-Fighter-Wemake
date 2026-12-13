@@ -9,7 +9,7 @@ import { handle_rest } from "./handle_rest";
 import { handle_stiffness } from "./handle_stiffness";
 
 export function handle_itr_normal_bdy_defend(collision: Collision) {
-  const { itr, attacker, victim, a_cube, b_cube, bdy } = collision;
+  const { itr, attacker, victim, bdy } = collision;
   const { bdefend = Defines.DEFAULT_BREAK_DEFEND_VALUE } = itr;
   if (
     // 爆炸类型的伤害不论方向都可防御。
@@ -33,7 +33,7 @@ export function handle_itr_normal_bdy_defend(collision: Collision) {
     victim.defend_value = 0;
     const spark_fid = itr.spark_fid ?? bdy.spark_fid ?? SparkEnum.BrokenDefend;
     const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
-    victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid);
+    victim.world.spark3(collision, spark_fid, spark_oid);
     itr.actions?.forEach((action) => {
       if (action.type === AT.A_DEFEND)
         collision_action_handlers[AT.A_NEXT_FRAME](action, collision);
@@ -49,7 +49,7 @@ export function handle_itr_normal_bdy_defend(collision: Collision) {
   } else {
     const spark_fid = itr.spark_fid ?? bdy.spark_fid ?? SparkEnum.DefendHit;
     const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
-    victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid);
+    victim.world.spark3(collision, spark_fid, spark_oid);
     itr.actions?.forEach((action) => {
       if (action.type === AT.A_DEFEND)
         collision_action_handlers[AT.A_NEXT_FRAME](action, collision);

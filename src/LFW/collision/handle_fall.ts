@@ -6,7 +6,7 @@ import { calc_itr_velocity } from "./calc_itr_velocity";
 import type { Collision } from "./Collision";
 
 export function handle_fall(collision: Collision) {
-  const { itr, bdy, victim, a_cube, b_cube } = collision;
+  const { itr, bdy, victim } = collision;
   victim.toughness = 0;
   victim.fall_value = 0;
   victim.defend_value = 0;
@@ -31,7 +31,7 @@ export function handle_fall(collision: Collision) {
   else
     spark_fid = SparkEnum.HitFall;
 
-  victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid)
+  victim.world.spark3(collision, spark_fid, spark_oid)
 
   const { fire, critical_hit } = victim.data.indexes || {}
 

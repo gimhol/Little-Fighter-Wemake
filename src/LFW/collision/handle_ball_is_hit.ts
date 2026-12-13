@@ -5,7 +5,7 @@ import { handle_stiffness } from "./handle_stiffness";
 
 
 export function handle_ball_is_hit_a(collision: Collision): void {
-  const { victim, attacker, itr, bdy, a_cube, b_cube } = collision;
+  const { victim, attacker, itr, bdy } = collision;
   handle_rest(collision);
   handle_stiffness(collision);
   if (itr.bdefend && itr.bdefend >= Defines.DEFAULT_FORCE_BREAK_DEFEND_VALUE) {
@@ -25,12 +25,12 @@ export function handle_ball_is_hit_a(collision: Collision): void {
       SparkEnum.SilentCriticalHit :
       SparkEnum.SilentHit
   );
-  victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid);
+  victim.world.spark3(collision, spark_fid, spark_oid);
   victim.play_sound(victim.data.base.hit_sounds)
 }
 
 export function handle_ball_is_hit_b(collision: Collision): void {
-  const { victim, itr, bdy, a_cube, b_cube } = collision;
+  const { victim, itr, bdy } = collision;
   handle_rest(collision);
   handle_stiffness(collision);
   if (itr.bdefend && itr.bdefend >= Defines.DEFAULT_FORCE_BREAK_DEFEND_VALUE) {
@@ -44,6 +44,6 @@ export function handle_ball_is_hit_b(collision: Collision): void {
       SparkEnum.SilentCriticalHit :
       SparkEnum.SilentHit
   );
-  victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid);
+  victim.world.spark3(collision, spark_fid, spark_oid);
   victim.play_sound(victim.data.base.hit_sounds)
 }

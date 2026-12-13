@@ -18,7 +18,7 @@ export function handle_armor(collision: Collision): boolean {
   if (!armor || !is_armor_work(collision))
     return false;
 
-  const { itr, a_cube, b_cube } = collision;
+  const { itr } = collision;
   const { bdefend = 0, injury = 0, fall = attacker.itr_fall(itr) } = itr;
   const { type } = armor
   let decrease_value = 0;
@@ -44,7 +44,7 @@ export function handle_armor(collision: Collision): boolean {
   const spark_type = fall >= Defines.DEFAULT_FALL_VALUE_CRITICAL ?
     SparkEnum.SilentCriticalHit :
     SparkEnum.SilentHit;
-  const [x, y, z] = victim.world.spark2(a_cube, b_cube, spark_type);
+  const [x, y, z] = victim.world.spark3(collision, spark_type);
 
   const sounds = victim.toughness > 0 ? hit_sounds : dead_sounds;
   if (sounds) for (const s of sounds) victim.lfw.sounds.play(s, x, y, z);

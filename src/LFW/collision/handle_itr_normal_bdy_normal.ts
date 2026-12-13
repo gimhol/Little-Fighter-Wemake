@@ -10,7 +10,7 @@ import { handle_rest } from "./handle_rest";
 import { handle_stiffness } from "./handle_stiffness";
 import { is_fall } from "./is_fall";
 export function handle_itr_normal_bdy_normal(collision: Collision) {
-  const { itr, bdy, attacker, victim, a_cube, b_cube } = collision;
+  const { itr, bdy, attacker, victim } = collision;
   if (itr.effect == ItrEffect.Ignore) return;
   if (handle_armor(collision)) return;
   switch (itr.effect) {
@@ -56,11 +56,11 @@ export function handle_itr_normal_bdy_normal(collision: Collision) {
       const spark_fid = itr.spark_fid ?? bdy.spark_fid
       const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
       if (itr.effect === ItrEffect.Sharp && is_fighter(victim)) {
-        victim.world.spark2(a_cube, b_cube, spark_fid ?? SparkEnum.Bleed, spark_oid);
+        victim.world.spark3(collision, spark_fid ?? SparkEnum.Bleed, spark_oid);
       } else if (is_fighter(victim)) {
-        victim.world.spark2(a_cube, b_cube, spark_fid ?? SparkEnum.Hit, spark_oid);
+        victim.world.spark3(collision, spark_fid ?? SparkEnum.Hit, spark_oid);
       } else {
-        victim.world.spark2(a_cube, b_cube, spark_fid ?? SparkEnum.SilentHit, spark_oid);
+        victim.world.spark3(collision, spark_fid ?? SparkEnum.SilentHit, spark_oid);
       }
 
       const ic = StateEnum.Caught === victim.state;
