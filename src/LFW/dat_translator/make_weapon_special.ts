@@ -122,7 +122,7 @@ export function make_weapon_special(data: IEntityData) {
           prefab.actions = ensure(prefab.actions,
             {
               type: ActionType.SET_VELOCITY,
-              data: { target: 1, x: BASEBALL_HIT_SPEED, y: 0, facing: true },
+              data: { target: 1, x: BASEBALL_HIT_SPEED, facing: true },
               test: BASEBALL_HIT_TEST,
             },
             {
