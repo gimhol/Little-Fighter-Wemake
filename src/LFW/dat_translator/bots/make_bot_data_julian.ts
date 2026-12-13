@@ -17,7 +17,7 @@ export function make_bot_data_julian(): BotMaker {
     bot_chasing_skill_action('d>a', void 0, 25, 1 / 60),
 
     // ball + ...a
-    bot_chasing_action('d>a+a', ['a'], void 0, 0.15),
+    bot_chasing_action('d>a+a', ['a'], 25, 0.15),
 
     // super-ball
     bot_ball_dfj(125, void 0),
