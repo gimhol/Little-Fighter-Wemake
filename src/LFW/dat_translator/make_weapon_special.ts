@@ -126,7 +126,7 @@ export function make_weapon_special(data: IEntityData) {
               actions: [
                 {
                   type: ActionType.SET_VELOCITY,
-                  data: { target: SetVelocityTarget.Victim, x: BASEBALL_HIT_SPEED },
+                  data: { target: SetVelocityTarget.Victim, x: BASEBALL_HIT_SPEED, facing: 1 },
                 },
                 {
                   type: ActionType.SET_FACING,
