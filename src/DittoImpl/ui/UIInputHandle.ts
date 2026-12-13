@@ -134,13 +134,18 @@ export class UIInputHandle implements IUIInputHandle {
     }
   }
   protected intersections(x: number, y: number, ui: UINode): IIntersection[] {
+    const mesh = (ui.renderer as UINodeRenderer | undefined)?.mesh;
+    if (!mesh) return [];
+    const wr = this.world_renderer;
+    const camera = (ui.z ?? 0) < 0 ? wr.ui_bg_camera : wr.ui_fg_camera;
+    camera.updateMatrixWorld();
+    mesh.updateWorldMatrix(true, true);
     this.pointer_vec_2.x = x;
     this.pointer_vec_2.y = y;
-    this.pointer_raycaster.setFromCamera(this.pointer_vec_2, this.world_renderer.ui_fg_camera);
-    const ui_sprite = (ui.renderer as UINodeRenderer).mesh
+    this.pointer_raycaster.setFromCamera(this.pointer_vec_2, camera);
 
     const ret: IIntersection[] = [];
-    const temp = this.pointer_raycaster.intersectObject(ui_sprite);
+    const temp = this.pointer_raycaster.intersectObject(mesh);
     temp.sort((a, b) => a.distance - b.distance)
 
     for (const t of temp) {

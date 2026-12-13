@@ -121,6 +121,14 @@ function pointer_state(c: CMDS): IPointerState {
   return state_of(c.world);
 }
 
+/** 节点所属页面是否还在层里（页面被销毁后，跨帧持有的节点不应再派发事件） */
+function is_alive(ui: UINode): boolean {
+  const root = ui.root;
+  if (!root) return false;
+  const layer = root.layer;
+  return !!layer && layer.pages.indexOf(root) >= 0;
+}
+
 function cursor_for(state: IPointerState, from: string): IPointerCursor {
   let cursor = state.cursors.get(from);
   if (!cursor) {
@@ -242,7 +250,10 @@ CMDS.register(CMD.POINTER_MOVE, help_move, (c) => {
       enter_uis.add(ui);
     }
   }
-  for (const ui of on_uis) ui.on_pointer_leave();
+  for (const ui of on_uis) {
+    if (!is_alive(ui)) continue;
+    ui.on_pointer_leave();
+  }
   on_uis.clear();
   for (const ui of enter_uis) {
     ui.on_pointer_enter();
@@ -285,6 +296,7 @@ CMDS.register(CMD.POINTER_UP, help_up, (c) => {
   }
 
   for (const ui of state.down_uis) {
+    if (!is_alive(ui)) continue;
     const event = new LFWPointerEvent(Ditto.vec3(), button);
     ui.on_pointer_cancel(event);
   }
@@ -341,7 +353,7 @@ CMDS.register(CMD.POINTER_LEAVE, help_leave, (c) => {
   const nodes = targets.nodes.length ? targets.nodes : Array.from(state.on_uis);
   for (let i = 0; i < nodes.length; i++) {
     const ui = nodes[i];
-    if (!ui) continue;
+    if (!ui || !is_alive(ui)) continue;
     ui.on_pointer_leave();
     state.on_uis.delete(ui);
   }
