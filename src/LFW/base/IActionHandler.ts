@@ -9,6 +9,8 @@ import type { IAction_Error } from "../defines/actions/IAction_Error";
 import type { IAction_Fusion } from "../defines/actions/IAction_Fusion";
 import type { IAction_ReboundVX } from "../defines/actions/IAction_ReboundVX";
 import type { IAction_SetVelocity } from "../defines/actions/IAction_SetVelocity";
+import type { IAction_SetFacing } from "../defines/actions/IAction_SetFacing";
+import type { IAction_Parallel } from "../defines/actions/IAction_Parallel";
 import type { IAction_StealValue } from "../defines/actions/IAction_StealValue";
 import type { IAction_TurnFace } from "../defines/actions/IAction_TurnFace";
 import type { IAction_TurnTeam } from "../defines/actions/IAction_TurnTeam";
@@ -29,6 +31,8 @@ interface IActionPayload extends IActionPayloadBase {
   [ActionType.V_NEXT_FRAME]: IAction_Defend | IAction_BrokenDefend | IAction_NextFrame;
   [ActionType.V_SET_PROP]: IAction_SetProp;
   [ActionType.SET_VELOCITY]: IAction_SetVelocity;
+  [ActionType.SET_FACING]: IAction_SetFacing;
+  [ActionType.PARALLEL]: IAction_Parallel;
   [ActionType.V_BROKEN_DEFEND]: IAction_BrokenDefend;
   [ActionType.V_DEFEND]: IAction_Defend;
   [ActionType.A_REBOUND_VX]: IAction_ReboundVX;

@@ -1,9 +1,12 @@
 import { Ditto } from "..";
 import type { IActionHandler } from "../base/IActionHandler";
 import { grant_buff } from "../buff/grant_buff";
-import { UNSET_NUMBER } from "../defines";
+import { UNSET_NUMBER, type TFace } from "../defines";
 import { ActionType as AT } from "../defines/actions/ActionType";
 import type { IAction_ABuff } from "../defines/actions/IAction_ABuff";
+import type { TAction } from "../defines/actions/TAction";
+import type { Collision } from "../collision/Collision";
+import { SetVelocityTarget, type TSetVelocityFacing, type TSetVelocityTarget } from "../defines/actions/IAction_SetVelocity";
 import type { IAction_VBuff } from "../defines/actions/IAction_VBuff";
 import { HitFlag } from "../defines/HitFlag";
 import { ensure, max, min, round } from "../utils";
@@ -28,14 +31,31 @@ export const collision_action_handlers: IActionHandler = {
     (c.victim as any)[name] = a.data?.value;
   },
   [AT.SET_VELOCITY]: (a, { attacker, victim }) => {
-    const { target, x, y, z, facing } = a.data;
-    const e = target === 1 ? victim : attacker;
-    const f = facing ? attacker.facing : 1;
-    e.set_velocity(
-      x == null ? null : x * f,
-      y == null ? null : y,
-      z == null ? null : z * f,
-    );
+    const { target = SetVelocityTarget.Attacker, x, y, z, facing = 0 } = a.data;
+    const dir = resolve_facing(facing, attacker, victim);
+    const vx = x == null ? null : x * dir;
+    const vz = z == null ? null : z * dir;
+    for (const e of pick_action_targets(target, attacker, victim)) {
+      e.set_velocity(vx, y, vz);
+    }
+  },
+  [AT.SET_FACING]: (a, { attacker, victim }) => {
+    const { target = SetVelocityTarget.Attacker, facing = 0 } = a.data;
+    if (!facing) return;
+    const dir = resolve_facing(facing, attacker, victim);
+    for (const e of pick_action_targets(target, attacker, victim)) {
+      e.facing = dir;
+    }
+  },
+  [AT.PARALLEL]: (a, c) => {
+    const { actions } = a.data;
+    if (!actions?.length) return;
+    for (const child of actions) {
+      if (child.tester && child.tester.run(c) === false) continue;
+      const handler = collision_action_handlers[child.type] as
+        ((action: TAction, collision: Collision) => unknown) | undefined;
+      handler?.(child, c);
+    }
   },
 
   /*
@@ -146,6 +166,45 @@ export const collision_action_handlers: IActionHandler = {
   [AT.ERROR]: (a) => Ditto.alert(a.data.msg),
   [AT.NONE]: () => void 0
 };
+
+function resolve_facing(
+  facing: TSetVelocityFacing,
+  attacker: Entity,
+  victim: Entity,
+): TFace {
+  if (facing === 1) return attacker.facing as TFace;
+  if (facing === -1) return -attacker.facing as TFace;
+  if (facing === 2) return victim.facing as TFace;
+  if (facing === -2) return -victim.facing as TFace;
+  return 1;
+}
+
+function pick_action_targets(
+  target: TSetVelocityTarget,
+  attacker: Entity,
+  victim: Entity,
+): Entity[] {
+  const ret: Entity[] = [];
+  if (target & SetVelocityTarget.Attacker) ret.push(attacker);
+  if (target & SetVelocityTarget.Victim) ret.push(victim);
+  if (target & SetVelocityTarget.Holder) {
+    const e = attacker.bearer ?? victim.bearer;
+    if (e) ret.push(e);
+  }
+  if (target & SetVelocityTarget.Catcher) {
+    const e = victim.catcher ?? attacker.catcher;
+    if (e) ret.push(e);
+  }
+  if (target & SetVelocityTarget.Holding) {
+    const e = attacker.holding ?? victim.holding;
+    if (e) ret.push(e);
+  }
+  if (target & SetVelocityTarget.Catching) {
+    const e = attacker.catching ?? victim.catching;
+    if (e) ret.push(e);
+  }
+  return ret;
+}
 
 function apply_buff(
   action: IAction_VBuff | IAction_ABuff,

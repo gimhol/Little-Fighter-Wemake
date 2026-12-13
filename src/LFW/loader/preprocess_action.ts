@@ -19,6 +19,11 @@ export function preprocess_action(lfw: LFW, action: TAction, jobs: Promise<unkno
           jobs.push(lfw.sounds.load(sound, sound));
       }
       break;
+    case ActionType.PARALLEL:
+      if (action.data?.actions) {
+        action.data.actions = action.data.actions.map(child => preprocess_action(lfw, child, jobs));
+      }
+      break;
     case ActionType.A_NEXT_FRAME:
     case ActionType.V_NEXT_FRAME:
     case ActionType.A_DEFEND:

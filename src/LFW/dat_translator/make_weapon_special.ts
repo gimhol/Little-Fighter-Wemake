@@ -1,4 +1,4 @@
-import { BdyKind, Defines, EntityEnum, EntityGroup, type IOpointInfo, OID, StateEnum, WT } from "../defines";
+import { BdyKind, Defines, EntityEnum, EntityGroup, type IOpointInfo, OID, SetVelocityTarget, StateEnum, WT } from "../defines";
 import { ActionType } from "../defines/actions/ActionType";
 import { CollisionVal as C_Val } from "../defines/CollisionVal";
 import type { IEntityData } from "../defines/IEntityData";
@@ -38,7 +38,7 @@ const broken_pieces_opoints = (...frame_ids: (string | string[])[]): IOpointInfo
   });
 };
 const handled = new Set<any>();
-const BASEBALL_HIT_SPEED = 20;
+const BASEBALL_HIT_SPEED = 25;
 const BASEBALL_HIT_SOUNDS = ['data/039.wav.mp3'];
 const BASEBALL_HIT_TEST = new CondMaker<C_Val>()
   .add(C_Val.VictimBaseType, '==', WT.Baseball)
@@ -119,18 +119,26 @@ export function make_weapon_special(data: IEntityData) {
         for (const key in data.itr_prefabs) {
           const prefab = data.itr_prefabs[key];
           if (!prefab) continue;
-          prefab.actions = ensure(prefab.actions,
-            {
-              type: ActionType.SET_VELOCITY,
-              data: { target: 1, x: BASEBALL_HIT_SPEED, facing: true },
-              test: BASEBALL_HIT_TEST,
+          prefab.actions = ensure(prefab.actions, {
+            type: ActionType.PARALLEL,
+            test: BASEBALL_HIT_TEST,
+            data: {
+              actions: [
+                {
+                  type: ActionType.SET_VELOCITY,
+                  data: { target: SetVelocityTarget.Victim, x: BASEBALL_HIT_SPEED },
+                },
+                {
+                  type: ActionType.SET_FACING,
+                  data: { target: SetVelocityTarget.Victim, facing: 1 },
+                },
+                {
+                  type: ActionType.A_SOUND,
+                  data: { path: BASEBALL_HIT_SOUNDS },
+                },
+              ],
             },
-            {
-              type: ActionType.A_SOUND,
-              data: { path: BASEBALL_HIT_SOUNDS },
-              test: BASEBALL_HIT_TEST,
-            },
-          );
+          });
         }
       }
       break;

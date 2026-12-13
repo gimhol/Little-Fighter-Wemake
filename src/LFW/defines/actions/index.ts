@@ -12,6 +12,8 @@ export * from "./IAction_None";
 export * from "./IAction_ReboundVX";
 export * from "./IAction_SetProp";
 export * from "./IAction_SetVelocity";
+export * from "./IAction_SetFacing";
+export * from "./IAction_Parallel";
 export * from "./IAction_Sound";
 export * from "./IAction_StealValue";
 export * from "./IAction_TurnFace";
