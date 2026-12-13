@@ -260,7 +260,7 @@ export class BotState_Chasing extends BotState_Base {
     if (
       between(rx, c.d_atk_min_x + dash_vx, dash_atk_max) &&
       between(rz, c.dataset.d_atk_min_z, c.dataset.d_atk_max_z) &&
-      c.desire('dash_c') < c.dataset.dash_desire
+      c.desire('dash_c') < c.dash_desire
     ) {
       c.click(GK.j);
       return;

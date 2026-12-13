@@ -42,7 +42,7 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
     const desire = c.desire(where)
     switch (state) {
       case StateEnum.Running: {
-        const ret = desire < c.dataset.dash_desire;
+        const ret = desire < c.dash_desire;
         if (ret) c.click(GK.j)
         return ret;
       }

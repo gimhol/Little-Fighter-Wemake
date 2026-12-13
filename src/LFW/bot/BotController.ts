@@ -108,6 +108,7 @@ export class BotController extends BaseController {
   protected _bot_id: string | undefined;
   protected _bot: IBotData | undefined;
   protected _dataset = new BotDataSet();
+  protected _difficulty: Difficulty = Difficulty.Difficult;
   bot_frame: string | undefined;
 
   /** 地形探针（世界地形变化后自动跟随） */
@@ -137,14 +138,22 @@ export class BotController extends BaseController {
     this.keys_up(Object.values(GK));
     this._dummy = v;
   }
-  /** 难度：闯关模式下玩家的队友固定困难，其余跟随世界设置 */
-  get difficulty(): Difficulty {
+
+  protected calc_difficulty(): Difficulty {
     if (this.world.stage.id !== D.VOID_STAGE.id) {
       for (const [, f] of this.world.puppets)
         if (f !== this.entity && f.team === this.team && is_human_ctrl(f.ctrl))
           return Difficulty.Difficult;
     }
     return this.world.dataset.difficulty;
+  }
+  
+  get difficulty(): Difficulty {
+    return this._difficulty;
+  }
+
+  refresh_difficulty(): void {
+    this._difficulty = this.calc_difficulty();
   }
   get facing() { return this.entity.facing }
   get team(): number { return this.entity.team }
@@ -297,8 +306,21 @@ export class BotController extends BaseController {
     )
   }
 
+  get dash_desire(): number {
+    switch (this.difficulty) {
+      case Difficulty.Easy:
+      case Difficulty.Normal:
+        return 0;
+      case Difficulty.Difficult:
+        return this.dataset.dash_desire / 2;
+      default:
+        return this.dataset.dash_desire;
+    }
+  }
+
   constructor(player_id: string, entity: Entity) {
     super(player_id, entity);
+    this.refresh_difficulty();
     this.fsm.reset(BSE.Idle);
   }
 
@@ -333,6 +355,7 @@ export class BotController extends BaseController {
     this._unreachable_until = 0;
     this._last_x = entity.x;
     this._last_z = entity.z;
+    this.refresh_difficulty();
     this.fsm.reset(BSE.Idle);
   }
 
