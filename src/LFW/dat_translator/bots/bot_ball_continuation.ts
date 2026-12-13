@@ -16,7 +16,7 @@ export function bot_ball_continuation(
     const ret: IBotAction = {
       action_id: action_id,
       desire: Defines.desire(desire),
-      status: [BotStateEnum.Chasing],
+      
       expression: mp > 0 ? cond.done() : void 0,
       eray: [{ x: 1, z: 0 }],
       keys: keys.length ? keys : [GK.Attack]

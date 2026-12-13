@@ -1,7 +1,7 @@
 
-import type { BotVal} from "../../defines";
+import type { BotVal } from "../../defines";
 import {
-  BotStateEnum, Defines, EntityVal, GK, GameKey, type IBotAction
+  Defines, EntityVal, GK, GameKey, type IBotAction
 } from "../../defines";
 import { CondMaker } from "../CondMaker";
 import { DESIRE_RATIO } from "./constants";
@@ -33,7 +33,7 @@ export function bot_chasing_skill_action(
     const ret: IBotAction = {
       action_id: action_id,
       desire: Defines.desire(desire),
-      status: [BotStateEnum.Chasing],
+      
       expression: min_mp > 0 ? cond.done() : void 0,
       keys: keys
     }

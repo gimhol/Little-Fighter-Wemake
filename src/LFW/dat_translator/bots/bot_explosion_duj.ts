@@ -1,5 +1,5 @@
-import type { BotVal} from "../../defines";
-import { BotStateEnum, Defines, EntityVal, GK } from "../../defines";
+import type { BotVal } from "../../defines";
+import { Defines, EntityVal, GK } from "../../defines";
 import { pow } from "../../utils";
 import { CondMaker } from "../CondMaker";
 import { DESIRE_RATIO } from "./constants";
@@ -33,7 +33,7 @@ export function bot_explosion_duj(
     const ret = {
       action_id: ID,
       desire: Defines.desire(desire),
-      status: [BotStateEnum.Chasing],
+      
       eray: [{ x: 1, z: 0, min_x, max_x, max_d: pow(z_len, 2) }],
       expression: min_mp > 0 ? cond.done() : void 0,
       keys: [GK.d, GK.U, GK.j]

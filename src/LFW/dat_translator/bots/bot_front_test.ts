@@ -1,6 +1,6 @@
-import type { BotVal} from "../../defines";
+import type { BotVal } from "../../defines";
 import {
-  BotStateEnum, Defines, EntityVal, type IBotAction
+  Defines, EntityVal, type IBotAction
 } from "../../defines";
 import { CondMaker } from "../CondMaker";
 import { DESIRE_RATIO } from "./constants";
@@ -30,7 +30,7 @@ export function bot_front_test(
     const ret: IBotAction = {
       action_id: action_id,
       desire: Defines.desire(desire),
-      status: [BotStateEnum.Chasing],
+      
       eray: rays,
       expression: min_mp > 0 ? cond.done() : void 0,
       keys: keys

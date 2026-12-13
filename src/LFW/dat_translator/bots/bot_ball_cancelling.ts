@@ -21,7 +21,7 @@ export function bot_ball_cancelling(action_id: string, desire: number = DESIRE_R
     const ret: IBotAction = {
       action_id: action_id,
       desire: Defines.desire(desire),
-      status: [BotStateEnum.Chasing],
+      
       eray: [{ x: 1, z: 0, reverse: true }],
       keys: keys.length ? keys : [GK.j]
     };

@@ -1,6 +1,6 @@
-import type { BotVal} from "../../defines";
+import type { BotVal } from "../../defines";
 import {
-  BotStateEnum, Defines, EntityVal, GK, type IBotAction
+  Defines, EntityVal, GK, type IBotAction
 } from "../../defines";
 import { CondMaker } from "../CondMaker";
 import { DESIRE_RATIO_X_3 } from "./constants";
@@ -34,7 +34,7 @@ export function bot_uppercut_dva(
     const ret: IBotAction = {
       action_id: ID,
       desire: Defines.desire(desire),
-      status: [BotStateEnum.Chasing],
+      
       eray: [{ x: 1, z: 0, min_x, max_x, max_d: max_d * max_d }],
       expression: cond.done(),
       keys: [GK.d, GK.D, GK.a]
