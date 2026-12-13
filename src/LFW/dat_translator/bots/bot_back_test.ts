@@ -21,8 +21,8 @@ export function bot_back_test(
     const ray_1 = {
       x: 1,
       z: 0,
-      min_x: -min_x,
-      max_x: max_x ? -max_x : 0
+      min_x: -(max_x ?? 10000),
+      max_x: -min_x
     };
     const rays = [ray_1];
     if (zable && zable > 0) rays.push(

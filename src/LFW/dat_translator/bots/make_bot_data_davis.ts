@@ -1,6 +1,7 @@
 import { BotVal, Defines, GameKey, O_ID, StateEnum } from "../../defines";
 import { range } from "../../utils";
 import { bot_ball_continuation } from "./bot_ball_continuation";
+import { bot_ball_dba } from "./bot_ball_dba";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_chasing_action } from "./bot_chasing_action";
 import { bot_uppercut_dua } from "./bot_uppercut_dua";
@@ -10,85 +11,94 @@ import { DESIRE_RATIO_X_4 } from "./constants";
 import { frames } from "./frames";
 
 export function make_bot_data_davis(): BotMaker {
-  return new BotMaker(O_ID.Davis).set_actions(
-    // ABORT AI PRESSING ANY.
-    { action_id: 'dont_stop_run_attack', keys: [], desire: Defines.MAX_AI_DESIRE },
+  return new BotMaker(O_ID.Davis)
+    .set_dataset({
+      pick_weapon_f_x: 31,
+      w_atk_x: 59,
+      r_atk_x: 134,
+      d_atk_min_x: 90,
+      d_atk_max_x: 194,
+    })
+    .set_actions(
+      // ABORT AI PRESSING ANY.
+      { action_id: 'dont_stop_run_attack', keys: [], desire: Defines.MAX_AI_DESIRE },
 
-    // d>a
-    bot_ball_dfa(50, void 0, 50),
+      // d>a
+      bot_ball_dfa(50, void 0, 50),
+      bot_ball_dba(50, void 0, 50),
 
-    // d>a+a
-    bot_ball_continuation("d>a+a", 0.4152, 50),
+      // d>a+a
+      bot_ball_continuation("d>a+a", 0.4152, 50),
 
-    // d^a
-    bot_uppercut_dua(225, DESIRE_RATIO_X_4, bot_uppercut_dua.MIN_X, bot_uppercut_dua.MAX_X),
+      // d^a
+      bot_uppercut_dua(225, DESIRE_RATIO_X_4, bot_uppercut_dua.MIN_X, bot_uppercut_dua.MAX_X),
 
-    // dva
-    bot_uppercut_dva(75, DESIRE_RATIO_X_4, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X),
+      // dva
+      bot_uppercut_dva(75, DESIRE_RATIO_X_4, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X),
 
-    // dva+j
-    bot_uppercut_dva(
-      25,
-      0.1294,
-      bot_uppercut_dva.MIN_X,
-      bot_uppercut_dva.MAX_X
-    )((action, cond) => {
-      action.action_id = 'dva+j';
-      action.keys = [GameKey.j];
-      action.expression = cond!.and(BotVal.EnemyY, '>', 0).done()
-      return action;
-    }),
+      // dva+j
+      bot_uppercut_dva(
+        25,
+        0.1294,
+        bot_uppercut_dva.MIN_X,
+        bot_uppercut_dva.MAX_X
+      )((action, cond) => {
+        action.action_id = 'dva+j';
+        action.keys = [GameKey.j];
+        action.expression = cond!.and(BotVal.EnemyY, '>', 0).done()
+        return action;
+      }),
 
-    // "d^j"
-    bot_uppercut_dva(25, void 0, bot_uppercut_dva.MAX_X, bot_uppercut_dva.MIN_X + bot_uppercut_dva.MAX_X)((action) => {
-      action.action_id = "d^j";
-      action.keys = [GameKey.d, GameKey.U, GameKey.j];
-      return action;
-    }),
+      // "d^j"
+      bot_uppercut_dva(25, void 0, bot_uppercut_dva.MAX_X, bot_uppercut_dva.MIN_X + bot_uppercut_dva.MAX_X)((action) => {
+        action.action_id = "d^j";
+        action.keys = [GameKey.d, GameKey.U, GameKey.j];
+        return action;
+      }),
 
-    // "d^j+a"
-    bot_uppercut_dva(0, 1, bot_uppercut_dva.MIN_X, 40)((action) => {
-      action.action_id = "d^j+a";
-      action.keys = [GameKey.a];
-      return action;
-    }),
+      // "d^j+a"
+      bot_uppercut_dva(0, 1, bot_uppercut_dva.MIN_X, 40)((action) => {
+        action.action_id = "d^j+a";
+        action.keys = [GameKey.a];
+        return action;
+      }),
 
-    bot_chasing_action("dva+run", ["F", "F"], 0, 0.0943)
-  ).set_states(
-    [StateEnum.Rowing],
-    ["d^a", "d^j"]
-  ).set_states(
-    [StateEnum.Catching],
-    ["d^a", "dva"]
-  ).set_frames(['87'], ['dont_stop_run_attack']).set_frames(
-    [
-      ...frames.standings,
-      ...frames.walkings,
-      ...frames.runnings
-    ],
-    ["d^a", "d^j", "d>a", "dva"]
-  ).set_frames(
-    frames.punchs,
-    ["dva", "d^a"]
-  ).set_frames(
-    range(240, 269),
-    ["d>a+a"]
-  ).set_frames(
-    // many punch + >>
-    [282],
-    ["dva+run"]
-  ).set_frames(
-    // many punch
-    [...range(270, 289, 1)],
-    ["dva+j", "d^a"]
-  ).set_frames(
-    // super punch + j or d^a
-    [39],
-    ["dva+j", "d^a"]
-  ).set_frames(
-    // jumphit
-    range(290, 292),
-    ["d^j+a"]
-  ).set_dataset({ pick_weapon_f_x: 31, w_atk_x: 61, r_atk_x: 128, d_atk_min_x: 89, d_atk_max_x: 109 })
+      bot_chasing_action("dva+run", ["F", "F"], 0, 0.0943)
+    ).set_states(
+      [StateEnum.Rowing],
+      ["d^a", "d^j"]
+    ).set_states(
+      [StateEnum.Catching],
+      ["d^a", "dva"]
+    ).set_frames(['87'], ['dont_stop_run_attack']).set_frames(
+      [
+        ...frames.standings,
+        ...frames.walkings,
+        ...frames.runnings
+      ],
+      ["d^a", "d^j", "d>a", "dva", 'd>a_back']
+    ).set_frames(
+      frames.punchs,
+      ["dva", "d^a"]
+    ).set_frames(
+      range(240, 269),
+      ["d>a+a"]
+    ).set_frames(
+      // many punch + >>
+      [282],
+      ["dva+run"]
+    ).set_frames(
+      // many punch
+      [...range(270, 289, 1)],
+      ["dva+j", "d^a"]
+    ).set_frames(
+      // super punch + j or d^a
+      [39],
+      ["dva+j", "d^a"]
+    ).set_frames(
+      // jumphit
+      range(290, 292),
+      ["d^j+a"]
+    )
 }
 BotMaker.register(O_ID.Davis, make_bot_data_davis)
