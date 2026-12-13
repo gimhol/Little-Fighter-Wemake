@@ -64,7 +64,7 @@ const JUMP_HOLD_FRAMES = 6;
 const UNREACHABLE_COOLDOWN = 120;
 /** 尝试爬台时向前探测的距离（身体有宽度，别只探脚底那一点） */
 const CLIMB_PROBES = [12, 24, 36] as const;
-const Z_ALIGN_RANGE = 5;
+const Z_ALIGN_RANGE = 20;
 export class BotController extends BaseController {
   readonly fsm = new FSM<BSE>()
     .add(
