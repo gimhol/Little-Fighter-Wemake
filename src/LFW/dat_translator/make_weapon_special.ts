@@ -73,6 +73,9 @@ export function make_weapon_special(data: IEntityData) {
   switch (data.id) {
     case OID.HenryArrow1:
       data.base.weight = Defines.WEAPON_WEIGHT_ARROW;
+      data.base.fast_vx = 9999;
+      data.base.fast_vy = 9999;
+      data.base.fast_vz = 9999;
       delete data.base.group
       foreach(data.frames, frame => {
         if (frame.state === StateEnum.Weapon_Rebounding) {
@@ -101,6 +104,9 @@ export function make_weapon_special(data: IEntityData) {
       break;
     case OID.RudolfWeapon:
       data.base.weight = Defines.WEAPON_WEIGHT_ARROW
+      data.base.fast_vx = 9999;
+      data.base.fast_vy = 9999;
+      data.base.fast_vz = 9999;
       delete data.base.group
       foreach(data.frames, frame => {
         if (frame.state === StateEnum.Weapon_Rebounding) {
