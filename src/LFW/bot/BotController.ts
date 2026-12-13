@@ -1223,6 +1223,7 @@ export class BotController extends BaseController {
     if (!eray?.length) return true;
     const { en } = this;
     if (!en) return eray.every((r) => !!r.reverse);
+    if (en.invulnerable || en.invisible || en.blinking > 0) return eray.every((r) => !!r.reverse);
     for (let i = 0; i < eray.length; i++) {
       if (is_ray_hit(this.entity, en, eray[i])) {
         return true;
