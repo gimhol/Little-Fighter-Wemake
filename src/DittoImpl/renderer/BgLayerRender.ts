@@ -155,7 +155,7 @@ export class BgLayerRender {
     const { world } = bg;
     const bg_width = bg.width * zoom_x;
     const cam_w = world.camera.w;
-    const cam_x = world.camera.scroll_x * zoom_x;
+    const cam_x = this.bg_render.world_renderer.cam_scroll_x * zoom_x;
     const parallax = bg_width > cam_w ?
       (bg_width - layer_width) * cam_x / (bg_width - cam_w) :
       (bg_width - layer_width) * cam_x

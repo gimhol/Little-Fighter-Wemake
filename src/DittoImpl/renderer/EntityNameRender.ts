@@ -51,7 +51,7 @@ export class EntityNameRender {
       mesh.strokeStyle = get_team_outline_color(team);
     }
     const { x: cam_x } = camera.position;
-    const cam_y = world.camera.view_y;
+    const cam_y = camera.position.y + world.camera.center_y;
     const hw = (mesh.scale.x + 10) / 2;
     const min_x = cam_x + hw;
     const max_x = min_x + (world.camera.w / world.transform.scale_x) - 2 * hw;

@@ -134,7 +134,7 @@ export class BgRender {
 
   render(dt: number): void {
     const cam_x = this.world_renderer.camera.position.x;
-    const scroll_x = this.world.camera.scroll_x;
+    const scroll_x = this.world_renderer.cam_scroll_x;
     const cam_y = this.world_renderer.camera.position.y;
     const zoom_x = this.world.bg?.zoom_x ?? 1;
     const zoom_y = this.world.bg?.zoom_y ?? 1;

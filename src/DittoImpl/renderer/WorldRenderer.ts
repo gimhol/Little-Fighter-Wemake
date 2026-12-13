@@ -94,6 +94,9 @@ export class WorldRenderer implements IWorldRenderer {
 
   private cam_p0 = new Vector3()
   private cam_p1 = new Vector3()
+  private scroll_x0 = 0;
+  private scroll_x1 = 0;
+  cam_scroll_x = 0;
 
   set_renderer_size(w: number, h: number): this {
     this.w = w;
@@ -345,9 +348,12 @@ export class WorldRenderer implements IWorldRenderer {
       this.cam_p0.copy(this.cam_p1)
       this.cam_p1.x = this.world.camera.position.x;
       this.cam_p1.y = this.world.camera.position.y;
+      this.scroll_x0 = this.scroll_x1;
+      this.scroll_x1 = this.world.camera.scroll_x;
     }
 
     this.camera.position.lerpVectors(this.cam_p0, this.cam_p1, this.dfactor)
+    this.cam_scroll_x = this.scroll_x0 + (this.scroll_x1 - this.scroll_x0) * this.dfactor;
     const design_x = this.camera.position.x;
     const design_y = this.camera.position.y;
     const design_z = this.camera.position.z;
@@ -363,7 +369,7 @@ export class WorldRenderer implements IWorldRenderer {
     const { settings: { entity_flags }, transform } = this.world;
     const { x, y, z, scale_x, scale_y, scale_z } = transform
     this.world_node.position.set(
-      x + this.world_offset.x + this.world.camera.scroll_x * (1 - scale_x),
+      x + this.world_offset.x + this.cam_scroll_x * (1 - scale_x),
       y + this.world_offset.y + this.camera.position.y * (1 - scale_y),
       z + this.world_offset.z
     );
