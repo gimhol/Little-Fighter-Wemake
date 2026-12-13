@@ -70,7 +70,7 @@ export function handle_weapon_is_hit(collision: Collision): void {
     if (!collision.mutual) {
       victim.team = attacker.team;
     }
-  } else if (is_fly || !victim.is_on_ground) {
+  } else if (!victim.is_on_ground) {
     victim.team = attacker.team;
   }
 }
