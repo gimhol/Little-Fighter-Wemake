@@ -66,7 +66,7 @@ export function handle_weapon_is_hit(collision: Collision): void {
   }
 
 
-  if (is_fly && !victim.bearer) {
+  if ((is_fly || heavy_on_heavy) && !victim.bearer) {
     /* 
     武器被单方面命中，直接修改队伍就好
     武器谁先判定就变谁的队

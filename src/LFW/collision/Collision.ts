@@ -2,7 +2,7 @@ import type { LFW } from "../LFW";
 import type { World } from "../World";
 import { Buff_GroupAttack } from "../buff";
 import { is_bot_ctrl } from "../entity/type_check";
-import { ENTITY_PRIORITY_MAP, HitFlag, ItrKind, type IBdyInfo, type IBounding, type IFrameInfo, type IItrInfo, } from "../defines";
+import { ENTITY_PRIORITY_MAP, HitFlag, ItrKind, StateEnum, type IBdyInfo, type IBounding, type IFrameInfo, type IItrInfo, } from "../defines";
 import { Ditto } from "../ditto";
 import type { Entity } from "../entity";
 import { abs, max } from "../utils/math/base";
@@ -285,6 +285,10 @@ export function collision_test(c: Collision): boolean {
   const { itr, attacker, victim, a_cube, b_cube, bdy, rest } = c
   // 掉落(被击落/放下)的武器：在被重新拾取/主动投掷/被击中前不产生攻击判定
   if (attacker.dropping) return false;
+  if (
+    (attacker.state === StateEnum.Weapon_OnHand || attacker.state === StateEnum.HeavyWeapon_OnHand) &&
+    victim.state === StateEnum.Weapon_OnGround
+  ) return false;
   if (!rest && attacker.arest) return false;
   if (rest && victim.get_v_rest(c.aid)) return false;
 

@@ -19,7 +19,6 @@ const group_has_model = (g: EntityRenderer[]): boolean => {
   for (let i = 0; i < g.length; i++) if (g[i].has_model) return true;
   return false;
 };
-/** 视口剔除余量（世界单位）：覆盖精灵外扩、跳跃高度等 */
 const CULL_MARGIN_X = 200;
 const CULL_MARGIN_Y = 400;
 /** 组按代表实体 z 远→近排序 */
@@ -328,7 +327,6 @@ export class WorldRenderer implements IWorldRenderer {
     er.culled = false;
     er.render(dt, df);
   }
-  /** 实体是否可能出现在当前视口内（含余量；按 world_node 变换后的视图空间判断） */
   protected is_in_view(e: Entity): boolean {
     const cam = this.camera as OrthographicCamera;
     const node = this.world_node;
