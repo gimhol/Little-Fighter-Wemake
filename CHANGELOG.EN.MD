@@ -12,16 +12,26 @@ Prediction and lighter loads
 
 - New "rollback sync" mode for online play
 - Opoints support `hp_r`
+- Move demos support custom demo entity properties
+- 50v50 / 100v100 test cases are no longer platform-restricted
 
 ### Changed
 
 - Tweaked Mark's move usage
 - Audio is transcoded per source
 - Smaller data packs
+- Bot behavior: attack ranges now follow actual hitboxes and speed; running and dashing are more proactive
+- Camera and UI interpolation/zoom handling reworked
+- Rendering: off-screen entities culled, empty passes skipped, redundant matrix updates removed
+- Stat bar names and move demo values adjusted
 
 ### Fixed
 
 - Fixed Julian's D>A gradually losing height
+- Fixed Bat defending when MP is insufficient
+- Fixed bots almost never running at short/medium range
+- Fixed camera and UI jitter at 30 UPS / 60 FPS
+- Fixed camera bounds and centering on zoomed backgrounds
 
 ## [v0.1.71](https://lf.gim.ink/0.1.71)
 
