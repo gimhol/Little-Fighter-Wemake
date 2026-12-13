@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <directors id="football" name="Football">
-  <director name="Football Field 100 Fighters (50 v 50)" platform="godot" bg="football_field">
+  <director name="Football Field 100 Fighters (50 v 50)" bg="football_field">
     <actors>
       <actor id="t1_1" oid="bandit,davis,jack,dennis" count="4" ctrl="bot" group="team1" player_id="$new_id">
         <layout type="line" axis="x" x="midX / 2 - 660" z="far + depth * 60 / 1000" length="520" />
@@ -100,7 +100,7 @@
       </set>
     </setup>
   </director>
-  <director name="Football Field 200 Fighters (100 v 100)" platform="godot" bg="football_field">
+  <director name="Football Field 200 Fighters (100 v 100)" bg="football_field">
     <actors>
       <actor id="t1_1" oid="bandit,davis,jack,dennis,bandit,deep,john" count="7" ctrl="bot" group="team1" player_id="$new_id">
         <layout type="line" axis="x" x="midX / 2 - 660" z="far + depth * 60 / 1000" length="520" />
