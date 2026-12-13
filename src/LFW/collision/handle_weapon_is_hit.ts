@@ -60,6 +60,11 @@ export function handle_weapon_is_hit(collision: Collision): void {
     victim.set_velocity(vx, vy, vz);
     victim.leave_ground();
   }
+  if (victim.base_type !== WT.Heavy) {
+    const nid = victim.lfw.mt.pick(victim.data.indexes?.in_the_skys);
+    victim.enter_frame_by_id(nid);
+  }
+
 
   if (h_on_h) {
     if (!collision.mutual) {
