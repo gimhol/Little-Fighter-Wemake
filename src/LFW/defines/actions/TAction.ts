@@ -8,6 +8,7 @@ import type { IAction_Fusion } from "./IAction_Fusion";
 import type { IAction_NextFrame } from "./IAction_NextFrame";
 import type { IAction_ReboundVX } from "./IAction_ReboundVX";
 import type { IAction_SetProp } from "./IAction_SetProp";
+import type { IAction_SetVelocity } from "./IAction_SetVelocity";
 import type { IAction_Sound } from "./IAction_Sound";
 import type { IAction_StealValue } from "./IAction_StealValue";
 import type { IAction_TurnFace } from "./IAction_TurnFace";
@@ -19,6 +20,7 @@ export type TAction =
   IAction_Sound |
   IAction_NextFrame |
   IAction_SetProp |
+  IAction_SetVelocity |
   IAction_Defend |
   IAction_BrokenDefend |
   IAction_ReboundVX |

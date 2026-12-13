@@ -1,5 +1,5 @@
 import type { Collision } from "../collision/Collision";
-import { Defines, OID, SparkEnum, WT } from "../defines";
+import { Defines, SparkEnum, WT } from "../defines";
 import { calc_itr_velocity } from "./calc_itr_velocity";
 import { handle_injury } from "./handle_injury";
 import { handle_rest } from "./handle_rest";
@@ -7,7 +7,6 @@ import { handle_stiffness } from "./handle_stiffness";
 
 const HEAVY_WEAPON_BOUNCE_VX = 1;
 const HEAVY_WEAPON_BOUNCE_VY = 3;
-const BASEBALL_HIT_SPEED = 20;
 
 export function handle_weapon_is_hit(collision: Collision): void {
   handle_rest(collision)
@@ -55,17 +54,6 @@ export function handle_weapon_is_hit(collision: Collision): void {
       nid = victim.lfw.mt.pick(victim.data.indexes?.in_the_skys)
     victim.enter_frame_by_id(nid);
   }
-
-  if (
-    attacker.data.id === OID.Weapon_Stick &&
-    is_base_ball
-  ) {
-    vx = attacker.facing * BASEBALL_HIT_SPEED // fast!
-    victim.lfw.mt.mark = 'hwih_2'
-    victim.enter_frame_by_id(victim.data.indexes?.throwings?.[0])
-    victim.set_velocity(vx)
-  }
-
 
   victim.team = attacker.team;
 }

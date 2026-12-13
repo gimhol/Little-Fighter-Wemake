@@ -27,6 +27,16 @@ export const collision_action_handlers: IActionHandler = {
     if (!name) return;
     (c.victim as any)[name] = a.data?.value;
   },
+  [AT.SET_VELOCITY]: (a, { attacker, victim }) => {
+    const { target, x, y, z, facing } = a.data;
+    const e = target === 1 ? victim : attacker;
+    const f = facing ? attacker.facing : 1;
+    e.set_velocity(
+      x == null ? null : x * f,
+      y == null ? null : y,
+      z == null ? null : z * f,
+    );
+  },
 
   /*
   NOTE: 

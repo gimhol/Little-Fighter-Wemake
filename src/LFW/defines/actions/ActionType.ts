@@ -14,6 +14,9 @@ export enum ActionType {
   /** 修改'受方'下一帧 */
   V_NEXT_FRAME = 'V_NEXT_FRAME',
   V_SET_PROP = 'V_SET_PROP',
+
+  /** 设置速度 */
+  SET_VELOCITY = 'SET_VELOCITY',
   /** 被'受方'防御时，修改'受方'下一帧 */
   V_DEFEND = 'V_DEFEND',
   /** '受方'破防时，修改'受方'下一帧 */
@@ -57,6 +60,7 @@ export const ActionTypeDescriptions: Record<ActionType, string> = {
   [ActionType.V_SOUND]: "",
   [ActionType.V_NEXT_FRAME]: "",
   [ActionType.V_SET_PROP]: "",
+  [ActionType.SET_VELOCITY]: "",
   [ActionType.V_DEFEND]: "",
   [ActionType.V_BROKEN_DEFEND]: "",
   [ActionType.A_REBOUND_VX]: "",

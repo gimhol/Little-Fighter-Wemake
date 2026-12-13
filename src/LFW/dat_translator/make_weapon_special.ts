@@ -38,6 +38,11 @@ const broken_pieces_opoints = (...frame_ids: (string | string[])[]): IOpointInfo
   });
 };
 const handled = new Set<any>();
+const BASEBALL_HIT_SPEED = 20;
+const BASEBALL_HIT_SOUNDS = ['data/039.wav.mp3'];
+const BASEBALL_HIT_TEST = new CondMaker<C_Val>()
+  .add(C_Val.VictimBaseType, '==', WT.Baseball)
+  .done();
 export function make_weapon_special(data: IEntityData) {
   const num_data_id = Number(data.id);
   if (num_data_id >= 100 && num_data_id <= 199) {
@@ -110,6 +115,24 @@ export function make_weapon_special(data: IEntityData) {
         stick, stick,
         sstick, sstick, sstick
       );
+      if (data.itr_prefabs) {
+        for (const key in data.itr_prefabs) {
+          const prefab = data.itr_prefabs[key];
+          if (!prefab) continue;
+          prefab.actions = ensure(prefab.actions,
+            {
+              type: ActionType.SET_VELOCITY,
+              data: { target: 1, x: BASEBALL_HIT_SPEED, y: 0, facing: true },
+              test: BASEBALL_HIT_TEST,
+            },
+            {
+              type: ActionType.A_SOUND,
+              data: { path: BASEBALL_HIT_SOUNDS },
+              test: BASEBALL_HIT_TEST,
+            },
+          );
+        }
+      }
       break;
     case OID.Weapon_Hoe:
       data.base.weight = data.base.weight ?? Defines.WEAPON_WEIGHT_HOE;
