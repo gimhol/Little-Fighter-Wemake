@@ -1221,11 +1221,14 @@ export class BotController extends BaseController {
   protected is_bot_action_eray_pass(action: IBotAction): boolean {
     const { eray } = action;
     if (!eray?.length) return true;
-    const { en } = this;
-    if (!en) return eray.every((r) => !!r.reverse);
-    if (en.invulnerable || en.invisible || en.blinking > 0) return eray.every((r) => !!r.reverse);
+    const target = this.bot_state === BSE.Avoiding
+      ? this.avoidings.get()
+      : this.chasings.get();
+    if (!target) return eray.every((r) => !!r.reverse);
+    if (target.invulnerable || target.invisible || target.blinking > 0)
+      return eray.every((r) => !!r.reverse);
     for (let i = 0; i < eray.length; i++) {
-      if (is_ray_hit(this.entity, en, eray[i])) {
+      if (is_ray_hit(this.entity, target, eray[i])) {
         return true;
       }
     }
