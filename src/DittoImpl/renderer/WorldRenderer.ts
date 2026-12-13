@@ -19,6 +19,9 @@ const group_has_model = (g: EntityRenderer[]): boolean => {
   for (let i = 0; i < g.length; i++) if (g[i].has_model) return true;
   return false;
 };
+/** 视口剔除余量（世界单位）：覆盖精灵外扩、跳跃高度等 */
+const CULL_MARGIN_X = 200;
+const CULL_MARGIN_Y = 400;
 /** 组按代表实体 z 远→近排序 */
 const by_group_z = (a: EntityRenderer[], b: EntityRenderer[]) => a[0].position.z - b[0].position.z;
 
@@ -243,6 +246,9 @@ export class WorldRenderer implements IWorldRenderer {
     }
     this.scene.add(this.world_node);
     this.world_node.add(this.overlay_node);
+    this.scene.matrixWorldAutoUpdate = false;
+    this.ui_bg_scene.matrixWorldAutoUpdate = false;
+    this.ui_fg_scene.matrixWorldAutoUpdate = false;
     this.shadow_batch = new ShadowBatch(this);
 
     this.ui_bg_container = new Object3D();
@@ -304,25 +310,51 @@ export class WorldRenderer implements IWorldRenderer {
   }
   protected render_entities(dt: number, df: number): void {
     const { entities, ghosts } = this.world;
-    for (let i = 0; i < entities.length; i++) {
-      const e = entities[i];
-      if (e.bearer || e.catcher) continue;
-      this.mount_renderer(e);
-      e.renderer!.render(dt, df);
+    this.render_entities_shown = 0;
+    for (let i = 0; i < entities.length; i++) this.render_entity(entities[i], dt, df);
+    for (let i = 0; i < ghosts.length; i++) this.render_entity(ghosts[i], dt, df);
+  }
+  protected render_entity(e: Entity, dt: number, df: number): void {
+    if (e.bearer || e.catcher) return;
+    this.mount_renderer(e);
+    const er = e.renderer as EntityRenderer;
+    if (er.invisible || !this.is_in_view(e)) {
+      er.culled = true;
+      er.body.visible = false;
+      if (this.dirty && !er.invisible) er.update_position();
+      return;
     }
-    for (let i = 0; i < ghosts.length; i++) {
-      const e = ghosts[i];
-      if (e.bearer || e.catcher) continue;
-      this.mount_renderer(e);
-      e.renderer!.render(dt, df);
-    }
+    this.render_entities_shown++;
+    er.culled = false;
+    er.render(dt, df);
+  }
+  /** 实体是否可能出现在当前视口内（含余量；按 world_node 变换后的视图空间判断） */
+  protected is_in_view(e: Entity): boolean {
+    const cam = this.camera as OrthographicCamera;
+    const node = this.world_node;
+    const sx = node.scale.x || 1;
+    const sy = node.scale.y || 1;
+    const vx = node.position.x + e.x * sx - cam.position.x;
+    if (vx < cam.left - CULL_MARGIN_X) return false;
+    if (vx > cam.right + CULL_MARGIN_X) return false;
+    const vy = node.position.y + (e.y - e.z / 2) * sy - cam.position.y;
+    if (vy < cam.bottom - CULL_MARGIN_Y) return false;
+    if (vy > cam.top + CULL_MARGIN_Y) return false;
+    return true;
   }
   tu: number = 1;
   utime: number = 0;
   dtime: number = 0;
   dfactor: number = 1;
   dirty: boolean = false;
+  render_calls: number = 0;
+  render_entities_shown: number = 0;
+  render_cost_ui: number = 0;
+  render_cost_bg: number = 0;
+  render_cost_ent: number = 0;
   render(dt: number): void {
+    const info = this._renderer?.info;
+    if (info) info.reset();
     this.tu = this.world.TU;
     this.apply_camera_views(
       Math.max(1, Math.round(this.world.view_w || 0)),
@@ -392,6 +424,7 @@ export class WorldRenderer implements IWorldRenderer {
     }
 
     this.render_layers();
+    this.render_calls = this._renderer?.info.render.calls ?? 0;
     this.dirty = false;
   }
 
@@ -412,27 +445,40 @@ export class WorldRenderer implements IWorldRenderer {
     if (!r) return;
     const css = this._css_renderer;
     r.autoClear = false;
+    let t0 = performance.now();
     r.clear(true, true, true);
-    r.render(this.ui_bg_scene, this.ui_bg_camera);
-    css?.render(this.ui_bg_scene, this.ui_bg_camera);
+    if (this.ui_bg_container.children.length) {
+      this.ui_bg_scene.updateMatrixWorld();
+      r.render(this.ui_bg_scene, this.ui_bg_camera);
+      css?.render(this.ui_bg_scene, this.ui_bg_camera);
+    }
+    let t1 = performance.now();
+    this.render_cost_ui = t1 - t0;
 
     r.clearDepth();
-    r.render(this.bg_scene, this.bg_camera);
-    // 实体：跨实体遮挡按“实体 z 平面”画家判定（组间清深度、组内真实深度）。
-    // 纯 2D 时所有组合并为一次渲染，行为与单次 scene 渲染一致。
+    if (this.bg_container.children.length) r.render(this.bg_scene, this.bg_camera);
+    t0 = performance.now();
+    this.render_cost_bg = t0 - t1;
+
     const groups = this.collect_entity_groups();
     this.render_world_entities(groups);
     this.render_world_overlay(groups);
     // 归还复用的组数组，供下一帧再次使用
     for (let i = 0; i < groups.length; i++) this._grp_pool.push(groups[i]);
-    css?.render(this.scene, this.camera);
+    t1 = performance.now();
+    this.render_cost_ent = t1 - t0;
 
-    r.clearDepth();
-    r.render(this.fg_scene, this.fg_camera);
-
-    r.clearDepth();
-    r.render(this.ui_fg_scene, this.ui_fg_camera);
-    css?.render(this.ui_fg_scene, this.ui_fg_camera);
+    if (this.fg_container.children.length) {
+      r.clearDepth();
+      r.render(this.fg_scene, this.fg_camera);
+    }
+    if (this.ui_fg_container.children.length) {
+      this.ui_fg_scene.updateMatrixWorld();
+      r.clearDepth();
+      r.render(this.ui_fg_scene, this.ui_fg_camera);
+      css?.render(this.ui_fg_scene, this.ui_fg_camera);
+    }
+    this.render_cost_ui += performance.now() - t1;
   }
 
   /** 收集已挂载实体渲染器为“组”：持有者与其持有/抓住的实体同组；组按 z 远→近排序（复用缓冲） */
@@ -456,6 +502,7 @@ export class WorldRenderer implements IWorldRenderer {
     const hr = holder?.renderer as EntityRenderer | undefined;
     let key = er;
     if (holder && hr?.mounted && hr.body) key = hr;
+    if (key.culled) return;
     let g = map.get(key);
     if (!g) {
       g = this._grp_pool.pop();
@@ -627,6 +674,7 @@ export class WorldRenderer implements IWorldRenderer {
         this._canvas_resize_ob.observe(canvas);
       }
       this._renderer = new WebGLRenderer({ canvas });
+      this._renderer.info.autoReset = false;
       this._renderer.setSize(w, h, false);
       this._css_renderer = new CSS2DRenderer();
       this._css_renderer.domElement.className = csses.css_2d_renderer

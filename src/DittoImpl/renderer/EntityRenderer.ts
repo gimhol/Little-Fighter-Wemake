@@ -34,6 +34,8 @@ export class EntityRenderer implements IEntityRenderer {
 
   /** 当前是否已挂载进场景 */
   mounted: boolean = false;
+  /** 本帧是否被视口剔除（由 WorldRenderer.render_entities 维护） */
+  culled: boolean = false;
   get invisible() {
     const { invisible, frame } = this.entity;
     if (frame.id == FID.Gone) return true

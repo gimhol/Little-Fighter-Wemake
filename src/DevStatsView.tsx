@@ -23,6 +23,13 @@ interface IRollbackDevDriver {
   dev_stats(): IRollbackDevStats;
   snapshot_stats(): { frames: { count: number }; mb: number };
 }
+interface IRenderStats {
+  render_calls?: number;
+  render_entities_shown?: number;
+  render_cost_ui?: number;
+  render_cost_bg?: number;
+  render_cost_ent?: number;
+}
 function get_rollback_driver(): IRollbackDevDriver | undefined {
   return (window as unknown as { rollbackDriver?: IRollbackDevDriver }).rollbackDriver;
 }
@@ -39,6 +46,10 @@ export function DevStatsView(props: IDevStatsViewProps) {
   const ref_cost = useRef<HTMLSpanElement>(null);
   const ref_coll = useRef<HTMLSpanElement>(null);
   const ref_rnd = useRef<HTMLSpanElement>(null);
+  const ref_call = useRef<HTMLSpanElement>(null);
+  const ref_ui = useRef<HTMLSpanElement>(null);
+  const ref_bg = useRef<HTMLSpanElement>(null);
+  const ref_ent_rnd = useRef<HTMLSpanElement>(null);
   const ref_span = useRef<HTMLSpanElement>(null);
   const ref_rtt = useRef<HTMLSpanElement>(null);
   const ref_k = useRef<HTMLSpanElement>(null);
@@ -107,7 +118,12 @@ export function DevStatsView(props: IDevStatsViewProps) {
         set_inner_text(ref_cost, "COST:" + (world.ticker?.cost ?? 0).toFixed(2) + "ms");
         set_inner_text(ref_pair, "PAIR:" + world.pairs_compared);
         set_inner_text(ref_coll, "COLL:" + world.collisions.size);
+        const rs = world.renderer as IRenderStats;
         set_inner_text(ref_rnd, "RND:" + world.render_cost.toFixed(2) + "ms");
+        set_inner_text(ref_call, "CALL:" + (rs.render_calls ?? 0));
+        set_inner_text(ref_ui, "UI:" + (rs.render_cost_ui ?? 0).toFixed(2));
+        set_inner_text(ref_bg, "BG:" + (rs.render_cost_bg ?? 0).toFixed(2));
+        set_inner_text(ref_ent_rnd, "ENT:" + (rs.render_cost_ent ?? 0).toFixed(2) + " " + (rs.render_entities_shown ?? 0));
         set_inner_text(ref_span, "SPAN:" + (world.ticker?.span ?? 1).toFixed(2));
         set_inner_text(ref_rtt, "RTT:" + (rtt ? rtt + "ms" : "--"));
         set_inner_text(ref_k, "K:" + (k ?? "--"));
@@ -158,6 +174,12 @@ export function DevStatsView(props: IDevStatsViewProps) {
         <span ref={ref_rtt} />
         <span ref={ref_k} />
         <span ref={ref_coll} />
+      </div>
+      <div className={csses.dev_stats_view_counts}>
+        <span ref={ref_call} />
+        <span ref={ref_ui} />
+        <span ref={ref_bg} />
+        <span ref={ref_ent_rnd} />
       </div>
       <div ref={ref_rb_row} className={classNames(csses.dev_stats_view_counts, csses.dev_stats_view_rb)}>
         <span ref={ref_rb} />
