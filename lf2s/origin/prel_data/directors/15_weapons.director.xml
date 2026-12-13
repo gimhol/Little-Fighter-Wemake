@@ -296,35 +296,46 @@
       </entry>
     </timeline>
   </director>
-  <director name="Heavy Weapon: Clash" bg="pixel_ruler">
+  <director name="Heavy Weapon: Throw Clash" bg="pixel_ruler">
     <actors>
-      <actor id="a" oid="weapon_stone" x="midX - 60" z="midZ">
+      <actor id="a" oid="mark" x="midX - 260" z="midZ">
         <values>
           <value name="team" type="num" value="1" />
+          <value name="facing" type="num" value="1" />
+          <value name="as_key_role" type="bool" value="true" />
         </values>
       </actor>
-      <actor id="b" oid="weapon_stone" x="midX + 60" z="midZ">
+      <actor id="b" oid="mark" x="midX + 260" z="midZ">
         <values>
           <value name="team" type="num" value="2" />
+          <value name="facing" type="num" value="-1" />
+          <value name="as_key_role" type="bool" value="true" />
         </values>
       </actor>
+      <actor id="stone_a" oid="weapon_stone" x="midX - 260" z="midZ" />
+      <actor id="stone_b" oid="weapon_stone" x="midX + 260" z="midZ" />
     </actors>
+    <groups>
+      <group name="fighters" actors="a,b" />
+    </groups>
     <timeline>
       <entry repeat="9999" interval="1200">
         <entry>
-          <frame target="a" id="0" />
-          <place target="a" at="a" dx="0" dy="60" dz="0" />
-          <velocity target="a" x="8" y="0" z="0" />
-          <frame target="b" id="0" />
-          <place target="b" at="b" dx="0" dy="60" dz="0" />
-          <velocity target="b" x="-8" y="0" z="0" />
+          <pickup target="a" weapon="stone_a" if_empty="true" />
+          <pickup target="b" weapon="stone_b" if_empty="true" />
         </entry>
-        <entry />
+        <entry>
+          <input target="a" key_down="R" />
+          <input target="b" key_down="L" />
+        </entry>
+        <entry>
+          <input target="a" click="a" />
+          <input target="b" click="a" />
+        </entry>
         <entry />
         <entry>
           <reset />
         </entry>
       </entry>
     </timeline>
-  </director>
-</directors>
+  </director></directors>
