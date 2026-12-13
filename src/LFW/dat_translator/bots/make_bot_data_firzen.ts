@@ -6,6 +6,7 @@ import { bot_chasing_action } from "./bot_chasing_action";
 import { bot_explosion_dua } from "./bot_explosion_dua";
 import { bot_explosion_duj } from "./bot_explosion_duj";
 import { BotMaker } from "./BotMaker";
+import { DESIRE_RATIO_X_3 } from "./constants";
 import { frames } from "./frames";
 
 
@@ -17,6 +18,10 @@ export function make_bot_data_firzen(): BotMaker {
       r_atk_x: 152,
       d_atk_min_x: 60,
       d_atk_max_x: 188,
+      r_desire_min: 1000,
+      r_desire_max: 4000,
+      dash_desire: 1000,
+      r_stop_desire: 5,
     })
     .set_actions(
       // d>j
@@ -24,10 +29,10 @@ export function make_bot_data_firzen(): BotMaker {
       bot_ball_dbj(50, void 0),
 
       // d^j
-      bot_explosion_duj(250, void 0, -500, 500, 500),
+      bot_explosion_duj(250, DESIRE_RATIO_X_3, -500, 500, 500),
 
       // d^j x 2
-      bot_explosion_duj(250, void 0, -250, 250, 250)((c) => {
+      bot_explosion_duj(250, DESIRE_RATIO_X_3, -250, 250, 250)((c) => {
         c.action_id = 'd^j_2'
         return c;
       }),
@@ -36,10 +41,10 @@ export function make_bot_data_firzen(): BotMaker {
       bot_ball_cancelling('cancel_d>j'),
 
       // disaster
-      bot_explosion_dua(100, void 0, -700, 700, 500),
+      bot_explosion_dua(100, DESIRE_RATIO_X_3, -700, 700, 500),
 
       // disaster + ...a
-      bot_chasing_action('d^a+a', ['a'], void 0, 0.0513),
+      bot_chasing_action('d^a+a', ['a'], void 0, DESIRE_RATIO_X_3),
     ).set_frames(
       ["270", "271", "272", "273"],
       ['cancel_d>j']
