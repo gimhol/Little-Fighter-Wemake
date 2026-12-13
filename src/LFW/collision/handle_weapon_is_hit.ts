@@ -1,5 +1,5 @@
 import type { Collision } from "../collision/Collision";
-import { Defines, SparkEnum, WT } from "../defines";
+import { Defines, EE, SparkEnum, WT } from "../defines";
 import { calc_itr_velocity } from "./calc_itr_velocity";
 import { handle_injury } from "./handle_injury";
 import { handle_rest } from "./handle_rest";
@@ -7,6 +7,8 @@ import { handle_stiffness } from "./handle_stiffness";
 
 const HEAVY_WEAPON_BOUNCE_VX = 1;
 const HEAVY_WEAPON_BOUNCE_VY = 3;
+const WEAPON_BOUNCE_VX = 2;
+const WEAPON_BOUNCE_VY = 4;
 
 export function handle_weapon_is_hit(collision: Collision): void {
   handle_rest(collision)
@@ -24,38 +26,42 @@ export function handle_weapon_is_hit(collision: Collision): void {
   const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
   victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid);
 
-  const heavy_on_heavy = (
+  const h_on_h = (
     attacker.base_type === WT.Heavy &&
     victim.base_type === WT.Heavy
   );
+  const w_on_w = !h_on_h && (
+    attacker.type === EE.Weapon &&
+    victim.type === EE.Weapon
+  );
   let vx: number, vy: number, vz: number;
-  if (heavy_on_heavy) {
+  if (h_on_h) {
     const dx = victim.x - attacker.x;
     const dir = dx > 0 ? 1 : dx < 0 ? -1 : (attacker.vx >= 0 ? 1 : -1);
     vx = dir * HEAVY_WEAPON_BOUNCE_VX;
     vy = HEAVY_WEAPON_BOUNCE_VY;
     vz = 0;
+    attacker.facing = vx > 0 ? 1 : -1
+    attacker.set_velocity(-vx, vy, 0);
+  } else if (w_on_w) {
+    const dx = victim.x - attacker.x;
+    const dir = dx > 0 ? 1 : dx < 0 ? -1 : (attacker.vx >= 0 ? 1 : -1);
+    vx = dir * WEAPON_BOUNCE_VX;
+    vy = WEAPON_BOUNCE_VY;
+    vz = 0;
+    attacker.facing = vx > 0 ? 1 : -1
     attacker.set_velocity(-vx, vy, 0);
   } else {
     [vx, vy, vz] = calc_itr_velocity(collision)
   }
-  const is_base_ball =
-    victim.base_type === WT.Baseball ||
-    victim.base_type === WT.Drink;
 
-  if (heavy_on_heavy || victim.base_type !== WT.Heavy || is_fly) {
+
+  if (h_on_h || victim.base_type !== WT.Heavy || is_fly) {
     victim.set_velocity(vx, vy, vz);
     victim.leave_ground();
-    victim.lfw.mt.mark = 'hwih_1';
-    let nid: string | undefined = void 0
-    if (is_base_ball && (vx >= 6 || vx <= -6))
-      nid = victim.lfw.mt.pick(victim.data.indexes?.throwings)
-    else
-      nid = victim.lfw.mt.pick(victim.data.indexes?.in_the_skys)
-    victim.enter_frame_by_id(nid);
   }
 
-  if (heavy_on_heavy) {
+  if (h_on_h) {
     if (!collision.mutual) {
       victim.team = attacker.team;
     }
