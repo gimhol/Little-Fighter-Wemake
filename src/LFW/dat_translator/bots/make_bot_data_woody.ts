@@ -7,7 +7,7 @@ import { bot_chasing_skill_action } from "./bot_chasing_skill_action";
 import { bot_uppercut_dua } from "./bot_uppercut_dua";
 import { bot_uppercut_dva } from "./bot_uppercut_dva";
 import { BotMaker } from "./BotMaker";
-import { DESIRE_RATIO_D_4, DESIRE_RATIO_X_4 } from "./constants";
+import { DESIRE_RATIO_X_3, DESIRE_RATIO_X_4 } from "./constants";
 import { frames } from "./frames";
 
 
@@ -19,16 +19,17 @@ export function make_bot_data_woody(): BotMaker {
       r_atk_x: 87,
       d_atk_min_x: 45,
       d_atk_max_x: 125,
+      dash_desire: 2000,
     })
     .set_actions(
       // d>a
-      bot_ball_dfa(125, void 0, 50)(e => {
+      bot_ball_dfa(125, 0.0333, 50)(e => {
         const ray = e.eray![0]
         ray.z = 0.1;
         e.eray?.push({ ...ray, z: -ray.z })
         return e;
       }),
-      bot_ball_dba(125, void 0, 50)(e => {
+      bot_ball_dba(125, 0.0333, 50)(e => {
         const ray = e.eray![0]
         ray.z = 0.1;
         e.eray?.push({ ...ray, z: -ray.z })
@@ -36,7 +37,7 @@ export function make_bot_data_woody(): BotMaker {
       }),
 
       // d>j
-      bot_ball_dfj(200, void 0, 50, 200)((a, c) => {
+      bot_ball_dfj(200, DESIRE_RATIO_X_3, 50, 200)((a, c) => {
         const ray = a.eray![0]
         a.eray?.push(
           { ...ray, z: 0.2 },
@@ -45,7 +46,7 @@ export function make_bot_data_woody(): BotMaker {
         a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
         return a;
       }),
-      bot_ball_dbj(200, void 0, 50, 200)((a, c) => {
+      bot_ball_dbj(200, DESIRE_RATIO_X_3, 50, 200)((a, c) => {
         const ray = a.eray![0]
         a.eray?.push(
           { ...ray, z: 0.2 },
@@ -81,19 +82,19 @@ export function make_bot_data_woody(): BotMaker {
       bot_uppercut_dua(0, DESIRE_RATIO_X_4),
 
       // d^j
-      bot_chasing_skill_action('d^j', void 0, 50, DESIRE_RATIO_D_4)((a, c) => {
+      bot_chasing_skill_action('d^j', void 0, 50, 0.0033)((a, c) => {
         a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
         return a;
       }),
 
       // dvj
-      bot_chasing_skill_action('dvj', void 0, 50, DESIRE_RATIO_D_4),
+      bot_chasing_skill_action('dvj', void 0, 50, 0.0033),
 
       // catching_d^a
       bot_chasing_skill_action('d^a', 'catching_d^a', 0, DESIRE_RATIO_X_4),
 
       // dva
-      bot_uppercut_dva(0, void 0, 80, bot_uppercut_dua.MAX_X),
+      bot_uppercut_dva(50, void 0, 80, bot_uppercut_dua.MAX_X),
 
     ).set_states(
       [StateEnum.Catching],
