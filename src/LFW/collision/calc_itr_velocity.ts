@@ -1,5 +1,5 @@
 import type { Collision } from "./Collision";
-import { StateEnum, type TFace } from "../defines";
+import { EntityEnum, StateEnum, WT, type TFace } from "../defines";
 import { ItrEffect as IE } from "../defines/ItrEffect";
 import { is_fall } from "./is_fall";
 
@@ -11,9 +11,16 @@ export function calc_itr_velocity(collision: Collision): [number, number, number
   const weight_y = victim.weight;
   const weight_z = victim.weight;
 
+  const both_heavy_weapon = (
+    attacker.data.type === EntityEnum.Weapon &&
+    victim.data.type === EntityEnum.Weapon &&
+    attacker.base_type === WT.Heavy &&
+    victim.base_type === WT.Heavy
+  );
   const position_based = (
     itr.effect == IE.FireExplosion ||
     itr.effect == IE.Explosion ||
+    both_heavy_weapon ||
     attacker.state === StateEnum.HeavyWeapon_InTheSky
   );
 
