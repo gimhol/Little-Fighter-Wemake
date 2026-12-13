@@ -5,6 +5,9 @@ import { handle_injury } from "./handle_injury";
 import { handle_rest } from "./handle_rest";
 import { handle_stiffness } from "./handle_stiffness";
 
+const HEAVY_WEAPON_BOUNCE_VX = 1;
+const HEAVY_WEAPON_BOUNCE_VY = 3;
+
 export function handle_weapon_is_hit(collision: Collision): void {
   handle_rest(collision)
   handle_stiffness(collision)
@@ -21,12 +24,26 @@ export function handle_weapon_is_hit(collision: Collision): void {
   const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
   victim.world.spark2(a_cube, b_cube, spark_fid, spark_oid);
 
-  let [vx, vy, vz] = calc_itr_velocity(collision)
+  const heavy_on_heavy = (
+    attacker.base_type === WT.Heavy &&
+    victim.base_type === WT.Heavy
+  );
+  let vx: number, vy: number, vz: number;
+  if (heavy_on_heavy) {
+    const dx = victim.x - attacker.x;
+    const dir = dx > 0 ? 1 : dx < 0 ? -1 : (attacker.vx >= 0 ? 1 : -1);
+    vx = dir * HEAVY_WEAPON_BOUNCE_VX;
+    vy = HEAVY_WEAPON_BOUNCE_VY;
+    vz = 0;
+    attacker.set_velocity(-vx, vy, 0);
+  } else {
+    [vx, vy, vz] = calc_itr_velocity(collision)
+  }
   const is_base_ball =
     victim.base_type === WT.Baseball ||
     victim.base_type === WT.Drink;
 
-  if (victim.base_type !== WT.Heavy || is_fly) {
+  if (heavy_on_heavy || victim.base_type !== WT.Heavy || is_fly) {
     victim.set_velocity(vx, vy, vz);
     victim.leave_ground();
     victim.lfw.mt.mark = 'hwih_1';
