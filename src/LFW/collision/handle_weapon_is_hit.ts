@@ -55,7 +55,11 @@ export function handle_weapon_is_hit(collision: Collision): void {
     victim.enter_frame_by_id(nid);
   }
 
-  if (is_fly || heavy_on_heavy)
-    if (!collision.mutual) 
+  if (heavy_on_heavy) {
+    if (!collision.mutual) {
       victim.team = attacker.team;
+    }
+  } else if (is_fly || !victim.is_on_ground) {
+    victim.team = attacker.team;
+  }
 }
