@@ -40,7 +40,7 @@ export interface IAction_SetVelocity extends IAction_Base {
     x?: number | null;
     /** y 轴速度，null 或不填则不修改 */
     y?: number | null;
-    /** z 轴速度，null 或不填则不修改 */
+    
     z?: number | null;
     /** 方向系数，见 {@link TSetVelocityFacing} */
     facing?: TSetVelocityFacing;

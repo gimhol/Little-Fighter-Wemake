@@ -14,6 +14,8 @@ Prediction and lighter loads
 - Opoints support `hp_r`
 - Move demos support custom demo entity properties
 - 50v50 / 100v100 test cases are no longer platform-restricted
+- Actions support setting velocity, setting facing and parallel execution
+- New test cases for baseball smashing and heavy-weapon throwing clashes
 
 ### Changed
 
@@ -24,6 +26,8 @@ Prediction and lighter loads
 - Camera and UI interpolation/zoom handling reworked
 - Rendering: off-screen entities culled, empty passes skipped, redundant matrix updates removed
 - Stat bar names and move demo values adjusted
+- Weapon collision behavior adjusted
+- Stick and baseball behavior adjusted
 
 ### Fixed
 
