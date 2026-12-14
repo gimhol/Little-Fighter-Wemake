@@ -1,6 +1,6 @@
 import { DataIndex } from "@/LFW/loader/DataIndex";
 import { hash_string } from "@/LFW/utils/hash_string";
-import type { IEntityData, IFrameInfo } from "@/LFW/defines";
+import type { IEntityData, IFrameInfo, IOpointInfo } from "@/LFW/defines";
 
 function make(id: string, frames: string[] = []): IEntityData {
   const map: Record<string, IFrameInfo> = {};
@@ -100,5 +100,38 @@ describe("DataIndex", () => {
     const foreign = { id: "2" } as unknown as IFrameInfo;
     expect(index.frame_num(d, foreign)).toBe(1);
     expect(index.frame_num(d, { id: "nope" } as unknown as IFrameInfo)).toBe(-1);
+  });
+
+  test("opoint 索引", () => {
+    const index = new DataIndex();
+    const op_a = { id: "op_a" } as unknown as IOpointInfo;
+    const op_b = { id: "op_b" } as unknown as IOpointInfo;
+    const frame = { id: "1", opoint: [op_b] } as unknown as IFrameInfo;
+    const d = {
+      id: "d",
+      frames: { "1": frame },
+      base: { brokens: [op_a] },
+    } as unknown as IEntityData;
+    index.add(d);
+
+    const num_a = index.opoint_num(op_a);
+    const num_b = index.opoint_num(op_b);
+    expect(num_a).toBeGreaterThan(0);
+    expect(num_b).toBeGreaterThan(0);
+    expect(num_a).not.toBe(num_b);
+    expect(index.opoint_at(num_a)).toBe(op_a);
+    expect(index.opoint_at(num_b)).toBe(op_b);
+    expect(index.opoint_num({} as IOpointInfo)).toBe(0);
+  });
+
+  test("register_opoint 兜底", () => {
+    const index = new DataIndex();
+    const op = { id: "runtime" } as unknown as IOpointInfo;
+    expect(index.opoint_num(op)).toBe(0);
+    const id = index.register_opoint(op);
+    expect(id).toBeGreaterThan(0);
+    expect(index.opoint_num(op)).toBe(id);
+    expect(index.opoint_at(id)).toBe(op);
+    expect(index.register_opoint(op)).toBe(id);
   });
 });

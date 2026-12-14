@@ -78,4 +78,4 @@ export const ice_piece_opoints = [
   spawn_ice_piece("135"),
   spawn_ice_piece("135"),
   spawn_ice_piece("135"),
-]
+];

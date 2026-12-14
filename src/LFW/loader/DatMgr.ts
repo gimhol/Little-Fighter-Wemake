@@ -1,6 +1,6 @@
 import { Factory } from "../Factory";
 import { DataIndex } from "./DataIndex";
-import type { IFrameInfo } from "../defines";
+import type { IFrameInfo, IOpointInfo } from "../defines";
 import type { LFW } from "../LFW";
 import { BotController } from "../bot/BotController";
 import { BallController } from "../controller/BallController";
@@ -389,6 +389,15 @@ export class DatMgr {
   }
   frame_at(data: IEntityData, index: number): IFrameInfo | undefined {
     return this._inner.index.frame_at(data, index);
+  }
+  opoint_num(opoint: IOpointInfo): number {
+    return this._inner.index.opoint_num(opoint);
+  }
+  opoint_at(num: number): IOpointInfo | undefined {
+    return this._inner.index.opoint_at(num);
+  }
+  register_opoint(opoint: IOpointInfo): number {
+    return this._inner.index.register_opoint(opoint);
   }
   get bots(): IBotData[] {
     return this._inner.datas.bots

@@ -246,7 +246,7 @@ export class Entity {
   public ctrl_visible: number = 0;
   protected _ctrl!: BaseController;
   armor!: Readonly<IArmorInfo> | null;
-  protected _opoints: [IOpointInfo, number][] = [];
+  protected _opoints: [Readonly<IOpointInfo>, number][] = [];
   cpoint_dirty: 0 | 1 = 0;
 
   get foot_x() { return this.frame.centerx }
@@ -832,6 +832,7 @@ export class Entity {
       if (interval_info && interval_mode === 1) {
         if (interval_info[1] !== opoint.interval) continue;
       } else if (interval > 0) {
+        if (!this.lfw.datas.opoint_num(opoint)) this.lfw.datas.register_opoint(opoint);
         this._opoints.push([opoint, 0]);
       }
       let enemies: ReadonlyArray<Entity> = [];
@@ -2743,7 +2744,7 @@ export class Entity {
     w.f64(this.dead_join_team);
     w.f64(this.dead_join_reserve);
     w.u32_arr(this.copies)
-    w.u32_arr(this.emitters)    
+    w.u32_arr(this.emitters)
     w.u16(this.fuse_bys.length);
     for (const e of this.fuse_bys) w.u32(e.id);
     w.str(this._name ?? '');
@@ -2769,6 +2770,11 @@ export class Entity {
     w.u32_arr(this.collision_ids);
     w.u32_arr(this.collided_ids);
     w.u8(this.cpoint_dirty);
+    w.u16(this._opoints.length);
+    for (const [opoint, elapsed] of this._opoints) {
+      w.f64(this.lfw.datas.opoint_num(opoint));
+      w.f64(elapsed);
+    }
   }
   read(r: ByteReader): void {
     this.wait = r.f64();
@@ -2947,6 +2953,14 @@ export class Entity {
     const collided_n = r.u16();
     for (let i = 0; i < collided_n; i++) this.add_collided(r.u32());
     this.cpoint_dirty = r.u8() ? 1 : 0;
+    const opoints_n = r.u16();
+    this._opoints.length = 0;
+    for (let i = 0; i < opoints_n; i++) {
+      const opoint_num = r.f64();
+      const elapsed = r.f64();
+      const opoint = this.lfw.datas.opoint_at(opoint_num);
+      if (opoint) this._opoints.push([opoint, elapsed]);
+    }
   }
   to_list_snapshot(copies: number[], emitters: number[], fuse_bys: number[]): void {
     copies.length = 0;

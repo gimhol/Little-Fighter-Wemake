@@ -1,9 +1,10 @@
-import type { IEntityData, IFrameInfo } from "../defines";
+import type { IEntityData, IFrameInfo, IOpointInfo } from "../defines";
 import { hash_string } from "../utils/hash_string";
 
 const FRAME_NUM = Symbol("lfw.frame_num");
 const FRAME_BITS = 16;
 const FRAME_MASK = 0xffff;
+const OPOINT_RUNTIME_BASE = 2 ** 50;
 
 interface IStampedFrame extends IFrameInfo {
   [FRAME_NUM]?: number;
@@ -18,6 +19,9 @@ export class DataIndex {
   private readonly _num = new WeakMap<IEntityData, number>();
   private readonly _by_num = new Map<number, IEntityData>();
   private readonly _frames = new WeakMap<IEntityData, IFrameTable>();
+  private readonly _opoint_num = new WeakMap<IOpointInfo, number>();
+  private readonly _opoints = new Map<number, IOpointInfo>();
+  private _runtime_opoint_no = 0;
 
   constructor(private readonly _hash: (s: string) => number = hash_string) {}
 
@@ -34,6 +38,7 @@ export class DataIndex {
     this._num.set(data, num);
     this._by_num.set(num, data);
     this._index_frames(data, num);
+    this._index_opoints(data, num);
   }
 
   has(data: IEntityData): boolean {
@@ -64,6 +69,23 @@ export class DataIndex {
     return this._frames.get(data)?.list[index];
   }
 
+  opoint_num(opoint: IOpointInfo): number {
+    return this._opoint_num.get(opoint) ?? 0;
+  }
+
+  opoint_at(num: number): IOpointInfo | undefined {
+    return this._opoints.get(num);
+  }
+
+  register_opoint(opoint: IOpointInfo): number {
+    const prev = this._opoint_num.get(opoint);
+    if (prev !== undefined) return prev;
+    const id = OPOINT_RUNTIME_BASE + ++this._runtime_opoint_no;
+    this._opoint_num.set(opoint, id);
+    this._opoints.set(id, opoint);
+    return id;
+  }
+
   private _index_frames(data: IEntityData, num: number): void {
     const ids = Object.keys(data.frames ?? {}).sort();
     const map = new Map<string, number>();
@@ -80,5 +102,21 @@ export class DataIndex {
       });
     }
     this._frames.set(data, { map, list });
+  }
+  private _index_opoints(data: IEntityData, num: number): void {
+    let k = 0;
+    const add = (list: readonly IOpointInfo[] | undefined): void => {
+      if (!list) return;
+      for (const opoint of list) {
+        if (!opoint || this._opoint_num.has(opoint)) continue;
+        const id = num * (1 << 16) + k + 1;
+        this._opoint_num.set(opoint, id);
+        this._opoints.set(id, opoint);
+        k++;
+      }
+    };
+    add(data.base?.brokens);
+    for (const id of Object.keys(data.frames ?? {}).sort())
+      add(data.frames[id]?.opoint);
   }
 }
