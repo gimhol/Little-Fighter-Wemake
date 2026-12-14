@@ -1,3 +1,4 @@
+import { UNSET_NUMBER } from "../defines";
 import { GK, StateEnum, WeaponEnum } from "../defines";
 import { TeamEnum } from "../defines/TeamEnum";
 import type { Entity } from "../entity/Entity";
@@ -46,13 +47,16 @@ export class CharacterState_Lying extends CharacterState_Base {
     if (e.dead_join && e.hp <= 0) {
       e.motionless = 30
       e.invulnerable = 30
-      e.reset_hp(e.dead_join.hp ?? e.hp_max);
+      e.reset_hp(e.dead_join_hp === UNSET_NUMBER ? e.hp_max : e.dead_join_hp);
       e.reset_mp(e.mp_max);
-      e.team = e.dead_join.team ?? TeamEnum.Team_1;
-      e.reserve = e.dead_join.reserve ?? 0;
+      e.team = e.dead_join_team === UNSET_NUMBER ? TeamEnum.Team_1 : e.dead_join_team;
+      e.reserve = e.dead_join_reserve === UNSET_NUMBER ? 0 : e.dead_join_reserve;
       e.lfw.world.etc(e.x, e.y, e.z, '6')
       e.outline_color = '';
-      e.dead_join = null;
+      e.dead_join = 0;
+      e.dead_join_hp = UNSET_NUMBER;
+      e.dead_join_team = UNSET_NUMBER;
+      e.dead_join_reserve = UNSET_NUMBER;
       e.wakeup_invuln = 1;// 是否全部加入的都要这个？
     }
     if (e.wakeup_invuln) { // 关键角色起身的闪烁无敌时间

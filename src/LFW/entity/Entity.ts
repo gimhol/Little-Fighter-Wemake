@@ -16,7 +16,7 @@ import {
   HitFlag,
   type IArmorInfo,
   type IBdyInfo,
-  type ICpoint, type IDeadJoin, type IEntityData,
+  type ICpoint, type IEntityData,
   type IFrameInfo, type IItrInfo, type INextFrame, type INextFrameResult, type IOpointInfo,
   is_independent, is_survival_rank_mode, ItrKind, type IVector3,
   type IVector3Like,
@@ -237,7 +237,10 @@ export class Entity {
   public wakeup_invuln: number = 0;
   /** 死亡后是否消失 */
   public dead_gone: number = 0;
-  public dead_join: IDeadJoin | null = null;
+  public dead_join: number = 0;
+  public dead_join_hp: number = UNSET_NUMBER;
+  public dead_join_team: number = UNSET_NUMBER;
+  public dead_join_reserve: number = UNSET_NUMBER;
   public ctrl_visible: number = 0;
   protected _ctrl!: BaseController;
   armor!: Readonly<IArmorInfo> | null;
@@ -707,7 +710,10 @@ export class Entity {
     this._after_blink = '';
     this._state = null;
     this.dead_gone = 0;
-    this.dead_join = null;
+    this.dead_join = 0;
+    this.dead_join_hp = UNSET_NUMBER;
+    this.dead_join_team = UNSET_NUMBER;
+    this.dead_join_reserve = UNSET_NUMBER;
     this.ctrl_visible = 0;
     this.drink = data.base.drink ? new DrinkInfo(data.base.drink) : null
     this._opoints.length = 0;
@@ -2729,17 +2735,14 @@ export class Entity {
     w.f64(this.dismiss_data ? this.lfw.datas.data_num(this.dismiss_data) : -1);
     w.f64(this.transforms?.[0] ? this.lfw.datas.data_num(this.transforms[0]) : -1);
     w.f64(this.transforms?.[1] ? this.lfw.datas.data_num(this.transforms[1]) : -1);
-    const dead_join = this.dead_join;
-    w.f64(dead_join ? 1 : 0);
-    w.f64(dead_join?.hp ?? UNSET_NUMBER);
-    w.f64(dead_join?.team ?? UNSET_NUMBER);
-    w.f64(dead_join?.reserve ?? UNSET_NUMBER);
+    w.f64(this.dead_join);
+    w.f64(this.dead_join_hp);
+    w.f64(this.dead_join_team);
+    w.f64(this.dead_join_reserve);
 
-    w.u16(this.copies.size);
-    w.u16(this.emitters.length);
+    w.u32_set(this.copies)
+    w.u32_arr(this.emitters)    
     w.u16(this.fuse_bys.length);
-    for (const id of this.copies) w.u32(id);
-    for (const id of this.emitters) w.u32(id);
     for (const e of this.fuse_bys) w.u32(e.id);
     w.str(this._name ?? '');
     w.u16(this.marks.size);
@@ -2848,10 +2851,10 @@ export class Entity {
     const dismiss_data_num = r.f64();
     const transform_0_num = r.f64();
     const transform_1_num = r.f64();
-    const dead_join_flag = r.f64();
-    const dead_join_hp = r.f64();
-    const dead_join_team = r.f64();
-    const dead_join_reserve = r.f64();
+    this.dead_join = r.f64();
+    this.dead_join_hp = r.f64();
+    this.dead_join_team = r.f64();
+    this.dead_join_reserve = r.f64();
 
     const data = this.lfw.datas.data_at(data_num);
     if (data) this._data = data;
@@ -2863,24 +2866,12 @@ export class Entity {
     const d0 = this.lfw.datas.data_at(transform_0_num);
     const d1 = this.lfw.datas.data_at(transform_1_num);
     this.transforms = d0 && d1 ? [d0, d1] : null;
-
-    if (dead_join_flag) {
-      const dead_join: IDeadJoin = {};
-      if (dead_join_hp !== UNSET_NUMBER) dead_join.hp = dead_join_hp;
-      if (dead_join_team !== UNSET_NUMBER) dead_join.team = dead_join_team;
-      if (dead_join_reserve !== UNSET_NUMBER) dead_join.reserve = dead_join_reserve;
-      this.dead_join = dead_join;
-    } else {
-      this.dead_join = null;
-    }
     this.armor = this._data.base.armor || null;
-    const copies_n = r.u16();
-    const emitters_n = r.u16();
+
+    r.u32_set(this.copies);
+    r.u32_arr(this.emitters);
+
     const fuse_bys_n = r.u16();
-    this.copies.clear();
-    for (let i = 0; i < copies_n; i++) this.copies.add(r.u32());
-    this.emitters.length = 0;
-    for (let i = 0; i < emitters_n; i++) this.emitters.push(r.u32());
     this.fuse_bys.length = 0;
     for (let i = 0; i < fuse_bys_n; i++) {
       const e = this.world.find_entity(r.u32());
@@ -3019,11 +3010,10 @@ export class Entity {
     nums[i + NSlot.PREV_FRAME] = this._frame_num(this.prev_frame);
     nums[i + NSlot.LANDING_FRAME] = this._frame_num_by_id(this._landing_frame);
     nums[i + NSlot.AFTER_BLINK] = this._after_blink_code();
-    const dead_join = this.dead_join;
-    nums[i + NSlot.DEAD_JOIN] = dead_join ? 1 : 0;
-    nums[i + NSlot.DEAD_JOIN_HP] = dead_join?.hp ?? UNSET_NUMBER;
-    nums[i + NSlot.DEAD_JOIN_TEAM] = dead_join?.team ?? UNSET_NUMBER;
-    nums[i + NSlot.DEAD_JOIN_RESERVE] = dead_join?.reserve ?? UNSET_NUMBER;
+    nums[i + NSlot.DEAD_JOIN] = this.dead_join;
+    nums[i + NSlot.DEAD_JOIN_HP] = this.dead_join_hp;
+    nums[i + NSlot.DEAD_JOIN_TEAM] = this.dead_join_team;
+    nums[i + NSlot.DEAD_JOIN_RESERVE] = this.dead_join_reserve;
     strs[j + SSlot.MARKS] = from_str_str_map(this.marks)
   }
 
@@ -3132,18 +3122,10 @@ export class Entity {
     const d1 = this.lfw.datas.data_at(nums[i + NSlot.TRANSFORM_1]);
     this.transforms = d0 && d1 ? [d0, d1] : null;
 
-    if (nums[i + NSlot.DEAD_JOIN]) {
-      const dead_join: IDeadJoin = {};
-      const hp = nums[i + NSlot.DEAD_JOIN_HP];
-      const team = nums[i + NSlot.DEAD_JOIN_TEAM];
-      const reserve = nums[i + NSlot.DEAD_JOIN_RESERVE];
-      if (hp !== UNSET_NUMBER) dead_join.hp = hp;
-      if (team !== UNSET_NUMBER) dead_join.team = team;
-      if (reserve !== UNSET_NUMBER) dead_join.reserve = reserve;
-      this.dead_join = dead_join;
-    } else {
-      this.dead_join = null;
-    }
+    this.dead_join = nums[i + NSlot.DEAD_JOIN];
+    this.dead_join_hp = nums[i + NSlot.DEAD_JOIN_HP];
+    this.dead_join_team = nums[i + NSlot.DEAD_JOIN_TEAM];
+    this.dead_join_reserve = nums[i + NSlot.DEAD_JOIN_RESERVE];
     read_str_str_map(strs[j + SSlot.MARKS], this.marks)
     this.armor = this._data.base.armor || null;
   }

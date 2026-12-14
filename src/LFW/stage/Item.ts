@@ -1,3 +1,4 @@
+import { UNSET_NUMBER } from "../defines";
 import { Defines, Difficulty, type IEntityData, type IStageObjectInfo, type IStagePhaseInfo } from "../defines";
 import { TeamEnum } from "../defines/TeamEnum";
 import type { Entity } from "../entity/Entity";
@@ -155,11 +156,10 @@ export class Item {
 
     e.set_position(sx, sy, pz)
     if (this.info.join)
-      e.dead_join = {
-        hp: this.info.join,
-        team: this.info.join_team ?? TeamEnum.Team_1,
-        reserve: this.info.join_reserve
-      }
+      e.dead_join = 1;
+      e.dead_join_hp = this.info.join ?? UNSET_NUMBER;
+      e.dead_join_team = this.info.join_team ?? TeamEnum.Team_1;
+      e.dead_join_reserve = this.info.join_reserve ?? UNSET_NUMBER;
 
     let _hp = hp_map?.[this.world.dataset.difficulty];
 

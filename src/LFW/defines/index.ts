@@ -43,7 +43,6 @@ export * from "./IDatIndex";
 export * from "./IDataInfo";
 export * from "./IDataLists";
 export * from "./IDataMap";
-export * from "./IDeadJoin";
 export * from "./IDialogInfo";
 export * from "./IDrinkInfo";
 export * from "./IEntityData";
