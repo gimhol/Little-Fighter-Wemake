@@ -40,7 +40,8 @@ import { Times } from "../utils/Times";
 import { is_f_num, is_positive, is_str } from "../utils/type_check";
 import { DrinkInfo } from "./DrinkInfo";
 import { EnterFrameResult } from "./EnterFrameResult";
-import { AFTER_BLINK_GONE, AFTER_BLINK_NONE, AFTER_BLINK_RESPAWN, FRAME_EMPTY, FRAME_GONE, FRAME_NONE, from_num_set, from_str_str_map, NSlot, read_entity_arr, read_json, read_num_arr, read_num_set, read_str_str_map, SSlot } from "./EntitySnapshot";
+import { decodeUTF8, encodeUTF8 } from "../utils/utf8";
+import { AFTER_BLINK_GONE, AFTER_BLINK_NONE, AFTER_BLINK_RESPAWN, FRAME_EMPTY, FRAME_GONE, FRAME_NONE, from_str_str_map, NSlot, NUM_SLOTS, read_str_str_map, SSlot, STR_SLOTS } from "./EntitySnapshot";
 import type { IEntityAuxSnapshot } from "./IEntityAuxSnapshot";
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
@@ -52,6 +53,14 @@ export interface IEntityRenderer {
   render(dt: number, dfactor: number): void;
 }
 /* TODO: Entity过于厚重了 -Gim */
+const _snap_nums = new Array<number>(NUM_SLOTS);
+const _snap_strs = new Array<string>(STR_SLOTS).fill('');
+const _snap_copies: number[] = [];
+const _snap_emitters: number[] = [];
+const _snap_fuse_bys: number[] = [];
+const _read_copies: number[] = [];
+const _read_emitters: number[] = [];
+const _read_fuse_bys: number[] = [];
 export class Entity {
   static readonly TAG: string = 'Entity';
   static readonly MotionlessWaitTicks: number = 16;
@@ -2627,6 +2636,85 @@ export class Entity {
     return itr.fall ?? this.dataset('itr_fall')
   }
 
+  write(view: DataView, offset: number): number {
+    const start = (offset + 7) & ~7;
+    for (let i = offset; i < start; i++) view.setUint8(i, 0);
+
+    this.to_snapshot(_snap_nums, 0, _snap_strs, 0);
+    this.to_list_snapshot(_snap_copies, _snap_emitters, _snap_fuse_bys);
+
+    let at = start;
+    for (let k = 0; k < NUM_SLOTS; k++) { view.setFloat64(at, _snap_nums[k], true); at += 8; }
+    view.setUint16(at, _snap_copies.length, true); at += 2;
+    view.setUint16(at, _snap_emitters.length, true); at += 2;
+    view.setUint16(at, _snap_fuse_bys.length, true); at += 2;
+    view.setUint16(at, 0, true); at += 2;
+    for (let i = 0; i < _snap_copies.length; i++) { view.setUint32(at, _snap_copies[i], true); at += 4; }
+    for (let i = 0; i < _snap_emitters.length; i++) { view.setUint32(at, _snap_emitters[i], true); at += 4; }
+    for (let i = 0; i < _snap_fuse_bys.length; i++) { view.setUint32(at, _snap_fuse_bys[i], true); at += 4; }
+    at = Entity._write_str(view, at, _snap_strs[SSlot.NAME]);
+    at = Entity._write_str(view, at, _snap_strs[SSlot.MARKS]);
+    return at - offset;
+  }
+
+  read(view: DataView, offset: number): number {
+    let at = (offset + 7) & ~7;
+    for (let k = 0; k < NUM_SLOTS; k++) { _snap_nums[k] = view.getFloat64(at, true); at += 8; }
+    const copies_n = view.getUint16(at, true); at += 2;
+    const emitters_n = view.getUint16(at, true); at += 2;
+    const fuse_bys_n = view.getUint16(at, true); at += 2;
+    at += 2;
+    _read_copies.length = 0;
+    for (let i = 0; i < copies_n; i++) { _read_copies.push(view.getUint32(at, true)); at += 4; }
+    _read_emitters.length = 0;
+    for (let i = 0; i < emitters_n; i++) { _read_emitters.push(view.getUint32(at, true)); at += 4; }
+    _read_fuse_bys.length = 0;
+    for (let i = 0; i < fuse_bys_n; i++) { _read_fuse_bys.push(view.getUint32(at, true)); at += 4; }
+    at = Entity._read_str_into(view, at, SSlot.NAME);
+    at = Entity._read_str_into(view, at, SSlot.MARKS);
+    this.read_snapshot(_snap_nums, 0, _snap_strs, 0);
+    this.read_list_snapshot(_read_copies, _read_emitters, _read_fuse_bys);
+    return at - offset;
+  }
+
+  private static _write_str(view: DataView, at: number, str: string): number {
+    const bytes = encodeUTF8(str);
+    if (bytes.length > 0xffff) throw new Error("[Entity] snapshot string too long");
+    view.setUint16(at, bytes.length, true);
+    at += 2;
+    for (let i = 0; i < bytes.length; i++) view.setUint8(at + i, bytes[i]);
+    return at + bytes.length;
+  }
+
+  private static _read_str_into(view: DataView, at: number, slot: number): number {
+    const len = view.getUint16(at, true);
+    at += 2;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = view.getUint8(at + i);
+    _snap_strs[slot] = decodeUTF8(bytes);
+    return at + len;
+  }
+  to_list_snapshot(copies: number[], emitters: number[], fuse_bys: number[]): void {
+    copies.length = 0;
+    for (const id of this.copies) copies.push(id);
+    emitters.length = 0;
+    for (let i = 0; i < this.emitters.length; i++) emitters.push(this.emitters[i]);
+    fuse_bys.length = 0;
+    for (const e of this.fuse_bys) fuse_bys.push(e.id);
+  }
+
+  read_list_snapshot(copies: readonly number[], emitters: readonly number[], fuse_bys: readonly number[]): void {
+    this.copies.clear();
+    for (const id of copies) this.copies.add(id);
+    this.emitters.length = 0;
+    for (const id of emitters) this.emitters.push(id);
+    this.fuse_bys.length = 0;
+    for (const id of fuse_bys) {
+      const e = this.world.find_entity(id);
+      if (e) this.fuse_bys.push(e);
+    }
+  }
+
   to_snapshot(nums: number[], i: number, strs: string[], j: number): void {
     nums[i + NSlot.WAIT] = this.wait;
     nums[i + NSlot.VARIANT] = this.variant;
@@ -2729,10 +2817,11 @@ export class Entity {
     nums[i + NSlot.PREV_FRAME] = this._frame_num(this.prev_frame);
     nums[i + NSlot.LANDING_FRAME] = this._frame_num_by_id(this._landing_frame);
     nums[i + NSlot.AFTER_BLINK] = this._after_blink_code();
-    strs[j + SSlot.COPIES] = from_num_set(this.copies);
-    strs[j + SSlot.DEAD_JOIN] = this.dead_join ? JSON.stringify(this.dead_join) : '';
-    strs[j + SSlot.EMITTERS] = this.emitters.join(',') || '';
-    strs[j + SSlot.FUSE_BYS] = this.fuse_bys.map(v => v.id).join(',');
+    const dead_join = this.dead_join;
+    nums[i + NSlot.DEAD_JOIN] = dead_join ? 1 : 0;
+    nums[i + NSlot.DEAD_JOIN_HP] = dead_join?.hp ?? UNSET_NUMBER;
+    nums[i + NSlot.DEAD_JOIN_TEAM] = dead_join?.team ?? UNSET_NUMBER;
+    nums[i + NSlot.DEAD_JOIN_RESERVE] = dead_join?.reserve ?? UNSET_NUMBER;
     strs[j + SSlot.MARKS] = from_str_str_map(this.marks)
   }
 
@@ -2841,10 +2930,18 @@ export class Entity {
     const d1 = this.lfw.datas.data_at(nums[i + NSlot.TRANSFORM_1]);
     this.transforms = d0 && d1 ? [d0, d1] : null;
 
-    read_num_set(strs[j + SSlot.COPIES], this.copies)
-    this.dead_join = read_json(strs[j + SSlot.DEAD_JOIN])
-    read_num_arr(strs[j + SSlot.EMITTERS], this.emitters)
-    read_entity_arr(strs[j + SSlot.FUSE_BYS], this.world, this.fuse_bys)
+    if (nums[i + NSlot.DEAD_JOIN]) {
+      const dead_join: IDeadJoin = {};
+      const hp = nums[i + NSlot.DEAD_JOIN_HP];
+      const team = nums[i + NSlot.DEAD_JOIN_TEAM];
+      const reserve = nums[i + NSlot.DEAD_JOIN_RESERVE];
+      if (hp !== UNSET_NUMBER) dead_join.hp = hp;
+      if (team !== UNSET_NUMBER) dead_join.team = team;
+      if (reserve !== UNSET_NUMBER) dead_join.reserve = reserve;
+      this.dead_join = dead_join;
+    } else {
+      this.dead_join = null;
+    }
     read_str_str_map(strs[j + SSlot.MARKS], this.marks)
     this.armor = this._data.base.armor || null;
   }

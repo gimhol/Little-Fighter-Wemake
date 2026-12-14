@@ -1362,7 +1362,7 @@ export class BotController extends BaseController {
     return m;
   }
 
-  override readonly ctrl_kind: TControllerKind = 'bot';
+  override readonly kind: TControllerKind = 'bot';
 
   override to_snapshot(): IControllerSnapshot {
     const ret = super.to_snapshot();

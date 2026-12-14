@@ -13,7 +13,7 @@ import type {
 const { L, R, U, D, j, d } = GK
 export class BallController extends BaseController {
   readonly __is_ball_ctrl__ = true;
-  override readonly ctrl_kind: TControllerKind = 'ball';
+  override readonly kind: TControllerKind = 'ball';
   chasing: Entity | null = null;
   chase_x: number = UNSET_NUMBER;
   chase_y: number = UNSET_NUMBER;
@@ -238,5 +238,42 @@ export class BallController extends BaseController {
     this.dir_z = b.dir_z;
     this.leave_dir = b.leave_dir;
     return this;
+  }
+
+  override write(view: DataView, offset: number): number {
+    const base = super.write(view, offset);
+    let at = offset + base;
+    view.setUint32(at, this.chasing?.id ?? 0, true); at += 4;
+    view.setFloat64(at, this.chase_x, true); at += 8;
+    view.setFloat64(at, this.chase_y, true); at += 8;
+    view.setFloat64(at, this.chase_z, true); at += 8;
+    const frame_num = this.lfw.datas.frame_num(this.entity.data, this.frame);
+    view.setUint16(at, frame_num < 0 ? 0xffff : frame_num, true); at += 2;
+    view.setUint8(at, this.gave_up ? 1 : 0); at += 1;
+    view.setFloat64(at, this.dir_x, true); at += 8;
+    view.setFloat64(at, this.dir_y, true); at += 8;
+    view.setFloat64(at, this.dir_z, true); at += 8;
+    view.setFloat64(at, this.leave_dir, true); at += 8;
+    return at - offset;
+  }
+
+  override read(view: DataView, offset: number): number {
+    const base = super.read(view, offset);
+    let at = offset + base;
+    const chasing_id = view.getUint32(at, true); at += 4;
+    this.chasing = chasing_id ? (this.world.find_entity(chasing_id) ?? null) : null;
+    this.chase_x = view.getFloat64(at, true); at += 8;
+    this.chase_y = view.getFloat64(at, true); at += 8;
+    this.chase_z = view.getFloat64(at, true); at += 8;
+    const frame_num = view.getUint16(at, true); at += 2;
+    this.frame = frame_num === 0xffff
+      ? EMPTY_FRAME_INFO
+      : (this.lfw.datas.frame_at(this.entity.data, frame_num) ?? EMPTY_FRAME_INFO);
+    this.gave_up = view.getUint8(at) !== 0; at += 1;
+    this.dir_x = view.getFloat64(at, true); at += 8;
+    this.dir_y = view.getFloat64(at, true); at += 8;
+    this.dir_z = view.getFloat64(at, true); at += 8;
+    this.leave_dir = view.getFloat64(at, true); at += 8;
+    return at - offset;
   }
 }

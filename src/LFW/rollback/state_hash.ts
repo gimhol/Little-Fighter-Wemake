@@ -49,7 +49,7 @@ export function hash_world_parts(world: World): IWorldHash {
     entities = mix_i32(entities, q(e.wait));
     entities = mix_i32(entities, q(e.lifetime));
     entities = mix_i32(entities, e.facing);
-    entities = mix_str(entities, e.ctrl.ctrl_kind);
+    entities = mix_str(entities, e.ctrl.kind);
     entities = mix_i32(entities, e.ctrl.keys.L.time);
     entities = mix_i32(entities, e.ctrl.keys.R.time);
     entities = mix_i32(entities, e.ctrl.time);

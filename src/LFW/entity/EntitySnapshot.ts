@@ -1,16 +1,8 @@
-import type { World } from "../World";
-import type { Entity } from "./Entity";
-
 /**
  * Entity 平铺快照布局（rollback 用）
  *
- * 数字字段按 NSlot 索引写入定长 number[]，
- * 字符串/引用字段按 SSlot 索引写入定长 string[]。
- *
- * 约定：
- * - 可空数字：null 用 NaN 表示
- * - 可空字符串：null 用 '' 表示
- * - 三态布尔：-1 = null，0 = false，1 = true
+ * 数字字段（含 data / frame / 碰撞引用）按 NSlot 写入定长 number[]；
+ * SSlot 只留真正的字符串（NAME）和 MARKS。
  */
 export enum NSlot {
   WAIT = 0,
@@ -116,15 +108,16 @@ export enum NSlot {
   TRANSFORM_0,
   TRANSFORM_1,
 
+  DEAD_JOIN,
+  DEAD_JOIN_HP,
+  DEAD_JOIN_TEAM,
+  DEAD_JOIN_RESERVE,
+
   COUNT,
 }
 
 export enum SSlot {
   NAME = 0,
-  COPIES,
-  DEAD_JOIN,
-  EMITTERS,
-  FUSE_BYS,
   MARKS,
   COUNT,
 }
@@ -148,26 +141,6 @@ export const to_tri = (v: boolean | null | undefined): number => (v == null ? -1
 /** 三态布尔解码 */
 export const from_tri = (v: number): boolean | null => (v < 0 ? null : v !== 0);
 
-export const from_num_set = (set: Set<number>) => {
-  if (!set.size) return '';
-  let s = '';
-  for (const id of set) s += id + ',';
-  return s.slice(0, -1);
-}
-export const read_num_set = (value: string, output: Set<number>): Set<number> => {
-  output.clear();
-  if (!value) return output;
-  for (const id of value.split(','))
-    output.add(Number(id));
-  return output;
-}
-export const read_num_arr = (value: string, output: number[]): number[] => {
-  output.length = 0;
-  if (!value) return output;
-  for (const id of value.split(','))
-    output.push(Number(id));
-  return output;
-}
 export const from_str_str_map = (map: Map<string, string>) => {
   if (!map.size) return '';
   const arr: [string, string][] = [];
@@ -180,17 +153,4 @@ export const read_str_str_map = (value: string, map: Map<string, string>): Map<s
   const arr = JSON.parse(value) as [string, string][];
   for (const [k, v] of arr) map.set(k, v);
   return map;
-}
-export const read_entity_arr = (value: string, world: World, output: Entity[]): Entity[] => {
-  output.length = 0;
-  if (!value) return output;
-  for (const id of value.split(',')) {
-    const e = world.find_entity(Number(id));
-    if (e) output.push(e);
-  }
-  return output;
-}
-export const read_json = <T extends object>(value: string): T | null => {
-  if (!value) return null;
-  return JSON.parse(value) as T
 }

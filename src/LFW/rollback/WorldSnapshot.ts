@@ -15,6 +15,9 @@ function new_entity_record(): IEntityRecordSnapshot {
     nums: new Array<number>(NUM_SLOTS).fill(0),
     strs: new Array<string>(STR_SLOTS).fill(''),
     aux: null as never,
+    copies: [],
+    emitters: [],
+    fuse_bys: [],
   };
 }
 
@@ -50,6 +53,7 @@ export function capture_entities(
     const rec = out[i];
     const e = list[i];
     e.to_snapshot(rec.nums, 0, rec.strs, 0);
+    e.to_list_snapshot(rec.copies, rec.emitters, rec.fuse_bys);
     rec.aux = e.to_aux_snapshot();
   }
 }
@@ -130,6 +134,7 @@ export function restore_entities(world: World, snap: IWorldSnapshot): void {
     const e = by_id.get(r.nums[NSlot.ID]);
     if (!e) continue;
     e.read_snapshot(r.nums, 0, r.strs, 0);
+    e.read_list_snapshot(r.copies, r.emitters, r.fuse_bys);
     e.read_aux_snapshot(r.aux);
   }
 
@@ -138,7 +143,7 @@ export function restore_entities(world: World, snap: IWorldSnapshot): void {
     if (!e) continue;
     const s = r.aux.ctrl;
     const curr = e.ctrl;
-    if (curr && curr.ctrl_kind === s.kind && curr.player_id === s.player_id) {
+    if (curr && curr.kind === s.kind && curr.player_id === s.player_id) {
       curr.read_snapshot(s);
       continue;
     }

@@ -13,6 +13,9 @@ export interface IEntityRecordSnapshot {
   nums: number[];
   strs: string[];
   aux: IEntityAuxSnapshot;
+  copies: number[];
+  emitters: number[];
+  fuse_bys: number[];
 }
 
 export interface IBuffRecordSnapshot {

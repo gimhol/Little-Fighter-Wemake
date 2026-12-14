@@ -56,6 +56,7 @@ function is_dbl_state_ok(
 export class BaseController {
   static readonly TAG: string = 'BaseController';
   readonly __is_base_ctrl__ = true;
+  readonly kind: TControllerKind = 'invalid'
   readonly keys = new KeyStatusGroup(this);
   readonly dbc = new DoubleClickGroup(this);
   private readonly _time = new Times(10, Number.MAX_SAFE_INTEGER);
@@ -137,13 +138,11 @@ export class BaseController {
 
   get key_list() { return this._readable_key_list; }
 
-  readonly ctrl_kind: TControllerKind = 'invalid'
-
   to_snapshot(): IControllerSnapshot {
     const seq_keys: { idx: number; hit: number }[] = [];
     for (const v of this.seqKeyMap.values()) seq_keys.push({ idx: v.idx, hit: v.hit });
     return {
-      kind: this.ctrl_kind,
+      kind: this.kind,
       player_id: this.player_id,
       disabled: this.disabled,
       time: this._time.to_snapshot(),
