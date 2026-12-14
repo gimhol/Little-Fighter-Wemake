@@ -1,11 +1,11 @@
 /*** AUTO EXPORT START ***/
 export * from "./BaseController";
-export * from "./ControllerDoubleClicks";
+export * from "./DoubleClicks";
 export * from "./ControllerKeyStatus";
 export * from "./ControllerResult";
 export * from "./DoubleClick";
-export * from "./IControllerDoubleClickData";
-export * from "./IControllerDoubleClicksSnapshot";
+export * from "./IDoubleClickData";
+export * from "./IDoubleClicksSnapshot";
 export * from "./IControllerSnapshot";
 export * from "./IDoubleClickSnapshot";
 export * from "./ISeqKeysSnapshot";

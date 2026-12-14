@@ -1,7 +1,7 @@
 import type { TFace } from "../defines/defines";
 
 
-export interface IControllerDoubleClickData {
+export interface IDoubleClickData {
   fstate: number;
   facing: TFace;
 }

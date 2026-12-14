@@ -1,7 +1,8 @@
 export interface IDoubleClickSnapshot<D> {
-  data: [D | undefined, D | undefined];
+  data1: D | undefined;
+  data2: D | undefined;
   time: number;
-  used: boolean;
-  fired: boolean;
+  used: number;
+  fired: number;
   name: string;
 }

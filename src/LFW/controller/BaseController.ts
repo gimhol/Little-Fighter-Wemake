@@ -6,10 +6,10 @@ import type { LFW } from "../LFW";
 import type { PlayerInfo } from "../PlayerInfo";
 import { Times } from "../utils/Times";
 import type { World } from "../World";
-import { ControllerDoubleClicks } from "./ControllerDoubleClicks";
+import { DoubleClicks as DoubleClicks } from "./DoubleClicks";
 import { ControllerKeyStatus } from "./ControllerKeyStatus";
 import { ControllerResult } from "./ControllerResult";
-import type { IControllerDoubleClickData } from "./IControllerDoubleClickData";
+import type { IDoubleClickData } from "./IDoubleClickData";
 import type { IControllerSnapshot, TControllerKind } from "./IControllerSnapshot";
 import type { KeyStatus } from "./KeyStatus";
 import { SeqKeys } from "./SeqKeys";
@@ -29,8 +29,8 @@ enum Status {
  */
 function is_dbl_state_ok(
   current: number | undefined,
-  d0: IControllerDoubleClickData,
-  d1: IControllerDoubleClickData
+  d0: IDoubleClickData,
+  d1: IDoubleClickData
 ): boolean {
   // TODO: 如何数据驱动控制双击是否起效？
   switch (current) {
@@ -57,7 +57,7 @@ export class BaseController {
   static readonly TAG: string = 'BaseController';
   readonly __is_base_ctrl__ = true;
   readonly keys = new ControllerKeyStatus(this);
-  readonly dbc = new ControllerDoubleClicks(this);
+  readonly dbc = new DoubleClicks(this);
   private readonly _time = new Times(10, Number.MAX_SAFE_INTEGER);
 
   player_id: string;
@@ -299,7 +299,7 @@ export class BaseController {
   is_db_hit(k: LGK): boolean {
     if (this.disabled) return false;
     const dbc = this.dbc[k]
-    const { time, data: [d0, d1] } = dbc;
+    const { time, data1: d0, data2: d1 } = dbc;
     const ret = time > 0 && this.time - time <= this.entity.world.dataset.key_hit_duration;
     if (!ret) return false
     const { entity } = this;
@@ -529,7 +529,7 @@ export class BaseController {
       if (this.check_key_act(hit, 'hit', key, true)) break;
       if (this.check_key_act(me.data.post_hitkeys, 'hit', key, true)) break;
       if (this.check_key_act(hld, 'hld', key, false)) break;
-      if (this.dbc[name].fired) this.dbc[name].fired = false;
+      if (this.dbc[name].fired) this.dbc[name].fired = 0;
     }
     do {
       const m1 = me.transforms?.[0].__pre_hitkeys_map ?? me.data.__pre_hitkeys_map;
