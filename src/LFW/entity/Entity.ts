@@ -40,8 +40,9 @@ import { Times } from "../utils/Times";
 import { is_f_num, is_positive, is_str } from "../utils/type_check";
 import { DrinkInfo } from "./DrinkInfo";
 import { EnterFrameResult } from "./EnterFrameResult";
-import { decodeUTF8, encodeUTF8 } from "../utils/utf8";
-import { AFTER_BLINK_GONE, AFTER_BLINK_NONE, AFTER_BLINK_RESPAWN, FRAME_EMPTY, FRAME_GONE, FRAME_NONE, from_str_str_map, NSlot, NUM_SLOTS, read_str_str_map, SSlot, STR_SLOTS } from "./EntitySnapshot";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
+import { AFTER_BLINK_GONE, AFTER_BLINK_NONE, AFTER_BLINK_RESPAWN, FRAME_EMPTY, FRAME_GONE, FRAME_NONE, from_str_str_map, NSlot, read_str_str_map, SSlot } from "./EntitySnapshot";
 import type { IEntityAuxSnapshot } from "./IEntityAuxSnapshot";
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
@@ -53,14 +54,6 @@ export interface IEntityRenderer {
   render(dt: number, dfactor: number): void;
 }
 /* TODO: Entity过于厚重了 -Gim */
-const _snap_nums = new Array<number>(NUM_SLOTS);
-const _snap_strs = new Array<string>(STR_SLOTS).fill('');
-const _snap_copies: number[] = [];
-const _snap_emitters: number[] = [];
-const _snap_fuse_bys: number[] = [];
-const _read_copies: number[] = [];
-const _read_emitters: number[] = [];
-const _read_fuse_bys: number[] = [];
 export class Entity {
   static readonly TAG: string = 'Entity';
   static readonly MotionlessWaitTicks: number = 16;
@@ -2636,63 +2629,272 @@ export class Entity {
     return itr.fall ?? this.dataset('itr_fall')
   }
 
-  write(view: DataView, offset: number): number {
-    const start = (offset + 7) & ~7;
-    for (let i = offset; i < start; i++) view.setUint8(i, 0);
+  write(w: ByteWriter): void {
+    w.f64(this.wait);
+    w.f64(this.variant);
+    w.f64(this.transform_index);
+    w.f64(this._lifetime);
+    w.f64(this._spawn_time);
+    w.f64(this._reserve);
+    w.f64(this._mounted);
+    w.f64(this._ghosted);
+    w.f64(this._resting);
+    w.f64(this._resting_max);
+    w.f64(this._toughness);
+    w.f64(this._toughness_max);
+    w.f64(this._toughness_r_value);
+    w.f64(this._toughness_resting);
+    w.f64(this._toughness_resting_max);
+    w.f64(this._fall_value);
+    w.f64(this._fall_value_max);
+    w.f64(this._fall_r_value);
+    w.f64(this._defend_value);
+    w.f64(this._defend_value_max);
+    w.f64(this._defend_r_value);
+    w.f64(this._defend_ratio);
+    w.f64(this.fallinjury);
+    w.f64(this.throwinjury);
+    w.f64(this.facing);
+    w.f64(this.x);
+    w.f64(this.y);
+    w.f64(this.z);
+    w.f64(this.prev_x);
+    w.f64(this.prev_y);
+    w.f64(this.prev_z);
+    w.f64(this.vx);
+    w.f64(this.vy);
+    w.f64(this.vz);
+    w.f64(this.prev_vx);
+    w.f64(this.prev_vy);
+    w.f64(this.prev_vz);
+    w.f64(this._mp);
+    w.f64(this._mp_max);
+    w.f64(this._hp);
+    w.f64(this._hp_r);
+    w.f64(this._hp_max);
+    w.f64(this._arest);
+    w.f64(this.motionless);
+    w.f64(this.shaking);
+    w.f64(this._catch_time);
+    w.f64(this._catch_time_max);
+    w.f64(this.dismiss_time);
+    w.f64(this._invisible);
+    w.f64(this._invulnerable);
+    w.f64(this._blinking);
+    w.f64(this.jumping.x);
+    w.f64(this.jumping.y);
+    w.f64(this.jumping.z);
+    w.f64(this.jumping.t);
+    w.f64(this.ground_y);
+    w.f64(this.prev_ground_y);
+    w.f64(this.aabb_min_x);
+    w.f64(this.aabb_max_x);
+    w.f64(this.aabb_min_z);
+    w.f64(this.aabb_max_z);
+    w.f64(this.l_len);
+    w.f64(this.r_len);
+    w.f64(this.stat_bar ?? NaN);
+    this._hp_r_tick.write(w);
+    this._mp_r_tick.write(w);
+    this._resting_tick.write(w);
+    this._toughness_r_tick.write(w);
+    this._fall_r_tick.write(w);
+    this._defend_r_tick.write(w);
+    w.f64(this.bounced);
+    w.f64(this.lying_a_count);
+    w.f64(this.lying_d_count);
+    w.f64(this.lying_c_count);
+    w.f64(this.drop_hurted);
+    w.f64(this.is_on_ground);
+    w.f64(this.name_visible);
+    w.f64(this.wakeup_invuln);
+    w.f64(this.dead_gone);
+    w.f64(this.ctrl_visible);
+    w.f64(this.dropping);
+    w.f64(this._motionless_ticks);
+    w.f64(this.land_vx);
+    w.f64(this.land_vy);
+    w.f64(this.land_vz);
+    w.f64(this.id);
+    w.f64(this._team);
+    w.f64(this.catching?.id ?? 0);
+    w.f64(this.catcher?.id ?? 0);
+    w.f64(this.bearer?.id ?? 0);
+    w.f64(this.holding?.id ?? 0);
+    w.f64(this._frame_num(this.frame));
+    w.f64(this._frame_num(this.prev_frame));
+    w.f64(this._frame_num_by_id(this._landing_frame));
+    w.f64(this._after_blink_code());
+    w.f64(this.lfw.datas.data_num(this._data));
+    w.f64(this.dismiss_data ? this.lfw.datas.data_num(this.dismiss_data) : -1);
+    w.f64(this.transforms?.[0] ? this.lfw.datas.data_num(this.transforms[0]) : -1);
+    w.f64(this.transforms?.[1] ? this.lfw.datas.data_num(this.transforms[1]) : -1);
+    const dead_join = this.dead_join;
+    w.f64(dead_join ? 1 : 0);
+    w.f64(dead_join?.hp ?? UNSET_NUMBER);
+    w.f64(dead_join?.team ?? UNSET_NUMBER);
+    w.f64(dead_join?.reserve ?? UNSET_NUMBER);
 
-    this.to_snapshot(_snap_nums, 0, _snap_strs, 0);
-    this.to_list_snapshot(_snap_copies, _snap_emitters, _snap_fuse_bys);
-
-    let at = start;
-    for (let k = 0; k < NUM_SLOTS; k++) { view.setFloat64(at, _snap_nums[k], true); at += 8; }
-    view.setUint16(at, _snap_copies.length, true); at += 2;
-    view.setUint16(at, _snap_emitters.length, true); at += 2;
-    view.setUint16(at, _snap_fuse_bys.length, true); at += 2;
-    view.setUint16(at, 0, true); at += 2;
-    for (let i = 0; i < _snap_copies.length; i++) { view.setUint32(at, _snap_copies[i], true); at += 4; }
-    for (let i = 0; i < _snap_emitters.length; i++) { view.setUint32(at, _snap_emitters[i], true); at += 4; }
-    for (let i = 0; i < _snap_fuse_bys.length; i++) { view.setUint32(at, _snap_fuse_bys[i], true); at += 4; }
-    at = Entity._write_str(view, at, _snap_strs[SSlot.NAME]);
-    at = Entity._write_str(view, at, _snap_strs[SSlot.MARKS]);
-    return at - offset;
+    w.u16(this.copies.size);
+    w.u16(this.emitters.length);
+    w.u16(this.fuse_bys.length);
+    for (const id of this.copies) w.u32(id);
+    for (const id of this.emitters) w.u32(id);
+    for (const e of this.fuse_bys) w.u32(e.id);
+    w.str(this._name ?? '');
+    w.u16(this.marks.size);
+    for (const [k, v] of this.marks) {
+      w.str(k);
+      w.str(v);
+    }
   }
+  read(r: ByteReader): void {
+    this.wait = r.f64();
+    this.variant = r.f64();
+    this.transform_index = r.f64();
+    this._lifetime = r.f64();
+    this._spawn_time = r.f64();
+    this._reserve = r.f64();
+    this._mounted = r.f64();
+    this._ghosted = r.f64();
+    this._resting = r.f64();
+    this._resting_max = r.f64();
+    this._toughness = r.f64();
+    this._toughness_max = r.f64();
+    this._toughness_r_value = r.f64();
+    this._toughness_resting = r.f64();
+    this._toughness_resting_max = r.f64();
+    this._fall_value = r.f64();
+    this._fall_value_max = r.f64();
+    this._fall_r_value = r.f64();
+    this._defend_value = r.f64();
+    this._defend_value_max = r.f64();
+    this._defend_r_value = r.f64();
+    this._defend_ratio = r.f64();
+    this.fallinjury = r.f64();
+    this.throwinjury = r.f64();
+    this.facing = r.f64() as TFace;
+    this.x = r.f64();
+    this.y = r.f64();
+    this.z = r.f64();
+    this.prev_x = r.f64();
+    this.prev_y = r.f64();
+    this.prev_z = r.f64();
+    this.vx = r.f64();
+    this.vy = r.f64();
+    this.vz = r.f64();
+    this.prev_vx = r.f64();
+    this.prev_vy = r.f64();
+    this.prev_vz = r.f64();
+    this._mp = r.f64();
+    this._mp_max = r.f64();
+    this._hp = r.f64();
+    this._hp_r = r.f64();
+    this._hp_max = r.f64();
+    this._arest = r.f64();
+    this.motionless = r.f64();
+    this.shaking = r.f64();
+    this._catch_time = r.f64();
+    this._catch_time_max = r.f64();
+    this.dismiss_time = r.f64();
+    this._invisible = r.f64();
+    this._invulnerable = r.f64();
+    this._blinking = r.f64();
+    this.jumping.x = r.f64();
+    this.jumping.y = r.f64();
+    this.jumping.z = r.f64();
+    this.jumping.t = r.f64();
+    this.ground_y = r.f64();
+    this.prev_ground_y = r.f64();
+    this.aabb_min_x = r.f64();
+    this.aabb_max_x = r.f64();
+    this.aabb_min_z = r.f64();
+    this.aabb_max_z = r.f64();
+    this.l_len = r.f64();
+    this.r_len = r.f64();
+    this.stat_bar = r.f64();
+    this._hp_r_tick.read(r);
+    this._mp_r_tick.read(r);
+    this._resting_tick.read(r);
+    this._toughness_r_tick.read(r);
+    this._fall_r_tick.read(r);
+    this._defend_r_tick.read(r);
+    this.bounced = r.f64();
+    this.lying_a_count = r.f64();
+    this.lying_d_count = r.f64();
+    this.lying_c_count = r.f64();
+    this.drop_hurted = r.f64();
+    this.is_on_ground = r.f64();
+    this.name_visible = r.f64();
+    this.wakeup_invuln = r.f64();
+    this.dead_gone = r.f64();
+    this.ctrl_visible = r.f64();
+    this.dropping = r.f64();
+    this._motionless_ticks = r.f64();
+    this.land_vx = r.f64();
+    this.land_vy = r.f64();
+    this.land_vz = r.f64();
+    this.id = r.f64();
+    this._team = r.f64();
+    this.catching = this.world.find_entity(r.f64()) ?? null;
+    this.catcher = this.world.find_entity(r.f64()) ?? null;
+    this.bearer = this.world.find_entity(r.f64()) ?? null;
+    this.holding = this.world.find_entity(r.f64()) ?? null;
+    const frame_num = r.f64();
+    const prev_frame_num = r.f64();
+    const landing_frame_num = r.f64();
+    const after_blink_code = r.f64();
+    const data_num = r.f64();
+    const dismiss_data_num = r.f64();
+    const transform_0_num = r.f64();
+    const transform_1_num = r.f64();
+    const dead_join_flag = r.f64();
+    const dead_join_hp = r.f64();
+    const dead_join_team = r.f64();
+    const dead_join_reserve = r.f64();
 
-  read(view: DataView, offset: number): number {
-    let at = (offset + 7) & ~7;
-    for (let k = 0; k < NUM_SLOTS; k++) { _snap_nums[k] = view.getFloat64(at, true); at += 8; }
-    const copies_n = view.getUint16(at, true); at += 2;
-    const emitters_n = view.getUint16(at, true); at += 2;
-    const fuse_bys_n = view.getUint16(at, true); at += 2;
-    at += 2;
-    _read_copies.length = 0;
-    for (let i = 0; i < copies_n; i++) { _read_copies.push(view.getUint32(at, true)); at += 4; }
-    _read_emitters.length = 0;
-    for (let i = 0; i < emitters_n; i++) { _read_emitters.push(view.getUint32(at, true)); at += 4; }
-    _read_fuse_bys.length = 0;
-    for (let i = 0; i < fuse_bys_n; i++) { _read_fuse_bys.push(view.getUint32(at, true)); at += 4; }
-    at = Entity._read_str_into(view, at, SSlot.NAME);
-    at = Entity._read_str_into(view, at, SSlot.MARKS);
-    this.read_snapshot(_snap_nums, 0, _snap_strs, 0);
-    this.read_list_snapshot(_read_copies, _read_emitters, _read_fuse_bys);
-    return at - offset;
-  }
+    const data = this.lfw.datas.data_at(data_num);
+    if (data) this._data = data;
+    this.frame = this._frame_at(frame_num, this.frame);
+    this.prev_frame = this._frame_at(prev_frame_num, this.prev_frame);
+    this._landing_frame = this._frame_id_at(landing_frame_num);
+    this._after_blink = this._after_blink_from(after_blink_code);
+    this.dismiss_data = this.lfw.datas.data_at(dismiss_data_num) ?? null;
+    const d0 = this.lfw.datas.data_at(transform_0_num);
+    const d1 = this.lfw.datas.data_at(transform_1_num);
+    this.transforms = d0 && d1 ? [d0, d1] : null;
 
-  private static _write_str(view: DataView, at: number, str: string): number {
-    const bytes = encodeUTF8(str);
-    if (bytes.length > 0xffff) throw new Error("[Entity] snapshot string too long");
-    view.setUint16(at, bytes.length, true);
-    at += 2;
-    for (let i = 0; i < bytes.length; i++) view.setUint8(at + i, bytes[i]);
-    return at + bytes.length;
-  }
-
-  private static _read_str_into(view: DataView, at: number, slot: number): number {
-    const len = view.getUint16(at, true);
-    at += 2;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) bytes[i] = view.getUint8(at + i);
-    _snap_strs[slot] = decodeUTF8(bytes);
-    return at + len;
+    if (dead_join_flag) {
+      const dead_join: IDeadJoin = {};
+      if (dead_join_hp !== UNSET_NUMBER) dead_join.hp = dead_join_hp;
+      if (dead_join_team !== UNSET_NUMBER) dead_join.team = dead_join_team;
+      if (dead_join_reserve !== UNSET_NUMBER) dead_join.reserve = dead_join_reserve;
+      this.dead_join = dead_join;
+    } else {
+      this.dead_join = null;
+    }
+    this.armor = this._data.base.armor || null;
+    const copies_n = r.u16();
+    const emitters_n = r.u16();
+    const fuse_bys_n = r.u16();
+    this.copies.clear();
+    for (let i = 0; i < copies_n; i++) this.copies.add(r.u32());
+    this.emitters.length = 0;
+    for (let i = 0; i < emitters_n; i++) this.emitters.push(r.u32());
+    this.fuse_bys.length = 0;
+    for (let i = 0; i < fuse_bys_n; i++) {
+      const e = this.world.find_entity(r.u32());
+      if (e) this.fuse_bys.push(e);
+    }
+    const name = r.str();
+    this._name = name || null;
+    const marks_n = r.u16();
+    this.marks.clear();
+    for (let i = 0; i < marks_n; i++) {
+      const k = r.str();
+      const v = r.str();
+      this.marks.set(k, v);
+    }
   }
   to_list_snapshot(copies: number[], emitters: number[], fuse_bys: number[]): void {
     copies.length = 0;

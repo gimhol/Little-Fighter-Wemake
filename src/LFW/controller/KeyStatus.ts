@@ -1,5 +1,7 @@
 import type { GK } from "../defines";
 import type { World } from "../World";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 export interface IKeyStatusCtrl {
   readonly time: number;
   readonly world: World;
@@ -110,22 +112,18 @@ export class KeyStatus {
     this._used = 0;
     this._force = 0;
   }
-  write(view: DataView, offset: number): number {
-    let at = offset;
-    view.setFloat64(at, this._d_time, true); at += 8;
-    view.setFloat64(at, this._u_time, true); at += 8;
-    view.setFloat64(at, this._force, true); at += 8;
-    view.setUint32(at, this._used, true); at += 4;
-    view.setUint32(at, 0, true); at += 4;
-    return at - offset;
+  write(w: ByteWriter): void {
+    w.f64(this._d_time);
+    w.f64(this._u_time);
+    w.f64(this._force);
+    w.u32(this._used);
+    w.u32(0);
   }
-  read(view: DataView, offset: number): number {
-    let at = offset;
-    this._d_time = view.getFloat64(at, true); at += 8;
-    this._u_time = view.getFloat64(at, true); at += 8;
-    this._force = view.getFloat64(at, true); at += 8;
-    this._used = view.getUint32(at, true) ? 1 : 0; at += 4;
-    at += 4;
-    return at - offset;
+  read(r: ByteReader): void {
+    this._d_time = r.f64();
+    this._u_time = r.f64();
+    this._force = r.f64();
+    this._used = r.u32() ? 1 : 0;
+    r.u32();
   }
 }

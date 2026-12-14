@@ -1,4 +1,6 @@
 import type { IDoubleClickSnapshot } from "./IDoubleClickSnapshot";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 
 export class DoubleClick<D> {
   data1: D | undefined = void 0;
@@ -55,20 +57,16 @@ export class DoubleClick<D> {
     this.fired = s.fired;
     this.name = s.name;
   }
-  write(view: DataView, offset: number): number {
-    let at = offset;
-    view.setFloat64(at, this.time, true); at += 8;
-    view.setUint32(at, (this.used ? 1 : 0) | (this.fired ? 2 : 0), true); at += 4;
-    view.setUint32(at, 0, true); at += 4;
-    return at - offset;
+  write(w: ByteWriter): void {
+    w.f64(this.time);
+    w.u32((this.used ? 1 : 0) | (this.fired ? 2 : 0));
+    w.u32(0);
   }
-  read(view: DataView, offset: number): number {
-    let at = offset;
-    this.time = view.getFloat64(at, true); at += 8;
-    const bits = view.getUint32(at, true); at += 4;
+  read(r: ByteReader): void {
+    this.time = r.f64();
+    const bits = r.u32();
     this.used = bits & 1;
     this.fired = (bits >>> 1) & 1;
-    at += 4;
-    return at - offset;
+    r.u32();
   }
 }

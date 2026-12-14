@@ -2,6 +2,8 @@ import { KeyStatus } from "@/LFW/controller/KeyStatus";
 import type { IKeyStatusCtrl } from "@/LFW/controller/KeyStatus";
 import { GK } from "@/LFW/defines";
 import type { World } from "@/LFW/World";
+import { ByteReader } from "@/LFW/utils/ByteReader";
+import { ByteWriter } from "@/LFW/utils/ByteWriter";
 
 const KEY_BYTES = 32;
 
@@ -16,10 +18,14 @@ describe("KeyStatus: 字节快照", () => {
     a.use();
 
     const view = new DataView(new ArrayBuffer(KEY_BYTES));
-    expect(a.write(view, 0)).toBe(KEY_BYTES);
+    const w = new ByteWriter(view);
+    a.write(w);
+    expect(w.off).toBe(KEY_BYTES);
 
     const b = new KeyStatus(ctrl(), GK.L);
-    expect(b.read(view, 0)).toBe(KEY_BYTES);
+    const r = new ByteReader(view);
+    b.read(r);
+    expect(r.off).toBe(KEY_BYTES);
     expect(b.time).toBe(5);
     expect(b.u_time).toBe(0);
     expect(b.used).toBe(1);
@@ -34,13 +40,14 @@ describe("KeyStatus: 字节快照", () => {
       return s;
     });
     const view = new DataView(new ArrayBuffer(list.length * KEY_BYTES));
-    let at = 0;
-    for (const s of list) at += s.write(view, at);
-    expect(at).toBe(list.length * KEY_BYTES);
+    const w = new ByteWriter(view);
+    for (const s of list) s.write(w);
+    expect(w.off).toBe(list.length * KEY_BYTES);
 
     const dst = list.map((s) => new KeyStatus(ctrl(), s.key));
-    at = 0;
-    for (const s of dst) at += s.read(view, at);
+    const r = new ByteReader(view);
+    for (const s of dst) s.read(r);
+    expect(r.off).toBe(list.length * KEY_BYTES);
     expect(dst.map((s) => s.time)).toEqual(list.map((s) => s.time));
     expect(dst.map((s) => s.u_time)).toEqual(list.map((s) => s.u_time));
     expect(dst.map((s) => s.used)).toEqual(list.map((s) => s.used));

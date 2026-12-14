@@ -13,6 +13,8 @@ import type { IDoubleClickData } from "./IDoubleClickData";
 import { ControllerKind, type IControllerSnapshot, type TControllerKind } from "./IControllerSnapshot";
 import type { KeyStatus } from "./KeyStatus";
 import { SeqKeys } from "./SeqKeys";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 enum Status {
   UP = 0,
   DOWN = 1,
@@ -178,71 +180,64 @@ export class BaseController {
     return this;
   }
 
-  write(view: DataView, offset: number): number {
-    let at = offset;
-    view.setUint32(at, this.disabled ? 1 : 0, true); at += 4;
-    view.setUint8(at, this.queue.length); at += 1;
-    view.setUint8(at, Math.min(255, this._key_list.length)); at += 1;
-    view.setUint8(at, Math.min(255, this._readable_key_list.length)); at += 1;
-    view.setUint8(at, 0); at += 1;
+  write(w: ByteWriter): void {
+    w.u32(this.disabled ? 1 : 0);
+    w.u8(this.queue.length);
+    w.u8(Math.min(255, this._key_list.length));
+    w.u8(Math.min(255, this._readable_key_list.length));
+    w.u8(0);
 
-    at += this._time.write(view, at);
-    at += this.keys.write(view, at);
+    this._time.write(w);
+    this.keys.write(w);
 
-    for (const v of this.seqKeyMap.values()) at += v.write(view, at);
+    for (const v of this.seqKeyMap.values()) v.write(w);
 
     for (const [status, key, force] of this.queue) {
-      view.setUint8(at, status); at += 1;
-      view.setUint8(at, AGK.indexOf(key as GK)); at += 1;
-      view.setFloat64(at, force, true); at += 8;
+      w.u8(status);
+      w.u8(AGK.indexOf(key as GK));
+      w.f64(force);
     }
 
-    at = BaseController._write_ascii(view, at, this._key_list);
-    at = BaseController._write_ascii(view, at, this._readable_key_list);
-    at += this.dbc.write(view, at);
-    return at - offset;
+    BaseController._write_ascii(w, this._key_list);
+    BaseController._write_ascii(w, this._readable_key_list);
+    this.dbc.write(w);
   }
 
-  read(view: DataView, offset: number): number {
-    let at = offset;
-    const flags = view.getUint32(at, true); at += 4;
-    const queue_len = view.getUint8(at); at += 1;
-    const key_list_len = view.getUint8(at); at += 1;
-    const readable_key_list_len = view.getUint8(at); at += 1;
-    at += 1;
+  read(r: ByteReader): void {
+    const flags = r.u32();
+    const queue_len = r.u8();
+    const key_list_len = r.u8();
+    const readable_key_list_len = r.u8();
+    r.u8();
 
     this.disabled = (flags & 1) !== 0;
 
-    at += this._time.read(view, at);
-    at += this.keys.read(view, at);
+    this._time.read(r);
+    this.keys.read(r);
 
-    for (const v of this.seqKeyMap.values()) at += v.read(view, at);
+    for (const v of this.seqKeyMap.values()) v.read(r);
 
     this.queue.length = 0;
     for (let i = 0; i < queue_len; i++) {
-      const status = view.getUint8(at); at += 1;
-      const key = AGK[view.getUint8(at)] as LGK; at += 1;
-      const force = view.getFloat64(at, true); at += 8;
+      const status = r.u8();
+      const key = AGK[r.u8()] as LGK;
+      const force = r.f64();
       this.queue.push([status as Status, key, force]);
     }
 
-    this._key_list = BaseController._read_ascii(view, at, key_list_len);
-    at += key_list_len;
-    this._readable_key_list = BaseController._read_ascii(view, at, readable_key_list_len);
-    at += readable_key_list_len;
-    at += this.dbc.read(view, at);
+    this._key_list = BaseController._read_ascii(r, key_list_len);
+    this._readable_key_list = BaseController._read_ascii(r, readable_key_list_len);
+    this.dbc.read(r);
     this.result.clear();
-    return at - offset;
   }
 
-  private static _write_ascii(view: DataView, at: number, s: string): number {
-    for (let i = 0; i < s.length; i++) view.setUint8(at + i, s.charCodeAt(i));
-    return at + s.length;
+  private static _write_ascii(w: ByteWriter, s: string): void {
+    for (let i = 0; i < s.length; i++) w.u8(s.charCodeAt(i));
   }
 
-  private static _read_ascii(view: DataView, at: number, len: number): string {
+  private static _read_ascii(r: ByteReader, len: number): string {
     let s = '';
-    for (let i = 0; i < len; i++) s += String.fromCharCode(view.getUint8(at + i));
+    for (let i = 0; i < len; i++) s += String.fromCharCode(r.u8());
     return s;
   }
 

@@ -6,6 +6,8 @@ import { closer_one, manhattan_xz } from "../helper";
 import { round_float as rf } from "../utils";
 import { BaseController } from "./BaseController";
 import type { ControllerResult } from "./ControllerResult";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 import {
   ControllerKind,
   type IControllerSnapshot,
@@ -241,40 +243,36 @@ export class BallController extends BaseController {
     return this;
   }
 
-  override write(view: DataView, offset: number): number {
-    const base = super.write(view, offset);
-    let at = offset + base;
-    view.setUint32(at, this.chasing?.id ?? 0, true); at += 4;
-    view.setFloat64(at, this.chase_x, true); at += 8;
-    view.setFloat64(at, this.chase_y, true); at += 8;
-    view.setFloat64(at, this.chase_z, true); at += 8;
+  override write(w: ByteWriter): void {
+    super.write(w);
+    w.u32(this.chasing?.id ?? 0);
+    w.f64(this.chase_x);
+    w.f64(this.chase_y);
+    w.f64(this.chase_z);
     const frame_num = this.lfw.datas.frame_num(this.entity.data, this.frame);
-    view.setUint16(at, frame_num < 0 ? 0xffff : frame_num, true); at += 2;
-    view.setUint8(at, this.gave_up ? 1 : 0); at += 1;
-    view.setFloat64(at, this.dir_x, true); at += 8;
-    view.setFloat64(at, this.dir_y, true); at += 8;
-    view.setFloat64(at, this.dir_z, true); at += 8;
-    view.setFloat64(at, this.leave_dir, true); at += 8;
-    return at - offset;
+    w.u16(frame_num < 0 ? 0xffff : frame_num);
+    w.u8(this.gave_up ? 1 : 0);
+    w.f64(this.dir_x);
+    w.f64(this.dir_y);
+    w.f64(this.dir_z);
+    w.f64(this.leave_dir);
   }
 
-  override read(view: DataView, offset: number): number {
-    const base = super.read(view, offset);
-    let at = offset + base;
-    const chasing_id = view.getUint32(at, true); at += 4;
+  override read(r: ByteReader): void {
+    super.read(r);
+    const chasing_id = r.u32();
     this.chasing = chasing_id ? (this.world.find_entity(chasing_id) ?? null) : null;
-    this.chase_x = view.getFloat64(at, true); at += 8;
-    this.chase_y = view.getFloat64(at, true); at += 8;
-    this.chase_z = view.getFloat64(at, true); at += 8;
-    const frame_num = view.getUint16(at, true); at += 2;
+    this.chase_x = r.f64();
+    this.chase_y = r.f64();
+    this.chase_z = r.f64();
+    const frame_num = r.u16();
     this.frame = frame_num === 0xffff
       ? EMPTY_FRAME_INFO
       : (this.lfw.datas.frame_at(this.entity.data, frame_num) ?? EMPTY_FRAME_INFO);
-    this.gave_up = view.getUint8(at) !== 0; at += 1;
-    this.dir_x = view.getFloat64(at, true); at += 8;
-    this.dir_y = view.getFloat64(at, true); at += 8;
-    this.dir_z = view.getFloat64(at, true); at += 8;
-    this.leave_dir = view.getFloat64(at, true); at += 8;
-    return at - offset;
+    this.gave_up = r.u8() !== 0;
+    this.dir_x = r.f64();
+    this.dir_y = r.f64();
+    this.dir_z = r.f64();
+    this.leave_dir = r.f64();
   }
 }

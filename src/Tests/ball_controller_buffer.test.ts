@@ -1,6 +1,8 @@
 import { BallController } from "@/LFW/controller/BallController";
 import { EMPTY_FRAME_INFO, type IFrameInfo } from "@/LFW/defines";
 import type { Entity } from "@/LFW/entity/Entity";
+import { ByteReader } from "@/LFW/utils/ByteReader";
+import { ByteWriter } from "@/LFW/utils/ByteWriter";
 
 const frame = { id: "5" } as unknown as IFrameInfo;
 const target = { id: 7 } as unknown as Entity;
@@ -31,10 +33,13 @@ describe("BallController: 字节快照", () => {
     a.leave_dir = -1;
 
     const view = new DataView(new ArrayBuffer(2048));
-    const n = a.write(view, 0);
+    const w = new ByteWriter(view);
+    a.write(w);
 
     const b = make_ctrl();
-    expect(b.read(view, 0)).toBe(n);
+    const r = new ByteReader(view);
+    b.read(r);
+    expect(r.off).toBe(w.off);
     expect(b.chasing).toBe(target);
     expect(b.chase_x).toBe(1.5);
     expect(b.chase_y).toBe(-2);
@@ -50,12 +55,15 @@ describe("BallController: 字节快照", () => {
   test("空 chasing / EMPTY 帧往返", () => {
     const a = make_ctrl();
     const view = new DataView(new ArrayBuffer(2048));
-    const n = a.write(view, 0);
+    const w = new ByteWriter(view);
+    a.write(w);
 
     const b = make_ctrl();
     b.chasing = target;
     b.frame = frame;
-    expect(b.read(view, 0)).toBe(n);
+    const r = new ByteReader(view);
+    b.read(r);
+    expect(r.off).toBe(w.off);
     expect(b.chasing).toBeNull();
     expect(b.frame).toBe(EMPTY_FRAME_INFO);
     expect(b.gave_up).toBe(false);

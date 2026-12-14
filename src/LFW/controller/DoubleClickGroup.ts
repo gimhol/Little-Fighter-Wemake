@@ -3,54 +3,47 @@ import type { BaseController } from "./BaseController";
 import { DoubleClick } from "./DoubleClick";
 import type { IDoubleClickData } from "./IDoubleClickData";
 import type { IDoubleClickGroupSnapshot } from "./IDoubleClickGroupSnapshot";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 
 const FLAG_0 = 1;
 const FLAG_1 = 2;
-const PAYLOAD_BYTES = 3;
 
 class _DoubleClick extends DoubleClick<IDoubleClickData> {
-  override write(view: DataView, offset: number = 0): number {
-    const base = super.write(view, offset);
+  override write(w: ByteWriter): void {
+    super.write(w);
     const d0 = this.data1;
     const d1 = this.data2;
-    let at = offset + base;
-    view.setUint8(at++, (d0 ? FLAG_0 : 0) | (d1 ? FLAG_1 : 0));
+    w.u8((d0 ? FLAG_0 : 0) | (d1 ? FLAG_1 : 0));
     if (d0) {
-      view.setUint16(at, d0.fstate, true);
-      view.setInt8(at + 2, d0.facing);
-      at += PAYLOAD_BYTES;
+      w.u16(d0.fstate);
+      w.i8(d0.facing);
     }
     if (d1) {
-      view.setUint16(at, d1.fstate, true);
-      view.setInt8(at + 2, d1.facing);
-      at += PAYLOAD_BYTES;
+      w.u16(d1.fstate);
+      w.i8(d1.facing);
     }
-    return at - offset;
   }
 
-  override read(view: DataView, offset: number = 0): number {
-    const base = super.read(view, offset);
-    const bits = view.getUint8(offset + base);
-    let at = offset + base + 1;
+  override read(r: ByteReader): void {
+    super.read(r);
+    const bits = r.u8();
     if (bits & FLAG_0) {
       this.data1 = {
-        fstate: view.getUint16(at, true),
-        facing: view.getInt8(at + 2) as TFace,
+        fstate: r.u16(),
+        facing: r.i8() as TFace,
       };
-      at += PAYLOAD_BYTES;
     } else {
       this.data1 = void 0;
     }
     if (bits & FLAG_1) {
       this.data2 = {
-        fstate: view.getUint16(at, true),
-        facing: view.getInt8(at + 2) as TFace,
+        fstate: r.u16(),
+        facing: r.i8() as TFace,
       };
-      at += PAYLOAD_BYTES;
     } else {
       this.data2 = void 0;
     }
-    return at - offset;
   }
 }
 
@@ -107,27 +100,23 @@ export class DoubleClickGroup {
     this.a.from_snapshot(s.a);
   }
 
-  write(view: DataView, offset: number): number {
-    let at = offset;
-    at += this.L.write(view, at);
-    at += this.R.write(view, at);
-    at += this.U.write(view, at);
-    at += this.D.write(view, at);
-    at += this.d.write(view, at);
-    at += this.j.write(view, at);
-    at += this.a.write(view, at);
-    return at - offset;
+  write(w: ByteWriter): void {
+    this.L.write(w);
+    this.R.write(w);
+    this.U.write(w);
+    this.D.write(w);
+    this.d.write(w);
+    this.j.write(w);
+    this.a.write(w);
   }
 
-  read(view: DataView, offset: number): number {
-    let at = offset;
-    at += this.L.read(view, at);
-    at += this.R.read(view, at);
-    at += this.U.read(view, at);
-    at += this.D.read(view, at);
-    at += this.d.read(view, at);
-    at += this.j.read(view, at);
-    at += this.a.read(view, at);
-    return at - offset;
+  read(r: ByteReader): void {
+    this.L.read(r);
+    this.R.read(r);
+    this.U.read(r);
+    this.D.read(r);
+    this.d.read(r);
+    this.j.read(r);
+    this.a.read(r);
   }
 }

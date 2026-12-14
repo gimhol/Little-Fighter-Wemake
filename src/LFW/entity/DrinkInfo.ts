@@ -1,6 +1,8 @@
 import type { IDrinkInfo } from "../defines";
 import { Times } from "../utils/Times";
 import type { IDrinkInfoSnapshot } from "./IDrinkInfoSnapshot";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 
 /**
  * 饮料数据类
@@ -171,38 +173,34 @@ export class DrinkInfo {
     return ret;
   }
 
-  write(view: DataView, offset: number): number {
-    let at = offset;
-    at += this.hp_h_ticks.write(view, at);
-    view.setFloat64(at, this.hp_h_value, true); at += 8;
-    view.setFloat64(at, this.hp_h_total, true); at += 8;
-    view.setFloat64(at, this.hp_h, true); at += 8;
-    at += this.hp_r_ticks.write(view, at);
-    view.setFloat64(at, this.hp_r_total, true); at += 8;
-    view.setFloat64(at, this.hp_r_value, true); at += 8;
-    view.setFloat64(at, this.hp_r, true); at += 8;
-    at += this.mp_h_ticks.write(view, at);
-    view.setFloat64(at, this.mp_h_value, true); at += 8;
-    view.setFloat64(at, this.mp_h_total, true); at += 8;
-    view.setFloat64(at, this.mp_h, true); at += 8;
-    return at - offset;
+  write(w: ByteWriter): void {
+    this.hp_h_ticks.write(w);
+    w.f64(this.hp_h_value);
+    w.f64(this.hp_h_total);
+    w.f64(this.hp_h);
+    this.hp_r_ticks.write(w);
+    w.f64(this.hp_r_total);
+    w.f64(this.hp_r_value);
+    w.f64(this.hp_r);
+    this.mp_h_ticks.write(w);
+    w.f64(this.mp_h_value);
+    w.f64(this.mp_h_total);
+    w.f64(this.mp_h);
   }
 
-  read(view: DataView, offset: number): number {
-    let at = offset;
-    at += this.hp_h_ticks.read(view, at);
-    this.hp_h_value = view.getFloat64(at, true); at += 8;
-    this.hp_h_total = view.getFloat64(at, true); at += 8;
-    this.hp_h = view.getFloat64(at, true); at += 8;
-    at += this.hp_r_ticks.read(view, at);
-    this.hp_r_total = view.getFloat64(at, true); at += 8;
-    this.hp_r_value = view.getFloat64(at, true); at += 8;
-    this.hp_r = view.getFloat64(at, true); at += 8;
-    at += this.mp_h_ticks.read(view, at);
-    this.mp_h_value = view.getFloat64(at, true); at += 8;
-    this.mp_h_total = view.getFloat64(at, true); at += 8;
-    this.mp_h = view.getFloat64(at, true); at += 8;
-    return at - offset;
+  read(r: ByteReader): void {
+    this.hp_h_ticks.read(r);
+    this.hp_h_value = r.f64();
+    this.hp_h_total = r.f64();
+    this.hp_h = r.f64();
+    this.hp_r_ticks.read(r);
+    this.hp_r_total = r.f64();
+    this.hp_r_value = r.f64();
+    this.hp_r = r.f64();
+    this.mp_h_ticks.read(r);
+    this.mp_h_value = r.f64();
+    this.mp_h_total = r.f64();
+    this.mp_h = r.f64();
   }
 
   from_snapshot(s: IDrinkInfoSnapshot) {

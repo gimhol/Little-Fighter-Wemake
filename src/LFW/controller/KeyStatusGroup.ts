@@ -1,6 +1,8 @@
 import { KeyStatus } from "./KeyStatus";
 import type { BaseController } from "./BaseController";
 import { GK } from "../defines";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 
 export class KeyStatusGroup {
   readonly owner: BaseController;
@@ -30,27 +32,23 @@ export class KeyStatusGroup {
     this.j.reset();
     this.a.reset();
   }
-  write(view: DataView, offset: number): number {
-    let at = offset;
-    at += this.L.write(view, at);
-    at += this.R.write(view, at);
-    at += this.U.write(view, at);
-    at += this.D.write(view, at);
-    at += this.d.write(view, at);
-    at += this.j.write(view, at);
-    at += this.a.write(view, at);
-    return at - offset;
+  write(w: ByteWriter): void {
+    this.L.write(w);
+    this.R.write(w);
+    this.U.write(w);
+    this.D.write(w);
+    this.d.write(w);
+    this.j.write(w);
+    this.a.write(w);
   }
-  read(view: DataView, offset: number): number {
-    let at = offset;
-    at += this.L.read(view, at);
-    at += this.R.read(view, at);
-    at += this.U.read(view, at);
-    at += this.D.read(view, at);
-    at += this.d.read(view, at);
-    at += this.j.read(view, at);
-    at += this.a.read(view, at);
-    return at - offset;
+  read(r: ByteReader): void {
+    this.L.read(r);
+    this.R.read(r);
+    this.U.read(r);
+    this.D.read(r);
+    this.d.read(r);
+    this.j.read(r);
+    this.a.read(r);
   }
   to_snapshot(): number[][] {
     return [

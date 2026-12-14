@@ -1,6 +1,8 @@
 import type { ITimesSnapshot } from "./ITimesSnapshot";
 import { round_float } from './math/round_float';
 import { floor, max, min } from "./math/base";
+import type { ByteReader } from "./ByteReader";
+import type { ByteWriter } from "./ByteWriter";
 
 /**
  * 次数
@@ -81,23 +83,19 @@ export class Times {
     this._lifes = nums[i + 3];
     this._remains = nums[i + 4];
   }
-  write(view: DataView, offset: number): number {
-    let at = offset;
-    view.setFloat64(at, this._value, true); at += 8;
-    view.setFloat64(at, this._min, true); at += 8;
-    view.setFloat64(at, this._max, true); at += 8;
-    view.setFloat64(at, this._lifes, true); at += 8;
-    view.setFloat64(at, this._remains, true); at += 8;
-    return at - offset;
+  write(w: ByteWriter): void {
+    w.f64(this._value);
+    w.f64(this._min);
+    w.f64(this._max);
+    w.f64(this._lifes);
+    w.f64(this._remains);
   }
-  read(view: DataView, offset: number): number {
-    let at = offset;
-    this._value = view.getFloat64(at, true); at += 8;
-    this._min = view.getFloat64(at, true); at += 8;
-    this._max = view.getFloat64(at, true); at += 8;
-    this._lifes = view.getFloat64(at, true); at += 8;
-    this._remains = view.getFloat64(at, true); at += 8;
-    return at - offset;
+  read(r: ByteReader): void {
+    this._value = r.f64();
+    this._min = r.f64();
+    this._max = r.f64();
+    this._lifes = r.f64();
+    this._remains = r.f64();
   }
   to_snapshot(): ITimesSnapshot {
     return {

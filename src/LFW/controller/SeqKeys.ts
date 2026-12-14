@@ -1,4 +1,6 @@
 import type { ISeqKeysSnapshot } from "./ISeqKeysSnapshot";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 
 export class SeqKeys<D> {
   idx: number = 0;
@@ -46,17 +48,13 @@ export class SeqKeys<D> {
     };
   }
 
-  write(view: DataView, offset: number): number {
-    let at = offset;
-    view.setUint8(at, this.idx); at += 1;
-    view.setUint8(at, this.hit); at += 1;
-    return at - offset;
+  write(w: ByteWriter): void {
+    w.u8(this.idx);
+    w.u8(this.hit);
   }
-  read(view: DataView, offset: number): number {
-    let at = offset;
-    this.idx = view.getUint8(at); at += 1;
-    this.hit = view.getUint8(at); at += 1;
-    return at - offset;
+  read(r: ByteReader): void {
+    this.idx = r.u8();
+    this.hit = r.u8();
   }
 
   from_snapshot(s: ISeqKeysSnapshot<D>): void {

@@ -42,7 +42,7 @@ describe("rollback snapshot: controller", () => {
     a.disabled = false;
 
     const snap = a.to_snapshot();
-    expect(snap.kind).toBe("invalid");
+    expect(snap.kind).toBe(0);
     expect(snap.player_id).toBe("p1");
     expect(snap.queue.length).toBe(2);
     expect(snap.keys[0][0]).toBe(7);
