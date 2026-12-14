@@ -5,6 +5,9 @@ import { Summary } from "@/LFW/entity/Summary";
 import { SummaryMgr } from "@/LFW/entity/SummaryMgr";
 import { Randoming } from "@/LFW/helper/Randoming";
 import { WorldDataset } from "@/LFW/WorldDataset";
+import { PrevMap, PrevSet } from "@/LFW/base/PrevMap";
+import { team_situation_read, team_situation_write } from "@/LFW/rollback/team_situation";
+import type { ITeamSituation } from "@/LFW/World";
 import type { Entity } from "@/LFW/entity/Entity";
 
 class TestBuff extends Buff {}
@@ -117,5 +120,32 @@ describe("rollback codecs", () => {
     a.weapon_rain_groups = "xyz";
     const b = roundtrip(a, () => new WorldDataset());
     expect(b.dump_dataset()).toEqual(a.dump_dataset());
+  });
+
+  test("PrevMap / PrevSet 与 ITeamSituation 往返", () => {
+    const map = new PrevMap<number, ITeamSituation>();
+    map.begin();
+    map.set(1, { team: 1, hp_max: 100, hp_r: 80, hp: 60, alives: 2, reserve: 1 });
+    map.set(2, { team: 2, hp_max: 200, hp_r: 150, hp: 100, alives: 1, reserve: 0 });
+    map.commit();
+    const set = new PrevSet<number>();
+    set.begin();
+    set.add(1);
+    set.add(2);
+    set.commit();
+
+    const view = new DataView(new ArrayBuffer(1024));
+    const writer = new ByteWriter(view);
+    map.write(writer, (w, k) => w.f64(k), team_situation_write);
+    set.write(writer, (w, v) => w.f64(v));
+
+    const map2 = new PrevMap<number, ITeamSituation>();
+    const set2 = new PrevSet<number>();
+    const reader = new ByteReader(view);
+    map2.read(reader, (r) => r.f64(), team_situation_read);
+    set2.read(reader, (r) => r.f64());
+    expect(reader.off).toBe(writer.off);
+    expect([...map2.curr.entries()]).toEqual([...map.curr.entries()]);
+    expect([...set2.curr]).toEqual([...set.curr]);
   });
 });

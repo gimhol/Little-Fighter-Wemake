@@ -944,7 +944,7 @@ export class World {
         : -0.5 * round(cam_z) - half_h;
     }
 
-    this.collision_store.forEach(c => collisions_keeper.handle(c));
+    this.collision_store.forEach(collisions_keeper.handle);
 
     const removed: Entity[] = [];
     const unbinds: string[] = [];

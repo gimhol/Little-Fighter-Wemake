@@ -123,7 +123,7 @@ export class CollisionKeeper {
     return collision.handlers.length > 0;
   }
 
-  handle(collision: Collision) {
+  handle = (collision: Collision) => {
     const { handlers } = collision;
     if (Ditto.DEV && handlers) {
       const collision_desc =

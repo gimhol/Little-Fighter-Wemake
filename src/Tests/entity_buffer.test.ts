@@ -53,10 +53,12 @@ function make_fixture() {
   };
 
   const collisions = new Map<number, { aid: number; itr: { kind: number } }>();
-  collisions.set(42, { aid: 7, itr: { kind: ItrKind.Normal } });
+  collisions.set(42, { aid: 7, itr: { kind: ItrKind.Block } });
+  const retained = new Map<number, number>();
+  const released = new Map<number, number>();
   const store = {
-    retain: () => {},
-    release: () => {},
+    retain: (uid: number) => retained.set(uid, (retained.get(uid) ?? 0) + 1),
+    release: (uid: number) => released.set(uid, (released.get(uid) ?? 0) + 1),
     get: (uid: number) => collisions.get(uid),
   };
   const entity_map = new Map<number, Entity>();
@@ -97,6 +99,9 @@ function make_fixture() {
     terrain_info,
     opoint,
     entity_map,
+    store,
+    retained,
+    released,
   };
 }
 
@@ -121,6 +126,8 @@ describe("Entity: 字节快照往返", () => {
     if (state && state.state != null) A._state = state;
     A._opoints.push([fx.opoint, 4.25]);
     A.vrests.set(7, 42);
+    A.blockers.add(7);
+    A.superpunchs.add(8);
     A.collision_ids.push(5);
     A.collided_ids.push(6);
     A.copies.push(c.id);
@@ -156,6 +163,13 @@ describe("Entity: 字节快照往返", () => {
       A.drink.hp_h = 50;
     }
 
+    const pre = b as any;
+    pre.vrests.set(998, 999);
+    pre.blockers.add(998);
+    pre.superpunchs.add(997);
+    pre.collision_ids.push(999);
+    pre.collided_ids.push(1000);
+
     const view = new DataView(new ArrayBuffer(4096));
     const writer = new ByteWriter(view);
     a.write(writer);
@@ -186,7 +200,11 @@ describe("Entity: 字节快照往返", () => {
     expect(eb).toEqual(ea);
     expect(fb).toEqual(fa);
 
+    expect([...fx.retained.values()]).toEqual([]);
+    expect([...fx.released.values()]).toEqual([]);
     const B = b as any;
+    expect([...B.blockers]).toEqual([7]);
+    expect([...B.superpunchs]).toEqual([8]);
     expect(b.frame).toBe(fx.frame1);
     expect(b.prev_frame).toBe(fx.frame0);
     expect(B._after_blink).toBe(FrameId.Gone);

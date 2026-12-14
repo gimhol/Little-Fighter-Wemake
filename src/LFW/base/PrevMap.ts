@@ -1,3 +1,5 @@
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 export class ReadonlyPrevSet<V> {
   protected _a = new Set<V>();
   get size() { return this._a.size; }
@@ -27,6 +29,19 @@ export class PrevSet<V> extends ReadonlyPrevSet<V> {
     return this;
   }
 
+  write(w: ByteWriter, write_value: (w: ByteWriter, v: V) => void): void {
+    w.u32(this._a.size);
+    for (const v of this._a) write_value(w, v);
+  }
+
+  read(r: ByteReader, read_value: (r: ByteReader) => V): void {
+    const n = r.u32();
+    const a = new Set<V>();
+    for (let i = 0; i < n; i++) a.add(read_value(r));
+    this._a = a;
+    this._b = new Set();
+    this._c = new Set();
+  }
   to_snapshot(): V[] {
     return [...this._a];
   }
@@ -77,6 +92,30 @@ export class PrevMap<K, V> extends ReadonlyPrevMap<K, V> {
     return this;
   }
 
+  write(
+    w: ByteWriter,
+    write_key: (w: ByteWriter, k: K) => void,
+    write_value: (w: ByteWriter, v: V) => void,
+  ): void {
+    w.u32(this._a.size);
+    for (const [k, v] of this._a) {
+      write_key(w, k);
+      write_value(w, v);
+    }
+  }
+
+  read(
+    r: ByteReader,
+    read_key: (r: ByteReader) => K,
+    read_value: (r: ByteReader) => V,
+  ): void {
+    const n = r.u32();
+    const a = new Map<K, V>();
+    for (let i = 0; i < n; i++) a.set(read_key(r), read_value(r));
+    this._a = a;
+    this._b = new Map();
+    this._c = new Map();
+  }
   to_snapshot(): [K, V][] {
     return [...this._a];
   }

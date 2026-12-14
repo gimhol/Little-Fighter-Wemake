@@ -99,7 +99,9 @@ export class CollisionStore {
     w.u32(n);
     for (const uid of this._refs.keys()) {
       const c = this._by_uid.get(uid);
-      if (c) collision_write(w, c);
+      if (!c) continue;
+      w.u32(this._refs.get(uid) ?? 1);
+      collision_write(w, c);
     }
   }
 
@@ -107,8 +109,11 @@ export class CollisionStore {
     this.reset();
     const n = r.u32();
     for (let i = 0; i < n; i++) {
+      const refs = r.u32();
       const c = collision_read(this.lfw, r);
-      if (c) this._by_uid.set(c.uid, c);
+      if (!c) continue;
+      this._by_uid.set(c.uid, c);
+      if (refs > 0) this._refs.set(c.uid, refs);
     }
   }
   to_snapshot(): ICollisionSnapshot[] {

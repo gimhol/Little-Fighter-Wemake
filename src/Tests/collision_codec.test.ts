@@ -111,6 +111,7 @@ describe("CollisionStore codec", () => {
     c.mutual = true;
     fx.store.add(c);
     fx.store.retain(c.uid);
+    fx.store.retain(c.uid);
 
     const view = new DataView(new ArrayBuffer(4096));
     const writer = new ByteWriter(view);
@@ -129,6 +130,13 @@ describe("CollisionStore codec", () => {
     expect(got!.itr).toBe(fx.itr);
     expect(got!.bdy).toBe(fx.bdy);
     expect(collision_to_snapshot(got!)).toEqual(collision_to_snapshot(c));
+
+    const view2 = new DataView(new ArrayBuffer(4096));
+    const writer2 = new ByteWriter(view2);
+    fx.store.write(writer2);
+    expect(new Uint8Array(view2.buffer, 0, writer2.off)).toEqual(
+      new Uint8Array(view.buffer, 0, writer.off),
+    );
   });
 
   test("空 store 往返", () => {
