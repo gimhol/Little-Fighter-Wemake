@@ -8,6 +8,7 @@ export function handle_itr_catch(c: Collision) {
 
   attacker.set_catch_time(attacker.catch_time_max);
   attacker.catching = victim;
+  attacker.cpoint_dirty = 1;
   if (itr.catchingact) attacker.enter_frame(itr.catchingact);
   else Ditto.warn(`[handle_itr_catch] catchingact got ${itr.catchingact}`);
 

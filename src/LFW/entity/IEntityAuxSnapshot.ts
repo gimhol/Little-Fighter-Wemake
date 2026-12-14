@@ -1,5 +1,5 @@
 import type { IControllerSnapshot } from "../controller/IControllerSnapshot";
-import type { ICpoint, IOpointInfo } from "../defines";
+import type { IOpointInfo } from "../defines";
 import type { ITerrainInfo } from "../defines/ITerrainInfo";
 import type { IDrinkInfoSnapshot } from "./IDrinkInfoSnapshot";
 
@@ -11,6 +11,6 @@ export interface IEntityAuxSnapshot {
   opoints: [IOpointInfo, number][];
   collision_ids: number[];
   collided_ids: number[];
-  prev_cpoint_a: ICpoint | null;
+  cpoint_dirty: 0 | 1;
   terrain: ITerrainInfo | null;
 }

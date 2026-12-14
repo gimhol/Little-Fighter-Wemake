@@ -5,6 +5,8 @@ import { Callbacks } from "../base";
 import type { Buff } from "../buff/Buff";
 import type { BaseController } from "../controller/BaseController";
 import { InvalidController } from "../controller/InvalidController";
+import { acquire_ctrl_by_kind } from "../controller/create_ctrl_from_snapshot";
+import type { TControllerKind } from "../controller/IControllerSnapshot";
 import {
   Defines,
   EMPTY_FRAME_INFO,
@@ -16,7 +18,7 @@ import {
   HitFlag,
   type IArmorInfo,
   type IBdyInfo,
-  type ICpoint, type IEntityData,
+  type IEntityData,
   type IFrameInfo, type IItrInfo, type INextFrame, type INextFrameResult, type IOpointInfo,
   is_independent, is_survival_rank_mode, ItrKind, type IVector3,
   type IVector3Like,
@@ -245,7 +247,7 @@ export class Entity {
   protected _ctrl!: BaseController;
   armor!: Readonly<IArmorInfo> | null;
   protected _opoints: [IOpointInfo, number][] = [];
-  private prev_cpoint_a!: ICpoint | null;
+  cpoint_dirty: 0 | 1 = 0;
 
   get foot_x() { return this.frame.centerx }
   get foot_y() { return this.frame.centery }
@@ -717,7 +719,7 @@ export class Entity {
     this.ctrl_visible = 0;
     this.drink = data.base.drink ? new DrinkInfo(data.base.drink) : null
     this._opoints.length = 0;
-    this.prev_cpoint_a = null;
+    this.cpoint_dirty = 0;
     this.clear_collision_lists();
     this._outline_color = '';
     this._outline_alpha = 0.8;
@@ -751,6 +753,7 @@ export class Entity {
   set_catching(v: Entity | null): this {
     if (this.catching === v) return this;
     this.catching = v;
+    if (!v) this.cpoint_dirty = 0;
     return this;
   }
   add_catch_time(value: number): this {
@@ -794,6 +797,8 @@ export class Entity {
       }
       opoints.length = slow;
     }
+    if (this.catching && v.cpoint && this.frame.cpoint !== v.cpoint)
+      this.cpoint_dirty = 1;
     this.prev_frame = this.frame;
     this._landing_frame = '';
     this.frame = v;
@@ -1945,7 +1950,6 @@ export class Entity {
     this.follow_catcher();
     if (!cer._catch_time) {
       this.catcher = null;
-      this.prev_cpoint_a = null;
       this.enter_frame(this.get_caught_end_frame());
       return true;
     }
@@ -1954,7 +1958,6 @@ export class Entity {
     const { cpoint: cp_a } = frame_a;
     if (!cp_a) {
       this.catcher = null;
-      this.prev_cpoint_a = null;
       this.set_velocity(null, 3);
       if (this.y <= this.ground_y)
         this.y = this.ground_y + 1;
@@ -1962,7 +1965,8 @@ export class Entity {
       return true;
     }
 
-    if (this.prev_cpoint_a !== cp_a) {
+    if (cer.cpoint_dirty) {
+      cer.cpoint_dirty = 0;
       const { injury } = cp_a;
       if (injury) {
         const prev_hp = this.hp;
@@ -1974,7 +1978,6 @@ export class Entity {
       if (shaking) this.shaking = max(shaking, this.shaking);
       if (motionless) cer.motionless = max(motionless, cer.motionless);
     }
-    this.prev_cpoint_a = cp_a;
 
     const { throwvx: tx = 0, throwvy: ty = 0, throwvz: tz = 0, throwinjury: ti = 0 } = cp_a;
     if (ti > 0) this.throwinjury = this.fallinjury = ti;
@@ -1982,7 +1985,6 @@ export class Entity {
     if (tx || ty || tz) {
       this.follow_catcher();
       this.catcher = null;
-      this.prev_cpoint_a = null;
     }
     if (cp_a.vaction) {
       return this.enter_frame(cp_a.vaction) >= EnterFrameResult.Entered;
@@ -2026,7 +2028,6 @@ export class Entity {
       this.transfrom_to_next(catching._data);
       this.drop_catching()
       catching.catcher = null;
-      catching.prev_cpoint_a = null;
       catching.enter_frame(catching.get_caught_end_frame());
       return true;
     }
@@ -2141,7 +2142,7 @@ export class Entity {
     this.clear_v_rests();
     this._opoints.length = 0;
     this.clear_collision_lists();
-    this.prev_cpoint_a = null;
+    this.cpoint_dirty = 0;
     this.drink = null;
     this.frame = EMPTY_FRAME_INFO;
     this.prev_frame = EMPTY_FRAME_INFO;
@@ -2751,6 +2752,23 @@ export class Entity {
       w.str(k);
       w.str(v);
     }
+    w.u8(this.ctrl.kind);
+    w.str(this.ctrl.player_id ?? "");
+    this.ctrl.write(w);
+
+    const state_code = this._state?.state ?? null;
+    if (state_code === null) w.u8(0);
+    else if (typeof state_code === "number") { w.u8(1); w.f64(state_code); }
+    else { w.u8(2); w.str(state_code); }
+
+    if (this.drink) { w.u8(1); this.drink.write(w); } else w.u8(0);
+
+    w.u16(this.vrests.size);
+    for (const [aid, uid] of this.vrests) { w.u32(aid); w.u32(uid); }
+
+    w.u32_arr(this.collision_ids);
+    w.u32_arr(this.collided_ids);
+    w.u8(this.cpoint_dirty);
   }
   read(r: ByteReader): void {
     this.wait = r.f64();
@@ -2887,6 +2905,48 @@ export class Entity {
       const v = r.str();
       this.marks.set(k, v);
     }
+    const ctrl_kind = r.u8() as TControllerKind;
+    const ctrl_player_id = r.str();
+    const curr = this.ctrl;
+    if (curr.kind === ctrl_kind && curr.player_id === ctrl_player_id) {
+      curr.read(r);
+    } else {
+      this.lfw.factory.release_ctrl(curr);
+      const next = acquire_ctrl_by_kind(this.lfw.factory, this, ctrl_kind, ctrl_player_id);
+      next.read(r);
+      this.adopt_ctrl(next);
+    }
+
+    const state_tag = r.u8();
+    if (state_tag === 0) this._state = null;
+    else if (state_tag === 1) {
+      const code = r.f64();
+      this._state = this._states.get(code) ?? this._states.fallback(this._data.type, code);
+    } else {
+      this._state = this._states.get(r.str()) ?? null;
+    }
+
+    if (r.u8()) {
+      if (!this.drink && this._data.base.drink) this.drink = new DrinkInfo(this._data.base.drink);
+      if (this.drink) this.drink.read(r);
+      else r.bytes(192);
+    } else {
+      this.drink = null;
+    }
+
+    const vrests_n = r.u16();
+    this.clear_v_rests();
+    for (let i = 0; i < vrests_n; i++) {
+      r.u32();
+      this.add_v_rest(r.u32());
+    }
+
+    const collision_n = r.u16();
+    this.clear_collision_lists();
+    for (let i = 0; i < collision_n; i++) this.add_collision_hit(r.u32());
+    const collided_n = r.u16();
+    for (let i = 0; i < collided_n; i++) this.add_collided(r.u32());
+    this.cpoint_dirty = r.u8() ? 1 : 0;
   }
   to_list_snapshot(copies: number[], emitters: number[], fuse_bys: number[]): void {
     copies.length = 0;
@@ -3144,7 +3204,7 @@ export class Entity {
       opoints,
       collision_ids: [...this.collision_ids],
       collided_ids: [...this.collided_ids],
-      prev_cpoint_a: this.prev_cpoint_a,
+      cpoint_dirty: this.cpoint_dirty,
       terrain: this.terrain,
     };
   }
@@ -3168,7 +3228,7 @@ export class Entity {
     for (const uid of s.collision_ids) this.add_collision_hit(uid);
     for (const uid of s.collided_ids) this.add_collided(uid);
 
-    this.prev_cpoint_a = s.prev_cpoint_a;
+    this.cpoint_dirty = s.cpoint_dirty ? 1 : 0;
     this.terrain = s.terrain ?? TerrainWorld.horizon;
 
     const state_code = s.state;
