@@ -3,7 +3,7 @@ import csses from "./BgScrollerView.module.scss";
 import { Button } from "./Component/Buttons/Button";
 import type { LFW} from "./LFW";
 import { CMD, floor, max, min } from "./LFW";
-import { Defines } from "./LFW/defines/defines";
+import { Defines, UNSET_NUMBER } from "./LFW/defines/defines";
 import { useCallbacks } from "./pages/network/useCallbacks";
 
 function to_world_cam_x(screen_x: number, lfw: LFW, canvas: HTMLCanvasElement) {
@@ -48,7 +48,7 @@ export function BgScrollerView(props: { lfw?: LFW }) {
     ctx.lineWidth = 1;
     ctx.strokeStyle = "#FFFFFF55";
     ctx.strokeRect(x + hh, hh, w, h);
-    if (typeof world.camera.locked?.x === 'number') {
+    if (world.camera.locked_x !== UNSET_NUMBER) {
       ctx.fillStyle = "#FFFFFF88";
       ctx.fillRect(x + hh, hh, w, h);
     }
@@ -77,7 +77,7 @@ export function BgScrollerView(props: { lfw?: LFW }) {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
-    const ox = from_world_cam_x(lfw.world.camera.locked?.x ?? lfw.world.camera.position.x, lfw, canvas) - e.pageX
+    const cam_x = lfw.world.camera.locked_x;\n    const ox = from_world_cam_x(cam_x === UNSET_NUMBER ? lfw.world.camera.position.x : cam_x, lfw, canvas) - e.pageX
 
     const handle_pointer_event = (e: React.PointerEvent | PointerEvent) => {
       const output_x = to_world_cam_x(e.pageX + ox, lfw, canvas);
@@ -102,8 +102,8 @@ export function BgScrollerView(props: { lfw?: LFW }) {
 
   const on_click_free_cam = useCallback(() => {
     if (!lfw) return;
-    const lock_cam_x = lfw.world.camera.locked?.x;
-    if (typeof lock_cam_x != 'number') return;
+    const lock_cam_x = lfw.world.camera.locked_x;
+    if (lock_cam_x === UNSET_NUMBER) return;
     draw_cam_bar(lock_cam_x);
     lfw.push_cmd(CMD.LOCK_CAM, '')
   }, [lfw, draw_cam_bar])

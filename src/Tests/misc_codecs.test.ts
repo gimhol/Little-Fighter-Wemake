@@ -1,6 +1,7 @@
 import { ByteReader } from "@/LFW/utils/ByteReader";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
 import { Camera } from "@/LFW/Camera";
+import { UNSET_NUMBER } from "@/LFW/defines";
 import { Ditto } from "@/LFW/ditto/Instance";
 import { DatMgr } from "@/LFW/loader/DatMgr";
 import { Randoming } from "@/LFW/helper/Randoming";
@@ -69,8 +70,8 @@ describe("misc codecs", () => {
     a.undest();
     a.write(writer2);
     c.read(new ByteReader(view2));
-    expect(c.locked).toBeNull();
-    expect(c.dested).toBeNull();
+    expect(c.locked_x).toBe(UNSET_NUMBER);
+    expect(c.dested_x).toBe(UNSET_NUMBER);
   });
 
   function make_mgr(

@@ -1,7 +1,7 @@
 import { Ditto } from './ditto/Instance';
 import type { ByteWriter } from './utils/ByteWriter';
 import type { ByteReader } from './utils/ByteReader';
-import { UNSET_NUMBER, type IVector2, type IVector2Like } from './defines';
+import { UNSET_NUMBER, type IVector2 } from './defines';
 import { abs, clamp, max, min, round, scene_center_y, sign } from './utils';
 import type { World } from './World';
 
