@@ -96,7 +96,7 @@ export class Entity {
   /**
    * 影分身
    */
-  protected readonly copies = new Set<number>();
+  protected readonly copies: number[] = [];
   protected readonly vrests = new Map<number, number>();
   /* TODO: 我是否需要一个“物理引擎”来实现这个效果？ */
   readonly blockers = new Set<number>();
@@ -619,7 +619,7 @@ export class Entity {
     this.fuse_bys.length = 0;
     this.dismiss_time = UNSET_NUMBER;
     this.dismiss_data = null;
-    this.copies.clear()
+    this.copies.length = 0
     this.stat_bar = 0;
     this._toughness_resting_max = Defines.DEFAULT_TOUGHNESS_RESTING_MAX;
     this._resting_max = data.base.resting_max ?? UNSET_NUMBER;
@@ -955,7 +955,7 @@ export class Entity {
     entity
       .on_spawn(this, opoint, offset_velocity, facing)
       .attach(opoint.ghost);
-    if (entity.data.id === this.data.id) this.copies.add(entity.id);
+    if (entity.data.id === this.data.id && !this.copies.includes(entity.id)) this.copies.push(entity.id);
     as_key_role(entity, false);
     for (const uid of this.vrests.values()) entity.add_v_rest(this.world.collision_store.copy(uid));
 
@@ -2091,15 +2091,17 @@ export class Entity {
       */
       this.enter_frame_by_id("245", true);
     }
-    if (this.copies.size) {
-      const gones: number[] = []
-      for (const id of this.copies) {
+    if (this.copies.length) {
+      let n = 0;
+      for (let i = 0; i < this.copies.length; i++) {
+        const id = this.copies[i];
         const copy = this.world.entity_map.get(id);
-        if (!copy?.mounted) gones.push(id)
-        else copy.transform(next_data)
+        if (copy?.mounted) {
+          copy.transform(next_data);
+          this.copies[n++] = id;
+        }
       }
-      for (const d of gones)
-        this.copies.delete(d)
+      this.copies.length = n;
     }
     return true;
   }
@@ -2130,7 +2132,7 @@ export class Entity {
     this.fuse_bys.length = 0;
     this.dismiss_time = UNSET_NUMBER;
     this.dismiss_data = null;
-    this.copies.clear();
+    this.copies.length = 0;
     this.catcher = null;
     this.bearer = null;
     this.clean_holding();
@@ -2739,8 +2741,7 @@ export class Entity {
     w.f64(this.dead_join_hp);
     w.f64(this.dead_join_team);
     w.f64(this.dead_join_reserve);
-
-    w.u32_set(this.copies)
+    w.u32_arr(this.copies)
     w.u32_arr(this.emitters)    
     w.u16(this.fuse_bys.length);
     for (const e of this.fuse_bys) w.u32(e.id);
@@ -2868,7 +2869,7 @@ export class Entity {
     this.transforms = d0 && d1 ? [d0, d1] : null;
     this.armor = this._data.base.armor || null;
 
-    r.u32_set(this.copies);
+    r.u32_arr(this.copies);
     r.u32_arr(this.emitters);
 
     const fuse_bys_n = r.u16();
@@ -2897,8 +2898,8 @@ export class Entity {
   }
 
   read_list_snapshot(copies: readonly number[], emitters: readonly number[], fuse_bys: readonly number[]): void {
-    this.copies.clear();
-    for (const id of copies) this.copies.add(id);
+    this.copies.length = 0;
+    for (const id of copies) this.copies.push(id);
     this.emitters.length = 0;
     for (const id of emitters) this.emitters.push(id);
     this.fuse_bys.length = 0;
