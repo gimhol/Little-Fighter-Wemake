@@ -2,6 +2,9 @@ import { OID, type IOpointInfo } from "../defines";
 import { is_object } from "../entity/type_check";
 import { Randoming } from "../helper";
 import { round } from "../utils";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
+import type { LFW } from "../LFW";
 const dvx_arr = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
 const dvy_arr = [1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 6, 6];
 
@@ -79,3 +82,27 @@ export const ice_piece_opoints = [
   spawn_ice_piece("135"),
   spawn_ice_piece("135"),
 ];
+export function write_ice_piece_randomings(w: ByteWriter, lfw: LFW): void {
+  const dvx = randoming_dvx && randoming_dvx.mt === lfw.mt ? randoming_dvx : null;
+  w.bool(!!dvx);
+  dvx?.write(w);
+  const dvy = randoming_dvy && randoming_dvy.mt === lfw.mt ? randoming_dvy : null;
+  w.bool(!!dvy);
+  dvy?.write(w);
+}
+export function read_ice_piece_randomings(r: ByteReader, lfw: LFW): void {
+  if (r.bool()) {
+    if (!randoming_dvx || randoming_dvx.mt !== lfw.mt)
+      randoming_dvx = new Randoming('ice_piece_vx', dvx_arr, lfw.mt);
+    randoming_dvx.read(r);
+  } else if (randoming_dvx && randoming_dvx.mt === lfw.mt) {
+    randoming_dvx = null;
+  }
+  if (r.bool()) {
+    if (!randoming_dvy || randoming_dvy.mt !== lfw.mt)
+      randoming_dvy = new Randoming('ice_piece_vy', dvy_arr, lfw.mt);
+    randoming_dvy.read(r);
+  } else if (randoming_dvy && randoming_dvy.mt === lfw.mt) {
+    randoming_dvy = null;
+  }
+}

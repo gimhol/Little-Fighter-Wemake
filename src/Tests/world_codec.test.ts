@@ -103,6 +103,16 @@ function make_world(fx: ReturnType<typeof make_data_fixture>) {
     sim_uis: new Set<any>(),
     mt: new MersenneTwister(1),
     datas: fx.datas,
+    weapons: {
+      write_randomings(w: ByteWriter) {
+        w.u32(0);
+        w.u32(0);
+      },
+      read_randomings(r: ByteReader) {
+        r.u32();
+        r.u32();
+      },
+    },
     get id_counter() { return id_counter; },
     set id_counter(v: number) { id_counter = v; },
     get new_id() { return ++id_counter; },
@@ -230,6 +240,7 @@ describe("World: 字节快照往返", () => {
     aw._alive_teams.begin();
     aw._alive_teams.add(1);
     aw._alive_teams.commit();
+    aw.puppet_teams.add(1);
     A.lfw.cmds.push("cmd1", "cmd2");
     A.lfw.lcmds.push("local");
     A.lfw.broadcasts.push("broadcast");
@@ -274,6 +285,7 @@ describe("World: 字节快照往返", () => {
     expect([...bw.ground_weapon_counts.entries()]).toEqual([[750, 3]]);
     expect(bw._team_situations.curr.get(1)?.hp).toBe(60);
     expect([...bw._alive_teams.curr]).toEqual([1]);
+    expect([...bw.puppet_teams]).toEqual([1]);
     expect(B.lfw.cmds).toEqual(["cmd1", "cmd2"]);
     expect(B.lfw.lcmds).toEqual([]);
     expect(B.lfw.broadcasts).toEqual([]);
@@ -308,6 +320,28 @@ describe("World: 字节快照往返", () => {
     const out2 = write_world(B.world, 42);
     expect(out2.off).toBe(out.off);
     expect(out2.bytes).toEqual(out.bytes);
+  });
+
+  test("puppets 的绑定顺序与完整成员会被还原", () => {
+    const fx = make_data_fixture();
+    const A = make_world(fx);
+    const B = make_world(fx);
+
+    const e1 = add_entity(A.world, fx, 1);
+    const e2 = add_entity(A.world, fx, 2);
+    A.lfw.players.set("p2", {});
+    A.world.puppets.set("p2", e2);
+    A.world.puppets.set("stranger", e2);
+    A.world.puppets.set("p1", e1);
+
+    const out = write_world(A.world);
+    const reader = new ByteReader(out.view, 0, out.off);
+    expect(B.world.read(reader)).toBe(true);
+    expect(reader.off).toBe(out.off);
+    expect([...B.world.puppets.keys()]).toEqual(["p2", "stranger", "p1"]);
+    expect(B.world.puppets.get("p2")).toBe(B.world.entities[1]);
+    expect(B.world.puppets.get("stranger")).toBe(B.world.entities[1]);
+    expect(B.world.puppets.get("p1")).toBe(B.world.entities[0]);
   });
 
   test("safe 为 0 或 bg 不一致时拒绝读取", () => {

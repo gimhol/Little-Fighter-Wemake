@@ -53,11 +53,13 @@ export abstract class Buff {
   }
   init(): void { };
   reset(id: string): this {
-    this.clear_effects();
-    const prev = this._id;
-    if (prev !== id)
-      for (const vid of this._victims)
-        this.world.find_entity(vid)?.buffs.delete(prev);
+    if (!this.world.restoring) {
+      this.clear_effects();
+      const prev = this._id;
+      if (prev !== id)
+        for (const vid of this._victims)
+          this.world.find_entity(vid)?.buffs.delete(prev);
+    }
     this._id = id;
     this._attacker = void 0;
     this._attacker_id = 0;

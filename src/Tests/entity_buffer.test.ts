@@ -201,4 +201,33 @@ describe("Entity: 字节快照往返", () => {
     expect(b.catching).toBe(c);
     expect(b.catcher).toBe(c);
   });
+
+  test("read 会还原控制器的 player_id 与 player", () => {
+    const fx = make_fixture();
+    const player = { id: "p1" } as never;
+    fx.world.lfw.players.set("p1", player);
+    const a = make_entity(fx.world, fx.data);
+    const b = new Entity(
+      fx.world,
+      fx.data,
+      undefined,
+      (e) => new BaseController("p2", e),
+    );
+
+    const view = new DataView(new ArrayBuffer(4096));
+    const writer = new ByteWriter(view);
+    a.write(writer);
+
+    const reader = new ByteReader(view);
+    b.read(reader);
+    expect(b.ctrl.player_id).toBe("p1");
+    expect(b.ctrl.player).toBe(player);
+
+    const view2 = new DataView(new ArrayBuffer(4096));
+    const writer2 = new ByteWriter(view2);
+    b.write(writer2);
+    expect(new Uint8Array(view2.buffer, 0, writer2.off)).toEqual(
+      new Uint8Array(view.buffer, 0, writer.off),
+    );
+  });
 });

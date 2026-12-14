@@ -2917,15 +2917,17 @@ export class Entity {
     }
     const ctrl_kind = r.u8() as TControllerKind;
     const ctrl_player_id = r.str();
-    const curr = this.ctrl;
-    if (curr.kind === ctrl_kind && curr.player_id === ctrl_player_id) {
-      curr.read(r);
+    let ctrl = this.ctrl;
+    if (ctrl.kind === ctrl_kind && ctrl.player_id === ctrl_player_id) {
+      ctrl.read(r);
     } else {
-      this.lfw.factory.release_ctrl(curr);
-      const next = acquire_ctrl_by_kind(this.lfw.factory, this, ctrl_kind, ctrl_player_id);
-      next.read(r);
-      this.adopt_ctrl(next);
+      this.lfw.factory.release_ctrl(ctrl);
+      ctrl = acquire_ctrl_by_kind(this.lfw.factory, this, ctrl_kind, ctrl_player_id);
+      ctrl.read(r);
+      this.adopt_ctrl(ctrl);
     }
+    ctrl.player_id = ctrl_player_id;
+    ctrl.player = this.lfw.players.get(ctrl_player_id);
 
     const state_tag = r.u8();
     if (state_tag === 0) this._state = null;

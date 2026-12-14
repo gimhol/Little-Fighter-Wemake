@@ -1396,6 +1396,9 @@ export class BotController extends BaseController {
     BotController._write_targets(w, this.avoidings.targets);
     BotController._write_targets(w, this.defends.targets);
     BotController._write_targets(w, this.pickups.targets);
+    w.f64(this._difficulty);
+    if (this.bot_frame === void 0) w.u8(0);
+    else { w.u8(1); w.str(this.bot_frame); }
   }
 
   override read(r: ByteReader): void {
@@ -1431,6 +1434,8 @@ export class BotController extends BaseController {
     this._bot_id = void 0;
     this._bot = void 0;
     this.check_bot();
+    this._difficulty = r.f64() as Difficulty;
+    this.bot_frame = r.u8() ? r.str() : void 0;
   }
 
   private static _write_targets(w: ByteWriter, list: Entity[]): void {

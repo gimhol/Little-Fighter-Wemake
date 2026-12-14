@@ -398,11 +398,12 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     const { lfw } = this;
     if (!lfw) return;
     const { world } = lfw;
-    if (capture) {
-      if (!this._snapshots.has(frame)) this._capture_snapshot(frame);
-    } else if (world.stage.is_stage_finish || world.stage.is_chapter_finish) {
+    if (world.stage.is_stage_finish || world.stage.is_chapter_finish) {
       this._suspend(frame);
       return;
+    }
+    if (capture) {
+      if (!this._snapshots.has(frame)) this._capture_snapshot(frame);
     }
     if (!this._predictive) return;
     const input = this._frame_input(frame);

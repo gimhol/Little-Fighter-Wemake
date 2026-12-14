@@ -569,15 +569,25 @@ export class DatMgr {
 
   read_randomings(r: ByteReader): void {
     const n = r.u32();
+    const obj_keys = new Set<string>();
+    const bg_keys = new Set<string>();
     for (let i = 0; i < n; i++) {
       const kind = r.u8();
       const key = r.str();
+      if (kind === 1) bg_keys.add(key);
+      else obj_keys.add(key);
       const pool =
         kind === 1
           ? this._inner.bg_randomings.get(key)
           : this._inner.randomings.get(key);
       if (pool) pool.read(r);
       else Randoming.skip(r);
+    }
+    for (const key of [...this._inner.randomings.keys()]) {
+      if (!obj_keys.has(key)) this._inner.randomings.delete(key);
+    }
+    for (const key of [...this._inner.bg_randomings.keys()]) {
+      if (!bg_keys.has(key)) this._inner.bg_randomings.delete(key);
     }
   }
 }

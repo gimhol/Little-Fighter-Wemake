@@ -1,26 +1,25 @@
 import type { IExpression } from "../defines/IExpression";
 import { min } from "../utils";
-
+/** huh, huh and huh. -Gim */
 export class Expressions<T> {
-  protected _list: IExpression<T>[] = [];
-  protected _index: number = 0;
-  get list(): Readonly<IExpression<T>[]> { return this._list }
-  get is_first() { return this._index <= 0 }
-  get is_last() { return this._index >= this._list.length - 1 }
+  list: IExpression<T>[] = [];
+  index: number = 0;
+  get is_first() { return this.index <= 0 }
+  get is_last() { return this.index >= this.list.length - 1 }
 
   reset(list: IExpression<T>[]): void {
-    this._index = 0;
-    if (this._list === list) return;
-    this._list.length = 0;
-    if (list?.length) this._list.push(...list);
+    this.index = 0;
+    if (this.list === list) return;
+    this.list.length = 0;
+    if (list?.length) this.list.push(...list);
   }
   run(arg: T): boolean {
-    const i = this._index;
-    if (i < 0 || i >= this._list.length) return false
-    return !!this._list[i].run(arg);
+    const i = this.index;
+    if (i < 0 || i >= this.list.length) return false
+    return !!this.list[i].run(arg);
   }
   next(): void {
-    this._index = min(this._index + 1, this._list.length - 1);
+    this.index = min(this.index + 1, this.list.length - 1);
   }
   flow(arg: T): boolean {
     let pass = false

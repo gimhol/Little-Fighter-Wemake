@@ -24,7 +24,7 @@ export class Stage {
   readonly lfw: LFW;
   readonly data: Readonly<IStageInfo>;
   readonly next_stage?: IStageInfo;
-  readonly team: number;
+  team: number;
   readonly callbacks = new Callbacks<IStageCallbacks>();
   private _disposers: (() => void)[] = [];
   private _phase_idx: number = 0;
@@ -534,6 +534,9 @@ export class Stage {
     w.f64(this.enemy_r);
     w.f64(this.drink_l);
     w.f64(this.drink_r);
+    w.f64(this.team);
+    w.i32(this.phase_end_tester.index);
+    w.i32(this.dialog_end_tester.index);
   }
 
   read(r: ByteReader): boolean {
@@ -578,6 +581,9 @@ export class Stage {
     const enemy_r = r.f64();
     const drink_l = r.f64();
     const drink_r = r.f64();
+    const team = r.f64();
+    const phase_end_index = r.i32();
+    const dialog_end_index = r.i32();
 
     this._phase_idx = phase_idx;
     this._phase = this.data.phases?.[phase_idx];
@@ -587,7 +593,9 @@ export class Stage {
     this.dialog_time = dialog_time;
     this._dialogs = { index: dialog_index, list: dialogs };
     this.phase_end_tester.reset(this._phase?.__end_testers ?? []);
+    this.phase_end_tester.index = phase_end_index;
     this.dialog_end_tester.reset(this._dialogs.list[this._dialogs.index]?.__end_testers ?? []);
+    this.dialog_end_tester.index = dialog_end_index;
     this.player_l = player_l;
     this.player_r = player_r;
     this.cam_l = cam_l;
@@ -596,6 +604,7 @@ export class Stage {
     this.enemy_r = enemy_r;
     this.drink_l = drink_l;
     this.drink_r = drink_r;
+    this.team = team;
     return true;
   }
 }

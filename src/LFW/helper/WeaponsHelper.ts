@@ -3,6 +3,8 @@ import type { Entity } from "../entity/Entity";
 import { is_weapon } from "../entity/type_check";
 import { ObjectsHelper } from "./EntitiesHelper";
 import { Randoming } from "./Randoming";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 
 export class WeaponsHelper extends ObjectsHelper {
   readonly random_map = new Map<string, Randoming<IEntityData>>()
@@ -50,5 +52,37 @@ export class WeaponsHelper extends ObjectsHelper {
       ret.push(...this.add(d, 1));
     }
     return ret;
+  }
+  write_randomings(w: ByteWriter): void {
+    WeaponsHelper._write_randoming_map(w, this.random_map);
+    WeaponsHelper._write_randoming_map(w, this.random_d_map);
+  }
+  read_randomings(r: ByteReader): void {
+    this._read_randoming_map(r, this.random_map, false);
+    this._read_randoming_map(r, this.random_d_map, true);
+  }
+  private static _write_randoming_map(
+    w: ByteWriter,
+    map: Map<string, Randoming<IEntityData>>,
+  ): void {
+    w.u32(map.size);
+    for (const [key, rng] of map) {
+      w.str(key);
+      rng.write(w);
+    }
+  }
+  private _read_randoming_map(
+    r: ByteReader,
+    map: Map<string, Randoming<IEntityData>>,
+    duplicate: boolean,
+  ): void {
+    map.clear();
+    const n = r.u32();
+    for (let i = 0; i < n; i++) {
+      const key = r.str();
+      const rng = this.randoms(key, duplicate);
+      if (rng) rng.read(r);
+      else Randoming.skip(r);
+    }
   }
 }

@@ -85,6 +85,9 @@ function make_fixture() {
 describe("Stage / Item codec", () => {
   test("Stage 往返", () => {
     const fx = make_fixture();
+    const quit = { run: () => false };
+    (fx.phase as any).__end_testers = [quit, quit];
+    (fx.dialog as any).__end_testers = [quit, quit];
     const stage_a = new Stage(fx.world, fx.stage_data);
     const stage_b = new Stage(fx.world, fx.stage_data);
 
@@ -108,6 +111,10 @@ describe("Stage / Item codec", () => {
     stage_a.phase_time = 4.5;
     stage_a.dialog_time = 2.5;
     stage_a.push_dialogs([fx.dialog]);
+    stage_a.phase_end_tester.reset((fx.phase as any).__end_testers);
+    stage_a.phase_end_tester.index = 1;
+    stage_a.dialog_end_tester.index = 1;
+    stage_a.team = 42;
     stage_a.fsm.time = 7;
     stage_a.player_l = -1;
     stage_a.player_r = 2;
@@ -127,6 +134,9 @@ describe("Stage / Item codec", () => {
     expect(stage_b.items.size).toBe(2);
     expect(stage_b.phase_time).toBe(4.5);
     expect((stage_b as any)._is_stage_finish).toBe(true);
+    expect(stage_b.team).toBe(42);
+    expect(stage_b.phase_end_tester.index).toBe(1);
+    expect(stage_b.dialog_end_tester.index).toBe(1);
 
     const view2 = new DataView(new ArrayBuffer(4096));
     const writer2 = new ByteWriter(view2);

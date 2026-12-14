@@ -1,10 +1,13 @@
 import { ByteReader } from "@/LFW/utils/ByteReader";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
+import { Buff } from "@/LFW/buff/Buff";
 import { Camera } from "@/LFW/Camera";
 import { UNSET_NUMBER } from "@/LFW/defines";
 import { DatMgr } from "@/LFW/loader/DatMgr";
 import { Randoming } from "@/LFW/helper/Randoming";
 import { MersenneTwister } from "@/LFW/utils/math/MersenneTwister";
+
+class TestBuff extends Buff { }
 
 describe("misc codecs", () => {
 
@@ -19,6 +22,23 @@ describe("misc codecs", () => {
     b.read(reader);
     expect(reader.off).toBe(writer.off);
     expect(b.pure()).toEqual(a.pure());
+  });
+
+  test("恢复期间 Buff.reset 不清理当前世界中的特效实体", () => {
+    const world: Record<string, unknown> = {
+      restoring: true,
+      find_entity: () => undefined,
+    };
+    const buff = new TestBuff({ world } as never, "buff_id", "kind");
+    const effect = { set_frame: jest.fn() };
+    (buff as unknown as { _effects: Map<number, unknown> })._effects.set(1, effect);
+
+    buff.reset("buff_id");
+    expect(effect.set_frame).not.toHaveBeenCalled();
+
+    world.restoring = false;
+    buff.reset("buff_id");
+    expect(effect.set_frame).toHaveBeenCalledTimes(1);
   });
 
   test("Camera 往返", () => {
@@ -96,12 +116,18 @@ describe("misc codecs", () => {
     (a as unknown as { write_randomings(w: ByteWriter): void }).write_randomings(writer);
 
     const k2b = Randoming.create("p2", [4, 5, 6]);
-    const b = make_mgr([["k2", k2b]], []);
+    const b = make_mgr(
+      [["k2", k2b], ["extra", Randoming.create("extra", [1])]],
+      [],
+    );
     const reader = new ByteReader(view);
     (b as unknown as { read_randomings(r: ByteReader): void }).read_randomings(reader);
     expect(reader.off).toBe(writer.off);
     const B = k2b as unknown as { cur: number[]; taken: number | null };
     expect(B.cur).toEqual([5, 6]);
     expect(B.taken).toBe(4);
+    expect((b as unknown as {
+      _inner: { randomings: Map<string, unknown> };
+    })._inner.randomings.has("extra")).toBe(false);
   });
 });

@@ -20,7 +20,8 @@ export class WorldSnapshotBuffer {
         this.off = writer.off;
         break;
       } catch (e) {
-        if (!(e instanceof RangeError)) throw e;
+        if (!(e instanceof RangeError) || !e.message.startsWith("[ByteWriter] overflow"))
+          throw e;
         this.view = new DataView(new ArrayBuffer(this.view.byteLength * 2));
       }
     }

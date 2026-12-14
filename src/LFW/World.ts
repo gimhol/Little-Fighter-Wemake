@@ -44,6 +44,7 @@ import type { LFW } from "./LFW";
 import { team_situation_read, team_situation_write } from './rollback/team_situation';
 import { Settings } from "./Settings";
 import { Stage } from "./stage/Stage";
+import { read_ice_piece_randomings, write_ice_piece_randomings } from './state/spawn_ice_piece';
 import { TerrainWorld } from "./terrain/TerrainWorld";
 import { Transform } from "./Transform";
 import { pixel_scale } from "./ui/px_unit";
@@ -1137,15 +1138,10 @@ export class World {
     w.u32(this.lfw.cmds.length);
     for (const cmd of this.lfw.cmds) w.str(cmd);
 
-    const fighters: [string, number][] = [];
-    for (const [pid] of this.lfw.players) {
-      const fighter = this.puppets.get(pid);
-      if (fighter) fighters.push([pid, fighter.id]);
-    }
-    w.u32(fighters.length);
-    for (const [pid, eid] of fighters) {
+    w.u32(this.puppets.size);
+    for (const [pid, fighter] of this.puppets) {
       w.str(pid);
-      w.f64(eid);
+      w.f64(fighter.id);
     }
 
     w.u32(this.lfw.sim_uis.size);
@@ -1155,6 +1151,11 @@ export class World {
       ui.write_sim(w);
       w.patch_u32(pos, w.off - pos - 4);
     }
+
+    w.u32(this.puppet_teams.size);
+    for (const team of this.puppet_teams) w.f64(team);
+    this.lfw.weapons.write_randomings(w);
+    write_ice_piece_randomings(w, this.lfw);
   }
 
   read(r: ByteReader): boolean {
@@ -1243,7 +1244,9 @@ export class World {
           r.skip(headers[i].len);
           continue;
         }
+        const start = r.off;
         e.read(r);
+        if (r.off - start !== headers[i].len) return false;
       }
 
       this.collision_store.read(r);
@@ -1341,6 +1344,12 @@ export class World {
         if (consumed < len) r.skip(len - consumed);
         else if (consumed > len) return false;
       }
+
+      this.puppet_teams.clear();
+      const puppet_team_n = r.u32();
+      for (let i = 0; i < puppet_team_n; i++) this.puppet_teams.add(r.f64());
+      this.lfw.weapons.read_randomings(r);
+      read_ice_piece_randomings(r, this.lfw);
       return true;
     } finally {
       this.restoring = false;
