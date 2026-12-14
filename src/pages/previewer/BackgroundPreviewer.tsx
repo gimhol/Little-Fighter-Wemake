@@ -46,8 +46,8 @@ export function BackgroundPreviewer() {
   const focus_center = useCallback((lfw: LFW) => {
     // 把舞台中线放到画面正中（center_on 自己会减去半个视口）
     center_on(lfw.world.middle.x, -lfw.world.middle.z / 2);
-    const p = lfw.world.camera.position;
-    set_cam({ x: p.x, y: p.y });
+    const cam = lfw.world.camera;
+    set_cam({ x: cam.x, y: cam.y });
   }, [center_on]);
 
   useEffect(() => {
@@ -60,8 +60,8 @@ export function BackgroundPreviewer() {
   useEffect(() => {
     if (!lfw) return;
     const timer = window.setInterval(() => {
-      const p = lfw.world.camera.position;
-      set_cam((prev) => Math.round(prev.x) === Math.round(p.x) && Math.round(prev.y) === Math.round(p.y) ? prev : { x: p.x, y: p.y });
+      const cam = lfw.world.camera;
+      set_cam((prev) => Math.round(prev.x) === Math.round(cam.x) && Math.round(prev.y) === Math.round(cam.y) ? prev : { x: cam.x, y: cam.y });
       set_ents(lfw.world.entities.length);
     }, 200);
     return () => window.clearInterval(timer);
@@ -119,8 +119,8 @@ export function BackgroundPreviewer() {
   const move_cam = useCallback((x: number, y: number) => {
     if (!lfw) return;
     lock_camera(x, y);
-    const p = lfw.world.camera.position;
-    set_cam({ x: p.x, y: p.y });
+    const cam = lfw.world.camera;
+    set_cam({ x: cam.x, y: cam.y });
   }, [lfw, lock_camera]);
 
   const select_bg = (id: string) => {
@@ -165,7 +165,7 @@ export function BackgroundPreviewer() {
     const zx = lfw.world.bg.zoom_x || 1;
     const zy = lfw.world.bg.zoom_y || 1;
     const view_w = sw / zx;
-    const cam = lfw.world.camera.position;
+    const cam = lfw.world.camera;
     const count = 6;
     for (let i = 0; i < count; i++) {
       const x = mode === "row"

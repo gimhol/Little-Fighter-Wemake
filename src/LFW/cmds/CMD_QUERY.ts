@@ -181,7 +181,7 @@ CMDS.register(CMD.INFO, help_info, (ctx) => {
       return text;
     });
 
-  let camera = vec2(world.camera.position.x, world.camera.position.y);
+  let camera = vec2(world.camera.x, world.camera.y);
   if (world.camera.locked_x !== UNSET_NUMBER) camera += ' locked';
 
   const lines: [string, string][] = [

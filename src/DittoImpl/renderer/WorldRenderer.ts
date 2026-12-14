@@ -376,8 +376,8 @@ export class WorldRenderer implements IWorldRenderer {
 
     if (this.dirty) {
       this.cam_p0.copy(this.cam_p1)
-      this.cam_p1.x = this.world.camera.position.x;
-      this.cam_p1.y = this.world.camera.position.y;
+      this.cam_p1.x = this.world.camera.x;
+      this.cam_p1.y = this.world.camera.y;
       this.scroll_x0 = this.scroll_x1;
       this.scroll_x1 = this.world.camera.scroll_x;
     }

@@ -938,8 +938,8 @@ export class World {
       cam_y = fighter_y_sum / fighter_count;
     }
     if (!isNaN(cam_x)) {
-      this.camera.destination.x = round(cam_x);
-      this.camera.destination.y = use_y
+      this.camera.target_x = round(cam_x);
+      this.camera.target_y = use_y
         ? round(cam_y) - half_h
         : -0.5 * round(cam_z) - half_h;
     }
@@ -977,11 +977,11 @@ export class World {
   }
 
   update_camera() {
-    const old_cam_x = round(this.camera.position.x);
-    const old_cam_y = round(this.camera.position.y);
+    const old_cam_x = round(this.camera.x);
+    const old_cam_y = round(this.camera.y);
     this.camera.update();
-    const new_cam_x = round(this.camera.position.x);
-    const new_cam_y = round(this.camera.position.y);
+    const new_cam_x = round(this.camera.x);
+    const new_cam_y = round(this.camera.y);
     if (old_cam_x !== new_cam_x || old_cam_y !== new_cam_y)
       this.callbacks.call("on_cam_move", new_cam_x, new_cam_y);
   }

@@ -2,19 +2,11 @@ import { ByteReader } from "@/LFW/utils/ByteReader";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
 import { Camera } from "@/LFW/Camera";
 import { UNSET_NUMBER } from "@/LFW/defines";
-import { Ditto } from "@/LFW/ditto/Instance";
 import { DatMgr } from "@/LFW/loader/DatMgr";
 import { Randoming } from "@/LFW/helper/Randoming";
 import { MersenneTwister } from "@/LFW/utils/math/MersenneTwister";
 
-class Vec2 {
-  constructor(public x = 0, public y = 0) {}
-}
-
 describe("misc codecs", () => {
-  beforeAll(() => {
-    Ditto.Vector2 = Vec2 as never;
-  });
 
   test("MersenneTwister 往返", () => {
     const a = new MersenneTwister(123);
@@ -33,12 +25,12 @@ describe("misc codecs", () => {
     const bg = { content_left: -100, content_right: 200, zoom_x: 1, zoom_y: 1, height: 0 };
     const world = { bg } as never;
     const a = new Camera(world);
-    a.position.x = 1;
-    a.position.y = 2;
-    a.destination.x = 3;
-    a.destination.y = 4;
-    a.velocity.x = 5;
-    a.velocity.y = 6;
+    a.x = 1;
+    a.y = 2;
+    a.target_x = 3;
+    a.target_y = 4;
+    a.vx = 5;
+    a.vy = 6;
     a.lock(7, 8);
     a.dest(9, 10);
     bg.content_left = -50;
@@ -52,9 +44,7 @@ describe("misc codecs", () => {
     const reader = new ByteReader(view);
     b.read(reader);
     expect(reader.off).toBe(writer.off);
-    expect(b.position).toEqual(a.position);
-    expect(b.destination).toEqual(a.destination);
-    expect(b.velocity).toEqual(a.velocity);
+    expect([b.x, b.y, b.target_x, b.target_y, b.vx, b.vy]).toEqual([1, 2, 3, 4, 5, 6]);
     const B = b as unknown as { locked_x: number; locked_y: number; dested_x: number; dested_y: number };
     expect(B.locked_x).toBe(7);
     expect(B.locked_y).toBe(8);

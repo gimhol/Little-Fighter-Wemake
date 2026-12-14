@@ -55,7 +55,7 @@ export function BgScrollerView(props: { lfw?: LFW }) {
   }, [lfw])
 
   useEffect(() => {
-    draw_cam_bar(world?.camera.position.x ?? 0)
+    draw_cam_bar(world?.camera.x ?? 0)
   }, [draw_cam_bar, world])
 
   useCallbacks(world?.callbacks, {
@@ -77,7 +77,8 @@ export function BgScrollerView(props: { lfw?: LFW }) {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
-    const cam_x = lfw.world.camera.locked_x;\n    const ox = from_world_cam_x(cam_x === UNSET_NUMBER ? lfw.world.camera.position.x : cam_x, lfw, canvas) - e.pageX
+    const cam_x = lfw.world.camera.locked_x;
+    const ox = from_world_cam_x(cam_x === UNSET_NUMBER ? lfw.world.camera.x : cam_x, lfw, canvas) - e.pageX
 
     const handle_pointer_event = (e: React.PointerEvent | PointerEvent) => {
       const output_x = to_world_cam_x(e.pageX + ox, lfw, canvas);

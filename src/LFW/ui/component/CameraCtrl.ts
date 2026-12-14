@@ -42,7 +42,7 @@ export class CameraCtrl extends UIComponent {
       this.auto = true
     } else if (LR || UD) {
       this.auto = false
-      let { camera: { position: { x, y } } } = this.world;
+      let { camera: { x, y } } = this.world;
       x += 5 * dt * LR;
       y += 5 * dt * UD;
       this.lfw.push_cmd(CMD.DIST_CAM, `${x},${y}`)

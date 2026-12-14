@@ -168,7 +168,7 @@ export function useWorldView(lfw: LFW | undefined, options: IWorldViewOptions = 
 
   const on_pointer_down = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     if (!lfw) return;
-    const cam = lfw.world.camera.position;
+    const cam = lfw.world.camera;
     drag_ref.current = { px: e.clientX, py: e.clientY, cam_x: cam.x, cam_y: cam.y };
     e.currentTarget.setPointerCapture(e.pointerId);
     set_dragging(true);

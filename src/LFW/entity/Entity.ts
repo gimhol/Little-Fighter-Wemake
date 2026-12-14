@@ -2558,7 +2558,7 @@ export class Entity {
     /* TODO: 要想办法尽量摆脱 State 判定，保持数据行为透明 - Gim*/
     if (frame.state === StateEnum.Message) {
       const { centerx, width } = frame;
-      let { camera: { position: { x: cam_x } } } = this.world;
+      let { camera: { x: cam_x } } = this.world;
       let cam_r = cam_x + this.world.camera.world_w;
       const offset_x = this.facing === 1 ? centerx : width - centerx;
       cam_r -= width - offset_x;

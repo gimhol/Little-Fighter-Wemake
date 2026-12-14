@@ -1,33 +1,29 @@
-import { Ditto } from './ditto/Instance';
-import type { ByteWriter } from './utils/ByteWriter';
-import type { ByteReader } from './utils/ByteReader';
-import { UNSET_NUMBER, type IVector2 } from './defines';
+import { UNSET_NUMBER } from './defines';
 import { abs, clamp, max, min, round, scene_center_y, sign } from './utils';
+import type { ByteReader } from './utils/ByteReader';
+import type { ByteWriter } from './utils/ByteWriter';
 import type { World } from './World';
 
 export class Camera {
+  readonly world: World;
   locked_x: number = UNSET_NUMBER;
   locked_y: number = UNSET_NUMBER;
   dested_x: number = UNSET_NUMBER;
   dested_y: number = UNSET_NUMBER;
-  readonly world: World;
-  readonly destination: IVector2;
-  readonly position: IVector2;
-  readonly velocity: IVector2;
+  x: number = 0;
+  y: number = 0;
+  target_x: number = 0;
+  target_y: number = 0;
+  vx: number = 0;
+  vy: number = 0;
+  zoom: number = 1;
 
-  protected _zoom: number = 1;
-  get zoom(): number { return this._zoom }
-  set zoom(v: number) {
-    if (!(v > 0) || !Number.isFinite(v)) v = 1;
-    this._zoom = Math.min(Math.max(v, 0.25), 8);
-  }
-
-  get w(): number { return this.world.view_w / this._zoom }
-  get h(): number { return this.world.view_h / this._zoom }
+  get w(): number { return this.world.view_w / this.zoom }
+  get h(): number { return this.world.view_h / this.zoom }
   get world_w(): number { return this.w / (this.world.bg?.zoom_x || 1) }
   get world_h(): number { return this.h / (this.world.bg?.zoom_y || 1) }
   get center_y(): number { return scene_center_y(this.world_h, this.world.bg?.height ?? 0) }
-  get view_y(): number { return this.position.y + this.center_y }
+  get view_y(): number { return this.y + this.center_y }
   get center_x(): number | null {
     const zoom_x = this.world.bg?.zoom_x || 1;
     const content_l = this.world.bg?.content_left != null ? this.world.bg.content_left / zoom_x : null;
@@ -39,13 +35,10 @@ export class Camera {
     if (map_r - map_l >= world_w) return null;
     return (map_l + map_r - world_w) / 2;
   }
-  get scroll_x(): number { return this.center_x != null ? 0 : this.position.x }
+  get scroll_x(): number { return this.center_x != null ? 0 : this.x }
 
   constructor(world: World) {
     this.world = world;
-    this.destination = Ditto.vec2();
-    this.position = Ditto.vec2();
-    this.velocity = Ditto.vec2();
   }
   reset() {
     this.jump_x(0);
@@ -54,12 +47,12 @@ export class Camera {
     this.dested_x = this.dested_y = UNSET_NUMBER;
   }
   jump_x(x: number) {
-    this.velocity.x = 0;
-    this.position.x = this.destination.x = x;
+    this.vx = 0;
+    this.x = this.target_x = x;
   }
   jump_y(y: number) {
-    this.velocity.y = 0;
-    this.position.y = this.destination.y = y;
+    this.vy = 0;
+    this.y = this.target_y = y;
   }
   undest() {
     this.dested_x = this.dested_y = UNSET_NUMBER;
@@ -88,88 +81,88 @@ export class Camera {
       const { cam_l, cam_r } = stage;
       const centered_x = this.center_x;
       if (centered_x != null) {
-        this.velocity.x = 0;
-        this.position.x = this.destination.x = centered_x;
+        this.vx = 0;
+        this.x = this.target_x = centered_x;
         break;
       }
       const min_cam_x = cam_l;
       const max_cam_x = max(min_cam_x, cam_r - cam_w);
       const max_vx_ratio = 50;
       const acc_x_ratio = 1;
-      this.destination.x = clamp(this.dested_x === UNSET_NUMBER ? this.destination.x : this.dested_x, min_cam_x, max_cam_x);
-      if (this.position.x < min_cam_x || this.position.x > max_cam_x) {
-        this.velocity.x = 0;
-        this.position.x = clamp(this.position.x, min_cam_x, max_cam_x);
+      this.target_x = clamp(this.dested_x === UNSET_NUMBER ? this.target_x : this.dested_x, min_cam_x, max_cam_x);
+      if (this.x < min_cam_x || this.x > max_cam_x) {
+        this.vx = 0;
+        this.x = clamp(this.x, min_cam_x, max_cam_x);
         break;
       }
-      if (round(this.position.x) == round(this.destination.x)) break;
+      if (round(this.x) == round(this.target_x)) break;
 
       const acc_x = min(
         atom_time * acc_x_ratio,
-        atom_time * 0.7 * (acc_x_ratio * abs(this.position.x - this.destination.x)) / cam_w
+        atom_time * 0.7 * (acc_x_ratio * abs(this.x - this.target_x)) / cam_w
       );
-      const direction_x = this.position.x > this.destination.x ? -1 : 1;
+      const direction_x = this.x > this.target_x ? -1 : 1;
       const max_vx = direction_x * max_vx_ratio * acc_x;
-      if (sign(this.velocity.x) !== direction_x)
-        this.velocity.x = 0;
-      if (abs(this.velocity.x) < abs(max_vx))
-        this.velocity.x += acc_x * direction_x;
+      if (sign(this.vx) !== direction_x)
+        this.vx = 0;
+      if (abs(this.vx) < abs(max_vx))
+        this.vx += acc_x * direction_x;
 
       else
-        this.velocity.x = max_vx;
+        this.vx = max_vx;
       if (direction_x < 0)
-        this.position.x = max(this.destination.x, this.position.x + this.velocity.x);
+        this.x = max(this.target_x, this.x + this.vx);
 
       else
-        this.position.x = min(this.destination.x, this.position.x + this.velocity.x);
+        this.x = min(this.target_x, this.x + this.vx);
     } while (0);
 
     do {
       const { height } = bg;
       if (height <= cam_h) {
-        this.position.y = this.destination.y = 0;
+        this.y = this.target_y = 0;
         break;
       }
       const { far } = this.world.stage;
       const max_vy_ratio = 50;
       const acc_y_ratio = 1;
-      const cam_y = this.dested_y === UNSET_NUMBER ? this.destination.y : this.dested_y;
+      const cam_y = this.dested_y === UNSET_NUMBER ? this.target_y : this.dested_y;
       // 高地图：纵向可移动范围 = 世界高度 - 可见高度（世界比屏幕高多少，就能往上移多少）；
       // 普通/老地图：沿用 -0.5*far（经典数据里 far 承载了纵向范围），保持原行为
       const follow_y = (bg.data.dataset?.cam_y_follow ?? 0) > 0;
       const cam_max_y = follow_y
         ? max(0, height - cam_h)
         : min(-0.5 * far, height - cam_h);
-      this.destination.y = clamp(cam_y, 0, cam_max_y);
+      this.target_y = clamp(cam_y, 0, cam_max_y);
       const acc_y = min(
         atom_time * acc_y_ratio,
-        atom_time * 0.7 * (acc_y_ratio * abs(this.position.y - this.destination.y)) / cam_h
+        atom_time * 0.7 * (acc_y_ratio * abs(this.y - this.target_y)) / cam_h
       );
-      if (round(this.position.y) == round(this.destination.y)) break;
-      const direction_y = this.position.y > this.destination.y ? -1 : 1;
+      if (round(this.y) == round(this.target_y)) break;
+      const direction_y = this.y > this.target_y ? -1 : 1;
       const max_vy = direction_y * max_vy_ratio * acc_y;
-      if (sign(this.velocity.y) !== direction_y)
-        this.velocity.y = 0;
-      if (abs(this.velocity.y) < abs(max_vy))
-        this.velocity.y += acc_y * direction_y;
+      if (sign(this.vy) !== direction_y)
+        this.vy = 0;
+      if (abs(this.vy) < abs(max_vy))
+        this.vy += acc_y * direction_y;
 
       else
-        this.velocity.y = max_vy;
+        this.vy = max_vy;
       if (direction_y < 0)
-        this.position.y = max(this.destination.y, this.position.y + this.velocity.y);
+        this.y = max(this.target_y, this.y + this.vy);
       else
-        this.position.y = min(this.destination.y, this.position.y + this.velocity.y);
+        this.y = min(this.target_y, this.y + this.vy);
     } while (0);
   }
 
   write(w: ByteWriter): void {
     const bg = this.world.bg;
-    w.f64(this.position.x);
-    w.f64(this.position.y);
-    w.f64(this.destination.x);
-    w.f64(this.destination.y);
-    w.f64(this.velocity.x);
-    w.f64(this.velocity.y);
+    w.f64(this.x);
+    w.f64(this.y);
+    w.f64(this.target_x);
+    w.f64(this.target_y);
+    w.f64(this.vx);
+    w.f64(this.vy);
     w.f64(this.locked_x);
     w.f64(this.locked_y);
     w.f64(this.dested_x);
@@ -179,12 +172,12 @@ export class Camera {
   }
 
   read(r: ByteReader): void {
-    this.position.x = r.f64();
-    this.position.y = r.f64();
-    this.destination.x = r.f64();
-    this.destination.y = r.f64();
-    this.velocity.x = r.f64();
-    this.velocity.y = r.f64();
+    this.x = r.f64();
+    this.y = r.f64();
+    this.target_x = r.f64();
+    this.target_y = r.f64();
+    this.vx = r.f64();
+    this.vy = r.f64();
     this.locked_x = r.f64();
     this.locked_y = r.f64();
     this.dested_x = r.f64();
@@ -199,12 +192,12 @@ export class Camera {
   }
   write_nums(nums: number[], offset: number): void {
     const bg = this.world.bg;
-    nums[offset] = this.position.x;
-    nums[offset + 1] = this.position.y;
-    nums[offset + 2] = this.destination.x;
-    nums[offset + 3] = this.destination.y;
-    nums[offset + 4] = this.velocity.x;
-    nums[offset + 5] = this.velocity.y;
+    nums[offset] = this.x;
+    nums[offset + 1] = this.y;
+    nums[offset + 2] = this.target_x;
+    nums[offset + 3] = this.target_y;
+    nums[offset + 4] = this.vx;
+    nums[offset + 5] = this.vy;
     nums[offset + 6] = this.locked_x === UNSET_NUMBER ? 0 : this.locked_x;
     nums[offset + 7] = this.locked_y === UNSET_NUMBER ? 0 : this.locked_y;
     nums[offset + 8] = this.locked_x !== UNSET_NUMBER ? 1 : 0;
@@ -216,12 +209,12 @@ export class Camera {
   }
 
   read_nums(nums: number[], offset: number): void {
-    this.position.x = nums[offset];
-    this.position.y = nums[offset + 1];
-    this.destination.x = nums[offset + 2];
-    this.destination.y = nums[offset + 3];
-    this.velocity.x = nums[offset + 4];
-    this.velocity.y = nums[offset + 5];
+    this.x = nums[offset];
+    this.y = nums[offset + 1];
+    this.target_x = nums[offset + 2];
+    this.target_y = nums[offset + 3];
+    this.vx = nums[offset + 4];
+    this.vy = nums[offset + 5];
     if (nums[offset + 8]) {
       this.locked_x = nums[offset + 6];
       this.locked_y = nums[offset + 7];
