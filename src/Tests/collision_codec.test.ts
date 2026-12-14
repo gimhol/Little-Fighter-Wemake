@@ -104,7 +104,6 @@ describe("CollisionStore codec", () => {
   test("store 往返能还原碰撞", () => {
     const fx = make_fixture();
     const c = fx.c;
-    c.id = 4242;
     c.ax = 1.5;
     c.dz = -7;
     c.rest = 12;
@@ -122,7 +121,6 @@ describe("CollisionStore codec", () => {
 
     const got = fx.store.get(c.uid);
     expect(got).toBeTruthy();
-    expect(got!.id).toBe(4242);
     expect(got!.attacker).toBe(fx.attacker);
     expect(got!.victim).toBe(fx.victim);
     expect(got!.aframe).toBe(fx.frame_a);

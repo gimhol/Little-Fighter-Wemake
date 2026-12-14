@@ -67,7 +67,6 @@ export interface ICollisionFunc {
   (collision: Collision): void
 }
 export interface Collision extends ICollisionInits, ICollisionSnapshot {
-  id: number;
   lfw: LFW;
   world: World;
   aid: number;
@@ -155,7 +154,6 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
     rest = max(min_vrest, (itr.arest || itr_arest) + vrest_offset)
   }
   const c: Partial<Collision> = a.world.collision_store.acquire_shell()
-  c.id = rest ? a.lfw.new_id : a.id;
   c.uid = a.lfw.new_id;
   c.lfw = a.lfw;
   c.world = a.world;
@@ -199,7 +197,6 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
 
 const inits: ICollisionInits = {} as ICollisionInits
 export function collision_copy(src: Collision, dst: Collision): void {
-  dst.id = src.id;
   dst.uid = src.uid;
   dst.lfw = src.lfw;
   dst.world = src.world;
@@ -300,7 +297,6 @@ export function collision_write(w: ByteWriter, c: Collision): void {
   const aframe_num = adata ? datas.frame_index(adata, c.aframe_id) : -1;
   const bframe_num = vdata ? datas.frame_index(vdata, c.bframe_id) : -1;
   w.u32(c.uid);
-  w.u32(c.id);
   w.u32(c.aid);
   w.u32(c.vid);
   w.f64(adata_num);
@@ -325,7 +321,6 @@ export function collision_write(w: ByteWriter, c: Collision): void {
 
 export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
   const uid = r.u32();
-  const id = r.u32();
   const aid = r.u32();
   const vid = r.u32();
   const adata_num = r.f64();
@@ -362,7 +357,6 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
 
   const c = collision_new({ attacker, victim, aframe, bframe, itr, bdy, itr_index, bdy_index });
   c.uid = uid;
-  c.id = id;
   c.adata_id = adata.id;
   c.vdata_id = vdata.id;
   c.aframe_id = aframe.id;

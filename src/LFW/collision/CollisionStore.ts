@@ -27,13 +27,14 @@ export class CollisionStore {
   }
 
   add(collision: Collision): void {
-    const prev = this._by_key.get(collision.id);
+    const key = this._key_of(collision);
+    const prev = this._by_key.get(key);
     if (prev && prev.m_distance <= collision.m_distance) {
       this.recycle_shell(collision);
       return;
     }
     if (prev) this._drop(prev);
-    this._by_key.set(collision.id, collision);
+    this._by_key.set(key, collision);
     this._by_uid.set(collision.uid, collision);
     this._pair.add(collision.aid, collision.vid, collision);
   }
@@ -133,8 +134,13 @@ export class CollisionStore {
     }
   }
 
+  private _key_of(collision: Collision): number {
+    return collision.rest ? collision.uid : collision.aid;
+  }
+
   private _drop(collision: Collision): void {
-    if (this._by_key.get(collision.id) === collision) this._by_key.delete(collision.id);
+    const key = this._key_of(collision);
+    if (this._by_key.get(key) === collision) this._by_key.delete(key);
     this._pair.delete(collision.aid, collision.vid);
     if (this._by_uid.get(collision.uid) === collision) this._by_uid.delete(collision.uid);
     this._refs.delete(collision.uid);

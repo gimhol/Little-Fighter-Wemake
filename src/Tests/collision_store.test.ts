@@ -1,26 +1,25 @@
 import { CollisionStore } from "@/LFW/collision/CollisionStore";
 import type { Collision } from "@/LFW/collision/Collision";
 
-let next_uid = 1;
+let next_uid = 1000;
 
-function make(id: number, aid: number, vid: number, m_distance: number, rest = 0): Collision {
+function make(aid: number, vid: number, m_distance: number, rest = 0): Collision {
   return {
-    id,
     uid: next_uid++,
     aid,
     vid,
     m_distance,
     rest,
     handlers: [],
-    lfw: { new_id: next_uid++ },
+    lfw: { new_id: 0 },
   } as unknown as Collision;
 }
 
 describe("CollisionStore", () => {
   test("add / forEach / get / size", () => {
     const store = new CollisionStore({} as never);
-    const a = make(1, 10, 20, 5);
-    const b = make(2, 10, 30, 6);
+    const a = make(10, 20, 5);
+    const b = make(11, 30, 6);
     store.add(a);
     store.add(b);
 
@@ -33,10 +32,10 @@ describe("CollisionStore", () => {
     expect(store.get(999)).toBeUndefined();
   });
 
-  test("同一个 id 保留 m_distance 更小的", () => {
+  test("同一个攻击者的非 rest 碰撞保留 m_distance 更小的", () => {
     const store = new CollisionStore({} as never);
-    const far = make(1, 10, 20, 9);
-    const near = make(1, 10, 21, 3);
+    const far = make(10, 20, 9);
+    const near = make(10, 21, 3);
     store.add(far);
     store.add(near);
 
@@ -49,10 +48,10 @@ describe("CollisionStore", () => {
     expect(store.has(10, 21)).toBe(true);
   });
 
-  test("更远的同 id 碰撞被忽略", () => {
+  test("更远的同攻击者非 rest 碰撞被忽略", () => {
     const store = new CollisionStore({} as never);
-    const near = make(1, 10, 20, 3);
-    const far = make(1, 10, 21, 9);
+    const near = make(10, 20, 3);
+    const far = make(10, 21, 9);
     store.add(near);
     store.add(far);
 
@@ -61,10 +60,22 @@ describe("CollisionStore", () => {
     expect(store.has(10, 21)).toBe(false);
   });
 
+  test("rest 碰撞按 uid 区分，同一个攻击者可以有多条", () => {
+    const store = new CollisionStore({} as never);
+    const a = make(10, 20, 1, 2);
+    const b = make(10, 21, 2, 2);
+    store.add(a);
+    store.add(b);
+
+    expect(store.size).toBe(2);
+    expect(store.get(a.uid)).toBe(a);
+    expect(store.get(b.uid)).toBe(b);
+  });
+
   test("同一对实体可以有多条碰撞", () => {
     const store = new CollisionStore({} as never);
-    const a = make(1, 10, 20, 1);
-    const b = make(2, 10, 20, 2);
+    const a = make(10, 20, 1);
+    const b = make(10, 20, 2, 2);
     store.add(a);
     store.add(b);
 
@@ -76,7 +87,7 @@ describe("CollisionStore", () => {
 
   test("begin_step 清掉本步索引，保留被引用的对象", () => {
     const store = new CollisionStore({} as never);
-    const a = make(1, 10, 20, 1);
+    const a = make(10, 20, 1);
     store.add(a);
     store.retain(a.uid);
     store.begin_step();
@@ -92,7 +103,7 @@ describe("CollisionStore", () => {
 
   test("reset 清空全部", () => {
     const store = new CollisionStore({} as never);
-    const a = make(1, 10, 20, 1);
+    const a = make(10, 20, 1);
     store.add(a);
     store.retain(a.uid);
     store.reset();
@@ -104,8 +115,8 @@ describe("CollisionStore", () => {
 
   test("to_snapshot 只导出被引用的碰撞", () => {
     const store = new CollisionStore({} as never);
-    const a = make(1, 10, 20, 1, 2);
-    const b = make(2, 10, 30, 2, 0);
+    const a = make(10, 20, 1, 2);
+    const b = make(10, 30, 2, 0);
     store.add(a);
     store.add(b);
     store.retain(a.uid);
