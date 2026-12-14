@@ -4,7 +4,6 @@ import { get_short_file_size_txt } from './base/get_short_file_size_txt';
 import { Graves } from "./base/Graves";
 import { BotController } from './bot/BotController';
 import { regist_buffs } from './buff/_';
-import type { Collision } from './collision/Collision';
 import { LocalController } from './controller/LocalController';
 import type { GameMode, IDataInfo } from './defines';
 import * as D from "./defines";
@@ -246,7 +245,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   protected _cheat_gkeys_matchs = new Set<string>()
   command_applying = false;
   protected _keys_graves: Graves<Keys> = new Graves();
-  protected _collision_graves: Graves<Collision> = new Graves();
+
   protected _keys?: Keys;
 
   first_page: string = 'init';
@@ -957,12 +956,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     this._keys_graves.add(keys);
   }
 
-  acquire_collision(): Collision | undefined {
-    return this._collision_graves.take();
-  }
-  recycle_collision(c: Collision) {
-    return this._collision_graves.add(c);
-  }
+
 
   async save_string(key: string, value: string): Promise<void> {
     await I.Ditto.Cache.put({

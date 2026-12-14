@@ -156,8 +156,8 @@ export class CollisionKeeper {
       })
     }
 
-    victim.collided_list.push(collision);
-    attacker.collision_list.push(collision);
+    victim.add_collided(collision.uid);
+    attacker.add_collision_hit(collision.uid);
     /*  
     FIXME: 
       总而言之要尽量少点这么硬的东西，但目前要改似乎代价太大

@@ -32,6 +32,7 @@ export function create_empty_world_snapshot(): IWorldSnapshot {
     ground_weapon_counts: [],
     summary: { entities: [], teams: [] },
     stage: null as never,
+    collisions: [],
     player_fighters: [],
     cmds: [],
     sim_uis: [],
@@ -116,6 +117,8 @@ export function restore_entities(world: World, snap: IWorldSnapshot): void {
   }
   for (const e of world.entities) world.entity_map.set(e.id, e);
   for (const e of world.ghosts) world.entity_map.set(e.id, e);
+
+  world.restore_collisions(snap.collisions);
 
   for (const [pid, eid] of snap.player_fighters) {
     const e = by_id.get(eid);

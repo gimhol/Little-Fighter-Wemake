@@ -3,9 +3,6 @@ import type { LFW } from "../LFW";
 import type { World } from "../World";
 import { Callbacks } from "../base";
 import type { Buff } from "../buff/Buff";
-import type { Collision } from "../collision/Collision";
-import { collision_clone, collision_from_snapshot, collision_to_snapshot } from "../collision/Collision";
-import type { ICollisionSnapshot } from "../collision/ICollisionSnapshot";
 import type { BaseController } from "../controller/BaseController";
 import { InvalidController } from "../controller/InvalidController";
 import {
@@ -98,7 +95,7 @@ export class Entity {
    * 影分身
    */
   protected readonly copies = new Set<number>();
-  protected readonly vrests = new Map<number, Collision>();
+  protected readonly vrests = new Map<number, number>();
   /* TODO: 我是否需要一个“物理引擎”来实现这个效果？ */
   readonly blockers = new Set<number>();
   readonly superpunchs = new Set<number>();
@@ -256,7 +253,7 @@ export class Entity {
    * @type {Collision[]}
    * @memberof Entity
    */
-  readonly collision_list: Collision[] = [];
+  readonly collision_ids: number[] = [];
 
   /**
    * 当前tick被碰撞信息
@@ -266,7 +263,7 @@ export class Entity {
    * @type {Collision[]}
    * @memberof Entity
    */
-  readonly collided_list: Collision[] = [];
+  readonly collided_ids: number[] = [];
 
   public ground_y: number = 0;
   public prev_ground_y: number = 0;
@@ -652,9 +649,7 @@ export class Entity {
     this.holding = null;
     this.emitters.length = 0;
     this._arest = 0;
-    this.vrests.clear()
-    this.blockers.clear()
-    this.superpunchs.clear()
+    this.clear_v_rests()
     this.motionless = 0;
     this.shaking = 0;
     this.bounced = 0;
@@ -715,8 +710,7 @@ export class Entity {
     this.drink = data.base.drink ? new DrinkInfo(data.base.drink) : null
     this._opoints.length = 0;
     this.prev_cpoint_a = null;
-    this.collision_list.length = 0;
-    this.collided_list.length = 0;
+    this.clear_collision_lists();
     this._outline_color = '';
     this._outline_alpha = 0.8;
     this._outline_width = 1;
@@ -955,7 +949,7 @@ export class Entity {
       .attach(opoint.ghost);
     if (entity.data.id === this.data.id) this.copies.add(entity.id);
     as_key_role(entity, false);
-    for (const [, v] of this.vrests) entity.add_v_rest(collision_clone(v));
+    for (const uid of this.vrests.values()) entity.add_v_rest(this.world.collision_store.copy(uid));
 
     return entity;
   }
@@ -969,8 +963,8 @@ export class Entity {
     const emitter_frame = emitter.frame;
     /* TODO: 要想办法尽量摆脱 State 判定，保持数据行为透明 - Gim*/
     if (emitter.state === StateEnum.Ball_Rebounding) {
-      const lastest = emitter.collided_list[emitter.collided_list.length - 1];
-      const attacker = lastest?.attacker ?? emitter;
+      const lastest = emitter.collided_ids[emitter.collided_ids.length - 1];
+      const attacker = emitter.world.collision_store.get(lastest)?.attacker ?? emitter;
       this.emitters[0] = attacker.id;
       this.emitters.length = 1;
       this.team = attacker.team;
@@ -1474,8 +1468,8 @@ export class Entity {
     /*
     避免掉落的武器能被相同攻击对象立刻打中
     */
-    for (const [, v] of this.vrests)
-      holding.add_v_rest(collision_clone(v));
+    for (const uid of this.vrests.values())
+      holding.add_v_rest(this.world.collision_store.copy(uid));
   }
 
   hp_recovering(): void {
@@ -1551,7 +1545,12 @@ export class Entity {
     if (this.frame.mp) this.mp -= this.frame.mp * this._atom_time;
 
     if (this.shaking <= 0 || 0 == this.dataset('vrest_after_shaking'))
-      for (const [k, v] of this.vrests) {
+      for (const [k, uid] of this.vrests) {
+        const v = this.world.collision_store.get(uid);
+        if (!v) {
+          this.del_v_rest(k);
+          continue;
+        }
         if (v.rest > 0) {
           v.rest = rf(v.rest - this._atom_time);
           if (v.rest < 0) v.rest = 0;
@@ -1632,8 +1631,7 @@ export class Entity {
     if (!this.shaking && !this.motionless && !this.bearer && !this.catcher)
       this.update_landable();
     this.holding?.follow_bearer();
-    this.collision_list.length = 0;
-    this.collided_list.length = 0;
+    this.clear_collision_lists();
     this.prev_x = this.x;
     this.prev_y = this.y;
     this.prev_z = this.z;
@@ -1870,7 +1868,8 @@ export class Entity {
     const vy = this.vy;
     const atom_time = this._atom_time;
     for (const aid of this.blockers) {
-      const v = this.vrests.get(aid);
+      const uid = this.vrests.get(aid);
+      const v = uid === undefined ? undefined : this.world.collision_store.get(uid);
       if (!v) continue;
       if (
         (vx < 0 && v.attacker.x < this.x) ||
@@ -2129,12 +2128,9 @@ export class Entity {
     this.clean_holding();
     this.clean_catching();
     this.emitters.length = 0;
-    this.vrests.clear();
-    this.blockers.clear();
-    this.superpunchs.clear();
+    this.clear_v_rests();
     this._opoints.length = 0;
-    this.collision_list.length = 0;
-    this.collided_list.length = 0;
+    this.clear_collision_lists();
     this.prev_cpoint_a = null;
     this.drink = null;
     this.frame = EMPTY_FRAME_INFO;
@@ -2534,17 +2530,51 @@ export class Entity {
   }
 
   get_v_rest(a_id: number): number {
-    return this.vrests.get(a_id)?.rest || 0;
+    const uid = this.vrests.get(a_id);
+    if (uid === undefined) return 0;
+    return this.world.collision_store.get(uid)?.rest || 0;
   }
-  add_v_rest(c: Collision) {
-    this.vrests.set(c.aid, c);
+  add_v_rest(uid: number) {
+    const store = this.world.collision_store;
+    const c = store.get(uid);
+    if (!c) return;
+    const prev = this.vrests.get(c.aid);
+    if (prev === uid) return;
+    if (prev !== undefined) store.release(prev);
+    store.retain(uid);
+    this.vrests.set(c.aid, uid);
     if (c.itr.kind === ItrKind.Block) this.blockers.add(c.aid);
     if (c.itr.kind === ItrKind.SuperPunchMe) this.superpunchs.add(c.aid);
   }
   del_v_rest(a_id: number) {
+    const uid = this.vrests.get(a_id);
+    if (uid === undefined) return;
+    this.world.collision_store.release(uid);
     this.vrests.delete(a_id);
     this.blockers.delete(a_id);
     this.superpunchs.delete(a_id);
+  }
+  add_collided(uid: number) {
+    this.world.collision_store.retain(uid);
+    this.collided_ids.push(uid);
+  }
+  add_collision_hit(uid: number) {
+    this.world.collision_store.retain(uid);
+    this.collision_ids.push(uid);
+  }
+  private clear_collision_lists() {
+    const store = this.world.collision_store;
+    for (let i = 0; i < this.collision_ids.length; i++) store.release(this.collision_ids[i]);
+    for (let i = 0; i < this.collided_ids.length; i++) store.release(this.collided_ids[i]);
+    this.collision_ids.length = 0;
+    this.collided_ids.length = 0;
+  }
+  private clear_v_rests() {
+    const store = this.world.collision_store;
+    for (const uid of this.vrests.values()) store.release(uid);
+    this.vrests.clear();
+    this.blockers.clear();
+    this.superpunchs.clear();
   }
   dataset<K extends keyof IWorldDataset>(name: K): IWorldDataset[K] {
     return (
@@ -2789,12 +2819,8 @@ export class Entity {
   }
 
   to_aux_snapshot(): IEntityAuxSnapshot {
-    const vrests: ICollisionSnapshot[] = [];
-    for (const [, c] of this.vrests) vrests.push(collision_to_snapshot(c));
-    const collision_list: ICollisionSnapshot[] = [];
-    for (const c of this.collision_list) collision_list.push(collision_to_snapshot(c));
-    const collided_list: ICollisionSnapshot[] = [];
-    for (const c of this.collided_list) collided_list.push(collision_to_snapshot(c));
+    const vrests: [number, number][] = [];
+    for (const [aid, uid] of this.vrests) vrests.push([aid, uid]);
     const opoints: [IOpointInfo, number][] = [];
     for (const [o, t] of this._opoints) opoints.push([o, t]);
     return {
@@ -2803,8 +2829,8 @@ export class Entity {
       drink: this.drink?.to_snapshot() ?? null,
       vrests,
       opoints,
-      collision_list,
-      collided_list,
+      collision_ids: [...this.collision_ids],
+      collided_ids: [...this.collided_ids],
       prev_cpoint_a: this.prev_cpoint_a,
       terrain: this.terrain,
     };
@@ -2819,27 +2845,15 @@ export class Entity {
       this.drink = null;
     }
 
-    this.vrests.clear();
-    this.blockers.clear();
-    this.superpunchs.clear();
-    for (const cs of s.vrests) {
-      const c = collision_from_snapshot(this.lfw, cs);
-      if (c) this.add_v_rest(c);
-    }
+    this.clear_v_rests();
+    for (const [, uid] of s.vrests) this.add_v_rest(uid);
 
     this._opoints.length = 0;
     for (const [o, t] of s.opoints) this._opoints.push([o, t]);
 
-    this.collision_list.length = 0;
-    for (const cs of s.collision_list) {
-      const c = collision_from_snapshot(this.lfw, cs);
-      if (c) this.collision_list.push(c);
-    }
-    this.collided_list.length = 0;
-    for (const cs of s.collided_list) {
-      const c = collision_from_snapshot(this.lfw, cs);
-      if (c) this.collided_list.push(c);
-    }
+    this.clear_collision_lists();
+    for (const uid of s.collision_ids) this.add_collision_hit(uid);
+    for (const uid of s.collided_ids) this.add_collided(uid);
 
     this.prev_cpoint_a = s.prev_cpoint_a;
     this.terrain = s.terrain ?? TerrainWorld.horizon;

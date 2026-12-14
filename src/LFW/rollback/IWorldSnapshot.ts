@@ -1,8 +1,8 @@
 import type { IBuffSnapshot } from "../buff/IBuffSnapshot";
 import type { IWorldDataset } from "../defines";
 import type { IDialogInfo } from "../defines/IDialogInfo";
+import type { ICollisionSnapshot } from "../collision/ICollisionSnapshot";
 import type { IEntityAuxSnapshot } from "../entity/IEntityAuxSnapshot";
-import type { ISummarySnapshot } from "../entity/Summary";
 import type { ISummaryMgrSnapshot } from "../entity/SummaryMgr";
 import type { IFSMSnapshot } from "../base/IFSMSnapshot";
 import type { IRandomingSnapshot, TRandomingPoolKind } from "../helper/Randoming";
@@ -94,6 +94,7 @@ export interface IWorldSnapshot {
   ground_weapon_counts: [number, number][];
   summary: ISummaryMgrSnapshot;
   stage: IStageSnapshot;
+  collisions: ICollisionSnapshot[];
   player_fighters: [string, number][];
   cmds: string[];
   sim_uis: [string, unknown][];

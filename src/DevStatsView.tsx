@@ -117,7 +117,7 @@ export function DevStatsView(props: IDevStatsViewProps) {
         set_inner_text(ref_buf, "BUF:" + world.buffs.size);
         set_inner_text(ref_cost, "COST:" + (world.ticker?.cost ?? 0).toFixed(2) + "ms");
         set_inner_text(ref_pair, "PAIR:" + world.pairs_compared);
-        set_inner_text(ref_coll, "COLL:" + world.collisions.size);
+        set_inner_text(ref_coll, "COLL:" + world.collision_store.size);
         const rs = world.renderer as IRenderStats;
         set_inner_text(ref_rnd, "RND:" + world.render_cost.toFixed(2) + "ms");
         set_inner_text(ref_call, "CALL:" + (rs.render_calls ?? 0));

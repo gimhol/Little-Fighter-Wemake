@@ -1,4 +1,5 @@
 import { CheatEnum, is_survival_rank_mode, ItrKind, WeaponEnum } from "../defines";
+import type { Collision } from "../collision/Collision";
 import { E_Val } from "../defines/EntityVal";
 import type { IValGetter, IValGetterGetter } from "../defines/IExpression";
 import type { Entity } from "../entity/Entity";
@@ -7,6 +8,26 @@ import { find } from "../utils/container_help";
 import { clamp, round } from "../utils/math";
 import { get_val_from_world } from "./get_val_from_world";
 
+
+function collided(e: Entity): Collision[] {
+  const store = e.world.collision_store;
+  const ret: Collision[] = [];
+  for (const uid of e.collided_ids) {
+    const c = store.get(uid);
+    if (c) ret.push(c);
+  }
+  return ret;
+}
+
+function hits(e: Entity): Collision[] {
+  const store = e.world.collision_store;
+  const ret: Collision[] = [];
+  for (const uid of e.collision_ids) {
+    const c = store.get(uid);
+    if (c) ret.push(c);
+  }
+  return ret;
+}
 export const entity_val_getters: Record<E_Val, (e: Entity) => any> = {
   [E_Val.TrendX]: e => {
     if (e.vx < 0) return -e.facing;
@@ -25,17 +46,17 @@ export const entity_val_getters: Record<E_Val, (e: Entity) => any> = {
   [E_Val.Catching]: e => e.catching ? 1 : 0,
   [E_Val.CAUGHT]: e => e.catcher ? 1 : 0,
   [E_Val.RequireSuperPunch]: e => e.superpunchs.size,
-  [E_Val.HitByCharacter]: e => find(e.collided_list, (c) => is_fighter(c.attacker)) ? 1 : 0,
-  [E_Val.HitByWeapon]: e => find(e.collided_list, (c) => is_weapon(c.attacker)) ? 1 : 0,
-  [E_Val.HitByBall]: e => find(e.collided_list, (c) => is_ball(c.attacker)) ? 1 : 0,
-  [E_Val.HitByState]: e => e.collided_list.map((i) => i.aframe.state),
-  [E_Val.HitByItrKind]: e => e.collided_list.map((i) => i.itr.kind),
-  [E_Val.HitByItrEffect]: e => e.collided_list.map((i) => i.itr.effect),
-  [E_Val.HitOnCharacter]: e => find(e.collision_list, (c) => is_fighter(c.victim)) ? 1 : 0,
-  [E_Val.HitOnWeapon]: e => find(e.collision_list, (c) => is_weapon(c.victim)) ? 1 : 0,
-  [E_Val.HitOnBall]: e => find(e.collision_list, (c) => is_ball(c.victim)) ? 1 : 0,
-  [E_Val.HitOnState]: e => e.collision_list.map((i) => i.bframe.state),
-  [E_Val.HitOnSth]: e => e.collision_list.length,
+  [E_Val.HitByCharacter]: e => find(collided(e), (c) => is_fighter(c.attacker)) ? 1 : 0,
+  [E_Val.HitByWeapon]: e => find(collided(e), (c) => is_weapon(c.attacker)) ? 1 : 0,
+  [E_Val.HitByBall]: e => find(collided(e), (c) => is_ball(c.attacker)) ? 1 : 0,
+  [E_Val.HitByState]: e => collided(e).map((i) => i.aframe.state),
+  [E_Val.HitByItrKind]: e => collided(e).map((i) => i.itr.kind),
+  [E_Val.HitByItrEffect]: e => collided(e).map((i) => i.itr.effect),
+  [E_Val.HitOnCharacter]: e => find(hits(e), (c) => is_fighter(c.victim)) ? 1 : 0,
+  [E_Val.HitOnWeapon]: e => find(hits(e), (c) => is_weapon(c.victim)) ? 1 : 0,
+  [E_Val.HitOnBall]: e => find(hits(e), (c) => is_ball(c.victim)) ? 1 : 0,
+  [E_Val.HitOnState]: e => hits(e).map((i) => i.bframe.state),
+  [E_Val.HitOnSth]: e => e.collision_ids.length,
   [E_Val.HP]: e => e.hp,
   [E_Val.MP]: e => e.mp,
   [E_Val.VX]: e => e.vx,

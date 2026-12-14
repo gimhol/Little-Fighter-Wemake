@@ -152,8 +152,9 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   } else if (itr.kind === ItrKind.Normal && a.marks.has(Buff_GroupAttack.KIND)) {
     rest = max(min_vrest, (itr.arest || itr_arest) + vrest_offset)
   }
-  const c: Partial<Collision> = a.lfw.acquire_collision() || {}
+  const c: Partial<Collision> = a.world.collision_store.acquire_shell()
   c.id = rest ? a.lfw.new_id : a.id;
+  c.uid = a.lfw.new_id;
   c.lfw = a.lfw;
   c.world = a.world;
   c.aid = a.id;
@@ -212,7 +213,10 @@ export function collision_get(attacker: Entity, victim: Entity): Collision | nul
       inits.itr_index = i;
       inits.bdy_index = j;
       const collision = collision_new(inits);
-      if (!collision_test(collision)) continue;
+      if (!collision_test(collision)) {
+        attacker.world.collision_store.recycle_shell(collision);
+        continue;
+      }
       return collision
     }
   }
@@ -221,6 +225,7 @@ export function collision_get(attacker: Entity, victim: Entity): Collision | nul
 
 export function collision_to_snapshot(c: Collision): ICollisionSnapshot {
   return {
+    uid: c.uid,
     aid: c.aid,
     vid: c.vid,
     adata_id: c.adata_id,
@@ -276,10 +281,6 @@ export function collision_from_snapshot(lfw: LFW, snapshot: ICollisionSnapshot):
   const ret = collision_new(inits)
   Object.assign(ret, snapshot)
   return ret;
-}
-
-export function collision_clone(src: Collision): Collision {
-  return { ...src, id: src.lfw.new_id }
 }
 
 export function collision_test(c: Collision): boolean {

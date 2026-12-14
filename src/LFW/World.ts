@@ -6,7 +6,8 @@ import { Background } from "./bg/Background";
 import type { Buff } from "./buff/Buff";
 import { Camera } from './Camera';
 import { CMDS } from './cmds';
-import { collision_get } from "./collision/Collision";
+import { collision_from_snapshot, collision_get, type Collision } from "./collision/Collision";
+import type { ICollisionSnapshot } from "./collision/ICollisionSnapshot";
 import { collisions_keeper } from "./collision/CollisionKeeper";
 import { CollisionStore } from "./collision/CollisionStore";
 import {
@@ -742,7 +743,7 @@ export class World {
     if (this.stage.world_pause) return;
     if (Ditto.DEV && this.entities.length > MAX_DEBUG_ENTITIES)
       Ditto.debug(`[World::update_once]entities.size = ${this.entities.length}`)
-    this.collision_store.clear();
+    this.collision_store.begin_step();
     this.pairs_compared = 0;
     this._dead_buffs.length = 0;
     this.buffs.forEach(this.collect_dead_buff, this);
@@ -1089,6 +1090,7 @@ export class World {
     this.camera.write_nums(snap.nums, WSlot.CAMERA);
     snap.strs[WStrSlot.CAMERA_BG_ID] = this.bg?.data.id ?? '';
     snap.stage = this.stage.to_snapshot();
+    snap.collisions = this.collision_store.to_snapshot();
     snap.player_fighters = [];
     for (const [pid] of this.lfw.players) {
       const fighter = this.puppets.get(pid);
@@ -1152,9 +1154,12 @@ export class World {
     }
   }
 
+  restore_collisions(list: readonly ICollisionSnapshot[]): void {
+    this.collision_store.restore(list, (s) => collision_from_snapshot(this.lfw, s));
+  }
   clear_step_caches(): void {
     this._entities_map.clear();
-    this.collision_store.clear();
+    this.collision_store.reset();
     this._gones.clear();
     this.ground_weapon_counts.clear();
     this.pairs_compared = 0;

@@ -1,5 +1,6 @@
 
 export interface ICollisionSnapshot {
+  uid: number;
   readonly aid: number;
   readonly vid: number;
   readonly adata_id: string;
