@@ -1,5 +1,6 @@
 import { Ditto } from "../ditto/Instance";
 import { CMD } from "../defines/CMD";
+import { UNSET_NUMBER } from "../defines";
 import type { Entity } from "../entity/Entity";
 import type { LFW } from "../LFW";
 import type { UINode } from "../ui/UINode";
@@ -181,7 +182,7 @@ CMDS.register(CMD.INFO, help_info, (ctx) => {
     });
 
   let camera = vec2(world.camera.position.x, world.camera.position.y);
-  if (world.camera.locked) camera += ' locked';
+  if (world.camera.locked_x !== UNSET_NUMBER) camera += ' locked';
 
   const lines: [string, string][] = [
     ['stage', stage],

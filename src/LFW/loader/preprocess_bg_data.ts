@@ -1,4 +1,10 @@
-import { bg_data_fields, bg_info_fields, bg_layer_info_fields, delete_undefined, Ditto, reorder_fields, world_dataset_fields } from "..";
+import { bg_data_fields } from "../defines/IBgData";
+import { bg_info_fields } from "../defines/IBgInfo";
+import { bg_layer_info_fields } from "../defines/IBgLayerInfo";
+import { delete_undefined } from "../dat_translator/xml/delete_undefined";
+import { Ditto } from "../ditto/Instance";
+import { reorder_fields } from "../fields";
+import { world_dataset_fields } from "../defines/IWorldDataset";
 import { Defines, } from "../defines/defines";
 import type { IBgData } from "../defines/IBgData";
 import { Schema_ITerrainInfo, terrain_info_fields } from "../defines/ITerrainInfo";

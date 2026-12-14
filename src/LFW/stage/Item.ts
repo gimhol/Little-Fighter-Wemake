@@ -10,6 +10,8 @@ import type { IItemSnapshot } from "../rollback/IWorldSnapshot";
 import { round, Times } from "../utils";
 import { is_num, is_str } from "../utils/type_check";
 import type { World } from "../World";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 import type { Stage } from "./Stage";
 
 export class Item {
@@ -198,6 +200,45 @@ export class Item {
     this.objects.clear();
   }
 
+  write(w: ByteWriter): void {
+    if (this.times === undefined) w.u8(0);
+    else {
+      w.u8(1);
+      w.f64(this.times);
+    }
+    w.f64(this.data ? this.lfw.datas.data_num(this.data) : -1);
+    w.bool(this._released);
+    this.end_delay.write(w);
+    const ids: number[] = [];
+    for (const e of this.objects) ids.push(e.id);
+    w.u32_arr(ids);
+    const rngs: Randoming<any>[] = [];
+    this._walk_randomings((r) => rngs.push(r));
+    w.u32(rngs.length);
+    for (const rng of rngs) rng.write(w);
+  }
+
+  read(r: ByteReader): void {
+    this.detach_entities();
+    this.times = r.u8() ? r.f64() : undefined;
+    const data_num = r.f64();
+    this.data = data_num < 0 ? undefined : this.lfw.datas.data_at(data_num);
+    this._released = r.bool();
+    this.end_delay.read(r);
+    const ids: number[] = [];
+    r.u32_arr(ids);
+    const rngs: Randoming<any>[] = [];
+    this._walk_randomings((rng) => rngs.push(rng));
+    const rng_n = r.u32();
+    if (rng_n !== rngs.length) throw new Error("[Item] randoming count mismatch");
+    for (const rng of rngs) rng.read(r);
+    for (const id of ids) {
+      const e = this.world.find_entity(id);
+      if (!e) continue;
+      this.objects.add(e);
+      e.callbacks.add(this.entity_callback);
+    }
+  }
   to_snapshot(): IItemSnapshot {
     const randomings: IRandomingSnapshot[] = [];
     this._walk_randomings((r) => randomings.push(r.to_snapshot()));

@@ -4,6 +4,7 @@ import { Buff } from "@/LFW/buff/Buff";
 import { Summary } from "@/LFW/entity/Summary";
 import { SummaryMgr } from "@/LFW/entity/SummaryMgr";
 import { Randoming } from "@/LFW/helper/Randoming";
+import { WorldDataset } from "@/LFW/WorldDataset";
 import type { Entity } from "@/LFW/entity/Entity";
 
 class TestBuff extends Buff {}
@@ -106,5 +107,15 @@ describe("rollback codecs", () => {
     C.taken = null;
     const d = roundtrip(c, () => Randoming.create("rng2", [1, 2]));
     expect(d.to_snapshot()).toEqual(c.to_snapshot());
+  });
+
+  test("WorldDataset 往返", () => {
+    const a = new WorldDataset();
+    a.gravity = 1.234;
+    a.hp_max = 777;
+    a.weapon_rain_oids = "abc";
+    a.weapon_rain_groups = "xyz";
+    const b = roundtrip(a, () => new WorldDataset());
+    expect(b.dump_dataset()).toEqual(a.dump_dataset());
   });
 });

@@ -15,6 +15,9 @@ export interface IMersenneTwisterInfo {
   lower_mask: number,
   mark: string;
 }
+import type { ByteWriter } from "../ByteWriter";
+import type { ByteReader } from "../ByteReader";
+
 export class MersenneTwister {
   mark: string = '';
   debugging: boolean = false;
@@ -47,6 +50,29 @@ export class MersenneTwister {
     }
   }
 
+  write(w: ByteWriter): void {
+    w.str(this.mark);
+    w.f64(this._matrix);
+    w.f64(this._upper_mask);
+    w.f64(this._lower_mask);
+    w.f64(this._seed);
+    w.f64(this._times);
+    w.f64(this._index);
+    for (let i = 0; i < _n; i++) w.f64(this._mt[i]!);
+  }
+
+  read(r: ByteReader): this {
+    this.mark = r.str();
+    this._matrix = r.f64();
+    this._upper_mask = r.f64();
+    this._lower_mask = r.f64();
+    this._seed = r.f64();
+    this._times = r.f64();
+    this._index = r.f64();
+    if (!this._mt || this._mt.length !== _n) this._mt = new Array<number>(_n);
+    for (let i = 0; i < _n; i++) this._mt[i] = r.f64();
+    return this;
+  }
   write_nums(nums: number[], offset: number): void {
     nums[offset] = this._matrix;
     nums[offset + 1] = this._upper_mask;

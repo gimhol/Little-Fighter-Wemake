@@ -43,6 +43,11 @@ export class ByteReader {
     return decodeUTF8(bytes);
   }
 
+  skip(n: number): void {
+    this._need(n);
+    this.off += n;
+  }
+
   get remaining(): number {
     return this.limit - this.off;
   }

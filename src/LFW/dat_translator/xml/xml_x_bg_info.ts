@@ -1,4 +1,7 @@
-import { bg_info_fields, bg_info_new, Defines, delete_undefined, reorder_fields } from "../..";
+import { bg_info_fields, bg_info_new } from "../../defines/IBgInfo";
+import { Defines } from "../../defines/defines";
+import { delete_undefined } from "./delete_undefined";
+import { reorder_fields } from "../../fields";
 import type { IBgInfo } from "../../defines";
 import type { IXML, IXMLElement } from "../../ditto";
 

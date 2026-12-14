@@ -1,19 +1,19 @@
-import { Ditto } from '.';
+import { Ditto } from './ditto/Instance';
+import type { ByteWriter } from './utils/ByteWriter';
+import type { ByteReader } from './utils/ByteReader';
 import { UNSET_NUMBER, type IVector2, type IVector2Like } from './defines';
-import { WSlot, WStrSlot } from './rollback/IWorldSnapshot';
 import { abs, clamp, max, min, round, scene_center_y, sign } from './utils';
 import type { World } from './World';
 
 export class Camera {
-  private _locked: IVector2 | null = null;
-  private _dested: IVector2 | null = null;
+  locked_x: number = UNSET_NUMBER;
+  locked_y: number = UNSET_NUMBER;
+  dested_x: number = UNSET_NUMBER;
+  dested_y: number = UNSET_NUMBER;
   readonly world: World;
   readonly destination: IVector2;
   readonly position: IVector2;
   readonly velocity: IVector2;
-
-  get locked(): Readonly<IVector2Like> | null { return this._locked }
-  get dested(): Readonly<IVector2Like> | null { return this._dested }
 
   protected _zoom: number = 1;
   get zoom(): number { return this._zoom }
@@ -50,8 +50,8 @@ export class Camera {
   reset() {
     this.jump_x(0);
     this.jump_y(0);
-    this._locked = null;
-    this._dested = null;
+    this.locked_x = this.locked_y = UNSET_NUMBER;
+    this.dested_x = this.dested_y = UNSET_NUMBER;
   }
   jump_x(x: number) {
     this.velocity.x = 0;
@@ -62,21 +62,23 @@ export class Camera {
     this.position.y = this.destination.y = y;
   }
   undest() {
-    this._dested = null;
+    this.dested_x = this.dested_y = UNSET_NUMBER;
   }
   dest(x: number, y: number) {
-    this._dested = Ditto.vec2(x, y);
+    this.dested_x = x;
+    this.dested_y = y;
   }
   unlock() {
-    this._locked = null;
+    this.locked_x = this.locked_y = UNSET_NUMBER;
   }
   lock(x: number, y: number) {
-    this._locked = Ditto.vec2(x, y);
+    this.locked_x = x;
+    this.locked_y = y;
   }
   update() {
-    if (this._locked) {
-      this.jump_x(this._locked.x);
-      this.jump_y(this._locked.y);
+    if (this.locked_x !== UNSET_NUMBER) {
+      this.jump_x(this.locked_x);
+      this.jump_y(this.locked_y);
       return;
     }
     const { stage, bg, dataset: { atom_time } } = this.world;
@@ -94,7 +96,7 @@ export class Camera {
       const max_cam_x = max(min_cam_x, cam_r - cam_w);
       const max_vx_ratio = 50;
       const acc_x_ratio = 1;
-      this.destination.x = clamp(this._dested?.x ?? this.destination.x, min_cam_x, max_cam_x);
+      this.destination.x = clamp(this.dested_x === UNSET_NUMBER ? this.destination.x : this.dested_x, min_cam_x, max_cam_x);
       if (this.position.x < min_cam_x || this.position.x > max_cam_x) {
         this.velocity.x = 0;
         this.position.x = clamp(this.position.x, min_cam_x, max_cam_x);
@@ -131,7 +133,7 @@ export class Camera {
       const { far } = this.world.stage;
       const max_vy_ratio = 50;
       const acc_y_ratio = 1;
-      const cam_y = this._dested?.y ?? this.destination.y;
+      const cam_y = this.dested_y === UNSET_NUMBER ? this.destination.y : this.dested_y;
       // 高地图：纵向可移动范围 = 世界高度 - 可见高度（世界比屏幕高多少，就能往上移多少）；
       // 普通/老地图：沿用 -0.5*far（经典数据里 far 承载了纵向范围），保持原行为
       const follow_y = (bg.data.dataset?.cam_y_follow ?? 0) > 0;
@@ -160,6 +162,41 @@ export class Camera {
     } while (0);
   }
 
+  write(w: ByteWriter): void {
+    const bg = this.world.bg;
+    w.f64(this.position.x);
+    w.f64(this.position.y);
+    w.f64(this.destination.x);
+    w.f64(this.destination.y);
+    w.f64(this.velocity.x);
+    w.f64(this.velocity.y);
+    w.f64(this.locked_x);
+    w.f64(this.locked_y);
+    w.f64(this.dested_x);
+    w.f64(this.dested_y);
+    w.f64(bg?.content_left ?? UNSET_NUMBER);
+    w.f64(bg?.content_right ?? UNSET_NUMBER);
+  }
+
+  read(r: ByteReader): void {
+    this.position.x = r.f64();
+    this.position.y = r.f64();
+    this.destination.x = r.f64();
+    this.destination.y = r.f64();
+    this.velocity.x = r.f64();
+    this.velocity.y = r.f64();
+    this.locked_x = r.f64();
+    this.locked_y = r.f64();
+    this.dested_x = r.f64();
+    this.dested_y = r.f64();
+    const content_left = r.f64();
+    const content_right = r.f64();
+    const bg = this.world.bg;
+    if (bg) {
+      bg.content_left = content_left === UNSET_NUMBER ? null : content_left;
+      bg.content_right = content_right === UNSET_NUMBER ? null : content_right;
+    }
+  }
   write_nums(nums: number[], offset: number): void {
     const bg = this.world.bg;
     nums[offset] = this.position.x;
@@ -168,12 +205,12 @@ export class Camera {
     nums[offset + 3] = this.destination.y;
     nums[offset + 4] = this.velocity.x;
     nums[offset + 5] = this.velocity.y;
-    nums[offset + 6] = this._locked?.x ?? 0;
-    nums[offset + 7] = this._locked?.y ?? 0;
-    nums[offset + 8] = this._locked ? 1 : 0;
-    nums[offset + 9] = this._dested?.x ?? 0;
-    nums[offset + 10] = this._dested?.y ?? 0;
-    nums[offset + 11] = this._dested ? 1 : 0;
+    nums[offset + 6] = this.locked_x === UNSET_NUMBER ? 0 : this.locked_x;
+    nums[offset + 7] = this.locked_y === UNSET_NUMBER ? 0 : this.locked_y;
+    nums[offset + 8] = this.locked_x !== UNSET_NUMBER ? 1 : 0;
+    nums[offset + 9] = this.dested_x === UNSET_NUMBER ? 0 : this.dested_x;
+    nums[offset + 10] = this.dested_y === UNSET_NUMBER ? 0 : this.dested_y;
+    nums[offset + 11] = this.dested_x !== UNSET_NUMBER ? 1 : 0;
     nums[offset + 12] = bg?.content_left ?? UNSET_NUMBER;
     nums[offset + 13] = bg?.content_right ?? UNSET_NUMBER;
   }
@@ -186,24 +223,16 @@ export class Camera {
     this.velocity.x = nums[offset + 4];
     this.velocity.y = nums[offset + 5];
     if (nums[offset + 8]) {
-      if (this._locked) {
-        this._locked.x = nums[offset + 6];
-        this._locked.y = nums[offset + 7];
-      } else {
-        this._locked = Ditto.vec2(nums[offset + 6], nums[offset + 7]);
-      }
+      this.locked_x = nums[offset + 6];
+      this.locked_y = nums[offset + 7];
     } else {
-      this._locked = null;
+      this.locked_x = this.locked_y = UNSET_NUMBER;
     }
     if (nums[offset + 11]) {
-      if (this._dested) {
-        this._dested.x = nums[offset + 9];
-        this._dested.y = nums[offset + 10];
-      } else {
-        this._dested = Ditto.vec2(nums[offset + 9], nums[offset + 10]);
-      }
+      this.dested_x = nums[offset + 9];
+      this.dested_y = nums[offset + 10];
     } else {
-      this._dested = null;
+      this.dested_x = this.dested_y = UNSET_NUMBER;
     }
     const bg = this.world.bg;
     if (bg) {

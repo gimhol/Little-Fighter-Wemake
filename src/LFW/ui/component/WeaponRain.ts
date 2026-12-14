@@ -1,4 +1,6 @@
-import { EntityGroup, type IEntityData, type IPropsMeta } from "../../defines";
+import { EntityGroup, UNSET_NUMBER, type IEntityData, type IPropsMeta } from "../../defines";
+import type { ByteWriter } from "../../utils/ByteWriter";
+import type { ByteReader } from "../../utils/ByteReader";
 import { Ditto } from "../../ditto/Instance";
 import type { Entity } from "../../entity/Entity";
 import type { ITimesSnapshot } from "../../utils/ITimesSnapshot";
@@ -62,6 +64,18 @@ export class WeaponRain extends UIComponent<IWeaponRainProps> implements ISimUIC
     if (this.world.stage.weapon_rain_disabled) return;
     if (!this.timer.add(dt)) return;
     this.try_drop_weapon();
+  }
+  write_sim(w: ByteWriter): void {
+    this.timer.write(w);
+    w.f64(this.last_section ?? UNSET_NUMBER);
+    w.str(this._using_oids ?? "");
+  }
+
+  read_sim(r: ByteReader): void {
+    this.timer.read(r);
+    const last_section = r.f64();
+    this.last_section = last_section === UNSET_NUMBER ? undefined : last_section;
+    this._using_oids = r.str() || undefined;
   }
   to_sim_snapshot(): IWeaponRainSnapshot {
     return {

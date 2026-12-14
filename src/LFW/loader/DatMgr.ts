@@ -1,5 +1,7 @@
 import { Factory } from "../Factory";
 import { DataIndex } from "./DataIndex";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 import type { IFrameInfo, IOpointInfo } from "../defines";
 import type { LFW } from "../LFW";
 import { BotController } from "../bot/BotController";
@@ -558,6 +560,35 @@ export class DatMgr {
     return ret;
   }
 
+  write_randomings(w: ByteWriter): void {
+    const obj = this._inner.randomings;
+    const bg = this._inner.bg_randomings;
+    w.u32(obj.size + bg.size);
+    for (const [key, pool] of obj) {
+      w.u8(0);
+      w.str(key);
+      pool.write(w);
+    }
+    for (const [key, pool] of bg) {
+      w.u8(1);
+      w.str(key);
+      pool.write(w);
+    }
+  }
+
+  read_randomings(r: ByteReader): void {
+    const n = r.u32();
+    for (let i = 0; i < n; i++) {
+      const kind = r.u8();
+      const key = r.str();
+      const pool =
+        kind === 1
+          ? this._inner.bg_randomings.get(key)
+          : this._inner.randomings.get(key);
+      if (pool) pool.read(r);
+      else Randoming.skip(r);
+    }
+  }
   restore_randomings(list: readonly [TRandomingPoolKind, string, IRandomingSnapshot][]): void {
     for (const [kind, key, snapshot] of list) {
       const pool = kind === 'bg'

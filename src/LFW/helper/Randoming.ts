@@ -84,6 +84,13 @@ export class Randoming<T> {
     const taken = r.i32();
     this.taken = taken < 0 ? null : (this._src[taken] ?? null);
   }
+  static skip(r: ByteReader): void {
+    r.str();
+    const cur_n = r.u32();
+    r.skip(cur_n * 4);
+    r.i32();
+  }
+
   to_snapshot(): IRandomingSnapshot {
     const cur: number[] = [];
     for (const v of this.cur) {

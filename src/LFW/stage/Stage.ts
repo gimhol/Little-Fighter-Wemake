@@ -16,6 +16,8 @@ import { is_num } from "../utils/type_check";
 import { Expressions } from "./Expressions";
 import type { IDialogState, IStageCallbacks } from "./IStageCallbacks";
 import { Item } from "./Item";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 import { Status } from "./Status";
 
 export class Stage {
@@ -37,6 +39,8 @@ export class Stage {
     index: -1,
     list: []
   };
+  private readonly _dialog_nums = new WeakMap<IDialogInfo, number>();
+  private readonly _dialog_list: IDialogInfo[] = [];
   phase_time: number = 0;
   dialog_time: number = 0;
   get title(): string { return this.data.title ?? this.bg.name }
@@ -115,6 +119,8 @@ export class Stage {
     this.world = world;
     this.lfw = world.lfw
     this.data = data;
+    for (const phase of data.phases ?? [])
+      for (const dialog of phase.dialogs ?? []) this._dialog_ref(dialog);
     const bid = this.data.bg;
     const bdt = this.world.lfw.datas.backgrounds.find(v => v.id === bid);
     if (!bdt)
@@ -495,6 +501,105 @@ export class Stage {
     this.check_dialog_end();
   }
 
+  private _dialog_ref(dialog: IDialogInfo): number {
+    let num = this._dialog_nums.get(dialog);
+    if (num === undefined) {
+      num = this._dialog_list.length;
+      this._dialog_nums.set(dialog, num);
+      this._dialog_list.push(dialog);
+    }
+    return num;
+  }
+
+  write(w: ByteWriter): void {
+    w.str(this.id);
+    w.u32(this.items.size);
+    for (const item of this.items) {
+      w.i32(item.phase_idx);
+      w.i32(item.object_idx);
+      item.write(w);
+    }
+    w.bool(this._is_stage_finish);
+    w.bool(this._is_chapter_finish);
+    w.i32(this._phase_idx);
+    w.f64(this.phase_time);
+    w.f64(this.dialog_time);
+    w.i32(this._dialogs.index);
+    w.u32(this._dialogs.list.length);
+    for (const dialog of this._dialogs.list) w.u32(this._dialog_ref(dialog));
+    this.fsm.write(w);
+    w.f64(this.player_l);
+    w.f64(this.player_r);
+    w.f64(this.cam_l);
+    w.f64(this.cam_r);
+    w.f64(this.enemy_l);
+    w.f64(this.enemy_r);
+    w.f64(this.drink_l);
+    w.f64(this.drink_r);
+  }
+
+  read(r: ByteReader): boolean {
+    if (r.str() !== this.id) return false;
+    const item_n = r.u32();
+    const current = [...this.items];
+    const next: Item[] = [];
+    for (let i = 0; i < item_n; i++) {
+      const phase_idx = r.i32();
+      const object_idx = r.i32();
+      const phase = this.data.phases?.[phase_idx];
+      const info = phase?.objects?.[object_idx];
+      if (!phase || !info) return false;
+      let item = current[i];
+      if (!item || item.phase_idx !== phase_idx || item.object_idx !== object_idx)
+        item = new Item(this, phase, info);
+      item.read(r);
+      next.push(item);
+    }
+    for (let i = item_n; i < current.length; i++) current[i].detach_entities();
+    this.items.clear();
+    for (const item of next) this.items.add(item);
+
+    const is_stage_finish = r.bool();
+    const is_chapter_finish = r.bool();
+    const phase_idx = r.i32();
+    const phase_time = r.f64();
+    const dialog_time = r.f64();
+    const dialog_index = r.i32();
+    const dialog_n = r.u32();
+    const dialogs: IDialogInfo[] = [];
+    for (let i = 0; i < dialog_n; i++) {
+      const dialog = this._dialog_list[r.u32()];
+      if (dialog) dialogs.push(dialog);
+    }
+    this.fsm.read(r);
+    const player_l = r.f64();
+    const player_r = r.f64();
+    const cam_l = r.f64();
+    const cam_r = r.f64();
+    const enemy_l = r.f64();
+    const enemy_r = r.f64();
+    const drink_l = r.f64();
+    const drink_r = r.f64();
+
+    this._phase_idx = phase_idx;
+    this._phase = this.data.phases?.[phase_idx];
+    this._is_stage_finish = is_stage_finish;
+    this._is_chapter_finish = is_chapter_finish;
+    this.phase_time = phase_time;
+    this.dialog_time = dialog_time;
+    this._dialogs = { index: dialog_index, list: dialogs };
+    this.phase_end_tester.reset(this._phase?.__end_testers ?? []);
+    this.dialog_end_tester.reset(this._dialogs.list[this._dialogs.index]?.__end_testers ?? []);
+    this.player_l = player_l;
+    this.player_r = player_r;
+    this.cam_l = cam_l;
+    this.cam_r = cam_r;
+    this.enemy_l = enemy_l;
+    this.enemy_r = enemy_r;
+    this.drink_l = drink_l;
+    this.drink_r = drink_r;
+    return true;
+  }
   to_snapshot(): IStageSnapshot {
     const items: IItemSnapshot[] = [];
     for (const item of this.items) items.push(item.to_snapshot());
