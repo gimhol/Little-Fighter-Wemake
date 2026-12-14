@@ -100,8 +100,8 @@ export class Entity {
   protected readonly copies = new Set<number>();
   protected readonly vrests = new Map<number, Collision>();
   /* TODO: 我是否需要一个“物理引擎”来实现这个效果？ */
-  readonly blockers = new Map<number, Collision>();
-  readonly superpunchs = new Map<number, Collision>();
+  readonly blockers = new Set<number>();
+  readonly superpunchs = new Set<number>();
   readonly callbacks = new Callbacks<IEntityCallbacks>()
   readonly emitters: number[] = [];
 
@@ -247,14 +247,6 @@ export class Entity {
 
   get foot_x() { return this.frame.centerx }
   get foot_y() { return this.frame.centery }
-
-  /**
-   * 最近一次被攻击信息
-   *
-   * @type {Collision}
-   * @memberof Entity
-   */
-  lastest_collided!: Collision | null;
 
   /**
    * 当前tick碰撞信息
@@ -725,7 +717,6 @@ export class Entity {
     this.prev_cpoint_a = null;
     this.collision_list.length = 0;
     this.collided_list.length = 0;
-    this.lastest_collided = null;
     this._outline_color = '';
     this._outline_alpha = 0.8;
     this._outline_width = 1;
@@ -978,7 +969,8 @@ export class Entity {
     const emitter_frame = emitter.frame;
     /* TODO: 要想办法尽量摆脱 State 判定，保持数据行为透明 - Gim*/
     if (emitter.state === StateEnum.Ball_Rebounding) {
-      const attacker = emitter.lastest_collided?.attacker ?? emitter;
+      const lastest = emitter.collided_list[emitter.collided_list.length - 1];
+      const attacker = lastest?.attacker ?? emitter;
       this.emitters[0] = attacker.id;
       this.emitters.length = 1;
       this.team = attacker.team;
@@ -1877,7 +1869,9 @@ export class Entity {
     let vx = this.vx, vz = this.vz;
     const vy = this.vy;
     const atom_time = this._atom_time;
-    for (const [, v] of this.blockers) {
+    for (const aid of this.blockers) {
+      const v = this.vrests.get(aid);
+      if (!v) continue;
       if (
         (vx < 0 && v.attacker.x < this.x) ||
         (vx > 0 && v.attacker.x > this.x)
@@ -2141,7 +2135,6 @@ export class Entity {
     this._opoints.length = 0;
     this.collision_list.length = 0;
     this.collided_list.length = 0;
-    this.lastest_collided = null;
     this.prev_cpoint_a = null;
     this.drink = null;
     this.frame = EMPTY_FRAME_INFO;
@@ -2545,8 +2538,8 @@ export class Entity {
   }
   add_v_rest(c: Collision) {
     this.vrests.set(c.aid, c);
-    if (c.itr.kind === ItrKind.Block) this.blockers.set(c.aid, c);
-    if (c.itr.kind === ItrKind.SuperPunchMe) this.superpunchs.set(c.aid, c);
+    if (c.itr.kind === ItrKind.Block) this.blockers.add(c.aid);
+    if (c.itr.kind === ItrKind.SuperPunchMe) this.superpunchs.add(c.aid);
   }
   del_v_rest(a_id: number) {
     this.vrests.delete(a_id);
@@ -2810,9 +2803,6 @@ export class Entity {
       drink: this.drink?.to_snapshot() ?? null,
       vrests,
       opoints,
-      lastest_collided: this.lastest_collided
-        ? collision_to_snapshot(this.lastest_collided)
-        : null,
       collision_list,
       collided_list,
       prev_cpoint_a: this.prev_cpoint_a,
@@ -2840,9 +2830,6 @@ export class Entity {
     this._opoints.length = 0;
     for (const [o, t] of s.opoints) this._opoints.push([o, t]);
 
-    this.lastest_collided = s.lastest_collided
-      ? collision_from_snapshot(this.lfw, s.lastest_collided)
-      : null;
     this.collision_list.length = 0;
     for (const cs of s.collision_list) {
       const c = collision_from_snapshot(this.lfw, cs);

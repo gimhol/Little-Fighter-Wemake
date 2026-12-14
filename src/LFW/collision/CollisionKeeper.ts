@@ -156,7 +156,7 @@ export class CollisionKeeper {
       })
     }
 
-    victim.collided_list.push((victim.lastest_collided = collision));
+    victim.collided_list.push(collision);
     attacker.collision_list.push(collision);
     /*  
     FIXME: 
