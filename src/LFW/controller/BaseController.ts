@@ -10,7 +10,7 @@ import { DoubleClickGroup as DoubleClickGroup } from "./DoubleClickGroup";
 import { KeyStatusGroup } from "./KeyStatusGroup";
 import { ControllerResult } from "./ControllerResult";
 import type { IDoubleClickData } from "./IDoubleClickData";
-import type { IControllerSnapshot, TControllerKind } from "./IControllerSnapshot";
+import { ControllerKind, type IControllerSnapshot, type TControllerKind } from "./IControllerSnapshot";
 import type { KeyStatus } from "./KeyStatus";
 import { SeqKeys } from "./SeqKeys";
 enum Status {
@@ -56,7 +56,7 @@ function is_dbl_state_ok(
 export class BaseController {
   static readonly TAG: string = 'BaseController';
   readonly __is_base_ctrl__ = true;
-  readonly kind: TControllerKind = 'invalid'
+  readonly kind: TControllerKind = ControllerKind.Invalid
   readonly keys = new KeyStatusGroup(this);
   readonly dbc = new DoubleClickGroup(this);
   private readonly _time = new Times(10, Number.MAX_SAFE_INTEGER);

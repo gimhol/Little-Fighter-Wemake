@@ -10,7 +10,6 @@ export * from "./IControllerSnapshot";
 export * from "./IDoubleClickSnapshot";
 export * from "./ISeqKeysSnapshot";
 export * from "./KeyStatus";
-export * from "./ctrl_kind";
 export * from "./SeqKeys";
 export * from "./BallController";
 export * from "./InvalidController";

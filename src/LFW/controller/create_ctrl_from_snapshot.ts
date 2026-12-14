@@ -3,7 +3,7 @@ import type { Factory } from "../Factory";
 import { BotController } from "../bot/BotController";
 import type { BaseController } from "./BaseController";
 import { BallController } from "./BallController";
-import type { IControllerSnapshot } from "./IControllerSnapshot";
+import { ControllerKind, type IControllerSnapshot } from "./IControllerSnapshot";
 import { InvalidController } from "./InvalidController";
 import { LocalController } from "./LocalController";
 
@@ -14,13 +14,13 @@ export function create_ctrl_from_snapshot(
 ): BaseController {
   let ctrl: BaseController;
   switch (snapshot.kind) {
-    case 'local':
+    case ControllerKind.Local:
       ctrl = factory.acquire_ctrl(LocalController, snapshot.player_id, entity);
       break;
-    case 'ball':
+    case ControllerKind.Ball:
       ctrl = factory.acquire_ctrl(BallController, snapshot.player_id, entity);
       break;
-    case 'bot':
+    case ControllerKind.Bot:
       ctrl = factory.acquire_ctrl(BotController, snapshot.player_id, entity);
       break;
     default:

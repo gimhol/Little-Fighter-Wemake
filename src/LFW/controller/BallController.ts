@@ -6,14 +6,15 @@ import { closer_one, manhattan_xz } from "../helper";
 import { round_float as rf } from "../utils";
 import { BaseController } from "./BaseController";
 import type { ControllerResult } from "./ControllerResult";
-import type {
-  IControllerSnapshot,
-  TControllerKind
+import {
+  ControllerKind,
+  type IControllerSnapshot,
+  type TControllerKind
 } from "./IControllerSnapshot";
 const { L, R, U, D, j, d } = GK
 export class BallController extends BaseController {
   readonly __is_ball_ctrl__ = true;
-  override readonly kind: TControllerKind = 'ball';
+  override readonly kind: TControllerKind = ControllerKind.Ball;
   chasing: Entity | null = null;
   chase_x: number = UNSET_NUMBER;
   chase_y: number = UNSET_NUMBER;

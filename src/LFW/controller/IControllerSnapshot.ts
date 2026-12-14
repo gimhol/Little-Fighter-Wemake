@@ -2,7 +2,13 @@ import type { IFSMSnapshot } from "../base/IFSMSnapshot";
 import type { ITimesSnapshot } from "../utils/ITimesSnapshot";
 import type { IDoubleClickGroupSnapshot } from "./IDoubleClickGroupSnapshot";
 
-export type TControllerKind = 'invalid' | 'local' | 'ball' | 'bot';
+export enum ControllerKind {
+  Invalid = 0,
+  Local = 1,
+  Ball = 2,
+  Bot = 3,
+}
+export type TControllerKind = ControllerKind;
 
 export interface IBallControllerSnapshot {
   chasing: number;

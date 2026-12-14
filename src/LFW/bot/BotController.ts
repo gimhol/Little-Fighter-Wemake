@@ -1,7 +1,7 @@
 import { FSM } from "../base/FSM";
 import type { IFSMSnapshot } from "../base/IFSMSnapshot";
 import { BaseController } from "../controller/BaseController";
-import type { IControllerSnapshot, TControllerKind } from "../controller/IControllerSnapshot";
+import { ControllerKind, type IControllerSnapshot, type TControllerKind } from "../controller/IControllerSnapshot";
 import {
   AGK,
   ATTCKING_ITR_KINDS,
@@ -1362,7 +1362,7 @@ export class BotController extends BaseController {
     return m;
   }
 
-  override readonly kind: TControllerKind = 'bot';
+  override readonly kind: TControllerKind = ControllerKind.Bot;
 
   override to_snapshot(): IControllerSnapshot {
     const ret = super.to_snapshot();
