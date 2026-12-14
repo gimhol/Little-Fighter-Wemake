@@ -1,10 +1,8 @@
-import { CheatEnum, is_survival_rank_mode, ItrKind, WeaponEnum } from "../defines";
 import type { Collision } from "../collision/Collision";
+import { CheatEnum, is_survival_rank_mode, ItrKind, WeaponEnum } from "../defines";
 import { E_Val } from "../defines/EntityVal";
 import type { IValGetter, IValGetterGetter } from "../defines/IExpression";
 import type { Entity } from "../entity/Entity";
-import { is_ball, is_fighter, is_weapon } from "../entity/type_check";
-import { find } from "../utils/container_help";
 import { clamp, round } from "../utils/math";
 import { get_val_from_world } from "./get_val_from_world";
 
@@ -46,15 +44,15 @@ export const entity_val_getters: Record<E_Val, (e: Entity) => any> = {
   [E_Val.Catching]: e => e.catching ? 1 : 0,
   [E_Val.CAUGHT]: e => e.catcher ? 1 : 0,
   [E_Val.RequireSuperPunch]: e => e.superpunchs.size,
-  [E_Val.HitByCharacter]: e => find(collided(e), (c) => is_fighter(c.attacker)) ? 1 : 0,
-  [E_Val.HitByWeapon]: e => find(collided(e), (c) => is_weapon(c.attacker)) ? 1 : 0,
-  [E_Val.HitByBall]: e => find(collided(e), (c) => is_ball(c.attacker)) ? 1 : 0,
+  [E_Val.HitByCharacter]: e => e.world.collision_store.find_1(e.collided_ids, e.world.collision_store.A_IS_FIGHTER) ? 1 : 0,
+  [E_Val.HitByWeapon]: e => e.world.collision_store.find_1(e.collided_ids, e.world.collision_store.A_IS_WEAPON) ? 1 : 0,
+  [E_Val.HitByBall]: e => e.world.collision_store.find_1(e.collided_ids, e.world.collision_store.A_IS_BALL) ? 1 : 0,
+  [E_Val.HitOnCharacter]: e => e.world.collision_store.find_1(e.collided_ids, e.world.collision_store.V_IS_FIGHTER) ? 1 : 0,
+  [E_Val.HitOnWeapon]: e => e.world.collision_store.find_1(e.collided_ids, e.world.collision_store.V_IS_WEAPON) ? 1 : 0,
+  [E_Val.HitOnBall]: e => e.world.collision_store.find_1(e.collided_ids, e.world.collision_store.V_IS_BALL) ? 1 : 0,
   [E_Val.HitByState]: e => collided(e).map((i) => i.aframe.state),
   [E_Val.HitByItrKind]: e => collided(e).map((i) => i.itr.kind),
   [E_Val.HitByItrEffect]: e => collided(e).map((i) => i.itr.effect),
-  [E_Val.HitOnCharacter]: e => find(hits(e), (c) => is_fighter(c.victim)) ? 1 : 0,
-  [E_Val.HitOnWeapon]: e => find(hits(e), (c) => is_weapon(c.victim)) ? 1 : 0,
-  [E_Val.HitOnBall]: e => find(hits(e), (c) => is_ball(c.victim)) ? 1 : 0,
   [E_Val.HitOnState]: e => hits(e).map((i) => i.bframe.state),
   [E_Val.HitOnSth]: e => e.collision_ids.length,
   [E_Val.HP]: e => e.hp,
@@ -72,11 +70,11 @@ export const entity_val_getters: Record<E_Val, (e: Entity) => any> = {
     /* 
     FIXME: 
       虽然现在可能修复了随时能受身的情况，但仍有问题。
-
+ 
       该kind会赋予受击者获得的笛子buff，此buff会赋予一个上升的速度，
       受害者飞起后，由于“惯性”，会让itr与bdy离开，若离开时长足够buff消失。
       会导致受害者飞到顶上时可以按跳受身。
-
+ 
       见 handle_itr_kind_magic_flute
       见 Buff_MagicFlute
       见 Buff_MagicFlute2

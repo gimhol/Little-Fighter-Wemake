@@ -1,6 +1,7 @@
+import { is_ball, is_fighter, is_weapon } from "../entity/type_check";
+import { NestedMultiMap } from "../utils/container_help/nested_multi_map";
 import type { Collision } from "./Collision";
 import type { ICollisionSnapshot } from "./ICollisionSnapshot";
-import { NestedMultiMap } from "../utils/container_help/nested_multi_map";
 
 export class CollisionStore {
   private readonly _by_key = new Map<number, Collision>();
@@ -120,4 +121,24 @@ export class CollisionStore {
       this._graves.push(collision);
     }
   }
+
+  find_1(collision_ids: number[], predicate: (c: Collision) => unknown): Collision | undefined {
+    for (let i = 0; i < collision_ids.length; i++) {
+      const c = this.get(collision_ids[i]);
+      if (c && predicate(c)) return c;
+    }
+    return void 0;
+  }
+  static readonly V_IS_FIGHTER = (c: Collision) => is_fighter(c.victim);
+  static readonly V_IS_WEAPON = (c: Collision) => is_weapon(c.victim);
+  static readonly V_IS_BALL = (c: Collision) => is_ball(c.victim);
+  static readonly A_IS_FIGHTER = (c: Collision) => is_fighter(c.attacker);
+  static readonly A_IS_WEAPON = (c: Collision) => is_weapon(c.attacker);
+  static readonly A_IS_BALL = (c: Collision) => is_ball(c.attacker);
+  readonly V_IS_FIGHTER = CollisionStore.V_IS_FIGHTER;
+  readonly V_IS_WEAPON = CollisionStore.V_IS_WEAPON;
+  readonly V_IS_BALL = CollisionStore.V_IS_BALL;
+  readonly A_IS_FIGHTER = CollisionStore.A_IS_FIGHTER;
+  readonly A_IS_WEAPON = CollisionStore.A_IS_WEAPON;
+  readonly A_IS_BALL = CollisionStore.A_IS_BALL;
 }
