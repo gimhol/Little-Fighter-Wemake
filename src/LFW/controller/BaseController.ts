@@ -179,44 +179,20 @@ export class BaseController {
     return this;
   }
 
-  static readonly FIXED_BYTES = 224;
+  static readonly FIXED_BYTES = 232;
 
   write(view: DataView, offset: number): number {
-    const keys = this.keys;
     let at = offset;
-    let flags = this.disabled ? 1 : 0;
-    if (keys.L.used) flags |= 1 << 1;
-    if (keys.R.used) flags |= 1 << 2;
-    if (keys.U.used) flags |= 1 << 3;
-    if (keys.D.used) flags |= 1 << 4;
-    if (keys.d.used) flags |= 1 << 5;
-    if (keys.j.used) flags |= 1 << 6;
-    if (keys.a.used) flags |= 1 << 7;
-    view.setUint32(at, flags, true); at += 4;
+    view.setUint32(at, this.disabled ? 1 : 0, true); at += 4;
     view.setUint8(at, this.queue.length); at += 1;
     view.setUint8(at, Math.min(255, this._key_list.length)); at += 1;
     view.setUint8(at, Math.min(255, this._readable_key_list.length)); at += 1;
     view.setUint8(at, 0); at += 1;
 
-    const time = this._time;
-    view.setFloat64(at, time.value, true); at += 8;
-    view.setFloat64(at, time.min, true); at += 8;
-    view.setFloat64(at, time.max, true); at += 8;
-    view.setFloat64(at, time.lifes, true); at += 8;
-    view.setFloat64(at, time.remains, true); at += 8;
+    at += this._time.write(view, at);
+    at += this.keys.write(view, at);
 
-    at = BaseController._write_key(view, at, keys.L);
-    at = BaseController._write_key(view, at, keys.R);
-    at = BaseController._write_key(view, at, keys.U);
-    at = BaseController._write_key(view, at, keys.D);
-    at = BaseController._write_key(view, at, keys.d);
-    at = BaseController._write_key(view, at, keys.j);
-    at = BaseController._write_key(view, at, keys.a);
-
-    for (const v of this.seqKeyMap.values()) {
-      view.setUint8(at, v.idx); at += 1;
-      view.setUint8(at, v.hit); at += 1;
-    }
+    for (const v of this.seqKeyMap.values()) at += v.write(view, at);
 
     for (const [status, key, force] of this.queue) {
       view.setUint8(at, status); at += 1;
@@ -231,7 +207,6 @@ export class BaseController {
   }
 
   read(view: DataView, offset: number): number {
-    const keys = this.keys;
     let at = offset;
     const flags = view.getUint32(at, true); at += 4;
     const queue_len = view.getUint8(at); at += 1;
@@ -241,29 +216,10 @@ export class BaseController {
 
     this.disabled = (flags & 1) !== 0;
 
-    this._time.read_snapshot({
-      nums: [
-        view.getFloat64(at, true),
-        view.getFloat64(at + 8, true),
-        view.getFloat64(at + 16, true),
-        view.getFloat64(at + 24, true),
-        view.getFloat64(at + 32, true),
-      ],
-    });
-    at += 40;
+    at += this._time.read(view, at);
+    at += this.keys.read(view, at);
 
-    at = BaseController._read_key(view, at, (flags >> 1) & 1, keys.L);
-    at = BaseController._read_key(view, at, (flags >> 2) & 1, keys.R);
-    at = BaseController._read_key(view, at, (flags >> 3) & 1, keys.U);
-    at = BaseController._read_key(view, at, (flags >> 4) & 1, keys.D);
-    at = BaseController._read_key(view, at, (flags >> 5) & 1, keys.d);
-    at = BaseController._read_key(view, at, (flags >> 6) & 1, keys.j);
-    at = BaseController._read_key(view, at, (flags >> 7) & 1, keys.a);
-
-    for (const v of this.seqKeyMap.values()) {
-      v.idx = view.getUint8(at); at += 1;
-      v.hit = view.getUint8(at); at += 1;
-    }
+    for (const v of this.seqKeyMap.values()) at += v.read(view, at);
 
     this.queue.length = 0;
     for (let i = 0; i < queue_len; i++) {
@@ -280,23 +236,6 @@ export class BaseController {
     at += this.dbc.read(view, at);
     this.result.clear();
     return at - offset;
-  }
-
-  private static _write_key(view: DataView, at: number, key: KeyStatus): number {
-    view.setFloat64(at, key.time, true);
-    view.setFloat64(at + 8, key.u_time, true);
-    view.setFloat64(at + 16, key.force, true);
-    return at + 24;
-  }
-
-  private static _read_key(view: DataView, at: number, used: number, key: KeyStatus): number {
-    key.from_snapshot([
-      view.getFloat64(at, true),
-      view.getFloat64(at + 8, true),
-      used,
-      view.getFloat64(at + 16, true),
-    ]);
-    return at + 24;
   }
 
   private static _write_ascii(view: DataView, at: number, s: string): number {

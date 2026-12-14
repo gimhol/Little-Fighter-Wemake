@@ -1,5 +1,5 @@
 import { DoubleClick } from "@/LFW/controller/DoubleClick";
-import { DoubleClicks } from "@/LFW/controller/DoubleClicks";
+import { DoubleClickGroup } from "@/LFW/controller/DoubleClickGroup";
 import type { BaseController } from "@/LFW/controller/BaseController";
 import type { IDoubleClickData } from "@/LFW/controller/IDoubleClickData";
 
@@ -9,8 +9,8 @@ function make(name: string): DoubleClick<D> {
   return new DoubleClick<D>(name);
 }
 
-function make_group(): DoubleClicks {
-  return new DoubleClicks({} as BaseController);
+function make_group(): DoubleClickGroup {
+  return new DoubleClickGroup({} as BaseController);
 }
 
 interface IPayload {
@@ -132,7 +132,7 @@ describe("DoubleClick: 字节快照", () => {
   });
 });
 
-describe("DoubleClicks: 字节快照", () => {
+describe("DoubleClickGroup: 字节快照", () => {
   test("data 两个槽都写", () => {
     const src = make_group();
     src.L.time = 3.5;

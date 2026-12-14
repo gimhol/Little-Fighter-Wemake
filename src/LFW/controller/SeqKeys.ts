@@ -46,6 +46,18 @@ export class SeqKeys<D> {
     };
   }
 
+  static readonly BYTES = 2;
+  write(view: DataView, offset: number): number {
+    view.setUint8(offset, this.idx);
+    view.setUint8(offset + 1, this.hit);
+    return SeqKeys.BYTES;
+  }
+  read(view: DataView, offset: number): number {
+    this.idx = view.getUint8(offset);
+    this.hit = view.getUint8(offset + 1);
+    return SeqKeys.BYTES;
+  }
+
   from_snapshot(s: ISeqKeysSnapshot<D>): void {
     this.idx = s.idx;
     this.hit = s.hit;
