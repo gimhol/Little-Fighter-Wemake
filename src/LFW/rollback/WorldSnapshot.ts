@@ -1,7 +1,7 @@
 import type { Buff } from "../buff/Buff";
 import { create_ctrl_from_snapshot } from "../controller/create_ctrl_from_snapshot";
 import type { Entity } from "../entity/Entity";
-import { NSlot, NUM_SLOTS, SSlot, STR_SLOTS } from "../entity/EntitySnapshot";
+import { NSlot, NUM_SLOTS, STR_SLOTS } from "../entity/EntitySnapshot";
 import type { World } from "../World";
 import type {
   IBuffRecordSnapshot,
@@ -94,7 +94,7 @@ export function restore_entities(world: World, snap: IWorldSnapshot): void {
     if (!id || by_id.has(id)) continue;
     let e = live_by_id.get(id);
     if (!e) {
-      const data = lfw.datas.find(r.strs[SSlot.DATA_ID]);
+      const data = lfw.datas.data_at(r.nums[NSlot.DATA]);
       if (!data) continue;
       e = lfw.factory.create_entity(world, data);
       if (!e) continue;

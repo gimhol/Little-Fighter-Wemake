@@ -40,7 +40,7 @@ import { Times } from "../utils/Times";
 import { is_f_num, is_positive, is_str } from "../utils/type_check";
 import { DrinkInfo } from "./DrinkInfo";
 import { EnterFrameResult } from "./EnterFrameResult";
-import { from_num_set, from_str_str_map, NSlot, read_entity_arr, read_json, read_num_arr, read_num_set, read_str_str_map, SSlot } from "./EntitySnapshot";
+import { AFTER_BLINK_GONE, AFTER_BLINK_NONE, AFTER_BLINK_RESPAWN, FRAME_EMPTY, FRAME_GONE, FRAME_NONE, from_num_set, from_str_str_map, NSlot, read_entity_arr, read_json, read_num_arr, read_num_set, read_str_str_map, SSlot } from "./EntitySnapshot";
 import type { IEntityAuxSnapshot } from "./IEntityAuxSnapshot";
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
@@ -2408,6 +2408,45 @@ export class Entity {
     return { frame, which: w };
   }
 
+  private _frame_num(frame: Readonly<IFrameInfo>): number {
+    if (frame === EMPTY_FRAME_INFO) return FRAME_EMPTY;
+    if (frame === GONE_FRAME_INFO) return FRAME_GONE;
+    const n = this.lfw.datas.frame_num(this._data, frame);
+    return n < 0 ? FRAME_NONE : n;
+  }
+
+  private _frame_num_by_id(id: string | undefined): number {
+    if (!id) return FRAME_NONE;
+    if (id === EMPTY_FRAME_INFO.id) return FRAME_EMPTY;
+    if (id === GONE_FRAME_INFO.id) return FRAME_GONE;
+    const n = this.lfw.datas.frame_index(this._data, id);
+    return n < 0 ? FRAME_NONE : n;
+  }
+
+  private _frame_at(num: number, fallback: Readonly<IFrameInfo>): Readonly<IFrameInfo> {
+    if (num === FRAME_EMPTY) return EMPTY_FRAME_INFO;
+    if (num === FRAME_GONE) return GONE_FRAME_INFO;
+    if (num === FRAME_NONE) return fallback;
+    return this.lfw.datas.frame_at(this._data, num) ?? fallback;
+  }
+
+  private _frame_id_at(num: number): string {
+    if (num === FRAME_NONE || num === FRAME_EMPTY) return '';
+    if (num === FRAME_GONE) return GONE_FRAME_INFO.id;
+    return this.lfw.datas.frame_at(this._data, num)?.id ?? '';
+  }
+
+  private _after_blink_code(): number {
+    if (this._after_blink === FrameId.Gone) return AFTER_BLINK_GONE;
+    if (this._after_blink === FrameId.Respawn) return AFTER_BLINK_RESPAWN;
+    return AFTER_BLINK_NONE;
+  }
+
+  private _after_blink_from(code: number): string {
+    if (code === AFTER_BLINK_GONE) return FrameId.Gone;
+    if (code === AFTER_BLINK_RESPAWN) return FrameId.Respawn;
+    return '';
+  }
   find_frame_by_id(id: string | undefined): IFrameInfo | undefined {
     if (
       this.hp <= 0 &&
@@ -2681,15 +2720,15 @@ export class Entity {
     nums[i + NSlot.HOLDING_ID] = this.holding?.id ?? 0;
     nums[i + NSlot.TEAM] = this._team;
 
-    strs[j + SSlot.DATA_ID] = this._data.id;
-    strs[j + SSlot.FRAME_ID] = this.frame.id;
-    strs[j + SSlot.PREV_FRAME_ID] = this.prev_frame.id;
-    strs[j + SSlot.LANDING_FRAME_ID] = this._landing_frame;
+    nums[i + NSlot.DATA] = this.lfw.datas.data_num(this._data);
+    nums[i + NSlot.DISMISS_DATA] = this.dismiss_data ? this.lfw.datas.data_num(this.dismiss_data) : -1;
+    nums[i + NSlot.TRANSFORM_0] = this.transforms?.[0] ? this.lfw.datas.data_num(this.transforms[0]) : -1;
+    nums[i + NSlot.TRANSFORM_1] = this.transforms?.[1] ? this.lfw.datas.data_num(this.transforms[1]) : -1;
     strs[j + SSlot.NAME] = this._name ?? '';
-    strs[j + SSlot.AFTER_BLINK] = this._after_blink;
-    strs[j + SSlot.DISMISS_DATA_ID] = this.dismiss_data?.id ?? '';
-    strs[j + SSlot.TRANSFORM_0_ID] = this.transforms?.[0]?.id ?? '';
-    strs[j + SSlot.TRANSFORM_1_ID] = this.transforms?.[1]?.id ?? '';
+    nums[i + NSlot.FRAME] = this._frame_num(this.frame);
+    nums[i + NSlot.PREV_FRAME] = this._frame_num(this.prev_frame);
+    nums[i + NSlot.LANDING_FRAME] = this._frame_num_by_id(this._landing_frame);
+    nums[i + NSlot.AFTER_BLINK] = this._after_blink_code();
     strs[j + SSlot.COPIES] = from_num_set(this.copies);
     strs[j + SSlot.DEAD_JOIN] = this.dead_join ? JSON.stringify(this.dead_join) : '';
     strs[j + SSlot.EMITTERS] = this.emitters.join(',') || '';
@@ -2790,25 +2829,17 @@ export class Entity {
     this.holding = this.world.find_entity(nums[i + NSlot.HOLDING_ID]) ?? null;
     this._team = nums[i + NSlot.TEAM];
 
-    const data = this.lfw.datas.find(strs[j + SSlot.DATA_ID]);
+    const data = this.lfw.datas.data_at(nums[i + NSlot.DATA]);
     if (data) this._data = data;
-    this.frame = this.find_frame_by_id(strs[j + SSlot.FRAME_ID]) ?? this.frame;
-    this.prev_frame = this.find_frame_by_id(strs[j + SSlot.PREV_FRAME_ID]) ?? this.prev_frame;
-    this._landing_frame = strs[j + SSlot.LANDING_FRAME_ID]
+    this.frame = this._frame_at(nums[i + NSlot.FRAME], this.frame);
+    this.prev_frame = this._frame_at(nums[i + NSlot.PREV_FRAME], this.prev_frame);
+    this._landing_frame = this._frame_id_at(nums[i + NSlot.LANDING_FRAME]);
     this._name = strs[j + SSlot.NAME] || null;
-    this._after_blink = strs[j + SSlot.AFTER_BLINK];
-    this.dismiss_data = strs[j + SSlot.DISMISS_DATA_ID]
-      ? (this.lfw.datas.find(strs[j + SSlot.DISMISS_DATA_ID]) ?? null)
-      : null;
-    const t0 = strs[j + SSlot.TRANSFORM_0_ID];
-    const t1 = strs[j + SSlot.TRANSFORM_1_ID];
-    if (t0 && t1) {
-      const d0 = this.lfw.datas.find(t0);
-      const d1 = this.lfw.datas.find(t1);
-      this.transforms = d0 && d1 ? [d0, d1] : null;
-    } else {
-      this.transforms = null;
-    }
+    this._after_blink = this._after_blink_from(nums[i + NSlot.AFTER_BLINK]);
+    this.dismiss_data = this.lfw.datas.data_at(nums[i + NSlot.DISMISS_DATA]) ?? null;
+    const d0 = this.lfw.datas.data_at(nums[i + NSlot.TRANSFORM_0]);
+    const d1 = this.lfw.datas.data_at(nums[i + NSlot.TRANSFORM_1]);
+    this.transforms = d0 && d1 ? [d0, d1] : null;
 
     read_num_set(strs[j + SSlot.COPIES], this.copies)
     this.dead_join = read_json(strs[j + SSlot.DEAD_JOIN])

@@ -1,6 +1,14 @@
 import type { IEntityData, IFrameInfo } from "../defines";
 import { hash_string } from "../utils/hash_string";
 
+const FRAME_NUM = Symbol("lfw.frame_num");
+const FRAME_BITS = 16;
+const FRAME_MASK = 0xffff;
+
+interface IStampedFrame extends IFrameInfo {
+  [FRAME_NUM]?: number;
+}
+
 interface IFrameTable {
   map: Map<string, number>;
   list: IFrameInfo[];
@@ -25,6 +33,7 @@ export class DataIndex {
       throw new Error(`[DataIndex] id hash collision: "${prev.id}" vs "${data.id}" (${num})`);
     this._num.set(data, num);
     this._by_num.set(num, data);
+    this._index_frames(data, num);
   }
 
   has(data: IEntityData): boolean {
@@ -39,26 +48,37 @@ export class DataIndex {
     return this._by_num.get(num);
   }
 
+  frame_num(data: IEntityData, frame: Readonly<IFrameInfo>): number {
+    const stamp = (frame as IStampedFrame)[FRAME_NUM];
+    const num = this._num.get(data);
+    if (stamp !== undefined && num !== undefined && Math.floor(stamp / 65536) === num)
+      return stamp & FRAME_MASK;
+    return this.frame_index(data, frame.id);
+  }
+
   frame_index(data: IEntityData, frame_id: string): number {
-    return this._frames_of(data).map.get(frame_id) ?? -1;
+    return this._frames.get(data)?.map.get(frame_id) ?? -1;
   }
 
   frame_at(data: IEntityData, index: number): IFrameInfo | undefined {
-    return this._frames_of(data).list[index];
+    return this._frames.get(data)?.list[index];
   }
 
-  private _frames_of(data: IEntityData): IFrameTable {
-    let table = this._frames.get(data);
-    if (table) return table;
+  private _index_frames(data: IEntityData, num: number): void {
     const ids = Object.keys(data.frames ?? {}).sort();
-    const list: IFrameInfo[] = [];
     const map = new Map<string, number>();
+    const list: IFrameInfo[] = [];
     for (let i = 0; i < ids.length; i++) {
+      const frame = data.frames[ids[i]];
       map.set(ids[i], i);
-      list.push(data.frames[ids[i]]);
+      if (!frame) continue;
+      list.push(frame);
+      if ((frame as IStampedFrame)[FRAME_NUM] !== undefined) continue;
+      Object.defineProperty(frame, FRAME_NUM, {
+        value: num * (1 << FRAME_BITS) + i,
+        configurable: true,
+      });
     }
-    table = { map, list };
-    this._frames.set(data, table);
-    return table;
+    this._frames.set(data, { map, list });
   }
 }

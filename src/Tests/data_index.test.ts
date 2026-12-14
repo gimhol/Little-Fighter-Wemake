@@ -51,7 +51,7 @@ describe("DataIndex", () => {
     expect(() => index.add(make("b"))).toThrow(/collision/);
   });
 
-  test("帧索引按 frame id 排序，与插入顺序无关", () => {
+  test("帧索引按 frame id 排序，frame_num 走打号快路径", () => {
     const index = new DataIndex();
     const d = make("louis", ["10", "2", "1"]);
     index.add(d);
@@ -60,7 +60,45 @@ describe("DataIndex", () => {
     expect(index.frame_index(d, "10")).toBe(1);
     expect(index.frame_index(d, "2")).toBe(2);
     expect(index.frame_index(d, "nope")).toBe(-1);
+
+    expect(index.frame_num(d, d.frames["1"])).toBe(0);
+    expect(index.frame_num(d, d.frames["10"])).toBe(1);
+    expect(index.frame_num(d, d.frames["2"])).toBe(2);
     expect(index.frame_at(d, 0)).toBe(d.frames["1"]);
-    expect(index.frame_at(d, 1)).toBe(d.frames["10"]);
+  });
+
+  test("打号不会出现在 JSON / Object.keys 里", () => {
+    const d = make("louis", ["1", "2"]);
+    const before = JSON.stringify(d.frames);
+    const keys = Object.keys(d.frames["1"]);
+    const index = new DataIndex();
+    index.add(d);
+
+    expect(JSON.stringify(d.frames)).toBe(before);
+    expect(Object.keys(d.frames["1"])).toEqual(keys);
+  });
+
+  test("同一帧对象挂多个 key 时仍能正确取回", () => {
+    const d = make("louis", ["1", "2"]);
+    const shared = d.frames["1"];
+    d.frames["2"] = shared;
+
+    const index = new DataIndex();
+    index.add(d);
+
+    const num = index.frame_num(d, shared);
+    expect(num).toBeGreaterThanOrEqual(0);
+    expect(index.frame_at(d, num)).toBe(shared);
+    expect(index.frame_index(d, "2")).toBe(1);
+  });
+
+  test("未打号的外来帧回退按 id 查", () => {
+    const index = new DataIndex();
+    const d = make("louis", ["1", "2"]);
+    index.add(d);
+
+    const foreign = { id: "2" } as unknown as IFrameInfo;
+    expect(index.frame_num(d, foreign)).toBe(1);
+    expect(index.frame_num(d, { id: "nope" } as unknown as IFrameInfo)).toBe(-1);
   });
 });

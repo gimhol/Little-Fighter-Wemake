@@ -384,6 +384,9 @@ export class DatMgr {
   frame_index(data: IEntityData, frame_id: string): number {
     return this._inner.index.frame_index(data, frame_id);
   }
+  frame_num(data: IEntityData, frame: Readonly<IFrameInfo>): number {
+    return this._inner.index.frame_num(data, frame);
+  }
   frame_at(data: IEntityData, index: number): IFrameInfo | undefined {
     return this._inner.index.frame_at(data, index);
   }

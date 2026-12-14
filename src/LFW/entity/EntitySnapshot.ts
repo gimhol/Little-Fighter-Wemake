@@ -106,19 +106,21 @@ export enum NSlot {
   BEARER_ID,
   HOLDING_ID,
 
+  FRAME,
+  PREV_FRAME,
+  LANDING_FRAME,
+  AFTER_BLINK,
+
+  DATA,
+  DISMISS_DATA,
+  TRANSFORM_0,
+  TRANSFORM_1,
+
   COUNT,
 }
 
 export enum SSlot {
-  DATA_ID = 0,
-  FRAME_ID,
-  PREV_FRAME_ID,
-  LANDING_FRAME_ID,
-  NAME,
-  AFTER_BLINK,
-  DISMISS_DATA_ID,
-  TRANSFORM_0_ID,
-  TRANSFORM_1_ID,
+  NAME = 0,
   COPIES,
   DEAD_JOIN,
   EMITTERS,
@@ -129,6 +131,13 @@ export enum SSlot {
 
 export const NUM_SLOTS = NSlot.COUNT;
 export const STR_SLOTS = SSlot.COUNT;
+
+export const FRAME_NONE = 0xffff;
+export const FRAME_EMPTY = 0xfffe;
+export const FRAME_GONE = 0xfffd;
+export const AFTER_BLINK_NONE = 0;
+export const AFTER_BLINK_GONE = 1;
+export const AFTER_BLINK_RESPAWN = 2;
 
 /** 可空数字：NaN → null */
 export const num_or_null = (v: number): number | null => (Number.isNaN(v) ? null : v);
