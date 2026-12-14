@@ -35,6 +35,7 @@ export class BotState_Picking extends BotState_Base {
 
     if (this.handle_bot_actions('hba_p')) return;
     if (this.handle_defends('hd_p')) return;
+    if (this.handle_block()) return;
 
     const { x: mx, z: mz } = me;
     const { x: tx, z: tz } = target;

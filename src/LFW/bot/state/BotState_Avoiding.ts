@@ -26,7 +26,7 @@ export class BotState_Avoiding extends BotState_Base {
     const { av } = this
     if (this.handle_bot_actions('hba_a')) return;
     if (this.handle_defends('hd_a')) return;
-
+    if (this.handle_block()) return;
     if (!av) return BSE.Idle;
 
     const av_x = av.x;

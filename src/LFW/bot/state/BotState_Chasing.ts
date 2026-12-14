@@ -43,7 +43,7 @@ export class BotState_Chasing extends BotState_Base {
 
     if (this.handle_bot_actions('hba_c')) return;
     if (this.handle_defends('hd_c1')) return;
-    this.handle_block()
+    if (this.handle_block()) return;
 
     if (!en) return BSE.Idle;
 

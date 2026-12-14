@@ -18,7 +18,7 @@ export class BotState_StageEnd extends BotState_Base {
     if (this.me.hp <= 0) return BSE.Dead;
     if (this.me.state === SE.Lying) return BSE.Lying;
     const { c, me, stage } = this
-    this.handle_block();
+    if (this.handle_block()) return;
 
     /*
     章结束，什么都不用干
