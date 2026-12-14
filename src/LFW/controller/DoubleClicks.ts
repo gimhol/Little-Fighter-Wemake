@@ -8,7 +8,7 @@ const FLAG_0 = 1;
 const FLAG_1 = 2;
 const PAYLOAD_BYTES = 3;
 
-export class _DoubleClick extends DoubleClick<IDoubleClickData> {
+class _DoubleClick extends DoubleClick<IDoubleClickData> {
   static readonly DATA_BYTES = 1 + PAYLOAD_BYTES * 2;
 
   override write(view: DataView, offset: number = 0): number {
@@ -107,5 +107,29 @@ export class DoubleClicks {
     this.d.from_snapshot(s.d);
     this.j.from_snapshot(s.j);
     this.a.from_snapshot(s.a);
+  }
+
+  write(view: DataView, offset: number): number {
+    let at = offset;
+    at += this.L.write(view, at);
+    at += this.R.write(view, at);
+    at += this.U.write(view, at);
+    at += this.D.write(view, at);
+    at += this.d.write(view, at);
+    at += this.j.write(view, at);
+    at += this.a.write(view, at);
+    return at - offset;
+  }
+
+  read(view: DataView, offset: number): number {
+    let at = offset;
+    at += this.L.read(view, at);
+    at += this.R.read(view, at);
+    at += this.U.read(view, at);
+    at += this.D.read(view, at);
+    at += this.d.read(view, at);
+    at += this.j.read(view, at);
+    at += this.a.read(view, at);
+    return at - offset;
   }
 }

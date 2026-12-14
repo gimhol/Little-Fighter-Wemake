@@ -56,13 +56,13 @@ export class DoubleClick<D> {
     this.name = s.name;
   }
   static readonly BUFFER_BYTES = 16;
-  write(view: DataView, offset: number = 0): number {
+  write(view: DataView, offset: number): number {
     view.setFloat64(offset, this.time, true);
     view.setUint32(offset + 8, (this.used ? 1 : 0) | (this.fired ? 2 : 0), true);
     view.setUint32(offset + 12, 0, true);
     return DoubleClick.BUFFER_BYTES;
   }
-  read(view: DataView, offset: number = 0): number {
+  read(view: DataView, offset: number): number {
     this.time = view.getFloat64(offset, true);
     const bits = view.getUint32(offset + 8, true);
     this.used = bits & 1;
