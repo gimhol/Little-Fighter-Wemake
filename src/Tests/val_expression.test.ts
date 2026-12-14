@@ -1,6 +1,13 @@
-import { ValExpression, type IValExpressionOptions } from "../LFW/base/ValExpression";
+import {
+  ValExpression,
+  read_val_bag_states,
+  write_val_bag_states,
+  type IValExpressionOptions,
+} from "../LFW/base/ValExpression";
 import { Randoming } from "../LFW/helper/Randoming";
 import { MersenneTwister } from "../LFW/utils/math/MersenneTwister";
+import { ByteReader } from "../LFW/utils/ByteReader";
+import { ByteWriter } from "../LFW/utils/ByteWriter";
 
 class FakeMt {
   mark = "";
@@ -91,6 +98,28 @@ test("bag: 与 Randoming 摸牌模式逐次一致", () => {
   const expr = new ValExpression("bag(-4, -3, -2, -1, 0, 1, 2, 3, 4)", { tag: "bag" });
   const e = { frame, lfw: { mt: new MersenneTwister(1234) } } as unknown as GetArg;
   for (let i = 0; i < 100; ++i) expect(expr.get(e)).toBe(ref.get());
+});
+
+test("bag: 状态可快照恢复，快照后新建的 bag 状态会被清空", () => {
+  const mt = new FakeMt();
+  const lfw = { mt } as never;
+  const e = { frame, lfw } as unknown as GetArg;
+  const expr = new ValExpression("bag(1, 2, 3)", { tag: "bag", lfw });
+  expect(expr.get(e)).toBe(1);
+
+  const view = new DataView(new ArrayBuffer(512));
+  const writer = new ByteWriter(view);
+  write_val_bag_states(writer, lfw);
+
+  expect(expr.get(e)).toBe(2);
+  const later = new ValExpression("bag(7, 8)", { tag: "bag", lfw });
+  expect(later.get(e)).toBe(7);
+
+  const reader = new ByteReader(view, 0, writer.off);
+  read_val_bag_states(reader, lfw);
+  expect(reader.off).toBe(writer.off);
+  expect(expr.get(e)).toBe(2);
+  expect(later.get(e)).toBe(7);
 });
 
 test("flip: 走 pick([-1,1])", () => {

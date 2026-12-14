@@ -1,4 +1,7 @@
 import type { Entity } from "../entity/Entity";
+import type { LFW } from "../LFW";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 import { round } from "../utils";
 
 export type IValGetterFn = (e: Entity) => number;
@@ -6,7 +9,16 @@ export type IValGetterFn = (e: Entity) => number;
 export interface IValExpressionOptions {
   tag?: string;
   vars?: Record<string, IValGetterFn>;
+  lfw?: LFW;
 }
+
+export interface IValBagState {
+  cur: number[];
+  taken: number | undefined;
+}
+
+const bag_exprs = new WeakMap<LFW, Set<ValExpression>>();
+let bag_expr_seq = 0;
 
 const DEFAULT_VARS: Record<string, IValGetterFn> = {
   w: (e) => e.frame.width,
@@ -40,6 +52,7 @@ class ValExpressionParser {
     private readonly text: string,
     private readonly tag: string,
     vars?: Record<string, IValGetterFn>,
+    private readonly bag_states: IValBagState[] = [],
   ) {
     this.vars = vars ? { ...DEFAULT_VARS, ...vars } : DEFAULT_VARS;
   }
@@ -152,18 +165,20 @@ class ValExpressionParser {
       case "bag": {
         if (!args.length) this.fail(`'bag' expects at least 1 argument`);
         const scratch: number[] = new Array(args.length);
-        let cur: number[] = [];
-        let taken: number | undefined = void 0;
+        const state: IValBagState = { cur: [], taken: void 0 };
+        this.bag_states.push(state);
         return (e) => {
           for (let i = 0; i < args.length; ++i) scratch[i] = args[i]!(e);
-          if (!cur.length) {
-            cur = args.length > 1 ? scratch.filter((v) => v !== taken) : scratch.slice();
-            if (!cur.length) cur = scratch.slice();
+          if (!state.cur.length) {
+            state.cur = args.length > 1
+              ? scratch.filter((v) => v !== state.taken)
+              : scratch.slice();
+            if (!state.cur.length) state.cur = scratch.slice();
           }
           e.lfw.mt.mark = tag;
-          const idx = e.lfw.mt.range(0, cur.length);
-          taken = cur.splice(idx, 1)[0];
-          return taken!;
+          const idx = e.lfw.mt.range(0, state.cur.length);
+          state.taken = state.cur.splice(idx, 1)[0];
+          return state.taken!;
         };
       }
       case "flip": {
@@ -187,20 +202,96 @@ export class ValExpression {
   readonly text: string;
   readonly tag: string;
   readonly err?: string;
+  readonly bag_id: number = 0;
+  readonly bag_states: IValBagState[] = [];
   private readonly _get: IValGetterFn;
   constructor(source: string, options?: IValExpressionOptions) {
     this.tag = options?.tag ?? "val_expr";
     const text = this.text = (source ?? "").replace(/\s/g, "");
     let get: IValGetterFn = () => 0;
     try {
-      get = new ValExpressionParser(text, this.tag, options?.vars).parse();
+      get = new ValExpressionParser(
+        text,
+        this.tag,
+        options?.vars,
+        this.bag_states,
+      ).parse();
     } catch (e) {
       const err = e as ValExpressionError;
       this.err = `[ValExpression] ${this.tag}: ${err.message} @${err.index} in "${text}"`;
     }
     this._get = get;
+    if (!this.err && options?.lfw && this.bag_states.length) {
+      this.bag_id = ++bag_expr_seq;
+      let exprs = bag_exprs.get(options.lfw);
+      if (!exprs) bag_exprs.set(options.lfw, exprs = new Set());
+      exprs.add(this);
+    }
   }
   get(e: Entity): number {
     return this._get(e);
+  }
+}
+
+export function write_val_bag_states(w: ByteWriter, lfw: LFW): void {
+  const owned = bag_exprs.get(lfw);
+  if (!owned?.size) {
+    w.u32(0);
+    return;
+  }
+  w.u32(owned.size);
+  for (const expr of owned) {
+    w.u32(expr.bag_id);
+    w.u32(expr.bag_states.length);
+    for (const state of expr.bag_states) {
+      w.u32(state.cur.length);
+      for (const value of state.cur) w.f64(value);
+      if (state.taken === void 0) {
+        w.bool(false);
+      } else {
+        w.bool(true);
+        w.f64(state.taken);
+      }
+    }
+  }
+}
+
+export function read_val_bag_states(r: ByteReader, lfw: LFW): void {
+  const owned = bag_exprs.get(lfw);
+  const by_id = new Map<number, ValExpression>();
+  if (owned) {
+    for (const expr of owned) by_id.set(expr.bag_id, expr);
+  }
+  const seen = new Set<number>();
+  const n = r.u32();
+  for (let i = 0; i < n; i++) {
+    const id = r.u32();
+    const state_n = r.u32();
+    const expr = by_id.get(id);
+    if (expr) seen.add(id);
+    for (let j = 0; j < state_n; j++) {
+      const cur_n = r.u32();
+      const cur: number[] = new Array(cur_n);
+      for (let k = 0; k < cur_n; k++) cur[k] = r.f64();
+      const taken = r.bool() ? r.f64() : void 0;
+      if (expr && j < expr.bag_states.length) {
+        expr.bag_states[j].cur = cur;
+        expr.bag_states[j].taken = taken;
+      }
+    }
+    if (expr) {
+      for (let j = state_n; j < expr.bag_states.length; j++) {
+        expr.bag_states[j].cur = [];
+        expr.bag_states[j].taken = void 0;
+      }
+    }
+  }
+  if (!owned?.size) return;
+  for (const expr of owned) {
+    if (seen.has(expr.bag_id)) continue;
+    for (const state of expr.bag_states) {
+      state.cur = [];
+      state.taken = void 0;
+    }
   }
 }

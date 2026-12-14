@@ -1,6 +1,7 @@
 import { Callbacks } from './base/Callbacks';
 import { FPS } from './base/FPS';
 import { PrevMap, PrevSet, type ReadonlyPrevMap, type ReadonlyPrevSet } from './base/PrevMap';
+import { read_val_bag_states, write_val_bag_states } from './base/ValExpression';
 import { Ticker } from './base/Ticker';
 import { Background } from "./bg/Background";
 import type { Buff } from "./buff/Buff";
@@ -1156,6 +1157,7 @@ export class World {
     for (const team of this.puppet_teams) w.f64(team);
     this.lfw.weapons.write_randomings(w);
     write_ice_piece_randomings(w, this.lfw);
+    write_val_bag_states(w, this.lfw);
   }
 
   read(r: ByteReader): boolean {
@@ -1350,6 +1352,7 @@ export class World {
       for (let i = 0; i < puppet_team_n; i++) this.puppet_teams.add(r.f64());
       this.lfw.weapons.read_randomings(r);
       read_ice_piece_randomings(r, this.lfw);
+      read_val_bag_states(r, this.lfw);
       return true;
     } finally {
       this.restoring = false;
