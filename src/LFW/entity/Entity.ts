@@ -75,15 +75,15 @@ export class Entity {
   protected _mix_strength: number = 0;
   protected _greyscale: number = 0;
 
-  prev_x: number = 0;
-  prev_y: number = 0;
-  prev_z: number = 0;
+  prev_x: number = UNSET_NUMBER;
+  prev_y: number = UNSET_NUMBER;
+  prev_z: number = UNSET_NUMBER;
   x: number = 0;
   y: number = 0;
   z: number = 0;
-  prev_vx: number = 0;
-  prev_vy: number = 0;
-  prev_vz: number = 0;
+  prev_vx: number = UNSET_NUMBER;
+  prev_vy: number = UNSET_NUMBER;
+  prev_vz: number = UNSET_NUMBER;
   vx: number = 0;
   vy: number = 0;
   vz: number = 0;
