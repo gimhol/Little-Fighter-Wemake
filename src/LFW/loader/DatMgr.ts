@@ -1,4 +1,6 @@
 import { Factory } from "../Factory";
+import { DataIndex } from "./DataIndex";
+import type { IFrameInfo } from "../defines";
 import type { LFW } from "../LFW";
 import { BotController } from "../bot/BotController";
 import { BallController } from "../controller/BallController";
@@ -74,6 +76,7 @@ class Inner {
   moves_map = new Map<string, IMoveListData>();
   directors: IDirectorGroupData[] = [];
   randomings = new Map<string, Randoming<IEntityData>>();
+  readonly index = new DataIndex();
   bg_randomings = new Map<string, Randoming<IBgData>>();
   private _bg_datas = new Map<string, IBgData>();
 
@@ -123,6 +126,7 @@ class Inner {
       );
     }
     this.data_map.set(id, data);
+    this.index.add(data);
     const list = this.datas[data.type]
     const idx = list.findIndex(v => v.id === data.id)
     if (idx < 0) list.push(data); else list[idx] = data;
@@ -367,6 +371,21 @@ export class DatMgr {
 
   clear(): void {
     this._inner = new Inner(this, ++this._inner_id);
+  }
+  get data_index(): DataIndex {
+    return this._inner.index;
+  }
+  data_num(data: IEntityData): number {
+    return this._inner.index.num_of(data);
+  }
+  data_at(num: number): IEntityData | undefined {
+    return this._inner.index.at(num);
+  }
+  frame_index(data: IEntityData, frame_id: string): number {
+    return this._inner.index.frame_index(data, frame_id);
+  }
+  frame_at(data: IEntityData, index: number): IFrameInfo | undefined {
+    return this._inner.index.frame_at(data, index);
   }
   get bots(): IBotData[] {
     return this._inner.datas.bots

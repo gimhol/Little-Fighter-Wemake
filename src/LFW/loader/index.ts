@@ -1,5 +1,6 @@
 /*** AUTO EXPORT START ***/
 export * from "./DatMgr";
+export * from "./DataIndex";
 export * from "./IEntityDataContext";
 export * from "./check_chapter_info";
 export * from "./check_stage_info";

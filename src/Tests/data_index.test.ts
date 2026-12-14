@@ -1,0 +1,66 @@
+import { DataIndex } from "@/LFW/loader/DataIndex";
+import { hash_string } from "@/LFW/utils/hash_string";
+import type { IEntityData, IFrameInfo } from "@/LFW/defines";
+
+function make(id: string, frames: string[] = []): IEntityData {
+  const map: Record<string, IFrameInfo> = {};
+  for (const fid of frames) map[fid] = { id: fid } as unknown as IFrameInfo;
+  return { id, frames: map } as unknown as IEntityData;
+}
+
+describe("DataIndex", () => {
+  test("num_of / at 往返，数字由 id 决定", () => {
+    const index = new DataIndex();
+    const a = make("louis");
+    const b = make("bat");
+    index.add(a);
+    index.add(b);
+
+    expect(index.num_of(a)).toBe(hash_string("louis"));
+    expect(index.num_of(b)).toBe(hash_string("bat"));
+    expect(index.at(index.num_of(a))).toBe(a);
+    expect(index.at(99999999)).toBeUndefined();
+    expect(index.size).toBe(2);
+  });
+
+  test("同一对象重复 add 不重复计数", () => {
+    const index = new DataIndex();
+    const a = make("louis");
+    index.add(a);
+    index.add(a);
+    index.add(a);
+    expect(index.size).toBe(1);
+  });
+
+  test("同 id 的新对象覆盖旧对象，但数字不变", () => {
+    const index = new DataIndex();
+    const a = make("louis");
+    index.add(a);
+    const num = index.num_of(a);
+
+    const a2 = make("louis");
+    index.add(a2);
+    expect(index.size).toBe(1);
+    expect(index.num_of(a2)).toBe(num);
+    expect(index.at(num)).toBe(a2);
+  });
+
+  test("id 哈希冲突会直接抛错", () => {
+    const index = new DataIndex(() => 42);
+    index.add(make("a"));
+    expect(() => index.add(make("b"))).toThrow(/collision/);
+  });
+
+  test("帧索引按 frame id 排序，与插入顺序无关", () => {
+    const index = new DataIndex();
+    const d = make("louis", ["10", "2", "1"]);
+    index.add(d);
+
+    expect(index.frame_index(d, "1")).toBe(0);
+    expect(index.frame_index(d, "10")).toBe(1);
+    expect(index.frame_index(d, "2")).toBe(2);
+    expect(index.frame_index(d, "nope")).toBe(-1);
+    expect(index.frame_at(d, 0)).toBe(d.frames["1"]);
+    expect(index.frame_at(d, 1)).toBe(d.frames["10"]);
+  });
+});
