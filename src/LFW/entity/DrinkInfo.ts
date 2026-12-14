@@ -171,6 +171,40 @@ export class DrinkInfo {
     return ret;
   }
 
+  write(view: DataView, offset: number): number {
+    let at = offset;
+    at += this.hp_h_ticks.write(view, at);
+    view.setFloat64(at, this.hp_h_value, true); at += 8;
+    view.setFloat64(at, this.hp_h_total, true); at += 8;
+    view.setFloat64(at, this.hp_h, true); at += 8;
+    at += this.hp_r_ticks.write(view, at);
+    view.setFloat64(at, this.hp_r_total, true); at += 8;
+    view.setFloat64(at, this.hp_r_value, true); at += 8;
+    view.setFloat64(at, this.hp_r, true); at += 8;
+    at += this.mp_h_ticks.write(view, at);
+    view.setFloat64(at, this.mp_h_value, true); at += 8;
+    view.setFloat64(at, this.mp_h_total, true); at += 8;
+    view.setFloat64(at, this.mp_h, true); at += 8;
+    return at - offset;
+  }
+
+  read(view: DataView, offset: number): number {
+    let at = offset;
+    at += this.hp_h_ticks.read(view, at);
+    this.hp_h_value = view.getFloat64(at, true); at += 8;
+    this.hp_h_total = view.getFloat64(at, true); at += 8;
+    this.hp_h = view.getFloat64(at, true); at += 8;
+    at += this.hp_r_ticks.read(view, at);
+    this.hp_r_total = view.getFloat64(at, true); at += 8;
+    this.hp_r_value = view.getFloat64(at, true); at += 8;
+    this.hp_r = view.getFloat64(at, true); at += 8;
+    at += this.mp_h_ticks.read(view, at);
+    this.mp_h_value = view.getFloat64(at, true); at += 8;
+    this.mp_h_total = view.getFloat64(at, true); at += 8;
+    this.mp_h = view.getFloat64(at, true); at += 8;
+    return at - offset;
+  }
+
   from_snapshot(s: IDrinkInfoSnapshot) {
     this.hp_h_ticks.read_snapshot(s.hp_h_ticks)
     this.hp_h_value = s.hp_h_value
