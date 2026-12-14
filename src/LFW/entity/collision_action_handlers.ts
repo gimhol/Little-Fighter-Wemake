@@ -1,4 +1,4 @@
-import { Ditto } from "..";
+import { Ditto } from "../ditto/Instance";
 import type { IActionHandler } from "../base/IActionHandler";
 import { grant_buff } from "../buff/grant_buff";
 import { UNSET_NUMBER, type TFace } from "../defines";

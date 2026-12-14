@@ -1,6 +1,6 @@
 import type { LFW } from "../LFW";
 import type { World } from "../World";
-import { Buff_GroupAttack } from "../buff";
+import { Buff_GroupAttack } from "../buff/Buff_GroupAttack";
 import { is_bot_ctrl } from "../entity/type_check";
 import { ENTITY_PRIORITY_MAP, HitFlag, ItrKind, StateEnum, type IBdyInfo, type IBounding, type IFrameInfo, type IItrInfo, } from "../defines";
 import { Ditto } from "../ditto";
@@ -8,6 +8,8 @@ import type { Entity } from "../entity";
 import { abs, max } from "../utils/math/base";
 import { collisions_keeper } from "./CollisionKeeper";
 import type { ICollisionSnapshot } from "./ICollisionSnapshot";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 
 export interface ICollisionInits {
   /**
@@ -196,6 +198,46 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
 }
 
 const inits: ICollisionInits = {} as ICollisionInits
+export function collision_copy(src: Collision, dst: Collision): void {
+  dst.id = src.id;
+  dst.uid = src.uid;
+  dst.lfw = src.lfw;
+  dst.world = src.world;
+  dst.aid = src.aid;
+  dst.vid = src.vid;
+  dst.attacker = src.attacker;
+  dst.victim = src.victim;
+  dst.itr = src.itr;
+  dst.bdy = src.bdy;
+  dst.aframe = src.aframe;
+  dst.bframe = src.bframe;
+  dst.a_cube = src.a_cube;
+  dst.b_cube = src.b_cube;
+  dst.ax = src.ax;
+  dst.ay = src.ay;
+  dst.az = src.az;
+  dst.vx = src.vx;
+  dst.vy = src.vy;
+  dst.vz = src.vz;
+  dst.dx = src.dx;
+  dst.dy = src.dy;
+  dst.dz = src.dz;
+  dst.m_distance = src.m_distance;
+  dst.adata_id = src.adata_id;
+  dst.vdata_id = src.vdata_id;
+  dst.aframe_id = src.aframe_id;
+  dst.bframe_id = src.bframe_id;
+  dst.itr_index = src.itr_index;
+  dst.bdy_index = src.bdy_index;
+  dst.priority = src.priority;
+  dst.handlers = src.handlers;
+  dst.injury = src.injury;
+  dst.injury_r = src.injury_r;
+  dst.real_injury = src.real_injury;
+  dst.real_injury_r = src.real_injury_r;
+  dst.rest = src.rest;
+  dst.mutual = src.mutual;
+}
 export function collision_get(attacker: Entity, victim: Entity): Collision | null {
   const aframe = attacker.frame;
   const bframe = victim.frame;
@@ -249,6 +291,98 @@ export function collision_to_snapshot(c: Collision): ICollisionSnapshot {
   }
 }
 
+export function collision_write(w: ByteWriter, c: Collision): void {
+  const datas = c.lfw.datas;
+  const adata = datas.find(c.adata_id);
+  const vdata = datas.find(c.vdata_id);
+  const adata_num = adata ? datas.data_num(adata) : -1;
+  const vdata_num = vdata ? datas.data_num(vdata) : -1;
+  const aframe_num = adata ? datas.frame_index(adata, c.aframe_id) : -1;
+  const bframe_num = vdata ? datas.frame_index(vdata, c.bframe_id) : -1;
+  w.u32(c.uid);
+  w.u32(c.id);
+  w.u32(c.aid);
+  w.u32(c.vid);
+  w.f64(adata_num);
+  w.f64(vdata_num);
+  w.f64(aframe_num);
+  w.f64(bframe_num);
+  w.i32(c.itr_index);
+  w.i32(c.bdy_index);
+  w.f64(c.ax);
+  w.f64(c.ay);
+  w.f64(c.az);
+  w.f64(c.vx);
+  w.f64(c.vy);
+  w.f64(c.vz);
+  w.f64(c.dx);
+  w.f64(c.dy);
+  w.f64(c.dz);
+  w.f64(c.m_distance);
+  w.f64(c.rest);
+  w.bool(!!c.mutual);
+}
+
+export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
+  const uid = r.u32();
+  const id = r.u32();
+  const aid = r.u32();
+  const vid = r.u32();
+  const adata_num = r.f64();
+  const vdata_num = r.f64();
+  const aframe_num = r.f64();
+  const bframe_num = r.f64();
+  const itr_index = r.i32();
+  const bdy_index = r.i32();
+  const ax = r.f64();
+  const ay = r.f64();
+  const az = r.f64();
+  const vx = r.f64();
+  const vy = r.f64();
+  const vz = r.f64();
+  const dx = r.f64();
+  const dy = r.f64();
+  const dz = r.f64();
+  const m_distance = r.f64();
+  const rest = r.f64();
+  const mutual = r.bool();
+
+  const attacker = lfw.world.find_entity(aid);
+  const victim = lfw.world.find_entity(vid);
+  if (!attacker || !victim) return null;
+  const adata = adata_num < 0 ? undefined : lfw.datas.data_at(adata_num);
+  const vdata = vdata_num < 0 ? undefined : lfw.datas.data_at(vdata_num);
+  if (!adata || !vdata) return null;
+  const aframe = aframe_num < 0 ? undefined : lfw.datas.frame_at(adata, aframe_num);
+  const bframe = bframe_num < 0 ? undefined : lfw.datas.frame_at(vdata, bframe_num);
+  if (!aframe || !bframe) return null;
+  const itr = aframe.itr?.[itr_index];
+  const bdy = bframe.bdy?.[bdy_index];
+  if (!itr || !bdy) return null;
+
+  const c = collision_new({ attacker, victim, aframe, bframe, itr, bdy, itr_index, bdy_index });
+  c.uid = uid;
+  c.id = id;
+  c.adata_id = adata.id;
+  c.vdata_id = vdata.id;
+  c.aframe_id = aframe.id;
+  c.bframe_id = bframe.id;
+  c.itr_index = itr_index;
+  c.bdy_index = bdy_index;
+  c.ax = ax;
+  c.ay = ay;
+  c.az = az;
+  c.vx = vx;
+  c.vy = vy;
+  c.vz = vz;
+  c.dx = dx;
+  c.dy = dy;
+  c.dz = dz;
+  c.m_distance = m_distance;
+  c.rest = rest;
+  c.mutual = mutual;
+  return c;
+}
 export function collision_from_snapshot(lfw: LFW, snapshot: ICollisionSnapshot): Collision | null {
   const attacker = lfw.world.find_entity(snapshot.aid)
   if (!attacker) return null;

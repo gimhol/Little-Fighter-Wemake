@@ -1,0 +1,144 @@
+import { ByteReader } from "@/LFW/utils/ByteReader";
+import { ByteWriter } from "@/LFW/utils/ByteWriter";
+import { CollisionStore } from "@/LFW/collision/CollisionStore";
+import { collision_new, collision_to_snapshot } from "@/LFW/collision/Collision";
+import { DataIndex } from "@/LFW/loader/DataIndex";
+import { WorldDataset } from "@/LFW/WorldDataset";
+import {
+  EntityEnum,
+  ItrKind,
+  type IBdyInfo,
+  type IEntityData,
+  type IFrameInfo,
+  type IItrInfo,
+} from "@/LFW/defines";
+import type { Entity } from "@/LFW/entity/Entity";
+
+function make_fixture() {
+  const index = new DataIndex();
+  const itr = { kind: ItrKind.Normal } as unknown as IItrInfo;
+  const bdy = {} as unknown as IBdyInfo;
+  const frame_a = { id: "a0", itr: [itr] } as unknown as IFrameInfo;
+  const frame_b = { id: "b0", bdy: [bdy] } as unknown as IFrameInfo;
+  const data_a = {
+    id: "data_a",
+    type: EntityEnum.Fighter,
+    base: {},
+    frames: { a0: frame_a },
+  } as unknown as IEntityData;
+  const data_b = {
+    id: "data_b",
+    type: EntityEnum.Fighter,
+    base: {},
+    frames: { b0: frame_b },
+  } as unknown as IEntityData;
+  index.add(data_a);
+  index.add(data_b);
+  const datas = {
+    find: (id: string) =>
+      id === data_a.id ? data_a : id === data_b.id ? data_b : undefined,
+    data_num: (d: IEntityData) => index.num_of(d),
+    data_at: (n: number) => index.at(n),
+    frame_index: (d: IEntityData, frame_id: string) => index.frame_index(d, frame_id),
+    frame_at: (d: IEntityData, i: number) => index.frame_at(d, i),
+  };
+  let next_id = 100;
+  const lfw: any = {
+    datas,
+    world: null,
+    get new_id() {
+      return ++next_id;
+    },
+  };
+  const store = new CollisionStore(lfw);
+  const attacker: any = {
+    id: 1,
+    lfw,
+    world: null,
+    data: data_a,
+    frame: frame_a,
+    x: 1,
+    y: 2,
+    z: 3,
+    marks: new Set(),
+  };
+  const victim: any = {
+    id: 2,
+    lfw,
+    world: null,
+    data: data_b,
+    frame: frame_b,
+    x: 4,
+    y: 5,
+    z: 6,
+    marks: new Set(),
+  };
+  const entity_map = new Map<number, Entity>([
+    [1, attacker],
+    [2, victim],
+  ]);
+  const world: any = {
+    lfw,
+    collision_store: store,
+    dataset: new WorldDataset(),
+    find_entity: (id: number) => entity_map.get(id),
+    get_bounding: () => ({ left: 0, right: 0, top: 0, bottom: 0 }),
+  };
+  lfw.world = world;
+  attacker.world = world;
+  victim.world = world;
+  const c = collision_new({
+    attacker,
+    victim,
+    itr,
+    bdy,
+    aframe: frame_a,
+    bframe: frame_b,
+    itr_index: 0,
+    bdy_index: 0,
+  });
+  return { lfw, store, attacker, victim, frame_a, frame_b, itr, bdy, c };
+}
+
+describe("CollisionStore codec", () => {
+  test("store 往返能还原碰撞", () => {
+    const fx = make_fixture();
+    const c = fx.c;
+    c.id = 4242;
+    c.ax = 1.5;
+    c.dz = -7;
+    c.rest = 12;
+    c.mutual = true;
+    fx.store.add(c);
+    fx.store.retain(c.uid);
+
+    const view = new DataView(new ArrayBuffer(4096));
+    const writer = new ByteWriter(view);
+    fx.store.write(writer);
+    const reader = new ByteReader(view);
+    fx.store.read(reader);
+    expect(reader.off).toBe(writer.off);
+
+    const got = fx.store.get(c.uid);
+    expect(got).toBeTruthy();
+    expect(got!.id).toBe(4242);
+    expect(got!.attacker).toBe(fx.attacker);
+    expect(got!.victim).toBe(fx.victim);
+    expect(got!.aframe).toBe(fx.frame_a);
+    expect(got!.bframe).toBe(fx.frame_b);
+    expect(got!.itr).toBe(fx.itr);
+    expect(got!.bdy).toBe(fx.bdy);
+    expect(collision_to_snapshot(got!)).toEqual(collision_to_snapshot(c));
+  });
+
+  test("空 store 往返", () => {
+    const fx = make_fixture();
+    const view = new DataView(new ArrayBuffer(64));
+    const writer = new ByteWriter(view);
+    fx.store.write(writer);
+    const reader = new ByteReader(view);
+    fx.store.read(reader);
+    expect(reader.off).toBe(writer.off);
+    expect(fx.store.get(1)).toBeUndefined();
+  });
+});

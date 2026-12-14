@@ -1,4 +1,6 @@
 import { Callbacks } from "../base/Callbacks";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 export interface ISummaryCallbacks {
   on_damage_sum_changed?(value: number, prev: number, target: Summary): void
   on_kill_sum_changed?(value: number, prev: number, target: Summary): void
@@ -137,6 +139,39 @@ export class Summary {
   public release(): void {
     this.callbacks.clear();
     this.reset('');
+  }
+  write(w: ByteWriter): void {
+    if (typeof this._id === "number") {
+      w.u8(1);
+      w.f64(this._id);
+    } else {
+      w.u8(2);
+      w.str(this._id);
+    }
+    w.f64(this._damage_sum);
+    w.f64(this._kill_sum);
+    w.f64(this._picking_sum);
+    w.f64(this._hp_lost);
+    w.f64(this._mp_usage);
+  }
+
+  read(r: ByteReader): void {
+    const tag = r.u8();
+    this._id = tag === 1 ? r.f64() : tag === 2 ? r.str() : "";
+    this._damage_sum = r.f64();
+    this._kill_sum = r.f64();
+    this._picking_sum = r.f64();
+    this._hp_lost = r.f64();
+    this._mp_usage = r.f64();
+  }
+
+  copy_from(other: Summary): void {
+    this._id = other._id;
+    this._damage_sum = other._damage_sum;
+    this._kill_sum = other._kill_sum;
+    this._picking_sum = other._picking_sum;
+    this._hp_lost = other._hp_lost;
+    this._mp_usage = other._mp_usage;
   }
   public to_snapshot(): ISummarySnapshot {
     return {

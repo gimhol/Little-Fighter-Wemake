@@ -22,8 +22,8 @@ import {
   type LGK,
   type TFace
 } from "../defines";
-import type { Entity } from "../entity";
-import { is_ball, is_fighter, is_human_ctrl, is_weapon } from "../entity";
+import type { Entity } from "../entity/Entity";
+import { is_ball, is_fighter, is_human_ctrl, is_weapon } from "../entity/type_check";
 import { closer_one } from "../helper";
 import { box_gap_xz } from "../helper/manhattan_xz";
 import { abs, between, max, round } from '../utils/math/base';

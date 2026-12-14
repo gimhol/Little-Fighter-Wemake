@@ -1,4 +1,6 @@
 import { MersenneTwister } from "../utils/math/MersenneTwister";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 type NotEmptyArray<T> = [T, ...T[]]
 export interface IRandomingSnapshot {
   name: string;
@@ -58,6 +60,30 @@ export class Randoming<T> {
     return this.mt.range(l, r);
   }
 
+  write(w: ByteWriter): void {
+    w.str(this.name);
+    const indices: number[] = [];
+    for (const v of this.cur) {
+      const i = this._src.indexOf(v);
+      if (i >= 0) indices.push(i);
+    }
+    w.u32(indices.length);
+    for (const i of indices) w.u32(i);
+    const taken = this.taken == null ? -1 : this._src.indexOf(this.taken);
+    w.i32(taken);
+  }
+
+  read(r: ByteReader): void {
+    r.str();
+    const cur_n = r.u32();
+    this.cur = [];
+    for (let i = 0; i < cur_n; i++) {
+      const v = this._src[r.u32()];
+      if (v !== void 0) this.cur.push(v);
+    }
+    const taken = r.i32();
+    this.taken = taken < 0 ? null : (this._src[taken] ?? null);
+  }
   to_snapshot(): IRandomingSnapshot {
     const cur: number[] = [];
     for (const v of this.cur) {

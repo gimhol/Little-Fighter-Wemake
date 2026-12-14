@@ -1,0 +1,206 @@
+import { BaseController } from "@/LFW/controller/BaseController";
+import { DataIndex } from "@/LFW/loader/DataIndex";
+import { Entity } from "@/LFW/entity/Entity";
+import { TerrainWorld } from "@/LFW/terrain/TerrainWorld";
+import { ENTITY_STATES } from "@/LFW/state/ENTITY_STATES";
+import { WorldDataset } from "@/LFW/WorldDataset";
+import { NUM_SLOTS, STR_SLOTS } from "@/LFW/entity/EntitySnapshot";
+import {
+  EntityEnum,
+  FrameId,
+  ItrKind,
+  terrain_info_new,
+  type IEntityData,
+  type IFrameInfo,
+  type IOpointInfo,
+} from "@/LFW/defines";
+import type { World } from "@/LFW/World";
+import { ByteWriter } from "@/LFW/utils/ByteWriter";
+import { ByteReader } from "@/LFW/utils/ByteReader";
+
+function make_fixture() {
+  const index = new DataIndex();
+  const opoint = { id: "test_opoint" } as unknown as IOpointInfo;
+  const frame0 = { id: "0" } as unknown as IFrameInfo;
+  const frame1 = { id: "1" } as unknown as IFrameInfo;
+  const terrain_info = terrain_info_new();
+  terrain_info.id = "t1";
+  terrain_info.x1 = 0;
+  terrain_info.x2 = 100;
+  terrain_info.z1 = 0;
+  terrain_info.z2 = 100;
+  const terrain = new TerrainWorld([terrain_info]);
+  const data = {
+    id: "test_entity",
+    type: EntityEnum.Fighter,
+    base: {
+      brokens: [opoint],
+      drink: { hp_h_ticks: 10, hp_r_ticks: 20, mp_h_ticks: 30 },
+    },
+    frames: { "0": frame0, "1": frame1 },
+  } as unknown as IEntityData;
+  index.add(data);
+
+  const datas = {
+    data_num: (d: IEntityData) => index.num_of(d),
+    data_at: (n: number) => index.at(n),
+    frame_num: (d: IEntityData, f: Readonly<IFrameInfo>) => index.frame_num(d, f),
+    frame_index: (d: IEntityData, id: string) => index.frame_index(d, id),
+    frame_at: (d: IEntityData, i: number) => index.frame_at(d, i),
+    opoint_num: (o: IOpointInfo) => index.opoint_num(o),
+    opoint_at: (n: number) => index.opoint_at(n),
+    register_opoint: (o: IOpointInfo) => index.register_opoint(o),
+  };
+
+  const collisions = new Map<number, { aid: number; itr: { kind: number } }>();
+  collisions.set(42, { aid: 7, itr: { kind: ItrKind.Normal } });
+  const store = {
+    retain: () => {},
+    release: () => {},
+    get: (uid: number) => collisions.get(uid),
+  };
+  const entity_map = new Map<number, Entity>();
+  let next_id = 0;
+  const factory = {
+    acquire_ctrl: (
+      Cls: new (pid: string, e: Entity) => BaseController,
+      pid: string,
+      e: Entity,
+    ) => new Cls(pid, e),
+    release_ctrl: () => {},
+  };
+  const lfw = {
+    players: new Map(),
+    factory,
+    datas,
+    get new_id() {
+      return ++next_id;
+    },
+    get new_team() {
+      return 1;
+    },
+  };
+  const world = {
+    dataset: new WorldDataset(),
+    terrain,
+    collision_store: store,
+    entity_map,
+    bg: { data: {} },
+    lfw,
+    find_entity: (id: number) => entity_map.get(id),
+  } as unknown as World;
+  return {
+    world,
+    data,
+    frame0,
+    frame1,
+    terrain_info,
+    opoint,
+    entity_map,
+  };
+}
+
+function make_entity(world: World, data: IEntityData) {
+  return new Entity(world, data, undefined, (e) => new BaseController("p1", e));
+}
+
+describe("Entity: 字节快照往返", () => {
+  test("write / read 能还原完整实体状态", () => {
+    const fx = make_fixture();
+    const a = make_entity(fx.world, fx.data);
+    const b = make_entity(fx.world, fx.data);
+    const c = make_entity(fx.world, fx.data);
+    fx.entity_map.set(c.id, c);
+
+    const A = a as any;
+    A._name = "hero";
+    A._team = 3;
+    A._landing_frame = "1";
+    A._after_blink = FrameId.Gone;
+    const state = [...ENTITY_STATES.map.values()][0];
+    if (state && state.state != null) A._state = state;
+    A._opoints.push([fx.opoint, 4.25]);
+    A.vrests.set(7, 42);
+    A.collision_ids.push(5);
+    A.collided_ids.push(6);
+    A.copies.push(c.id);
+    A.emitters.push(c.id);
+    A.fuse_bys.push(c);
+    A.catching = c;
+    A.catcher = c;
+    A.cpoint_dirty = 1;
+    A.terrain = fx.terrain_info;
+    A.dead_join = 1;
+    A.dead_join_hp = 77;
+    A.dead_join_team = 2;
+    A.dead_join_reserve = 3;
+    A.frame = fx.frame1;
+    A.prev_frame = fx.frame0;
+    a.reset_hp(100, 100, 80);
+    a.reset_mp(50, 40);
+    A.x = 12;
+    A.y = 34;
+    A.z = 56;
+    A.vx = 1.5;
+    A.vy = -2.5;
+    A.vz = 0.25;
+    A.facing = -1;
+    A.variant = 2;
+    A.transform_index = 1;
+    A.wait = 5;
+    A.marks.set("buff_x", "uid_1");
+    A.ctrl.disabled = true;
+    if (A.drink) {
+      A.drink.hp_h_value = 12;
+      A.drink.hp_h_total = 200;
+      A.drink.hp_h = 50;
+    }
+
+    const view = new DataView(new ArrayBuffer(4096));
+    const writer = new ByteWriter(view);
+    a.write(writer);
+    const n = writer.off;
+    expect(n).toBeGreaterThan(0);
+    const reader = new ByteReader(view);
+    b.read(reader);
+    expect(reader.off).toBe(n);
+
+    const nums_a = new Array<number>(NUM_SLOTS).fill(0);
+    const nums_b = new Array<number>(NUM_SLOTS).fill(0);
+    const strs_a = new Array<string>(STR_SLOTS).fill("");
+    const strs_b = new Array<string>(STR_SLOTS).fill("");
+    a.to_snapshot(nums_a, 0, strs_a, 0);
+    b.to_snapshot(nums_b, 0, strs_b, 0);
+    expect(nums_b).toEqual(nums_a);
+    expect(strs_b).toEqual(strs_a);
+
+    const ca: number[] = [];
+    const ea: number[] = [];
+    const fa: number[] = [];
+    const cb: number[] = [];
+    const eb: number[] = [];
+    const fb: number[] = [];
+    a.to_list_snapshot(ca, ea, fa);
+    b.to_list_snapshot(cb, eb, fb);
+    expect(cb).toEqual(ca);
+    expect(eb).toEqual(ea);
+    expect(fb).toEqual(fa);
+
+    const B = b as any;
+    expect(b.frame).toBe(fx.frame1);
+    expect(b.prev_frame).toBe(fx.frame0);
+    expect(B._after_blink).toBe(FrameId.Gone);
+    expect(B._landing_frame).toBe("1");
+    expect(B._state).toBe(A._state);
+    expect(B._opoints).toEqual(A._opoints);
+    expect(B.vrests).toEqual(A.vrests);
+    expect(b.collision_ids).toEqual([5]);
+    expect(b.collided_ids).toEqual([6]);
+    expect(b.cpoint_dirty).toBe(1);
+    expect(b.terrain).toBe(fx.terrain_info);
+    expect(b.catching).toBe(c);
+    expect(b.catcher).toBe(c);
+    expect(B.drink.to_snapshot()).toEqual(A.drink.to_snapshot());
+    expect(b.ctrl.to_snapshot()).toEqual(a.ctrl.to_snapshot());
+  });
+});

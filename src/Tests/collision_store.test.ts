@@ -18,7 +18,7 @@ function make(id: number, aid: number, vid: number, m_distance: number, rest = 0
 
 describe("CollisionStore", () => {
   test("add / forEach / get / size", () => {
-    const store = new CollisionStore();
+    const store = new CollisionStore({} as never);
     const a = make(1, 10, 20, 5);
     const b = make(2, 10, 30, 6);
     store.add(a);
@@ -34,7 +34,7 @@ describe("CollisionStore", () => {
   });
 
   test("同一个 id 保留 m_distance 更小的", () => {
-    const store = new CollisionStore();
+    const store = new CollisionStore({} as never);
     const far = make(1, 10, 20, 9);
     const near = make(1, 10, 21, 3);
     store.add(far);
@@ -50,7 +50,7 @@ describe("CollisionStore", () => {
   });
 
   test("更远的同 id 碰撞被忽略", () => {
-    const store = new CollisionStore();
+    const store = new CollisionStore({} as never);
     const near = make(1, 10, 20, 3);
     const far = make(1, 10, 21, 9);
     store.add(near);
@@ -62,7 +62,7 @@ describe("CollisionStore", () => {
   });
 
   test("同一对实体可以有多条碰撞", () => {
-    const store = new CollisionStore();
+    const store = new CollisionStore({} as never);
     const a = make(1, 10, 20, 1);
     const b = make(2, 10, 20, 2);
     store.add(a);
@@ -75,7 +75,7 @@ describe("CollisionStore", () => {
   });
 
   test("begin_step 清掉本步索引，保留被引用的对象", () => {
-    const store = new CollisionStore();
+    const store = new CollisionStore({} as never);
     const a = make(1, 10, 20, 1);
     store.add(a);
     store.retain(a.uid);
@@ -91,7 +91,7 @@ describe("CollisionStore", () => {
   });
 
   test("reset 清空全部", () => {
-    const store = new CollisionStore();
+    const store = new CollisionStore({} as never);
     const a = make(1, 10, 20, 1);
     store.add(a);
     store.retain(a.uid);
@@ -103,7 +103,7 @@ describe("CollisionStore", () => {
   });
 
   test("to_snapshot 只导出被引用的碰撞", () => {
-    const store = new CollisionStore();
+    const store = new CollisionStore({} as never);
     const a = make(1, 10, 20, 1, 2);
     const b = make(2, 10, 30, 2, 0);
     store.add(a);

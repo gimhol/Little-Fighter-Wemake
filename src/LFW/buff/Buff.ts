@@ -4,6 +4,8 @@ import type { IBuffRenderer } from "../ditto/render/IBuffRenderer";
 import type { Entity } from "../entity";
 import type { LFW } from "../LFW";
 import { Times } from "../utils/Times";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 import type { World } from "../World";
 import type { IBuffSnapshot } from "./IBuffSnapshot";
 
@@ -203,6 +205,36 @@ export abstract class Buff {
       fn.call(this, attacker, this.world.find_entity(vid));
   }
 
+  write(w: ByteWriter): void {
+    w.u32(this._attacker_id);
+    w.f64(this.level);
+    w.bool(this._mounted);
+    w.u32_arr(this._victims);
+    this._ticker.write(w);
+    this._lifetime.write(w);
+    w.u32(this._effects.size);
+    for (const [vid, e] of this._effects) {
+      w.u32(vid);
+      w.u32(e.id);
+    }
+  }
+
+  read(r: ByteReader): void {
+    this._attacker_id = r.u32();
+    this._attacker = this._attacker_id ? this.world.find_entity(this._attacker_id) : void 0;
+    this.level = r.f64();
+    this._mounted = r.bool();
+    r.u32_arr(this._victims);
+    this._ticker.read(r);
+    this._lifetime.read(r);
+    this._effects.clear();
+    const effects_n = r.u32();
+    for (let i = 0; i < effects_n; i++) {
+      const vid = r.u32();
+      const e = this.world.find_entity(r.u32());
+      if (e) this._effects.set(vid, e);
+    }
+  }
   to_snapshot(): IBuffSnapshot {
     const effects: [number, number][] = [];
     for (const [vid, e] of this._effects) effects.push([vid, e.id]);

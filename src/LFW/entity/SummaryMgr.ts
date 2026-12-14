@@ -2,6 +2,8 @@ import { is_independent } from "../defines/TeamEnum";
 import type { Entity } from "./Entity";
 import { Summary, type ISummarySnapshot } from "./Summary";
 import { is_fighter } from "./type_check";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 
 const EMPTY_SUMMARY: ISummarySnapshot = {
   id: '',
@@ -68,6 +70,55 @@ export class SummaryMgr {
 
     if (is_fighter(v) && !v.emitters.length && v.hp <= 0 && prev_hp > 0)
       summary_mgr.add_kill_sum(a)
+  }
+  write(w: ByteWriter): void {
+    w.u32(this._entities.size);
+    for (const [id, item] of this._entities) {
+      w.f64(id);
+      item.write(w);
+    }
+    w.u32(this._teams.size);
+    for (const [team, item] of this._teams) {
+      w.f64(team);
+      item.write(w);
+    }
+  }
+
+  read(r: ByteReader): void {
+    const entity_n = r.u32();
+    const wanted_entities = new Map<number, Summary>();
+    for (let i = 0; i < entity_n; i++) {
+      const id = r.f64();
+      const s = new Summary(id);
+      s.read(r);
+      wanted_entities.set(id, s);
+    }
+    const team_n = r.u32();
+    const wanted_teams = new Map<number, Summary>();
+    for (let i = 0; i < team_n; i++) {
+      const team = r.f64();
+      const s = new Summary(team);
+      s.read(r);
+      wanted_teams.set(team, s);
+    }
+    for (const [id, item] of this._entities) {
+      const w = wanted_entities.get(id);
+      if (w) item.copy_from(w);
+      else item.reset("");
+    }
+    for (const [team, item] of this._teams) {
+      const w = wanted_teams.get(team);
+      if (w) item.copy_from(w);
+      else item.reset("");
+    }
+    for (const [id, s] of wanted_entities) {
+      if (this._entities.has(id)) continue;
+      this.get_entity(id).copy_from(s);
+    }
+    for (const [team, s] of wanted_teams) {
+      if (this._teams.has(team)) continue;
+      this.get_team(team).copy_from(s);
+    }
   }
   to_snapshot(): ISummaryMgrSnapshot {
     const entities: [number, ISummarySnapshot][] = [];

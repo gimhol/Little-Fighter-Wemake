@@ -1,5 +1,6 @@
 import { EntityEnum, ItrKind, SpeedMode, StateEnum } from "../defines";
-import { calc_v, summary_mgr } from "../entity";
+import { calc_v } from "../entity/calc_v";
+import { summary_mgr } from "../entity/SummaryMgr";
 import type { Entity } from "../entity/Entity";
 import { Buff } from "./Buff";
 

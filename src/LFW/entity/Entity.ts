@@ -2775,6 +2775,7 @@ export class Entity {
       w.f64(this.lfw.datas.opoint_num(opoint));
       w.f64(elapsed);
     }
+    w.u32(this.world.terrain.terrain_num(this.terrain));
   }
   read(r: ByteReader): void {
     this.wait = r.f64();
@@ -2934,8 +2935,7 @@ export class Entity {
 
     if (r.u8()) {
       if (!this.drink && this._data.base.drink) this.drink = new DrinkInfo(this._data.base.drink);
-      if (this.drink) this.drink.read(r);
-      else r.bytes(192);
+      this.drink!.read(r);
     } else {
       this.drink = null;
     }
@@ -2947,10 +2947,10 @@ export class Entity {
       this.add_v_rest(r.u32());
     }
 
-    const collision_n = r.u16();
+    const collision_n = r.u32();
     this.clear_collision_lists();
     for (let i = 0; i < collision_n; i++) this.add_collision_hit(r.u32());
-    const collided_n = r.u16();
+    const collided_n = r.u32();
     for (let i = 0; i < collided_n; i++) this.add_collided(r.u32());
     this.cpoint_dirty = r.u8() ? 1 : 0;
     const opoints_n = r.u16();
@@ -2961,6 +2961,7 @@ export class Entity {
       const opoint = this.lfw.datas.opoint_at(opoint_num);
       if (opoint) this._opoints.push([opoint, elapsed]);
     }
+    this.terrain = this.world.terrain.terrain_at(r.u32()) ?? this.world.terrain.base;
   }
   to_list_snapshot(copies: number[], emitters: number[], fuse_bys: number[]): void {
     copies.length = 0;

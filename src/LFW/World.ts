@@ -125,7 +125,7 @@ export class World {
    */
   readonly puppets = new Map<string, Entity>();
   readonly puppet_teams = new Set<number>();
-  readonly collision_store = new CollisionStore()
+  readonly collision_store: CollisionStore
   pairs_compared: number = 0;
   render_cost: number = 0;
   public alive_players_count: number = 0;
@@ -261,6 +261,7 @@ export class World {
 
   constructor(lfw: LFW, screen?: { screen_w?: number; screen_h?: number }) {
     this.lfw = lfw;
+    this.collision_store = new CollisionStore(this.lfw);
     if (screen?.screen_w && screen?.screen_h) {
       this.settings.screen_w = screen.screen_w;
       this.settings.screen_h = screen.screen_h;

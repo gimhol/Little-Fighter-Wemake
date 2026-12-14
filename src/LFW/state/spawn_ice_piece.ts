@@ -1,5 +1,5 @@
 import { OID, type IOpointInfo } from "../defines";
-import { is_object } from "../entity";
+import { is_object } from "../entity/type_check";
 import { Randoming } from "../helper";
 import { round } from "../utils";
 const dvx_arr = [-4, -3, -2, -1, 0, 1, 2, 3, 4];

@@ -21,7 +21,7 @@ export class ByteWriter {
   f32(v: number): void { this._need(4); this.view.setFloat32(this.off, v); this.off += 4; }
   f64(v: number): void { this._need(8); this.view.setFloat64(this.off, v); this.off += 8; }
   bool(v: boolean): void { this.u8(v ? 1 : 0); }
-  u32_arr(v: number[]): void { this.u16(v.length); for (const i of v) this.u32(i); }
+  u32_arr(v: number[]): void { this.u32(v.length); for (const i of v) this.u32(i); }
 
   bytes(src: Uint8Array): void {
     this._need(src.length);

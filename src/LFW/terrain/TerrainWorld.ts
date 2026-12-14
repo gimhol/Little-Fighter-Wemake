@@ -152,11 +152,15 @@ export class TerrainWorld {
   private readonly buckets: ITerrainSolid[][];
   private readonly bucket_origin: number;
   private readonly _intersect_result = { x: 0, y: 0, z: 0 };
+  private readonly _terrain_nums = new WeakMap<Readonly<ITerrainInfo>, number>();
+  private readonly _terrain_list: Readonly<ITerrainInfo>[] = [];
 
   readonly reach: TerrainReachability;
 
   constructor(terrain: readonly ITerrainInfo[] | undefined) {
     this.source = terrain;
+    this._register_terrain(this.base);
+    if (terrain) for (const t of terrain) this._register_terrain(t);
     this.solids = to_terrain_solids(terrain);
     this.reach = new TerrainReachability(this.solids);
     if (!this.solids.length) {
@@ -235,6 +239,23 @@ export class TerrainWorld {
       (ret ??= []).push(solid);
     }
     return ret ?? [];
+  }
+
+  terrain_num(terrain: Readonly<ITerrainInfo>): number {
+    return this._register_terrain(terrain);
+  }
+
+  terrain_at(num: number): Readonly<ITerrainInfo> | undefined {
+    return this._terrain_list[num];
+  }
+
+  private _register_terrain(terrain: Readonly<ITerrainInfo>): number {
+    const prev = this._terrain_nums.get(terrain);
+    if (prev !== undefined) return prev;
+    const num = this._terrain_list.length;
+    this._terrain_nums.set(terrain, num);
+    this._terrain_list.push(terrain);
+    return num;
   }
 
   is_inside(x: number, y: number, z: number): boolean {

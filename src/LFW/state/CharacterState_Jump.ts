@@ -1,5 +1,5 @@
 import { GK, SpeedCtrl, StateEnum } from "../defines";
-import { is_bot_ctrl } from "../entity";
+import { is_bot_ctrl } from "../entity/type_check";
 import type { Entity } from "../entity/Entity";
 import { abs, float_equal, round_float as rf } from "../utils";
 import { CharacterState_Base } from "./CharacterState_Base";

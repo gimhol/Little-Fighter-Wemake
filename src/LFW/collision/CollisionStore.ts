@@ -1,9 +1,13 @@
 import { is_ball, is_fighter, is_weapon } from "../entity/type_check";
 import { NestedMultiMap } from "../utils/container_help/nested_multi_map";
-import type { Collision } from "./Collision";
+import { collision_copy, collision_read, collision_write, type Collision } from "./Collision";
 import type { ICollisionSnapshot } from "./ICollisionSnapshot";
+import type { LFW } from "../LFW";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 
 export class CollisionStore {
+  constructor(private readonly lfw: LFW) {}
   private readonly _by_key = new Map<number, Collision>();
   private readonly _by_uid = new Map<number, Collision>();
   private readonly _pair = new NestedMultiMap<number, number, Collision>();
@@ -38,7 +42,7 @@ export class CollisionStore {
     const src = this._by_uid.get(uid);
     if (!src) return 0;
     const c = this.acquire_shell();
-    Object.assign(c, src);
+    collision_copy(src, c);
     c.uid = src.lfw.new_id;
     c.handlers = src.handlers.slice();
     this._by_uid.set(c.uid, c);
@@ -89,6 +93,24 @@ export class CollisionStore {
     return this._pair.collect(aid, vid, out);
   }
 
+  write(w: ByteWriter): void {
+    let n = 0;
+    for (const uid of this._refs.keys()) if (this._by_uid.has(uid)) n++;
+    w.u32(n);
+    for (const uid of this._refs.keys()) {
+      const c = this._by_uid.get(uid);
+      if (c) collision_write(w, c);
+    }
+  }
+
+  read(r: ByteReader): void {
+    this.reset();
+    const n = r.u32();
+    for (let i = 0; i < n; i++) {
+      const c = collision_read(this.lfw, r);
+      if (c) this._by_uid.set(c.uid, c);
+    }
+  }
   to_snapshot(): ICollisionSnapshot[] {
     const ret: ICollisionSnapshot[] = [];
     for (const uid of this._refs.keys()) {

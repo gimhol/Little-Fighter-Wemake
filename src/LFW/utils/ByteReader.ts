@@ -22,7 +22,7 @@ export class ByteReader {
   f64(): number { this._need(8); const v = this.view.getFloat64(this.off); this.off += 8; return v; }
   bool(): boolean { return this.u8() !== 0; }
   u32_arr(o: number[]): void {
-    const l = o.length = this.u16();
+    const l = o.length = this.u32();
     for (let i = 0; i < l; i++)
       o[i] = this.u32();
   }
