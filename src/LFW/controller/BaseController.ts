@@ -6,8 +6,8 @@ import type { LFW } from "../LFW";
 import type { PlayerInfo } from "../PlayerInfo";
 import { Times } from "../utils/Times";
 import type { World } from "../World";
-import { DoubleClicks as DoubleClicks } from "./DoubleClicks";
-import { ControllerKeyStatus } from "./ControllerKeyStatus";
+import { DoubleClickGroup as DoubleClickGroup } from "./DoubleClickGroup";
+import { KeyStatusGroup } from "./KeyStatusGroup";
 import { ControllerResult } from "./ControllerResult";
 import type { IDoubleClickData } from "./IDoubleClickData";
 import type { IControllerSnapshot, TControllerKind } from "./IControllerSnapshot";
@@ -56,8 +56,8 @@ function is_dbl_state_ok(
 export class BaseController {
   static readonly TAG: string = 'BaseController';
   readonly __is_base_ctrl__ = true;
-  readonly keys = new ControllerKeyStatus(this);
-  readonly dbc = new DoubleClicks(this);
+  readonly keys = new KeyStatusGroup(this);
+  readonly dbc = new DoubleClickGroup(this);
   private readonly _time = new Times(10, Number.MAX_SAFE_INTEGER);
 
   player_id: string;
@@ -177,6 +177,137 @@ export class BaseController {
       this.queue.push([q[0] as Status, q[1] as LGK, q[2]]);
     this.result.clear();
     return this;
+  }
+
+  static readonly FIXED_BYTES = 224;
+
+  write(view: DataView, offset: number): number {
+    const keys = this.keys;
+    let at = offset;
+    let flags = this.disabled ? 1 : 0;
+    if (keys.L.used) flags |= 1 << 1;
+    if (keys.R.used) flags |= 1 << 2;
+    if (keys.U.used) flags |= 1 << 3;
+    if (keys.D.used) flags |= 1 << 4;
+    if (keys.d.used) flags |= 1 << 5;
+    if (keys.j.used) flags |= 1 << 6;
+    if (keys.a.used) flags |= 1 << 7;
+    view.setUint32(at, flags, true); at += 4;
+    view.setUint8(at, this.queue.length); at += 1;
+    view.setUint8(at, Math.min(255, this._key_list.length)); at += 1;
+    view.setUint8(at, Math.min(255, this._readable_key_list.length)); at += 1;
+    view.setUint8(at, 0); at += 1;
+
+    const time = this._time;
+    view.setFloat64(at, time.value, true); at += 8;
+    view.setFloat64(at, time.min, true); at += 8;
+    view.setFloat64(at, time.max, true); at += 8;
+    view.setFloat64(at, time.lifes, true); at += 8;
+    view.setFloat64(at, time.remains, true); at += 8;
+
+    at = BaseController._write_key(view, at, keys.L);
+    at = BaseController._write_key(view, at, keys.R);
+    at = BaseController._write_key(view, at, keys.U);
+    at = BaseController._write_key(view, at, keys.D);
+    at = BaseController._write_key(view, at, keys.d);
+    at = BaseController._write_key(view, at, keys.j);
+    at = BaseController._write_key(view, at, keys.a);
+
+    for (const v of this.seqKeyMap.values()) {
+      view.setUint8(at, v.idx); at += 1;
+      view.setUint8(at, v.hit); at += 1;
+    }
+
+    for (const [status, key, force] of this.queue) {
+      view.setUint8(at, status); at += 1;
+      view.setUint8(at, AGK.indexOf(key as GK)); at += 1;
+      view.setFloat64(at, force, true); at += 8;
+    }
+
+    at = BaseController._write_ascii(view, at, this._key_list);
+    at = BaseController._write_ascii(view, at, this._readable_key_list);
+    at += this.dbc.write(view, at);
+    return at - offset;
+  }
+
+  read(view: DataView, offset: number): number {
+    const keys = this.keys;
+    let at = offset;
+    const flags = view.getUint32(at, true); at += 4;
+    const queue_len = view.getUint8(at); at += 1;
+    const key_list_len = view.getUint8(at); at += 1;
+    const readable_key_list_len = view.getUint8(at); at += 1;
+    at += 1;
+
+    this.disabled = (flags & 1) !== 0;
+
+    this._time.read_snapshot({
+      nums: [
+        view.getFloat64(at, true),
+        view.getFloat64(at + 8, true),
+        view.getFloat64(at + 16, true),
+        view.getFloat64(at + 24, true),
+        view.getFloat64(at + 32, true),
+      ],
+    });
+    at += 40;
+
+    at = BaseController._read_key(view, at, (flags >> 1) & 1, keys.L);
+    at = BaseController._read_key(view, at, (flags >> 2) & 1, keys.R);
+    at = BaseController._read_key(view, at, (flags >> 3) & 1, keys.U);
+    at = BaseController._read_key(view, at, (flags >> 4) & 1, keys.D);
+    at = BaseController._read_key(view, at, (flags >> 5) & 1, keys.d);
+    at = BaseController._read_key(view, at, (flags >> 6) & 1, keys.j);
+    at = BaseController._read_key(view, at, (flags >> 7) & 1, keys.a);
+
+    for (const v of this.seqKeyMap.values()) {
+      v.idx = view.getUint8(at); at += 1;
+      v.hit = view.getUint8(at); at += 1;
+    }
+
+    this.queue.length = 0;
+    for (let i = 0; i < queue_len; i++) {
+      const status = view.getUint8(at); at += 1;
+      const key = AGK[view.getUint8(at)] as LGK; at += 1;
+      const force = view.getFloat64(at, true); at += 8;
+      this.queue.push([status as Status, key, force]);
+    }
+
+    this._key_list = BaseController._read_ascii(view, at, key_list_len);
+    at += key_list_len;
+    this._readable_key_list = BaseController._read_ascii(view, at, readable_key_list_len);
+    at += readable_key_list_len;
+    at += this.dbc.read(view, at);
+    this.result.clear();
+    return at - offset;
+  }
+
+  private static _write_key(view: DataView, at: number, key: KeyStatus): number {
+    view.setFloat64(at, key.time, true);
+    view.setFloat64(at + 8, key.u_time, true);
+    view.setFloat64(at + 16, key.force, true);
+    return at + 24;
+  }
+
+  private static _read_key(view: DataView, at: number, used: number, key: KeyStatus): number {
+    key.from_snapshot([
+      view.getFloat64(at, true),
+      view.getFloat64(at + 8, true),
+      used,
+      view.getFloat64(at + 16, true),
+    ]);
+    return at + 24;
+  }
+
+  private static _write_ascii(view: DataView, at: number, s: string): number {
+    for (let i = 0; i < s.length; i++) view.setUint8(at + i, s.charCodeAt(i));
+    return at + s.length;
+  }
+
+  private static _read_ascii(view: DataView, at: number, len: number): string {
+    let s = '';
+    for (let i = 0; i < len; i++) s += String.fromCharCode(view.getUint8(at + i));
+    return s;
   }
 
   constructor(player_id: string, entity: Entity) {

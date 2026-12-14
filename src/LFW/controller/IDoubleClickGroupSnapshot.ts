@@ -1,7 +1,7 @@
 import type { IDoubleClickSnapshot } from "./IDoubleClickSnapshot";
 import type { IDoubleClickData } from "./IDoubleClickData";
 
-export interface IDoubleClicksSnapshot {
+export interface IDoubleClickGroupSnapshot {
   L: IDoubleClickSnapshot<IDoubleClickData>;
   R: IDoubleClickSnapshot<IDoubleClickData>;
   U: IDoubleClickSnapshot<IDoubleClickData>;

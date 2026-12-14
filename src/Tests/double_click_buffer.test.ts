@@ -46,13 +46,13 @@ describe("DoubleClick: 字节快照", () => {
     a.fired = 1;
 
     const view = new DataView(new ArrayBuffer(DoubleClick.BUFFER_BYTES));
-    expect(a.write(view)).toBe(DoubleClick.BUFFER_BYTES);
+    expect(a.write(view, 0)).toBe(DoubleClick.BUFFER_BYTES);
 
     const b = make("d");
     b.time = 999;
     b.used = 0;
     b.fired = 0;
-    expect(b.read(view)).toBe(DoubleClick.BUFFER_BYTES);
+    expect(b.read(view, 0)).toBe(DoubleClick.BUFFER_BYTES);
 
     expect(b.time).toBe(-12.25);
     expect(b.used).toBe(1);
@@ -65,17 +65,17 @@ describe("DoubleClick: 字节快照", () => {
 
     a.used = 1;
     a.fired = 0;
-    a.write(view);
+    a.write(view, 0);
     expect(view.getUint32(8, true)).toBe(0b01);
 
     a.used = 0;
     a.fired = 1;
-    a.write(view);
+    a.write(view, 0);
     expect(view.getUint32(8, true)).toBe(0b10);
 
     a.used = 1;
     a.fired = 1;
-    a.write(view);
+    a.write(view, 0);
     expect(view.getUint32(8, true)).toBe(0b11);
 
     expect(view.getUint32(12, true)).toBe(0);
@@ -87,15 +87,15 @@ describe("DoubleClick: 字节快照", () => {
     a.time = -0;
 
     const view = new DataView(new ArrayBuffer(DoubleClick.BUFFER_BYTES));
-    a.write(view);
+    a.write(view, 0);
 
     const b = make("d");
-    b.read(view);
+    b.read(view, 0);
     expect(Object.is(b.time, -0)).toBe(true);
 
     a.time = NaN;
-    a.write(view);
-    b.read(view);
+    a.write(view, 0);
+    b.read(view, 0);
     expect(Number.isNaN(b.time)).toBe(true);
   });
 
@@ -106,14 +106,14 @@ describe("DoubleClick: 字节快照", () => {
     a.used = 1;
     a.data1 = { fstate: 42, facing: 1 };
 
-    const written = a.write(view);
+    const written = a.write(view, 0);
     expect(written).toBe(DoubleClick.BUFFER_BYTES + 3);
     expect(view.getUint8(DoubleClick.BUFFER_BYTES)).toBe(1);
     expect(view.getUint16(DoubleClick.BUFFER_BYTES + 1, true)).toBe(42);
 
     const b = new WithData("d");
     b.data1 = { fstate: 1, facing: -1 };
-    expect(b.read(view)).toBe(written);
+    expect(b.read(view, 0)).toBe(written);
     expect(b.data1).toEqual({ fstate: 42, facing: 1 });
     expect(b.time).toBe(1.5);
     expect(b.used).toBe(1);
@@ -122,12 +122,12 @@ describe("DoubleClick: 字节快照", () => {
   test("没有 data 时只多 1 字节", () => {
     const view = new DataView(new ArrayBuffer(64));
     const a = new WithData("d");
-    a.write(view);
+    a.write(view, 0);
     expect(view.getUint8(DoubleClick.BUFFER_BYTES)).toBe(0);
 
     const b = new WithData("d");
     b.data1 = { fstate: 7, facing: 1 };
-    expect(b.read(view)).toBe(DoubleClick.BUFFER_BYTES + 1);
+    expect(b.read(view, 0)).toBe(DoubleClick.BUFFER_BYTES + 1);
     expect(b.data1).toBeUndefined();
   });
 });
@@ -141,12 +141,12 @@ describe("DoubleClicks: 字节快照", () => {
     src.L.data2 = { fstate: 300, facing: 1 };
 
     const view = new DataView(new ArrayBuffer(64));
-    const n = src.L.write(view);
+    const n = src.L.write(view, 0);
     expect(n).toBe(DoubleClick.BUFFER_BYTES + 1 + 3 + 3);
     expect(view.getUint8(DoubleClick.BUFFER_BYTES)).toBe(0b11);
 
     const dst = make_group();
-    expect(dst.L.read(view)).toBe(n);
+    expect(dst.L.read(view, 0)).toBe(n);
     expect(dst.L.data1).toEqual({ fstate: 12, facing: -1 });
     expect(dst.L.data2).toEqual({ fstate: 300, facing: 1 });
     expect(dst.L.time).toBe(3.5);
@@ -156,12 +156,12 @@ describe("DoubleClicks: 字节快照", () => {
   test("没有 data 时只占 1 字节标志", () => {
     const src = make_group();
     const view = new DataView(new ArrayBuffer(64));
-    expect(src.L.write(view)).toBe(DoubleClick.BUFFER_BYTES + 1);
+    expect(src.L.write(view, 0)).toBe(DoubleClick.BUFFER_BYTES + 1);
     expect(view.getUint8(DoubleClick.BUFFER_BYTES)).toBe(0);
 
     const dst = make_group();
     dst.L.data1 = { fstate: 7, facing: 1 };
-    expect(dst.L.read(view)).toBe(DoubleClick.BUFFER_BYTES + 1);
+    expect(dst.L.read(view, 0)).toBe(DoubleClick.BUFFER_BYTES + 1);
     expect(dst.L.data1).toBeUndefined();
     expect(dst.L.data2).toBeUndefined();
   });
@@ -187,10 +187,10 @@ describe("DoubleClicks: 字节快照", () => {
   test("7 个实例默认从 0 开始写", () => {
     const src = make_group();
     const view = new DataView(new ArrayBuffer(7 * 32));
-    expect(src.write(view)).toBe(7 * (DoubleClick.BUFFER_BYTES + 1));
+    expect(src.write(view, 0)).toBe(7 * (DoubleClick.BUFFER_BYTES + 1));
 
     const dst = make_group();
-    expect(dst.read(view)).toBe(7 * (DoubleClick.BUFFER_BYTES + 1));
+    expect(dst.read(view, 0)).toBe(7 * (DoubleClick.BUFFER_BYTES + 1));
     expect(dst.to_snapshot()).toEqual(src.to_snapshot());
   });
 });

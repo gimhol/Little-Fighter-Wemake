@@ -2,7 +2,7 @@ import type { TFace } from "../defines/defines";
 import type { BaseController } from "./BaseController";
 import { DoubleClick } from "./DoubleClick";
 import type { IDoubleClickData } from "./IDoubleClickData";
-import type { IDoubleClicksSnapshot } from "./IDoubleClicksSnapshot";
+import type { IDoubleClickGroupSnapshot } from "./IDoubleClickGroupSnapshot";
 
 const FLAG_0 = 1;
 const FLAG_1 = 2;
@@ -56,7 +56,7 @@ class _DoubleClick extends DoubleClick<IDoubleClickData> {
   }
 }
 
-export class DoubleClicks {
+export class DoubleClickGroup {
   readonly owner: BaseController;
   L: _DoubleClick;
   R: _DoubleClick;
@@ -87,7 +87,7 @@ export class DoubleClicks {
     this.a.reset();
   }
 
-  to_snapshot(): IDoubleClicksSnapshot {
+  to_snapshot(): IDoubleClickGroupSnapshot {
     return {
       L: this.L.to_snapshot(),
       R: this.R.to_snapshot(),
@@ -99,7 +99,7 @@ export class DoubleClicks {
     };
   }
 
-  from_snapshot(s: IDoubleClicksSnapshot) {
+  from_snapshot(s: IDoubleClickGroupSnapshot) {
     this.L.from_snapshot(s.L);
     this.R.from_snapshot(s.R);
     this.U.from_snapshot(s.U);

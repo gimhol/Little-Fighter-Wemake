@@ -2,7 +2,7 @@ import { KeyStatus } from "./KeyStatus";
 import type { BaseController } from "./BaseController";
 import { GK } from "../defines";
 
-export class ControllerKeyStatus {
+export class KeyStatusGroup {
   readonly owner: BaseController;
   L: KeyStatus;
   R: KeyStatus;

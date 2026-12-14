@@ -1,6 +1,6 @@
 import type { IFSMSnapshot } from "../base/IFSMSnapshot";
 import type { ITimesSnapshot } from "../utils/ITimesSnapshot";
-import type { IDoubleClicksSnapshot } from "./IDoubleClicksSnapshot";
+import type { IDoubleClickGroupSnapshot } from "./IDoubleClickGroupSnapshot";
 
 export type TControllerKind = 'invalid' | 'local' | 'ball' | 'bot';
 
@@ -54,7 +54,7 @@ export interface IControllerSnapshot {
   key_list: string;
   readable_key_list: string;
   keys: number[][];
-  double_clicks: IDoubleClicksSnapshot;
+  double_clicks: IDoubleClickGroupSnapshot;
   seq_keys: { idx: number; hit: number }[];
   queue: [number, string, number][];
   ball?: IBallControllerSnapshot;
