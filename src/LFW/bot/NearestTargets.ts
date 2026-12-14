@@ -2,16 +2,20 @@ import type { Entity } from "../entity";
 import { box_gap_xz } from "../helper/manhattan_xz";
 
 export class NearestTargets {
+  self: Entity;
   max: number;
   targets: Entity[] = [];
-  constructor(max: number) { this.max = max; }
+  constructor(entity: Entity, max: number) {
+    this.max = max;
+    this.self = entity;
+  }
 
   get size(): number { return this.targets.length; }
 
   get(): Entity | undefined { return this.targets[0]; }
 
-  look(self: Entity, other: Entity) {
-    const { targets } = this;
+  look(other: Entity) {
+    const { targets, self } = this;
     if (!self || targets.includes(other)) return;
 
     const distance = box_gap_xz(self, other);
@@ -32,7 +36,8 @@ export class NearestTargets {
     this.targets = this.targets.filter((target) => !condition(target));
   }
 
-  sort(self: Entity) {
+  sort() {
+    const { self } = this;
     this.targets.sort((a, b) => {
       const d = box_gap_xz(self, a) - box_gap_xz(self, b);
       if (d !== 0) return d;

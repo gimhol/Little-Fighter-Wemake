@@ -81,16 +81,16 @@ export class BotController extends BaseController {
   readonly __is_bot_ctrl__ = true;
 
   /** 追击对象 */
-  readonly chasings = new NearestTargets(D.AI_MAX_CHASINGS_ENEMIES);
+  readonly chasings: NearestTargets;
 
   /** 躲避对象 */
-  readonly avoidings = new NearestTargets(D.AI_MAX_AVOIDING_ENEMIES);
+  readonly avoidings: NearestTargets;
 
   /** 防御对象  */
-  readonly defends = new NearestTargets(D.AI_MAX_DEFENDS_ENEMIES);
+  readonly defends: NearestTargets;
 
   /** 待拾取的武器 */
-  readonly pickups = new NearestTargets(1);
+  readonly pickups: NearestTargets;
 
   protected _dummy: DummyEnum = DummyEnum.None;
 
@@ -147,7 +147,7 @@ export class BotController extends BaseController {
     }
     return this.world.dataset.difficulty;
   }
-  
+
   get difficulty(): Difficulty {
     return this._difficulty;
   }
@@ -322,6 +322,10 @@ export class BotController extends BaseController {
     super(player_id, entity);
     this.refresh_difficulty();
     this.fsm.reset(BSE.Idle);
+    this.chasings = new NearestTargets(entity, D.AI_MAX_CHASINGS_ENEMIES);
+    this.avoidings = new NearestTargets(entity, D.AI_MAX_AVOIDING_ENEMIES);
+    this.defends = new NearestTargets(entity, D.AI_MAX_DEFENDS_ENEMIES);
+    this.pickups = new NearestTargets(entity, 1);
   }
 
   override reset(player_id: string, entity: Entity): void {
@@ -966,21 +970,21 @@ export class BotController extends BaseController {
         return;
       }
       if (this.should_avoid(other)) {
-        this.avoidings.look(this.entity, other)
+        this.avoidings.look(other)
         return;
       }
       const dd = this.should_defend(other)
       if (dd) {
-        this.defends.look(this.entity, other)
+        this.defends.look(other)
         return;
       }
       if (this.should_chase(other)) {
-        this.chasings.look(this.entity, other)
+        this.chasings.look(other)
         return;
       }
     } else if (is_weapon(other)) {
       if (this.should_pick(other)) {
-        this.pickups.look(this.entity, other)
+        this.pickups.look(other)
         return;
       }
       if (this.entity.is_ally(other)) {
@@ -988,7 +992,7 @@ export class BotController extends BaseController {
       }
       const dd = this.should_defend(other)
       if (dd) {
-        this.defends.look(this.entity, other)
+        this.defends.look(other)
         return;
       }
     } else if (is_ball(other)) {
@@ -997,7 +1001,7 @@ export class BotController extends BaseController {
       }
       const dd = this.should_defend(other)
       if (dd) {
-        this.defends.look(this.entity, other)
+        this.defends.look(other)
         return;
       }
     } else if (
@@ -1005,7 +1009,7 @@ export class BotController extends BaseController {
       me.team != this.stage.team &&
       !this.world.alive_players_count_by_team.get(me.team)
     ) {
-      this.chasings.look(this.entity, other);
+      this.chasings.look(other);
     } else {
       this.avoidings.del(t => t === other);
       this.chasings.del(t => t === other);
@@ -1112,13 +1116,13 @@ export class BotController extends BaseController {
         if (!this.following?.mounted || this.following.hp <= 0)
           this.following = null;
         this.chasings.del(entity => !this.should_chase(entity))
-        this.chasings.sort(this.entity)
+        this.chasings.sort()
         this.pickups.del(entity => !this.should_pick(entity))
-        this.pickups.sort(this.entity)
+        this.pickups.sort()
         this.avoidings.del(entity => !this.should_avoid(entity))
-        this.avoidings.sort(this.entity)
+        this.avoidings.sort()
         this.defends.del(entity => 1 != this.should_defend(entity))
-        this.defends.sort(this.entity)
+        this.defends.sort()
       } else {
         this.following = null;
         this.chasings.clear()
