@@ -1,5 +1,7 @@
 import { SeqKeys } from "@/LFW/controller/SeqKeys";
 
+const SEQ_BYTES = 2;
+
 function make(keys: string): SeqKeys<{ etc: string }> {
   return new SeqKeys<{ etc: string }>(keys, { etc: "0" });
 }
@@ -10,13 +12,13 @@ describe("SeqKeys: 字节快照", () => {
     a.idx = 3;
     a.hit = 1;
 
-    const view = new DataView(new ArrayBuffer(SeqKeys.BYTES));
-    expect(a.write(view, 0)).toBe(SeqKeys.BYTES);
+    const view = new DataView(new ArrayBuffer(SEQ_BYTES));
+    expect(a.write(view, 0)).toBe(SEQ_BYTES);
     expect(view.getUint8(0)).toBe(3);
     expect(view.getUint8(1)).toBe(1);
 
     const b = make("djdj");
-    expect(b.read(view, 0)).toBe(SeqKeys.BYTES);
+    expect(b.read(view, 0)).toBe(SEQ_BYTES);
     expect(b.idx).toBe(3);
     expect(b.hit).toBe(1);
     expect(b.keys).toBe("djdj");
@@ -29,15 +31,15 @@ describe("SeqKeys: 字节快照", () => {
       s.hit = i % 2;
     });
 
-    const view = new DataView(new ArrayBuffer(list.length * SeqKeys.BYTES));
+    const view = new DataView(new ArrayBuffer(list.length * SEQ_BYTES));
     let at = 0;
     for (const s of list) at += s.write(view, at);
-    expect(at).toBe(list.length * SeqKeys.BYTES);
+    expect(at).toBe(list.length * SEQ_BYTES);
 
     const dst = [make("djdj"), make("dddd"), make("dada"), make("djjj")];
     at = 0;
     for (const s of dst) at += s.read(view, at);
-    expect(at).toBe(list.length * SeqKeys.BYTES);
+    expect(at).toBe(list.length * SEQ_BYTES);
 
     expect(dst.map((s) => s.idx)).toEqual(list.map((s) => s.idx));
     expect(dst.map((s) => s.hit)).toEqual(list.map((s) => s.hit));

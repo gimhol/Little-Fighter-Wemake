@@ -30,54 +30,27 @@ export class KeyStatusGroup {
     this.j.reset();
     this.a.reset();
   }
-  static readonly BYTES = 176;
   write(view: DataView, offset: number): number {
-    let flags = 0;
-    if (this.L.used) flags |= 1 << 0;
-    if (this.R.used) flags |= 1 << 1;
-    if (this.U.used) flags |= 1 << 2;
-    if (this.D.used) flags |= 1 << 3;
-    if (this.d.used) flags |= 1 << 4;
-    if (this.j.used) flags |= 1 << 5;
-    if (this.a.used) flags |= 1 << 6;
-    view.setUint32(offset, flags, true);
-    view.setUint32(offset + 4, 0, true);
-    let at = offset + 8;
-    at = KeyStatusGroup._write_key(view, at, this.L);
-    at = KeyStatusGroup._write_key(view, at, this.R);
-    at = KeyStatusGroup._write_key(view, at, this.U);
-    at = KeyStatusGroup._write_key(view, at, this.D);
-    at = KeyStatusGroup._write_key(view, at, this.d);
-    at = KeyStatusGroup._write_key(view, at, this.j);
-    at = KeyStatusGroup._write_key(view, at, this.a);
+    let at = offset;
+    at += this.L.write(view, at);
+    at += this.R.write(view, at);
+    at += this.U.write(view, at);
+    at += this.D.write(view, at);
+    at += this.d.write(view, at);
+    at += this.j.write(view, at);
+    at += this.a.write(view, at);
     return at - offset;
   }
   read(view: DataView, offset: number): number {
-    const flags = view.getUint32(offset, true);
-    let at = offset + 8;
-    at = KeyStatusGroup._read_key(view, at, flags & 1, this.L);
-    at = KeyStatusGroup._read_key(view, at, (flags >> 1) & 1, this.R);
-    at = KeyStatusGroup._read_key(view, at, (flags >> 2) & 1, this.U);
-    at = KeyStatusGroup._read_key(view, at, (flags >> 3) & 1, this.D);
-    at = KeyStatusGroup._read_key(view, at, (flags >> 4) & 1, this.d);
-    at = KeyStatusGroup._read_key(view, at, (flags >> 5) & 1, this.j);
-    at = KeyStatusGroup._read_key(view, at, (flags >> 6) & 1, this.a);
+    let at = offset;
+    at += this.L.read(view, at);
+    at += this.R.read(view, at);
+    at += this.U.read(view, at);
+    at += this.D.read(view, at);
+    at += this.d.read(view, at);
+    at += this.j.read(view, at);
+    at += this.a.read(view, at);
     return at - offset;
-  }
-  private static _write_key(view: DataView, at: number, key: KeyStatus): number {
-    view.setFloat64(at, key.time, true);
-    view.setFloat64(at + 8, key.u_time, true);
-    view.setFloat64(at + 16, key.force, true);
-    return at + 24;
-  }
-  private static _read_key(view: DataView, at: number, used: number, key: KeyStatus): number {
-    key.from_snapshot([
-      view.getFloat64(at, true),
-      view.getFloat64(at + 8, true),
-      used,
-      view.getFloat64(at + 16, true),
-    ]);
-    return at + 24;
   }
   to_snapshot(): number[][] {
     return [

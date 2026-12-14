@@ -2,6 +2,8 @@ import { BaseController } from "@/LFW/controller/BaseController";
 import { GK } from "@/LFW/defines";
 import type { Entity } from "@/LFW/entity/Entity";
 
+const FIXED_BYTES = 280;
+
 function fake_entity(): Entity {
   const players = new Map();
   return {
@@ -25,7 +27,7 @@ describe("BaseController: 字节快照", () => {
 
     const view = new DataView(new ArrayBuffer(1024));
     const n = a.write(view, 8);
-    expect(n).toBe(BaseController.FIXED_BYTES + 10 + 0 + 0 + 122);
+    expect(n).toBe(FIXED_BYTES + 10 + 0 + 0 + 122);
     expect(view.getUint32(0, true)).toBe(0);
     expect(view.getUint32(4, true)).toBe(0);
 
@@ -38,7 +40,7 @@ describe("BaseController: 字节快照", () => {
     const a = make_ctrl();
     const view = new DataView(new ArrayBuffer(1024));
     const n = a.write(view, 0);
-    expect(n).toBe(BaseController.FIXED_BYTES + 0 + 0 + 0 + 119);
+    expect(n).toBe(FIXED_BYTES + 0 + 0 + 0 + 119);
 
     const b = make_ctrl();
     b.disabled = true;

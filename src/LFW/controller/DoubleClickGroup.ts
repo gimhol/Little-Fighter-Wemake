@@ -9,8 +9,6 @@ const FLAG_1 = 2;
 const PAYLOAD_BYTES = 3;
 
 class _DoubleClick extends DoubleClick<IDoubleClickData> {
-  static readonly DATA_BYTES = 1 + PAYLOAD_BYTES * 2;
-
   override write(view: DataView, offset: number = 0): number {
     const base = super.write(view, offset);
     const d0 = this.data1;

@@ -110,4 +110,22 @@ export class KeyStatus {
     this._used = 0;
     this._force = 0;
   }
+  write(view: DataView, offset: number): number {
+    let at = offset;
+    view.setFloat64(at, this._d_time, true); at += 8;
+    view.setFloat64(at, this._u_time, true); at += 8;
+    view.setFloat64(at, this._force, true); at += 8;
+    view.setUint32(at, this._used, true); at += 4;
+    view.setUint32(at, 0, true); at += 4;
+    return at - offset;
+  }
+  read(view: DataView, offset: number): number {
+    let at = offset;
+    this._d_time = view.getFloat64(at, true); at += 8;
+    this._u_time = view.getFloat64(at, true); at += 8;
+    this._force = view.getFloat64(at, true); at += 8;
+    this._used = view.getUint32(at, true) ? 1 : 0; at += 4;
+    at += 4;
+    return at - offset;
+  }
 }

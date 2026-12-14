@@ -55,18 +55,20 @@ export class DoubleClick<D> {
     this.fired = s.fired;
     this.name = s.name;
   }
-  static readonly BUFFER_BYTES = 16;
   write(view: DataView, offset: number): number {
-    view.setFloat64(offset, this.time, true);
-    view.setUint32(offset + 8, (this.used ? 1 : 0) | (this.fired ? 2 : 0), true);
-    view.setUint32(offset + 12, 0, true);
-    return DoubleClick.BUFFER_BYTES;
+    let at = offset;
+    view.setFloat64(at, this.time, true); at += 8;
+    view.setUint32(at, (this.used ? 1 : 0) | (this.fired ? 2 : 0), true); at += 4;
+    view.setUint32(at, 0, true); at += 4;
+    return at - offset;
   }
   read(view: DataView, offset: number): number {
-    this.time = view.getFloat64(offset, true);
-    const bits = view.getUint32(offset + 8, true);
+    let at = offset;
+    this.time = view.getFloat64(at, true); at += 8;
+    const bits = view.getUint32(at, true); at += 4;
     this.used = bits & 1;
     this.fired = (bits >>> 1) & 1;
-    return DoubleClick.BUFFER_BYTES;
+    at += 4;
+    return at - offset;
   }
 }

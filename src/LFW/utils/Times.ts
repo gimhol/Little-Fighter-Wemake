@@ -81,22 +81,23 @@ export class Times {
     this._lifes = nums[i + 3];
     this._remains = nums[i + 4];
   }
-  static readonly BYTES = 40;
   write(view: DataView, offset: number): number {
-    view.setFloat64(offset, this._value, true);
-    view.setFloat64(offset + 8, this._min, true);
-    view.setFloat64(offset + 16, this._max, true);
-    view.setFloat64(offset + 24, this._lifes, true);
-    view.setFloat64(offset + 32, this._remains, true);
-    return Times.BYTES;
+    let at = offset;
+    view.setFloat64(at, this._value, true); at += 8;
+    view.setFloat64(at, this._min, true); at += 8;
+    view.setFloat64(at, this._max, true); at += 8;
+    view.setFloat64(at, this._lifes, true); at += 8;
+    view.setFloat64(at, this._remains, true); at += 8;
+    return at - offset;
   }
   read(view: DataView, offset: number): number {
-    this._value = view.getFloat64(offset, true);
-    this._min = view.getFloat64(offset + 8, true);
-    this._max = view.getFloat64(offset + 16, true);
-    this._lifes = view.getFloat64(offset + 24, true);
-    this._remains = view.getFloat64(offset + 32, true);
-    return Times.BYTES;
+    let at = offset;
+    this._value = view.getFloat64(at, true); at += 8;
+    this._min = view.getFloat64(at, true); at += 8;
+    this._max = view.getFloat64(at, true); at += 8;
+    this._lifes = view.getFloat64(at, true); at += 8;
+    this._remains = view.getFloat64(at, true); at += 8;
+    return at - offset;
   }
   to_snapshot(): ITimesSnapshot {
     return {

@@ -605,9 +605,9 @@ export class Entity {
     this._reserve = 0
     this._mounted = 0;
     this._ghosted = 0;
-    this.prev_x = Number.MIN_SAFE_INTEGER
-    this.prev_y = Number.MIN_SAFE_INTEGER
-    this.prev_z = Number.MIN_SAFE_INTEGER
+    this.prev_x = UNSET_NUMBER
+    this.prev_y = UNSET_NUMBER
+    this.prev_z = UNSET_NUMBER
     this.x = 0;
     this.y = 0;
     this.z = 0;
@@ -2450,7 +2450,7 @@ export class Entity {
     if (_y !== null && _y !== void 0) this.y = rf(_y)
     if (_z !== null && _z !== void 0) this.z = rf(_z)
     this.restrict();
-    if (this.prev_x === Number.MIN_SAFE_INTEGER) {
+    if (this.prev_x === UNSET_NUMBER) {
       this.prev_x = this.x
       this.prev_y = this.y
       this.prev_z = this.z

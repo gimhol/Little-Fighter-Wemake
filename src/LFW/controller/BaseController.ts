@@ -179,8 +179,6 @@ export class BaseController {
     return this;
   }
 
-  static readonly FIXED_BYTES = 232;
-
   write(view: DataView, offset: number): number {
     let at = offset;
     view.setUint32(at, this.disabled ? 1 : 0, true); at += 4;
