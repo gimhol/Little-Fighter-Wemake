@@ -1,6 +1,8 @@
 import { Callbacks } from "./Callbacks";
 import type { NoEmitCallbacks } from "./NoEmitCallbacks";
 import type { IFSMSnapshot } from "./IFSMSnapshot";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 
 export interface IState<K extends string | number = string | number> {
   name?: string;
@@ -127,5 +129,36 @@ export class FSM<
     this._prev_state = s.prev_state_key === void 0 ? void 0 : this._state_map.get(s.prev_state_key);
     this._state = s.state_key === void 0 ? void 0 : this._state_map.get(s.state_key);
     return this;
+  }
+  write(w: ByteWriter): void {
+    w.str(this._name);
+    FSM._write_key(w, this._state?.key);
+    FSM._write_key(w, this._prev_state?.key);
+    w.f64(this._time);
+    w.f64(this._state_time);
+  }
+
+  read(r: ByteReader): void {
+    this._name = r.str();
+    const state_key = FSM._read_key(r) as K | undefined;
+    const prev_state_key = FSM._read_key(r) as K | undefined;
+    this._state = state_key === undefined ? undefined : this._state_map.get(state_key);
+    this._prev_state = prev_state_key === undefined ? undefined : this._state_map.get(prev_state_key);
+    this._time = r.f64();
+    this._state_time = r.f64();
+  }
+
+  private static _write_key(w: ByteWriter, key: string | number | undefined): void {
+    if (key === undefined) { w.u8(0); return; }
+    if (typeof key === "number") { w.u8(1); w.f64(key); return; }
+    w.u8(2);
+    w.str(key);
+  }
+
+  private static _read_key(r: ByteReader): string | number | undefined {
+    const t = r.u8();
+    if (t === 1) return r.f64();
+    if (t === 2) return r.str();
+    return undefined;
   }
 }

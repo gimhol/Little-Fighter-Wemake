@@ -1,4 +1,6 @@
 import { FSM } from "../base/FSM";
+import type { ByteWriter } from "../utils/ByteWriter";
+import type { ByteReader } from "../utils/ByteReader";
 import type { IFSMSnapshot } from "../base/IFSMSnapshot";
 import { BaseController } from "../controller/BaseController";
 import { ControllerKind, type IControllerSnapshot, type TControllerKind } from "../controller/IControllerSnapshot";
@@ -1443,5 +1445,83 @@ export class BotController extends BaseController {
     this.defends.targets = targets(b.defends);
     this.pickups.targets = targets(b.pickups);
     return this;
+  }
+  override write(w: ByteWriter): void {
+    super.write(w);
+    this.fsm.write(w);
+    w.str(this.behavior);
+    w.f64(this.goingto_x);
+    w.f64(this.goingto_y);
+    w.f64(this.goingto_z);
+    w.u32(this.following?.id ?? 0);
+    w.u32(this.watching?.id ?? 0);
+    w.bool(this.en_out_of_range);
+    w.f64(this.idle_min_x);
+    w.f64(this.idle_max_x);
+    w.f64(this.idle_min_z);
+    w.f64(this.idle_max_z);
+    w.str(this._dummy);
+    w.f64(this._stuck_time);
+    w.f64(this._stuck_side);
+    w.f64(this._climb_cd);
+    w.f64(this._jump_hold);
+    w.u32(this._unreachable?.id ?? 0);
+    w.f64(this._unreachable_until);
+    w.f64(this._last_x);
+    w.f64(this._last_z);
+    BotController._write_targets(w, this.chasings.targets);
+    BotController._write_targets(w, this.avoidings.targets);
+    BotController._write_targets(w, this.defends.targets);
+    BotController._write_targets(w, this.pickups.targets);
+  }
+
+  override read(r: ByteReader): void {
+    super.read(r);
+    this.fsm.read(r);
+    this.behavior = r.str() as BotBehavior;
+    this.goingto_x = r.f64();
+    this.goingto_y = r.f64();
+    this.goingto_z = r.f64();
+    const following_id = r.u32();
+    this.following = following_id ? (this.world.find_entity(following_id) ?? null) : null;
+    const watching_id = r.u32();
+    this.watching = watching_id ? (this.world.find_entity(watching_id) ?? null) : null;
+    this.en_out_of_range = r.bool();
+    this.idle_min_x = r.f64();
+    this.idle_max_x = r.f64();
+    this.idle_min_z = r.f64();
+    this.idle_max_z = r.f64();
+    this._dummy = r.str() as DummyEnum;
+    this._stuck_time = r.f64();
+    this._stuck_side = r.f64() < 0 ? -1 : 1;
+    this._climb_cd = r.f64();
+    this._jump_hold = r.f64();
+    const unreachable_id = r.u32();
+    this._unreachable = unreachable_id ? (this.world.find_entity(unreachable_id) ?? null) : null;
+    this._unreachable_until = r.f64();
+    this._last_x = r.f64();
+    this._last_z = r.f64();
+    this.chasings.targets = this._read_targets(r);
+    this.avoidings.targets = this._read_targets(r);
+    this.defends.targets = this._read_targets(r);
+    this.pickups.targets = this._read_targets(r);
+    this._bot_id = void 0;
+    this._bot = void 0;
+    this.check_bot();
+  }
+
+  private static _write_targets(w: ByteWriter, list: Entity[]): void {
+    w.u16(list.length);
+    for (const e of list) w.u32(e.id);
+  }
+
+  private _read_targets(r: ByteReader): Entity[] {
+    const n = r.u16();
+    const ret: Entity[] = [];
+    for (let i = 0; i < n; i++) {
+      const e = this.world.find_entity(r.u32());
+      if (e) ret.push(e);
+    }
+    return ret;
   }
 }
