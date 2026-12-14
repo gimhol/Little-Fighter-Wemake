@@ -190,47 +190,5 @@ export class Camera {
       bg.content_right = content_right === UNSET_NUMBER ? null : content_right;
     }
   }
-  write_nums(nums: number[], offset: number): void {
-    const bg = this.world.bg;
-    nums[offset] = this.x;
-    nums[offset + 1] = this.y;
-    nums[offset + 2] = this.target_x;
-    nums[offset + 3] = this.target_y;
-    nums[offset + 4] = this.vx;
-    nums[offset + 5] = this.vy;
-    nums[offset + 6] = this.locked_x === UNSET_NUMBER ? 0 : this.locked_x;
-    nums[offset + 7] = this.locked_y === UNSET_NUMBER ? 0 : this.locked_y;
-    nums[offset + 8] = this.locked_x !== UNSET_NUMBER ? 1 : 0;
-    nums[offset + 9] = this.dested_x === UNSET_NUMBER ? 0 : this.dested_x;
-    nums[offset + 10] = this.dested_y === UNSET_NUMBER ? 0 : this.dested_y;
-    nums[offset + 11] = this.dested_x !== UNSET_NUMBER ? 1 : 0;
-    nums[offset + 12] = bg?.content_left ?? UNSET_NUMBER;
-    nums[offset + 13] = bg?.content_right ?? UNSET_NUMBER;
-  }
 
-  read_nums(nums: number[], offset: number): void {
-    this.x = nums[offset];
-    this.y = nums[offset + 1];
-    this.target_x = nums[offset + 2];
-    this.target_y = nums[offset + 3];
-    this.vx = nums[offset + 4];
-    this.vy = nums[offset + 5];
-    if (nums[offset + 8]) {
-      this.locked_x = nums[offset + 6];
-      this.locked_y = nums[offset + 7];
-    } else {
-      this.locked_x = this.locked_y = UNSET_NUMBER;
-    }
-    if (nums[offset + 11]) {
-      this.dested_x = nums[offset + 9];
-      this.dested_y = nums[offset + 10];
-    } else {
-      this.dested_x = this.dested_y = UNSET_NUMBER;
-    }
-    const bg = this.world.bg;
-    if (bg) {
-      bg.content_left = nums[offset + 12] === UNSET_NUMBER ? null : nums[offset + 12];
-      bg.content_right = nums[offset + 13] === UNSET_NUMBER ? null : nums[offset + 13];
-    }
-  }
 }

@@ -4,7 +4,6 @@ import { Entity } from "@/LFW/entity/Entity";
 import { TerrainWorld } from "@/LFW/terrain/TerrainWorld";
 import { ENTITY_STATES } from "@/LFW/state/ENTITY_STATES";
 import { WorldDataset } from "@/LFW/WorldDataset";
-import { NUM_SLOTS, STR_SLOTS } from "@/LFW/entity/EntitySnapshot";
 import {
   EntityEnum,
   FrameId,
@@ -179,29 +178,12 @@ describe("Entity: 字节快照往返", () => {
     b.read(reader);
     expect(reader.off).toBe(n);
 
-    const nums_a = new Array<number>(NUM_SLOTS).fill(0);
-    const nums_b = new Array<number>(NUM_SLOTS).fill(0);
-    const strs_a = new Array<string>(STR_SLOTS).fill("");
-    const strs_b = new Array<string>(STR_SLOTS).fill("");
-    a.to_snapshot(nums_a, 0, strs_a, 0);
-    b.to_snapshot(nums_b, 0, strs_b, 0);
-    expect(nums_b).toEqual(nums_a);
-    expect(strs_b).toEqual(strs_a);
-
-    const ca: number[] = [];
-    const ea: number[] = [];
-    const fa: number[] = [];
-    const cb: number[] = [];
-    const eb: number[] = [];
-    const fb: number[] = [];
-    a.to_list_snapshot(ca, ea, fa);
-    b.to_list_snapshot(cb, eb, fb);
-    expect(cb).toEqual(ca);
-    expect(eb).toEqual(ea);
-    expect(fb).toEqual(fa);
-
-    expect([...fx.retained.values()]).toEqual([]);
-    expect([...fx.released.values()]).toEqual([]);
+    const view2 = new DataView(new ArrayBuffer(4096));
+    const writer2 = new ByteWriter(view2);
+    b.write(writer2);
+    expect(new Uint8Array(view2.buffer, 0, writer2.off)).toEqual(
+      new Uint8Array(view.buffer, 0, n),
+    );
     const B = b as any;
     expect([...B.blockers]).toEqual([7]);
     expect([...B.superpunchs]).toEqual([8]);
@@ -218,7 +200,5 @@ describe("Entity: 字节快照往返", () => {
     expect(b.terrain).toBe(fx.terrain_info);
     expect(b.catching).toBe(c);
     expect(b.catcher).toBe(c);
-    expect(B.drink.to_snapshot()).toEqual(A.drink.to_snapshot());
-    expect(b.ctrl.to_snapshot()).toEqual(a.ctrl.to_snapshot());
   });
 });

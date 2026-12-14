@@ -2,7 +2,6 @@
 export * from "./DrinkInfo";
 export * from "./EnterFrameResult";
 export * from "./Entity";
-export * from "./IDrinkInfoSnapshot";
 export * from "./IEntityCallbacks";
 export * from "./Summary";
 export * from "./SummaryMgr";

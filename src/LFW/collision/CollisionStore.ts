@@ -1,7 +1,6 @@
 import { is_ball, is_fighter, is_weapon } from "../entity/type_check";
 import { NestedMultiMap } from "../utils/container_help/nested_multi_map";
 import { collision_copy, collision_read, collision_write, type Collision } from "./Collision";
-import type { ICollisionSnapshot } from "./ICollisionSnapshot";
 import type { LFW } from "../LFW";
 import type { ByteWriter } from "../utils/ByteWriter";
 import type { ByteReader } from "../utils/ByteReader";
@@ -117,23 +116,6 @@ export class CollisionStore {
       if (refs > 0) this._refs.set(c.uid, refs);
     }
   }
-  to_snapshot(): ICollisionSnapshot[] {
-    const ret: ICollisionSnapshot[] = [];
-    for (const uid of this._refs.keys()) {
-      const c = this._by_uid.get(uid);
-      if (c) ret.push({ uid: c.uid, aid: c.aid, vid: c.vid, adata_id: c.adata_id, vdata_id: c.vdata_id, aframe_id: c.aframe_id, bframe_id: c.bframe_id, itr_index: c.itr_index, bdy_index: c.bdy_index, ax: c.ax, ay: c.ay, az: c.az, vx: c.vx, vy: c.vy, vz: c.vz, dx: c.dx, dy: c.dy, dz: c.dz, m_distance: c.m_distance, rest: c.rest, mutual: c.mutual });
-    }
-    return ret;
-  }
-
-  restore(list: readonly ICollisionSnapshot[], build: (s: ICollisionSnapshot) => Collision | null): void {
-    this.reset();
-    for (const s of list) {
-      const c = build(s);
-      if (c) this._by_uid.set(c.uid, c);
-    }
-  }
-
   private _key_of(collision: Collision): number {
     return collision.rest ? collision.uid : collision.aid;
   }

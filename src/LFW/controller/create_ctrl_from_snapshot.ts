@@ -3,7 +3,7 @@ import type { Factory } from "../Factory";
 import { BotController } from "../bot/BotController";
 import type { BaseController } from "./BaseController";
 import { BallController } from "./BallController";
-import { ControllerKind, type IControllerSnapshot, type TControllerKind } from "./IControllerSnapshot";
+import { ControllerKind, type TControllerKind } from "./IControllerSnapshot";
 import { InvalidController } from "./InvalidController";
 import { LocalController } from "./LocalController";
 
@@ -23,14 +23,4 @@ export function acquire_ctrl_by_kind(
     default:
       return factory.acquire_ctrl(InvalidController, "", entity);
   }
-}
-
-export function create_ctrl_from_snapshot(
-  factory: Factory,
-  entity: Entity,
-  snapshot: IControllerSnapshot,
-): BaseController {
-  const ctrl = acquire_ctrl_by_kind(factory, entity, snapshot.kind, snapshot.player_id);
-  ctrl.read_snapshot(snapshot);
-  return ctrl;
 }

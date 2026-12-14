@@ -1,5 +1,4 @@
 /*** AUTO EXPORT START ***/
-export * from "./ITimesSnapshot";
 export * from "./Times";
 export * from "./cross_bounding";
 export * from "./eval_number";

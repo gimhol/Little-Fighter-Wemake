@@ -2,12 +2,6 @@ import { MersenneTwister } from "../utils/math/MersenneTwister";
 import type { ByteWriter } from "../utils/ByteWriter";
 import type { ByteReader } from "../utils/ByteReader";
 type NotEmptyArray<T> = [T, ...T[]]
-export interface IRandomingSnapshot {
-  name: string;
-  cur: number[];
-  taken: number | null;
-}
-export type TRandomingPoolKind = 'obj' | 'bg';
 export class Randoming<T> {
   static mt = new MersenneTwister(Date.now())
   static create<T>(name: string, src: NotEmptyArray<T>, mt?: MersenneTwister, duplicate?: boolean): Randoming<T>;
@@ -89,24 +83,5 @@ export class Randoming<T> {
     const cur_n = r.u32();
     r.skip(cur_n * 4);
     r.i32();
-  }
-
-  to_snapshot(): IRandomingSnapshot {
-    const cur: number[] = [];
-    for (const v of this.cur) {
-      const i = this._src.indexOf(v);
-      if (i >= 0) cur.push(i);
-    }
-    const taken = this.taken == null ? -1 : this._src.indexOf(this.taken);
-    return { name: this.name, cur, taken: taken >= 0 ? taken : null };
-  }
-  read_snapshot(s: IRandomingSnapshot): this {
-    this.cur = [];
-    for (const i of s.cur) {
-      const v = this._src[i];
-      if (v !== void 0) this.cur.push(v);
-    }
-    this.taken = s.taken == null ? null : (this._src[s.taken] ?? null);
-    return this;
   }
 }

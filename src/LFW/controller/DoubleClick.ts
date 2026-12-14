@@ -1,4 +1,3 @@
-import type { IDoubleClickSnapshot } from "./IDoubleClickSnapshot";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
 
@@ -37,25 +36,6 @@ export class DoubleClick<D> {
     this.data2 = void 0;
     this.fired = 0;
     this.used = 0;
-  }
-  to_snapshot(): IDoubleClickSnapshot<D> {
-    return {
-      data1: this.data1,
-      data2: this.data2,
-      time: this.time,
-      used: this.used,
-      fired: this.fired,
-      name: this.name,
-    };
-  }
-
-  from_snapshot(s: IDoubleClickSnapshot<D>) {
-    this.data1 = s.data1;
-    this.data2 = s.data2;
-    this.time = s.time;
-    this.used = s.used;
-    this.fired = s.fired;
-    this.name = s.name;
   }
   write(w: ByteWriter): void {
     w.f64(this.time);

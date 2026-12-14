@@ -32,7 +32,6 @@ export class LockstepNetworkDriver extends LFWNetworkDriver {
   after_update = () => {
     const { lfw } = this;
     if (!lfw) return;
-    if (this.debugging) this._snapshot2?.capture(lfw.world.entities);
     if (this._resyncing.length) return;
     this.set_catchup(0);
     lfw.world.sleep();

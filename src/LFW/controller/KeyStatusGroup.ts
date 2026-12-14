@@ -50,24 +50,4 @@ export class KeyStatusGroup {
     this.j.read(r);
     this.a.read(r);
   }
-  to_snapshot(): number[][] {
-    return [
-      this.L.to_snapshot(),
-      this.R.to_snapshot(),
-      this.U.to_snapshot(),
-      this.D.to_snapshot(),
-      this.d.to_snapshot(),
-      this.j.to_snapshot(),
-      this.a.to_snapshot(),
-    ];
-  }
-  from_snapshot(s: number[][]): void {
-    this.L.from_snapshot(s[0]);
-    this.R.from_snapshot(s[1]);
-    this.U.from_snapshot(s[2]);
-    this.D.from_snapshot(s[3]);
-    this.d.from_snapshot(s[4]);
-    this.j.from_snapshot(s[5]);
-    this.a.from_snapshot(s[6]);
-  }
 }

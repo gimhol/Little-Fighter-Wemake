@@ -100,6 +100,8 @@ describe("misc codecs", () => {
     const reader = new ByteReader(view);
     (b as unknown as { read_randomings(r: ByteReader): void }).read_randomings(reader);
     expect(reader.off).toBe(writer.off);
-    expect(k2b.to_snapshot()).toEqual(k2.to_snapshot());
+    const B = k2b as unknown as { cur: number[]; taken: number | null };
+    expect(B.cur).toEqual([5, 6]);
+    expect(B.taken).toBe(4);
   });
 });

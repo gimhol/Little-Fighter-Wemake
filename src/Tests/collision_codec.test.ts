@@ -1,7 +1,7 @@
 import { ByteReader } from "@/LFW/utils/ByteReader";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
 import { CollisionStore } from "@/LFW/collision/CollisionStore";
-import { collision_new, collision_to_snapshot } from "@/LFW/collision/Collision";
+import { collision_new } from "@/LFW/collision/Collision";
 import { DataIndex } from "@/LFW/loader/DataIndex";
 import { WorldDataset } from "@/LFW/WorldDataset";
 import {
@@ -127,7 +127,10 @@ describe("CollisionStore codec", () => {
     expect(got!.bframe).toBe(fx.frame_b);
     expect(got!.itr).toBe(fx.itr);
     expect(got!.bdy).toBe(fx.bdy);
-    expect(collision_to_snapshot(got!)).toEqual(collision_to_snapshot(c));
+    expect(got!.ax).toBe(1.5);
+    expect(got!.dz).toBe(-7);
+    expect(got!.rest).toBe(12);
+    expect(got!.mutual).toBe(true);
 
     const view2 = new DataView(new ArrayBuffer(4096));
     const writer2 = new ByteWriter(view2);

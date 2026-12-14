@@ -1,4 +1,3 @@
-import type { ISeqKeysSnapshot } from "./ISeqKeysSnapshot";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
 
@@ -39,15 +38,6 @@ export class SeqKeys<D> {
     return (this.hit = 0);
   }
 
-  to_snapshot(): ISeqKeysSnapshot<D> {
-    return {
-      idx: this.idx,
-      hit: this.hit,
-      keys: this.keys,
-      data: this.data,
-    };
-  }
-
   write(w: ByteWriter): void {
     w.u8(this.idx);
     w.u8(this.hit);
@@ -55,12 +45,5 @@ export class SeqKeys<D> {
   read(r: ByteReader): void {
     this.idx = r.u8();
     this.hit = r.u8();
-  }
-
-  from_snapshot(s: ISeqKeysSnapshot<D>): void {
-    this.idx = s.idx;
-    this.hit = s.hit;
-    this.keys = s.keys;
-    this.data = s.data;
   }
 }

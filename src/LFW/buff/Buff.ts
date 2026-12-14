@@ -7,7 +7,6 @@ import { Times } from "../utils/Times";
 import type { ByteWriter } from "../utils/ByteWriter";
 import type { ByteReader } from "../utils/ByteReader";
 import type { World } from "../World";
-import type { IBuffSnapshot } from "./IBuffSnapshot";
 
 export abstract class Buff {
   static readonly KIND: string | number = '';
@@ -234,37 +233,6 @@ export abstract class Buff {
       const e = this.world.find_entity(r.u32());
       if (e) this._effects.set(vid, e);
     }
-  }
-  to_snapshot(): IBuffSnapshot {
-    const effects: [number, number][] = [];
-    for (const [vid, e] of this._effects) effects.push([vid, e.id]);
-    return {
-      attacker_id: this._attacker_id,
-      level: this.level,
-      mounted: this._mounted,
-      victims: [...this._victims],
-      ticker: this._ticker.to_snapshot(),
-      lifetime: this._lifetime.to_snapshot(),
-      effects,
-    };
-  }
-  read_snapshot(s: IBuffSnapshot): this {
-    this._attacker_id = s.attacker_id;
-    this._attacker = s.attacker_id ? this.world.find_entity(s.attacker_id) : void 0;
-    this.level = s.level;
-    this._mounted = s.mounted;
-    this._victims.length = 0;
-    this._victims.push(...s.victims);
-    this._ticker.read_snapshot(s.ticker);
-    this._lifetime.read_snapshot(s.lifetime);
-    this._effects.clear();
-    if (s.effects) {
-      for (const [vid, eid] of s.effects) {
-        const effect = this.world.find_entity(eid);
-        if (effect) this._effects.set(vid, effect);
-      }
-    }
-    return this;
   }
   /** pls super.mount() */
   mount(): void {

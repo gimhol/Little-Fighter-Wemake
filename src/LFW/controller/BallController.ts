@@ -10,7 +10,6 @@ import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
 import {
   ControllerKind,
-  type IControllerSnapshot,
   type TControllerKind
 } from "./IControllerSnapshot";
 const { L, R, U, D, j, d } = GK
@@ -208,39 +207,6 @@ export class BallController extends BaseController {
   stop_chasing() {
     this.dir_x = this.dir_y = this.dir_z = 0;
     this.chasing = null;
-  }
-
-  override to_snapshot(): IControllerSnapshot {
-    const ret = super.to_snapshot();
-    ret.ball = {
-      chasing: this.chasing?.id || UNSET_NUMBER,
-      chase_x: this.chase_x,
-      chase_y: this.chase_y,
-      chase_z: this.chase_z,
-      frame: this.frame.id,
-      gave_up: this.gave_up,
-      dir_x: this.dir_x,
-      dir_y: this.dir_y,
-      dir_z: this.dir_z,
-      leave_dir: this.leave_dir,
-    }
-    return ret;
-  }
-  override read_snapshot(s: IControllerSnapshot): this {
-    super.read_snapshot(s);
-    const b = s.ball;
-    if (!b) return this;
-    this.chasing = (b.chasing == UNSET_NUMBER ? null : this.world.find_entity(b.chasing) || null);
-    this.chase_x = b.chase_x
-    this.chase_y = b.chase_y
-    this.chase_z = b.chase_z
-    this.frame = this.entity.data.frames[b.frame] ?? EMPTY_FRAME_INFO;
-    this.gave_up = b.gave_up;
-    this.dir_x = b.dir_x;
-    this.dir_y = b.dir_y;
-    this.dir_z = b.dir_z;
-    this.leave_dir = b.leave_dir;
-    return this;
   }
 
   override write(w: ByteWriter): void {

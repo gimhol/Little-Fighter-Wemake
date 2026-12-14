@@ -112,18 +112,4 @@ describe("CollisionStore", () => {
     expect(store.get(a.uid)).toBeUndefined();
     expect(store.has(10, 20)).toBe(false);
   });
-
-  test("to_snapshot 只导出被引用的碰撞", () => {
-    const store = new CollisionStore({} as never);
-    const a = make(10, 20, 1, 2);
-    const b = make(10, 30, 2, 0);
-    store.add(a);
-    store.add(b);
-    store.retain(a.uid);
-
-    const list = store.to_snapshot();
-    expect(list.length).toBe(1);
-    expect(list[0].uid).toBe(a.uid);
-    expect(list[0].rest).toBe(2);
-  });
 });

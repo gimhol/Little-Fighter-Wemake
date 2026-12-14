@@ -78,7 +78,6 @@ export class DelayNetworkDriver extends LFWNetworkDriver {
   after_update = () => {
     const { lfw } = this;
     if (!lfw) return;
-    if (this.debugging) this._snapshot2?.capture(lfw.world.entities);
     this._seq++;
     if (!this._inputs.has(this._seq)) {
       this._starved = true;

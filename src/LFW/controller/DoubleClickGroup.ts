@@ -2,7 +2,6 @@ import type { TFace } from "../defines/defines";
 import type { BaseController } from "./BaseController";
 import { DoubleClick } from "./DoubleClick";
 import type { IDoubleClickData } from "./IDoubleClickData";
-import type { IDoubleClickGroupSnapshot } from "./IDoubleClickGroupSnapshot";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
 
@@ -76,28 +75,6 @@ export class DoubleClickGroup {
     this.d.reset();
     this.j.reset();
     this.a.reset();
-  }
-
-  to_snapshot(): IDoubleClickGroupSnapshot {
-    return {
-      L: this.L.to_snapshot(),
-      R: this.R.to_snapshot(),
-      U: this.U.to_snapshot(),
-      D: this.D.to_snapshot(),
-      d: this.d.to_snapshot(),
-      j: this.j.to_snapshot(),
-      a: this.a.to_snapshot(),
-    };
-  }
-
-  from_snapshot(s: IDoubleClickGroupSnapshot) {
-    this.L.from_snapshot(s.L);
-    this.R.from_snapshot(s.R);
-    this.U.from_snapshot(s.U);
-    this.D.from_snapshot(s.D);
-    this.d.from_snapshot(s.d);
-    this.j.from_snapshot(s.j);
-    this.a.from_snapshot(s.a);
   }
 
   write(w: ByteWriter): void {

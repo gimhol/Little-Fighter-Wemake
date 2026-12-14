@@ -13,6 +13,13 @@ function make(name: string): DoubleClick<D> {
   return new DoubleClick<D>(name);
 }
 
+function bytes_of_group(g: DoubleClickGroup): Uint8Array {
+  const view = new DataView(new ArrayBuffer(4096));
+  const w = new ByteWriter(view);
+  g.write(w);
+  return new Uint8Array(view.buffer, 0, w.off);
+}
+
 function make_group(): DoubleClickGroup {
   return new DoubleClickGroup({} as BaseController);
 }
@@ -203,7 +210,7 @@ describe("DoubleClickGroup: 字节快照", () => {
     const r = new ByteReader(view, 8);
     dst.read(r);
     expect(r.off).toBe(w.off);
-    expect(dst.to_snapshot()).toEqual(src.to_snapshot());
+    expect(bytes_of_group(dst)).toEqual(bytes_of_group(src));
   });
 
   test("7 个实例默认从 0 开始写", () => {
@@ -217,6 +224,6 @@ describe("DoubleClickGroup: 字节快照", () => {
     const r = new ByteReader(view);
     dst.read(r);
     expect(r.off).toBe(7 * (DC_BYTES + 1));
-    expect(dst.to_snapshot()).toEqual(src.to_snapshot());
+    expect(bytes_of_group(dst)).toEqual(bytes_of_group(src));
   });
 });

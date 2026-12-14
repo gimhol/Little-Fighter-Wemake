@@ -10,7 +10,7 @@ import { DoubleClickGroup as DoubleClickGroup } from "./DoubleClickGroup";
 import { KeyStatusGroup } from "./KeyStatusGroup";
 import { ControllerResult } from "./ControllerResult";
 import type { IDoubleClickData } from "./IDoubleClickData";
-import { ControllerKind, type IControllerSnapshot, type TControllerKind } from "./IControllerSnapshot";
+import { ControllerKind, type TControllerKind } from "./IControllerSnapshot";
 import type { KeyStatus } from "./KeyStatus";
 import { SeqKeys } from "./SeqKeys";
 import type { ByteReader } from "../utils/ByteReader";
@@ -139,46 +139,6 @@ export class BaseController {
   get dj(): 0 | 1 | -1 { return -this.jd as 0 | 1 | -1 }
 
   get key_list() { return this._readable_key_list; }
-
-  to_snapshot(): IControllerSnapshot {
-    const seq_keys: { idx: number; hit: number }[] = [];
-    for (const v of this.seqKeyMap.values()) seq_keys.push({ idx: v.idx, hit: v.hit });
-    return {
-      kind: this.kind,
-      player_id: this.player_id,
-      disabled: this.disabled,
-      time: this._time.to_snapshot(),
-      key_list: this._key_list,
-      readable_key_list: this._readable_key_list,
-      keys: this.keys.to_snapshot(),
-      double_clicks: this.dbc.to_snapshot(),
-      seq_keys,
-      queue: this.queue.map(([status, key, force]) => [status, key, force]),
-    };
-  }
-
-  read_snapshot(s: IControllerSnapshot): this {
-    this.player_id = s.player_id;
-    this.player = this.lfw.players.get(s.player_id);
-    this.disabled = s.disabled;
-    this._time.read_snapshot(s.time);
-    this._key_list = s.key_list;
-    this._readable_key_list = s.readable_key_list;
-    this.keys.from_snapshot(s.keys);
-    this.dbc.from_snapshot(s.double_clicks);
-    let i = 0;
-    for (const v of this.seqKeyMap.values()) {
-      const s_idx = s.seq_keys[i++];
-      if (!s_idx) continue;
-      v.idx = s_idx.idx;
-      v.hit = s_idx.hit;
-    }
-    this.queue.length = 0;
-    for (const q of s.queue)
-      this.queue.push([q[0] as Status, q[1] as LGK, q[2]]);
-    this.result.clear();
-    return this;
-  }
 
   write(w: ByteWriter): void {
     w.u32(this.disabled ? 1 : 0);

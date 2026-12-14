@@ -1,4 +1,3 @@
-import type { ITimesSnapshot } from "./ITimesSnapshot";
 import { round_float } from './math/round_float';
 import { floor, max, min } from "./math/base";
 import type { ByteReader } from "./ByteReader";
@@ -69,20 +68,6 @@ export class Times {
     if (v < this._min) this._value = this._max;
     return ret;
   }
-  write_nums(nums: number[], i: number): void {
-    nums[i] = this._value;
-    nums[i + 1] = this._min;
-    nums[i + 2] = this._max;
-    nums[i + 3] = this._lifes;
-    nums[i + 4] = this._remains;
-  }
-  read_nums(nums: number[], i: number): void {
-    this._value = nums[i];
-    this._min = nums[i + 1];
-    this._max = nums[i + 2];
-    this._lifes = nums[i + 3];
-    this._remains = nums[i + 4];
-  }
   write(w: ByteWriter): void {
     w.f64(this._value);
     w.f64(this._min);
@@ -97,24 +82,4 @@ export class Times {
     this._lifes = r.f64();
     this._remains = r.f64();
   }
-  to_snapshot(): ITimesSnapshot {
-    return {
-      nums: [
-        this._value,
-        this._min,
-        this._max,
-        this._lifes,
-        this._remains,
-      ]
-    }
-  }
-  read_snapshot(s: ITimesSnapshot): this {
-    this._value   /**/ = s.nums[0]
-    this._min     /**/ = s.nums[1]
-    this._max     /**/ = s.nums[2]
-    this._lifes   /**/ = s.nums[3]
-    this._remains /**/ = s.nums[4]
-    return this;
-  }
 }
-

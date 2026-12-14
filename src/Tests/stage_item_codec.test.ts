@@ -124,6 +124,15 @@ describe("Stage / Item codec", () => {
     const reader = new ByteReader(view);
     expect(stage_b.read(reader)).toBe(true);
     expect(reader.off).toBe(writer.off);
-    expect(stage_b.to_snapshot()).toEqual(stage_a.to_snapshot());
+    expect(stage_b.items.size).toBe(2);
+    expect(stage_b.phase_time).toBe(4.5);
+    expect((stage_b as any)._is_stage_finish).toBe(true);
+
+    const view2 = new DataView(new ArrayBuffer(4096));
+    const writer2 = new ByteWriter(view2);
+    stage_b.write(writer2);
+    expect(new Uint8Array(view2.buffer, 0, writer2.off)).toEqual(
+      new Uint8Array(view.buffer, 0, writer.off),
+    );
   });
 });

@@ -18,6 +18,13 @@ function make_ctrl(): BaseController {
   return new BaseController("p1", fake_entity());
 }
 
+function bytes_of(ctrl: BaseController): Uint8Array {
+  const view = new DataView(new ArrayBuffer(1024));
+  const w = new ByteWriter(view);
+  ctrl.write(w);
+  return new Uint8Array(view.buffer, 0, w.off);
+}
+
 describe("BaseController: 字节快照", () => {
   test("write / read 往返", () => {
     const a = make_ctrl();
@@ -38,7 +45,7 @@ describe("BaseController: 字节快照", () => {
     const r = new ByteReader(view, 8);
     b.read(r);
     expect(r.off).toBe(w.off);
-    expect(b.to_snapshot()).toEqual(a.to_snapshot());
+    expect(bytes_of(b)).toEqual(bytes_of(a));
   });
 
   test("默认状态往返", () => {
@@ -54,7 +61,7 @@ describe("BaseController: 字节快照", () => {
     const r = new ByteReader(view);
     b.read(r);
     expect(r.off).toBe(w.off);
-    expect(b.to_snapshot()).toEqual(a.to_snapshot());
+    expect(bytes_of(b)).toEqual(bytes_of(a));
     expect(b.disabled).toBe(false);
     expect(b.keys.a.used).toBe(0);
   });
@@ -78,6 +85,6 @@ describe("BaseController: 字节快照", () => {
       dst.push(c);
     }
     expect(r.off).toBe(w.off);
-    for (let i = 0; i < 3; i++) expect(dst[i].to_snapshot()).toEqual(list[i].to_snapshot());
+    for (let i = 0; i < 3; i++) expect(bytes_of(dst[i])).toEqual(bytes_of(list[i]));
   });
 });

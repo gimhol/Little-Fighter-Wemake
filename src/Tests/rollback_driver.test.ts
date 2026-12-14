@@ -7,8 +7,6 @@ jest.mock("@/pages/network/LFWNetworkDriver", () => {
     resp: unknown = null;
     _failed = false;
     _suspended = false;
-    _snapshot1: unknown;
-    _snapshot2: unknown;
     _datas: unknown;
     _randoms: unknown;
     _objects: unknown;
@@ -29,7 +27,8 @@ jest.mock("@/pages/network/LFWNetworkDriver", () => {
 });
 
 import { RollbackNetworkDriver } from "@/pages/network/RollbackNetworkDriver";
-import { WSlot, W_NUM_SLOTS } from "@/LFW/rollback/IWorldSnapshot";
+import type { ByteWriter } from "@/LFW/utils/ByteWriter";
+import type { ByteReader } from "@/LFW/utils/ByteReader";
 import { MsgEnum, type IRespTick } from "@/Net";
 import type { LFW } from "@/LFW/LFW";
 import type { Connection } from "@/pages/network/Connection";
@@ -37,6 +36,9 @@ import type { Connection } from "@/pages/network/Connection";
 interface IFakeWorld {
   extra_steps: number;
   replaying: boolean;
+  entities: unknown[];
+  ghosts: unknown[];
+  buffs: Map<unknown, unknown>;
   stage: { id: string };
   sleeps: number;
   wakes: number;
@@ -46,14 +48,19 @@ interface IFakeWorld {
   sleep(): void;
   awake(): void;
   step(): void;
-  capture_snapshot(frame: number, out?: unknown): any;
-  restore_snapshot(snap: any): boolean;
+  safe: boolean;
+  write(w: ByteWriter, frame: number): void;
+  read(r: ByteReader): boolean;
 }
 
 function make_world(): IFakeWorld {
   const world: IFakeWorld = {
     extra_steps: 0,
     replaying: false,
+    entities: [],
+    ghosts: [],
+    buffs: new Map(),
+    safe: true,
     stage: { id: "" },
     sleeps: 0,
     wakes: 0,
@@ -66,14 +73,11 @@ function make_world(): IFakeWorld {
       this.steps++;
       if (this.replaying) this.steps_while_replaying++;
     },
-    capture_snapshot(frame: number) {
-      const nums = new Array<number>(W_NUM_SLOTS).fill(0);
-      nums[WSlot.FRAME] = frame;
-      nums[WSlot.SAFE] = 1;
-      return { nums, safe: true };
+    write(w: ByteWriter, frame: number) {
+      w.f64(frame);
     },
-    restore_snapshot(snap: any) {
-      this.restore_calls.push(snap.nums[WSlot.FRAME]);
+    read(r: ByteReader) {
+      this.restore_calls.push(r.f64());
       return true;
     },
   };
@@ -189,12 +193,7 @@ describe("RollbackNetworkDriver", () => {
   test("快照不安全（闯关模式）时降级为等待权威输入", () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => { });
     const world = make_world();
-    world.capture_snapshot = (frame: number) => {
-      const nums = new Array<number>(W_NUM_SLOTS).fill(0);
-      nums[WSlot.FRAME] = frame;
-      nums[WSlot.SAFE] = 0;
-      return { nums, strs: [] };
-    };
+    world.safe = false;
     const { driver } = make_driver(world);
     driver.on_tick(frame_resp(0));
     driver.on_tick(frame_resp(1));
@@ -214,12 +213,7 @@ describe("RollbackNetworkDriver", () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => { });
     const world = make_world();
     let safe = false;
-    world.capture_snapshot = (frame: number) => {
-      const nums = new Array<number>(W_NUM_SLOTS).fill(0);
-      nums[WSlot.FRAME] = frame;
-      nums[WSlot.SAFE] = safe ? 1 : 0;
-      return { nums, strs: [] };
-    };
+    world.safe = safe;
     const { driver } = make_driver(world);
     driver.on_tick(frame_resp(0));
     driver.on_tick(frame_resp(1));
@@ -228,6 +222,7 @@ describe("RollbackNetworkDriver", () => {
     expect(driver.stats.predicted).toBe(false);
 
     safe = true;
+    world.safe = safe;
     driver.on_tick(frame_resp(2));
     tick(driver);
     expect(driver.stats.predicted).toBe(true);

@@ -1,23 +1,9 @@
 import { is_independent } from "../defines/TeamEnum";
 import type { Entity } from "./Entity";
-import { Summary, type ISummarySnapshot } from "./Summary";
+import { Summary } from "./Summary";
 import { is_fighter } from "./type_check";
 import type { ByteWriter } from "../utils/ByteWriter";
 import type { ByteReader } from "../utils/ByteReader";
-
-const EMPTY_SUMMARY: ISummarySnapshot = {
-  id: '',
-  damage_sum: 0,
-  kill_sum: 0,
-  picking_sum: 0,
-  hp_lost: 0,
-  mp_usage: 0,
-};
-
-export interface ISummaryMgrSnapshot {
-  entities: [number, ISummarySnapshot][];
-  teams: [number, ISummarySnapshot][];
-}
 
 export class SummaryMgr {
   protected _graves: Summary[] = [];
@@ -118,29 +104,6 @@ export class SummaryMgr {
     for (const [team, s] of wanted_teams) {
       if (this._teams.has(team)) continue;
       this.get_team(team).copy_from(s);
-    }
-  }
-  to_snapshot(): ISummaryMgrSnapshot {
-    const entities: [number, ISummarySnapshot][] = [];
-    for (const [id, item] of this._entities) entities.push([id, item.to_snapshot()]);
-    const teams: [number, ISummarySnapshot][] = [];
-    for (const [team, item] of this._teams) teams.push([team, item.to_snapshot()]);
-    return { entities, teams };
-  }
-  read_snapshot(s: ISummaryMgrSnapshot): void {
-    const wanted_entities = new Map(s.entities);
-    for (const [id, item] of this._entities)
-      item.read_snapshot(wanted_entities.get(id) ?? EMPTY_SUMMARY);
-    const wanted_teams = new Map(s.teams);
-    for (const [team, item] of this._teams)
-      item.read_snapshot(wanted_teams.get(team) ?? EMPTY_SUMMARY);
-    for (const [id, snapshot] of wanted_entities) {
-      if (this._entities.has(id)) continue;
-      this.get_entity(id).read_snapshot(snapshot);
-    }
-    for (const [team, snapshot] of wanted_teams) {
-      if (this._teams.has(team)) continue;
-      this.get_team(team).read_snapshot(snapshot);
     }
   }
 }

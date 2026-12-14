@@ -50,8 +50,19 @@ describe("rollback codecs", () => {
     A._effects.set(7, e5);
 
     const b = roundtrip(a, () => new TestBuff(lfw as never, "b1", 1));
-    expect(b.to_snapshot()).toEqual(a.to_snapshot());
+    const B = b as unknown as {
+      _mounted: boolean;
+      _ticker: { value: number };
+      _lifetime: { value: number };
+      _effects: Map<number, Entity>;
+    };
+    expect(b.level).toBe(7);
     expect(b.attacter).toBe(e5);
+    expect(b.victims).toEqual([7, 9]);
+    expect(B._mounted).toBe(true);
+    expect(B._ticker.value).toBe(3);
+    expect(B._lifetime.value).toBe(4);
+    expect(B._effects.get(7)).toBe(e5);
   });
 
   test("Summary 往返", () => {
@@ -62,12 +73,18 @@ describe("rollback codecs", () => {
     a.hp_lost = 4;
     a.mp_usage = 5;
     const b = roundtrip(a, () => new Summary(0));
-    expect(b.to_snapshot()).toEqual(a.to_snapshot());
+    expect(b.id).toBe(42);
+    expect(b.damage_sum).toBe(10);
+    expect(b.kill_sum).toBe(2);
+    expect(b.picking_sum).toBe(3);
+    expect(b.hp_lost).toBe(4);
+    expect(b.mp_usage).toBe(5);
 
     const c = new Summary("team_x");
     c.kill_sum = 9;
     const d = roundtrip(c, () => new Summary(""));
-    expect(d.to_snapshot()).toEqual(c.to_snapshot());
+    expect(d.id).toBe("team_x");
+    expect(d.kill_sum).toBe(9);
   });
 
   test("SummaryMgr 往返并清掉多余条目", () => {
@@ -80,20 +97,12 @@ describe("rollback codecs", () => {
       mgr.get_entity(9).damage_sum = 99;
       return mgr;
     });
-    const sa = a.to_snapshot();
-    const sb = b.to_snapshot();
-    expect(sb.entities.find(([id]) => id === 1)).toEqual(
-      sa.entities.find(([id]) => id === 1),
-    );
-    expect(sb.entities.find(([id]) => id === 2)).toEqual(
-      sa.entities.find(([id]) => id === 2),
-    );
-    expect(sb.teams.find(([team]) => team === 3)).toEqual(
-      sa.teams.find(([team]) => team === 3),
-    );
-    const stale = sb.entities.find(([id]) => id === 9);
-    expect(stale?.[1].id).toBe("");
-    expect(stale?.[1].damage_sum).toBe(0);
+    expect(b.get_entity(1).damage_sum).toBe(10);
+    expect(b.get_entity(2).kill_sum).toBe(3);
+    expect(b.get_team(3).hp_lost).toBe(5);
+    const stale = b.get_entity(9);
+    expect(stale.id).toBe("");
+    expect(stale.damage_sum).toBe(0);
   });
 
   test("Randoming 往返", () => {
@@ -102,14 +111,18 @@ describe("rollback codecs", () => {
     A.cur = [20, 30];
     A.taken = 10;
     const b = roundtrip(a, () => Randoming.create("rng", [10, 20, 30]));
-    expect(b.to_snapshot()).toEqual(a.to_snapshot());
+    const B = b as unknown as { cur: number[]; taken: number | null };
+    expect(B.cur).toEqual([20, 30]);
+    expect(B.taken).toBe(10);
 
     const c = Randoming.create("rng2", [1, 2]);
     const C = c as unknown as { cur: number[]; taken: number | null };
     C.cur = [];
     C.taken = null;
     const d = roundtrip(c, () => Randoming.create("rng2", [1, 2]));
-    expect(d.to_snapshot()).toEqual(c.to_snapshot());
+    const D = d as unknown as { cur: number[]; taken: number | null };
+    expect(D.cur).toEqual([]);
+    expect(D.taken).toBeNull();
   });
 
   test("WorldDataset 往返", () => {

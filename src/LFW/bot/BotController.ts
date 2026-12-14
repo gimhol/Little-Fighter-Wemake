@@ -1,9 +1,8 @@
 import { FSM } from "../base/FSM";
 import type { ByteWriter } from "../utils/ByteWriter";
 import type { ByteReader } from "../utils/ByteReader";
-import type { IFSMSnapshot } from "../base/IFSMSnapshot";
 import { BaseController } from "../controller/BaseController";
-import { ControllerKind, type IControllerSnapshot, type TControllerKind } from "../controller/IControllerSnapshot";
+import { ControllerKind, type TControllerKind } from "../controller/IControllerSnapshot";
 import {
   AGK,
   ATTCKING_ITR_KINDS,
@@ -1370,82 +1369,6 @@ export class BotController extends BaseController {
 
   override readonly kind: TControllerKind = ControllerKind.Bot;
 
-  override to_snapshot(): IControllerSnapshot {
-    const ret = super.to_snapshot();
-    ret.bot = {
-      fsm: this.fsm.to_snapshot(),
-      behavior: this.behavior,
-      goingto_x: this.goingto_x,
-      goingto_y: this.goingto_y,
-      goingto_z: this.goingto_z,
-      following: this.following?.id ?? UNSET_NUMBER,
-      watching: this.watching?.id ?? UNSET_NUMBER,
-      en_out_of_range: this.en_out_of_range,
-      idle_min_x: this.idle_min_x,
-      idle_max_x: this.idle_max_x,
-      idle_min_z: this.idle_min_z,
-      idle_max_z: this.idle_max_z,
-      dummy: this._dummy,
-      stuck_time: this._stuck_time,
-      stuck_side: this._stuck_side,
-      climb_cd: this._climb_cd,
-      jump_hold: this._jump_hold,
-      unreachable: this._unreachable?.id ?? UNSET_NUMBER,
-      unreachable_until: this._unreachable_until,
-      last_x: this._last_x,
-      last_z: this._last_z,
-      bot_id: this._bot_id ?? null,
-      chasings: this.chasings.targets.map(v => v.id),
-      avoidings: this.avoidings.targets.map(v => v.id),
-      defends: this.defends.targets.map(v => v.id),
-      pickups: this.pickups.targets.map(v => v.id),
-    };
-    return ret;
-  }
-
-  override read_snapshot(s: IControllerSnapshot): this {
-    super.read_snapshot(s);
-    const b = s.bot;
-    if (!b) return this;
-    const find = (id: number | null) => id ? (this.world.find_entity(id) ?? null) : null;
-    const targets = (ids: number[]) => {
-      const ret: Entity[] = [];
-      for (const id of ids) {
-        const e = this.world.find_entity(id);
-        if (e) ret.push(e);
-      }
-      return ret;
-    };
-    this.fsm.from_snapshot(b.fsm as IFSMSnapshot<BSE>);
-    this.behavior = b.behavior as BotBehavior;
-    this.goingto_x = b.goingto_x;
-    this.goingto_y = b.goingto_y;
-    this.goingto_z = b.goingto_z;
-    this.following = b.following == UNSET_NUMBER ? null : find(b.following);
-    this.watching = b.watching == UNSET_NUMBER ? null : find(b.watching);
-    this.en_out_of_range = b.en_out_of_range;
-    this.idle_min_x = b.idle_min_x;
-    this.idle_max_x = b.idle_max_x;
-    this.idle_min_z = b.idle_min_z;
-    this.idle_max_z = b.idle_max_z;
-    this._dummy = b.dummy as DummyEnum;
-    this._stuck_time = b.stuck_time;
-    this._stuck_side = b.stuck_side < 0 ? -1 : 1;
-    this._climb_cd = b.climb_cd;
-    this._jump_hold = b.jump_hold;
-    this._unreachable = b.unreachable == UNSET_NUMBER ? null : find(b.unreachable);
-    this._unreachable_until = b.unreachable_until;
-    this._last_x = b.last_x;
-    this._last_z = b.last_z;
-    this._bot_id = void 0;
-    this._bot = void 0;
-    this.check_bot();
-    this.chasings.targets = targets(b.chasings);
-    this.avoidings.targets = targets(b.avoidings);
-    this.defends.targets = targets(b.defends);
-    this.pickups.targets = targets(b.pickups);
-    return this;
-  }
   override write(w: ByteWriter): void {
     super.write(w);
     this.fsm.write(w);

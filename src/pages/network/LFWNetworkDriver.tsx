@@ -3,7 +3,6 @@ import { EntityEnum, LFW, PlayerInfo, is_bot_ctrl, mt_cases, round_float, sus_ca
 import { MsgEnum, type IReqTick, type IRespClientInfo, type IRespDataset, type IRespRoomStart, type IRespTick, type TInfo, type TRejoinTick } from "@/Net";
 import type { IRespKeyTick } from "@/Net/IMsg_KeyTick";
 import type { Connection } from "./Connection";
-import { EntitySnapshotBuffer } from "./EntitySnapshotBuffer";
 import { SyncChecker } from "./SyncChecker";
 
 export function safe_json(value: unknown): string {
@@ -48,8 +47,6 @@ export abstract class LFWNetworkDriver {
   resp?: IRespTick | IRespKeyTick | null;
   _failed: boolean = false;
   _suspended: boolean = false;
-  _snapshot1?: EntitySnapshotBuffer;
-  _snapshot2?: EntitySnapshotBuffer;
   _datas: SyncChecker = new SyncChecker('datas');
   _randoms?: SyncChecker;
   _objects?: SyncChecker;
@@ -125,8 +122,6 @@ export abstract class LFWNetworkDriver {
     }
     lfw.mt.debugging = this.debugging;
     if (this.debugging) {
-      this._snapshot1 = new EntitySnapshotBuffer();
-      this._snapshot2 = new EntitySnapshotBuffer();
       this._objects = new SyncChecker('objects');
       this._events = new SyncChecker('events');
       this._randoms = new SyncChecker('randoms');
@@ -274,7 +269,6 @@ export abstract class LFWNetworkDriver {
     if (this._failed) world.sleep();
     if (this._failed) return;
 
-    if (this.debugging) this._snapshot1?.capture(lfw.world.entities)
     for (const req of reqs) {
       const { cmds } = req;
       if (cmds?.length) cmds.forEach(cmd => lfw.push_cmd(cmd, "--me=" + this.conn?.client?.id));
@@ -305,12 +299,8 @@ export abstract class LFWNetworkDriver {
     lfw.world.awake();
   }
   protected dump_snapshots() {
-    const { _snapshot1, _snapshot2 } = this;
-    if (!_snapshot1 || !_snapshot2) return;
     const data = {
       game_time: this.lfw?.world.game_time,
-      snapshot1: this._snapshot1?.to_readable(),
-      snapshot2: this._snapshot2?.to_readable(),
       events: [
         this._events?.result?.value1?.split('￥'),
         this._events?.result?.value2?.split('￥')
@@ -344,8 +334,7 @@ export abstract class LFWNetworkDriver {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  }
-  private sync_check(checker: SyncChecker, value: string | undefined, resp: IRespTick | IRespKeyTick) {
+  }  private sync_check(checker: SyncChecker, value: string | undefined, resp: IRespTick | IRespKeyTick) {
     if (!checker.test(value)) return;
     checker.print_error();
     console.error(resp);

@@ -7,7 +7,6 @@ import { Ditto } from "../ditto";
 import type { Entity } from "../entity";
 import { abs, max } from "../utils/math/base";
 import { collisions_keeper } from "./CollisionKeeper";
-import type { ICollisionSnapshot } from "./ICollisionSnapshot";
 import type { ByteWriter } from "../utils/ByteWriter";
 import type { ByteReader } from "../utils/ByteReader";
 
@@ -66,9 +65,10 @@ export interface ICollisionInits {
 export interface ICollisionFunc {
   (collision: Collision): void
 }
-export interface Collision extends ICollisionInits, ICollisionSnapshot {
+export interface Collision extends ICollisionInits {
   lfw: LFW;
   world: World;
+  uid: number;
   aid: number;
   vid: number;
   attacker: Entity;
@@ -262,32 +262,6 @@ export function collision_get(attacker: Entity, victim: Entity): Collision | nul
   return null
 }
 
-export function collision_to_snapshot(c: Collision): ICollisionSnapshot {
-  return {
-    uid: c.uid,
-    aid: c.aid,
-    vid: c.vid,
-    adata_id: c.adata_id,
-    vdata_id: c.vdata_id,
-    aframe_id: c.aframe_id,
-    bframe_id: c.bframe_id,
-    itr_index: c.itr_index,
-    bdy_index: c.bdy_index,
-    ax: c.ax,
-    ay: c.ay,
-    az: c.az,
-    vx: c.vx,
-    vy: c.vy,
-    vz: c.vz,
-    dx: c.dx,
-    dy: c.dy,
-    dz: c.dz,
-    m_distance: c.m_distance,
-    rest: c.rest,
-    mutual: c.mutual
-  }
-}
-
 export function collision_write(w: ByteWriter, c: Collision): void {
   const datas = c.lfw.datas;
   const adata = datas.find(c.adata_id);
@@ -377,40 +351,6 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
   c.mutual = mutual;
   return c;
 }
-export function collision_from_snapshot(lfw: LFW, snapshot: ICollisionSnapshot): Collision | null {
-  const attacker = lfw.world.find_entity(snapshot.aid)
-  if (!attacker) return null;
-  const victim = lfw.world.find_entity(snapshot.vid)
-  if (!victim) return null;
-
-  const adata = lfw.datas.find_object(snapshot.adata_id)
-  if (!adata) return null;
-  const vdata = lfw.datas.find_object(snapshot.vdata_id)
-  if (!vdata) return null;
-
-  const aframe = adata.frames[snapshot.aframe_id]
-  if (!aframe) return null;
-  const bframe = vdata.frames[snapshot.bframe_id]
-  if (!bframe) return null;
-
-  const itr = aframe.itr?.[snapshot.itr_index];
-  if (!itr) return null;
-  const bdy = bframe.bdy?.[snapshot.bdy_index];
-  if (!bdy) return null;
-
-  inits.attacker = attacker;
-  inits.victim = victim;
-  inits.aframe = aframe;
-  inits.bframe = bframe;
-  inits.itr = itr;
-  inits.bdy = bdy;
-  inits.itr_index = snapshot.itr_index;
-  inits.bdy_index = snapshot.bdy_index;
-  const ret = collision_new(inits)
-  Object.assign(ret, snapshot)
-  return ret;
-}
-
 export function collision_test(c: Collision): boolean {
   if (c.bdy_index < 0) return false; // should not happen
   if (c.itr_index < 0) return false; // should not happen

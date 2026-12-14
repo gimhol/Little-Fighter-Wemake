@@ -22,21 +22,6 @@ export class KeyStatus {
   private _force: number = 0;
   key: GK;
 
-  to_snapshot(): number[] {
-    return [
-      this._d_time,
-      this._u_time,
-      this._used,
-      this._force
-    ]
-  }
-  from_snapshot(s: number[]): void {
-    this._d_time = s[0];
-    this._u_time = s[1];
-    this._used = s[2] ? 1 : 0;
-    this._force = s[3] ?? (this._d_time > this._u_time ? 1 : 0);
-  }
-
   /**
    * 按键按下的时间
    *

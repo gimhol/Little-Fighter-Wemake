@@ -1,9 +1,8 @@
-import { WSlot, type IWorldSnapshot } from "@/LFW/rollback/IWorldSnapshot";
 import { hash_world_parts, type IWorldHash } from "@/LFW/rollback/state_hash";
-import { estimate_snapshot_breakdown, estimate_snapshot_size, snapshot_report as build_snapshot_report } from "./snapshot_size";
 import { MsgEnum, type IBotEvent, type IRespTick, type TRejoinTick } from "@/Net";
 import type { IRespKeyTick } from "@/Net/IMsg_KeyTick";
 import { LFWNetworkDriver } from "./LFWNetworkDriver";
+import { WorldSnapshotBuffer } from "./WorldSnapshotBuffer";
 
 const TAG = 'RollbackNetworkDriver';
 
@@ -41,7 +40,7 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
   protected readonly _inputs = new Map<number, IFrameInput>();
   protected readonly _local = new Map<number, string[]>();
   protected readonly _simulated = new Map<number, string[]>();
-  protected readonly _snapshots = new Map<number, IWorldSnapshot>();
+  protected readonly _snapshots = new Map<number, WorldSnapshotBuffer>();
   protected readonly _hashes = new Map<number, number>();
   protected readonly _final_hashes = new Map<number, IWorldHash>();
   protected readonly _peer_hashes = new Map<number, Map<string, IWorldHash>>();
@@ -49,7 +48,7 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
   protected _reported_frame = -1;
   protected _desyncs = 0;
   protected _mismatch = 0;
-  protected readonly _pool: IWorldSnapshot[] = [];
+  protected readonly _pool: WorldSnapshotBuffer[] = [];
   protected _dirty = -1;
   protected _predictive = true;
   protected _starved = true;
@@ -99,26 +98,24 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
     };
   }
 
-  snapshot_stats(breakdown = false) {
+  snapshot_stats() {
     const frames = Array.from(this._snapshots.keys()).sort((a, b) => a - b);
-    const total_seen = new WeakSet<object>();
     const per_frame: { frame: number; bytes: number; entities: number; buffs: number }[] = [];
     let bytes = 0;
     let entities = 0;
     let buffs = 0;
     for (const frame of frames) {
       const snap = this._snapshots.get(frame)!;
-      bytes += estimate_snapshot_size(snap, total_seen);
-      entities += snap.entities.length;
-      buffs += snap.buffs.length;
+      bytes += snap.off;
+      entities += snap.entities;
+      buffs += snap.buffs;
       per_frame.push({
         frame,
-        bytes: estimate_snapshot_size(snap),
-        entities: snap.entities.length,
-        buffs: snap.buffs.length,
+        bytes: snap.off,
+        entities: snap.entities,
+        buffs: snap.buffs,
       });
     }
-    const latest = frames.length ? this._snapshots.get(frames[frames.length - 1]) : void 0;
     return {
       frames: {
         from: frames[0] ?? -1,
@@ -134,40 +131,8 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
       bytes,
       mb: Math.round(bytes / 1048576 * 100) / 100,
       per_frame,
-      breakdown: breakdown && latest ? estimate_snapshot_breakdown(latest) : void 0,
     };
   }
-
-  dump_snapshot(frame?: number, pretty = false): string | undefined {
-    const frames = Array.from(this._snapshots.keys());
-    const target = frame ?? (frames.length ? Math.max(...frames) : void 0);
-    if (target === void 0) return void 0;
-    const snap = this._snapshots.get(target);
-    if (!snap) return void 0;
-    const seen = new WeakSet<object>();
-    return JSON.stringify(snap, (_key, value) => {
-      if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
-      if (typeof value !== 'object' || value === null) return value;
-      if (ArrayBuffer.isView(value)) return Array.from(value as unknown as ArrayLike<number>);
-      if (seen.has(value)) return '[Circular]';
-      seen.add(value);
-      if (Array.isArray(value)) return value;
-      const proto = Object.getPrototypeOf(value);
-      if (proto === Object.prototype || proto === null) return value;
-      const ctor = (value as { constructor?: { name?: string } }).constructor?.name;
-      return `[${ctor ?? 'Object'}]`;
-    }, pretty ? 2 : 0);
-  }
-
-  snapshot_report(frame?: number) {
-    const frames = Array.from(this._snapshots.keys()).sort((a, b) => a - b);
-    const target = frame ?? (frames.length ? frames[frames.length - 1] : void 0);
-    if (target === void 0) return void 0;
-    const snap = this._snapshots.get(target);
-    if (!snap) return void 0;
-    return build_snapshot_report(snap);
-  }
-
   protected override on_start(): void {
     this._confirmed = -1;
     this._frame = 0;
@@ -331,10 +296,10 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
   protected _capture_snapshot(frame: number): void {
     const { lfw } = this;
     if (!lfw || !this._predictive) return;
-    const reuse = this._pool.pop();
-    const snap = lfw.world.capture_snapshot(frame, reuse);
+    const snap = this._pool.pop() ?? new WorldSnapshotBuffer();
+    snap.write(lfw.world, frame);
     this._snapshots.set(frame, snap);
-    if (!snap.nums[WSlot.SAFE]) {
+    if (!lfw.world.safe) {
       console.warn(
         `[${TAG}] snapshot unsafe at frame ${frame}` +
         ` (stage="${lfw.world.stage.id}"), suspend prediction`
@@ -390,7 +355,7 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
       this._fail(`missing snapshot for frame ${frame}`);
       return false;
     }
-    if (!lfw.world.restore_snapshot(snap)) {
+    if (!snap.read(lfw.world)) {
       this._fail(`restore failed at frame ${frame}`);
       return false;
     }
@@ -524,8 +489,9 @@ export class RollbackNetworkDriver extends LFWNetworkDriver {
   protected _try_resume(): void {
     const { lfw } = this;
     if (!lfw || this._predictive || this._failed) return;
-    const snap = lfw.world.capture_snapshot(this._frame, this._pool.pop());
-    if (!snap.nums[WSlot.SAFE]) {
+    const snap = this._pool.pop() ?? new WorldSnapshotBuffer();
+    snap.write(lfw.world, this._frame);
+    if (!lfw.world.safe) {
       this._pool.push(snap);
       return;
     }

@@ -1,6 +1,8 @@
 import { KeyStatus } from "../LFW/controller/KeyStatus";
 import { GK } from "../LFW/defines";
 import type { World } from "../LFW/World";
+import { ByteWriter } from "../LFW/utils/ByteWriter";
+import { ByteReader } from "../LFW/utils/ByteReader";
 
 function make_status() {
   const ctrl = { time: 10, world: {} as World };
@@ -29,19 +31,15 @@ describe("按键力度", () => {
     expect(key.force).toBe(0);
   });
 
-  test("快照保留力度", () => {
+  test("字节快照保留力度", () => {
     const { key } = make_status();
     key.hit(10, 0.7);
-    const snapshot = key.to_snapshot();
+    const view = new DataView(new ArrayBuffer(32));
+    const w = new ByteWriter(view);
+    key.write(w);
 
     const { key: restored } = make_status();
-    restored.from_snapshot(snapshot);
+    restored.read(new ByteReader(view));
     expect(restored.force).toBe(0.7);
-  });
-
-  test("旧快照没有力度字段时按按下状态补 1", () => {
-    const { key } = make_status();
-    key.from_snapshot([10, 0, 0]);
-    expect(key.force).toBe(1);
   });
 });

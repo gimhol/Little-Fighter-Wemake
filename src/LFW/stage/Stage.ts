@@ -3,7 +3,6 @@ import type { LFW } from "../LFW";
 import type { World } from "../World";
 import { Callbacks } from "../base/Callbacks";
 import { FSM } from "../base/FSM";
-import type { IFSMSnapshot } from "../base/IFSMSnapshot";
 import { Background } from "../bg/Background";
 import { Defines, Difficulty, type IBgData, type IStageInfo, type IStageObjectInfo, type IStagePhaseInfo } from "../defines";
 import type { IDialogInfo } from "../defines/IDialogInfo";
@@ -11,7 +10,6 @@ import { Ditto } from "../ditto";
 import type { Entity } from "../entity/Entity";
 import { is_bot_ctrl, is_fighter, is_weapon } from "../entity/type_check";
 import { floor, max, min, round_float } from "../utils";
-import type { IItemSnapshot, IStageSnapshot } from "../rollback/IWorldSnapshot";
 import { is_num } from "../utils/type_check";
 import { Expressions } from "./Expressions";
 import type { IDialogState, IStageCallbacks } from "./IStageCallbacks";
@@ -598,72 +596,6 @@ export class Stage {
     this.enemy_r = enemy_r;
     this.drink_l = drink_l;
     this.drink_r = drink_r;
-    return true;
-  }
-  to_snapshot(): IStageSnapshot {
-    const items: IItemSnapshot[] = [];
-    for (const item of this.items) items.push(item.to_snapshot());
-    return {
-      id: this.id,
-      phase_idx: this._phase_idx,
-      phase_time: this.phase_time,
-      dialog_time: this.dialog_time,
-      dialog_index: this._dialogs.index,
-      dialogs: this._dialogs.list,
-      is_stage_finish: this._is_stage_finish,
-      is_chapter_finish: this._is_chapter_finish,
-      fsm: this.fsm.to_snapshot(),
-      team: this.team,
-      player_l: this.player_l,
-      player_r: this.player_r,
-      cam_l: this.cam_l,
-      cam_r: this.cam_r,
-      enemy_l: this.enemy_l,
-      enemy_r: this.enemy_r,
-      drink_l: this.drink_l,
-      drink_r: this.drink_r,
-      items,
-    }
-  }
-
-  read_snapshot(s: IStageSnapshot): boolean {
-    if (s.id !== this.id) return false;
-    const current = [...this.items];
-    const next: Item[] = [];
-    for (let i = 0; i < s.items.length; i++) {
-      const si = s.items[i];
-      const phase = this.data.phases?.[si.phase_idx];
-      const info = phase?.objects?.[si.object_idx];
-      if (!phase || !info) return false;
-      let item = current[i];
-      if (!item || item.phase_idx !== si.phase_idx || item.object_idx !== si.object_idx)
-        item = new Item(this, phase, info);
-      item.read_snapshot(si);
-      next.push(item);
-    }
-    for (let i = s.items.length; i < current.length; i++)
-      current[i].detach_entities();
-    this.items.clear();
-    for (const item of next) this.items.add(item);
-
-    this._phase_idx = s.phase_idx;
-    this._phase = this.data.phases?.[s.phase_idx];
-    this._is_stage_finish = s.is_stage_finish;
-    this._is_chapter_finish = s.is_chapter_finish;
-    this.phase_time = s.phase_time;
-    this.dialog_time = s.dialog_time;
-    this._dialogs = { index: s.dialog_index, list: s.dialogs };
-    this.fsm.from_snapshot(s.fsm as IFSMSnapshot<Status>);
-    this.phase_end_tester.reset(this._phase?.__end_testers ?? []);
-    this.dialog_end_tester.reset(this._dialogs.list[this._dialogs.index]?.__end_testers ?? []);
-    this.player_l = s.player_l;
-    this.player_r = s.player_r;
-    this.cam_l = s.cam_l;
-    this.cam_r = s.cam_r;
-    this.enemy_l = s.enemy_l;
-    this.enemy_r = s.enemy_r;
-    this.drink_l = s.drink_l;
-    this.drink_r = s.drink_r;
     return true;
   }
 }

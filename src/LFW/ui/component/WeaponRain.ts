@@ -3,7 +3,6 @@ import type { ByteWriter } from "../../utils/ByteWriter";
 import type { ByteReader } from "../../utils/ByteReader";
 import { Ditto } from "../../ditto/Instance";
 import type { Entity } from "../../entity/Entity";
-import type { ITimesSnapshot } from "../../utils/ITimesSnapshot";
 import { floor, max, pow, Times } from "../../utils";
 import type { ISimUIComponent } from "../ISimUIComponent";
 import { UIComponent } from "./UIComponent";
@@ -13,12 +12,6 @@ const DEFAULT_INTERVAL = 1200;
 const DEFAULT_POWER = 1.5;
 const DEFAULT_LIMIT = 3;
 const ROLL_SCALE = 20000;
-
-export interface IWeaponRainSnapshot {
-  timer: ITimesSnapshot;
-  last_section: number | null;
-  using_oids: string | null;
-}
 
 export interface IWeaponRainProps {
   oids?: string;
@@ -77,21 +70,6 @@ export class WeaponRain extends UIComponent<IWeaponRainProps> implements ISimUIC
     this.last_section = last_section === UNSET_NUMBER ? undefined : last_section;
     this._using_oids = r.str() || undefined;
   }
-  to_sim_snapshot(): IWeaponRainSnapshot {
-    return {
-      timer: this.timer.to_snapshot(),
-      last_section: this.last_section ?? null,
-      using_oids: this._using_oids ?? null,
-    };
-  }
-  read_sim_snapshot(snapshot: unknown): void {
-    const s = snapshot as IWeaponRainSnapshot | undefined;
-    if (!s) return;
-    this.timer.read_snapshot(s.timer);
-    this.last_section = s.last_section ?? void 0;
-    this._using_oids = s.using_oids ?? void 0;
-  }
-
   protected try_drop_weapon(): void {
     const { world } = this;
     const groups = this.map_groups() ?? this.props.groups ?? EntityGroup.VsWeapon;
