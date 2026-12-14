@@ -6,8 +6,9 @@ import { Background } from "./bg/Background";
 import type { Buff } from "./buff/Buff";
 import { Camera } from './Camera';
 import { CMDS } from './cmds';
-import { type Collision, collision_get } from "./collision/Collision";
+import { collision_get } from "./collision/Collision";
 import { collisions_keeper } from "./collision/CollisionKeeper";
+import { CollisionStore } from "./collision/CollisionStore";
 import {
   BGG,
   CheatEnum,
@@ -48,7 +49,6 @@ import { TerrainWorld } from "./terrain/TerrainWorld";
 import { Transform } from "./Transform";
 import { pixel_scale } from "./ui/px_unit";
 import { round_float } from './utils';
-import { NestedMultiMap } from './utils/container_help/nested_multi_map';
 import { between, floor, max, min, round } from './utils/math/base';
 import { clamp } from './utils/math/clamp';
 import { Times } from './utils/Times';
@@ -124,10 +124,9 @@ export class World {
    */
   readonly puppets = new Map<string, Entity>();
   readonly puppet_teams = new Set<number>();
-  readonly collisions = new Map<number, Collision>()
+  readonly collision_store = new CollisionStore()
   pairs_compared: number = 0;
   render_cost: number = 0;
-  protected readonly _pair_collisions = new NestedMultiMap<number, number, Collision>();
   public alive_players_count: number = 0;
   public readonly alive_players_count_by_team = new Map<number, number>();
   private readonly _alive_players_by_team = new Map<number, number>();
@@ -743,8 +742,7 @@ export class World {
     if (this.stage.world_pause) return;
     if (Ditto.DEV && this.entities.length > MAX_DEBUG_ENTITIES)
       Ditto.debug(`[World::update_once]entities.size = ${this.entities.length}`)
-    this.collisions.clear();
-    this._pair_collisions.clear();
+    this.collision_store.clear();
     this.pairs_compared = 0;
     this._dead_buffs.length = 0;
     this.buffs.forEach(this.collect_dead_buff, this);
@@ -904,11 +902,11 @@ export class World {
         const mutual = !!(c1 && c2);
         if (c1) {
           c1.mutual = mutual;
-          if (p1 <= p2) this.add_collision(c1)
+          if (p1 <= p2) this.collision_store.add(c1)
         }
         if (c2) {
           c2.mutual = mutual;
-          if (p2 <= p1) this.add_collision(c2)
+          if (p2 <= p1) this.collision_store.add(c2)
         }
       }
     }
@@ -944,7 +942,7 @@ export class World {
         : -0.5 * round(cam_z) - half_h;
     }
 
-    this.collisions.forEach(c => collisions_keeper.handle(c));
+    this.collision_store.forEach(c => collisions_keeper.handle(c));
 
     const removed: Entity[] = [];
     const unbinds: string[] = [];
@@ -967,15 +965,6 @@ export class World {
     for (const [team, count] of alive_players_by_team)
       this.alive_players_count_by_team.set(team, count);
     this.stage.update();
-  }
-
-  protected add_collision(collision: Collision) {
-    const prev = this.collisions.get(collision.id)
-    if (prev && prev.m_distance <= collision.m_distance) return;
-
-    if (prev) this._pair_collisions.delete(prev.aid, prev.vid);
-    this.collisions.set(collision.id, collision);
-    this._pair_collisions.add(collision.aid, collision.vid, collision);
   }
 
   render_once(dt: number) {
@@ -1165,8 +1154,7 @@ export class World {
 
   clear_step_caches(): void {
     this._entities_map.clear();
-    this.collisions.clear();
-    this._pair_collisions.clear();
+    this.collision_store.clear();
     this._gones.clear();
     this.ground_weapon_counts.clear();
     this.pairs_compared = 0;
@@ -1227,18 +1215,6 @@ export class World {
   is_puppet(e: Entity): boolean {
     const pid = e.ctrl?.player_id;
     return pid != null && this.puppets.get(pid) === e;
-  }
-
-  get_collision(aid: number, vid: number): Collision | undefined {
-    return this._pair_collisions.first(aid, vid);
-  }
-
-  has_collision(aid: number, vid: number): boolean {
-    return this._pair_collisions.has(aid, vid);
-  }
-
-  get_collisions(aid: number, vid: number, out: Collision[] = []): Collision[] {
-    return this._pair_collisions.collect(aid, vid, out);
   }
 
   weapon_section_at(x: number): number {
