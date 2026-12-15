@@ -87,15 +87,15 @@ export class SummaryMgr {
       s.read(r);
       wanted_teams.set(team, s);
     }
-    for (const [id, item] of this._entities) {
+    for (const id of Array.from(this._entities.keys())) {
       const w = wanted_entities.get(id);
-      if (w) item.copy_from(w);
-      else item.reset("");
+      if (w) this._entities.get(id)!.copy_from(w);
+      else this.release_entity(id);
     }
-    for (const [team, item] of this._teams) {
+    for (const team of Array.from(this._teams.keys())) {
       const w = wanted_teams.get(team);
-      if (w) item.copy_from(w);
-      else item.reset("");
+      if (w) this._teams.get(team)!.copy_from(w);
+      else this.release_team(team);
     }
     for (const [id, s] of wanted_entities) {
       if (this._entities.has(id)) continue;

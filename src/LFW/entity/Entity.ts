@@ -598,6 +598,8 @@ export class Entity {
     const { world, lfw } = this;
     this.is_on_ground = 0;
     this.terrain = TerrainWorld.horizon;
+    this._spawn_time = 0;
+    this._atom_time = world.dataset.atom_time;
     this._data = data;
     this._origin_data_id = data.id;
     this.id = lfw.new_id;
@@ -606,6 +608,7 @@ export class Entity {
     this._lifetime = 0;
     this.fallinjury = 0;
     this.ground_y = 0;
+    this.prev_ground_y = 0;
     this.variant = 0;
     this.transforms = null;
     this.transform_index = 0;
@@ -648,6 +651,15 @@ export class Entity {
     this.prev_vx = 0;
     this.prev_vy = 0;
     this.prev_vz = 0;
+    this.aabb_min_x = 0;
+    this.aabb_max_x = 0;
+    this.aabb_min_z = 0;
+    this.aabb_max_z = 0;
+    this.l_len = 0;
+    this.r_len = 0;
+    this.land_vx = 0;
+    this.land_vy = 0;
+    this.land_vz = 0;
     this.callbacks.clear();
     this._name = null
     this._team = world.lfw.new_team;
@@ -666,17 +678,23 @@ export class Entity {
     this.drop_hurted = 0;
     this.dropping = 0;
     this._states = states;
+    this._hp_r_tick.reborn();
     this._hp_r_tick.max = this.dataset('hp_r_ticks')
     this._hp_r_tick.value = 0;
 
+    this._mp_r_tick.reborn();
     this._mp_r_tick.max = this.dataset('mp_r_ticks')
     this._mp_r_tick.value = 0;
 
+    this._fall_r_tick.reborn();
     this._fall_r_tick.max = this.dataset('fall_r_ticks')
     this._fall_r_tick.value = 0;
 
+    this._defend_r_tick.reborn();
     this._defend_r_tick.max = this.dataset('defend_r_ticks');
     this._defend_r_tick.value = 0;
+
+    this._resting_tick.reborn();
 
     this._toughness_r_value = this.dataset('toughness_r_value');
     this._defend_r_value = this.dataset('defend_r_value');
@@ -738,6 +756,7 @@ export class Entity {
     this.toughness_resting = 0;
     this.toughness_resting_max = armor?.toughness_resting ?? 0;
     this._toughness_r_value = armor?.toughness_r_value ?? this.dataset('toughness_r_value')
+    this._toughness_r_tick.reborn();
     this._toughness_r_tick.max = armor?.toughness_r_tick ?? this.dataset('toughness_r_tick');
     this._toughness_r_tick.value = 0;
   }
@@ -2976,6 +2995,8 @@ export class Entity {
     this._mounted = 0;
     this.callbacks.clear();
     this.buffs.clear();
+    this.clear_collision_lists();
+    this.clear_v_rests();
     return this;
   }
 

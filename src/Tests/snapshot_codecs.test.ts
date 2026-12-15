@@ -100,9 +100,10 @@ describe("rollback codecs", () => {
     expect(b.get_entity(1).damage_sum).toBe(10);
     expect(b.get_entity(2).kill_sum).toBe(3);
     expect(b.get_team(3).hp_lost).toBe(5);
-    const stale = b.get_entity(9);
-    expect(stale.id).toBe("");
-    expect(stale.damage_sum).toBe(0);
+    const entities = (b as unknown as { _entities: Map<number, Summary> })._entities;
+    expect(entities.has(9)).toBe(false);
+    expect(b.get_entity(9).id).toBe(9);
+    expect(b.get_entity(9).damage_sum).toBe(0);
   });
 
   test("Randoming 往返", () => {

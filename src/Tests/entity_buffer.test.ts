@@ -232,6 +232,67 @@ describe("Entity: 字节快照往返", () => {
     expect(b.prev_frame).toBe(fx.frame0);
   });
 
+  test("detach_for_rollback 清空并释放碰撞与 vrest 引用", () => {
+    const fx = make_fixture();
+    const a = make_entity(fx.world, fx.data);
+    const A = a as any;
+    A.vrests.set(7, 42);
+    A.blockers.add(7);
+    A.superpunchs.add(8);
+    A.collision_ids.push(5);
+    A.collided_ids.push(6);
+
+    a.detach_for_rollback();
+
+    expect(A.vrests.size).toBe(0);
+    expect(A.blockers.size).toBe(0);
+    expect(A.superpunchs.size).toBe(0);
+    expect(A.collision_ids).toEqual([]);
+    expect(A.collided_ids).toEqual([]);
+    expect(fx.released.get(42)).toBe(1);
+    expect(fx.released.get(5)).toBe(1);
+    expect(fx.released.get(6)).toBe(1);
+  });
+
+  test("reset 清空复用时遗留的缓存字段与计时器状态", () => {
+    const fx = make_fixture();
+    const a = make_entity(fx.world, fx.data);
+    const A = a as any;
+    A.aabb_min_x = 5;
+    A.aabb_max_x = 6;
+    A.aabb_min_z = 7;
+    A.aabb_max_z = 8;
+    A.l_len = 9;
+    A.r_len = 10;
+    A.land_vx = 11;
+    A.land_vy = 12;
+    A.land_vz = 13;
+    A.prev_ground_y = 14;
+    A._spawn_time = 15;
+    A._atom_time = 16;
+    A._hp_r_tick.set_lifes(5);
+    A._resting_tick.set_lifes(5);
+
+    a.reset(fx.data);
+
+    expect(A.aabb_min_x).toBe(0);
+    expect(A.aabb_max_x).toBe(0);
+    expect(A.aabb_min_z).toBe(0);
+    expect(A.aabb_max_z).toBe(0);
+    expect(A.l_len).toBe(0);
+    expect(A.r_len).toBe(0);
+    expect(A.land_vx).toBe(0);
+    expect(A.land_vy).toBe(0);
+    expect(A.land_vz).toBe(0);
+    expect(A.prev_ground_y).toBe(0);
+    expect(A._spawn_time).toBe(0);
+    expect(A._atom_time).toBe(fx.world.dataset.atom_time);
+    expect(A._hp_r_tick.lifes).toBe(Number.MAX_SAFE_INTEGER);
+    expect(A._hp_r_tick.remains).toBe(Number.MAX_SAFE_INTEGER);
+    expect(A._resting_tick.lifes).toBe(Number.MAX_SAFE_INTEGER);
+    expect(A._resting_tick.remains).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
   test("read 会还原控制器的 player_id 与 player", () => {
     const fx = make_fixture();
     const player = { id: "p1" } as never;
