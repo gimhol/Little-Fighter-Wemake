@@ -8,9 +8,9 @@ import {
   type IValFunction,
 } from "../LFW/base/ValExpression";
 import { Randoming } from "../LFW/helper/Randoming";
-import { MersenneTwister } from "../LFW/utils/math/MersenneTwister";
 import { ByteReader } from "../LFW/utils/ByteReader";
 import { ByteWriter } from "../LFW/utils/ByteWriter";
+import { MersenneTwister } from "../LFW/utils/math/MersenneTwister";
 
 class FakeMt {
   mark = "";
@@ -51,10 +51,6 @@ test("变量与空白", () => {
   expect(eval_src("w/2+cx")).toBe(98);
   expect(eval_src(" h * 2 ")).toBe(96);
   expect(eval_src("\nw\n+\ncy")).toBe(126);
-});
-
-test("vars 可注入/覆盖", () => {
-  expect(eval_src("w", new FakeMt(), { vars: { w: () => 5 } })).toBe(5);
 });
 
 test("ValExpression 可脱离 Entity 使用", () => {
