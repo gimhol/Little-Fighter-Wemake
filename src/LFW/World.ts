@@ -1,7 +1,7 @@
 import { Callbacks } from './base/Callbacks';
 import { FPS } from './base/FPS';
 import { PrevMap, PrevSet, type ReadonlyPrevMap, type ReadonlyPrevSet } from './base/PrevMap';
-import { read_val_bag_states, write_val_bag_states } from './base/ValExpression';
+import { ValBagStore } from './base/ValBagStore';
 import { Ticker } from './base/Ticker';
 import { Background } from "./bg/Background";
 import type { Buff } from "./buff/Buff";
@@ -129,6 +129,7 @@ export class World {
    */
   readonly puppets = new Map<string, Entity>();
   readonly puppet_teams = new Set<number>();
+  readonly val_bags = new ValBagStore();
   readonly collision_store: CollisionStore
   pairs_compared: number = 0;
   render_cost: number = 0;
@@ -439,10 +440,6 @@ export class World {
     this.before_update?.();
     if (this._sleeping) return;
     this.step();
-    this._lifetime++;
-    this.lfw.cmds.length = 0;
-    this.lfw.lcmds.length = 0;
-    this.lfw.broadcasts.length = 0;
     if (this.extra_steps > 0) this.catch_up();
 
     const { sync_render } = this.settings;
@@ -478,9 +475,6 @@ export class World {
       this.before_update?.();
       if (this._sleeping) break;
       this.step();
-      this._lifetime++;
-      this.lfw.cmds.length = 0;
-      this.lfw.broadcasts.length = 0;
       this.after_update?.();
       if (Ditto.Clock.now() - t0 >= this.extra_step_budget_ms) break;
     }
@@ -727,6 +721,13 @@ export class World {
   }
 
   step() {
+    this._step();
+    this._lifetime++;
+    this.lfw.cmds.length = 0;
+    this.lfw.lcmds.length = 0;
+    this.lfw.broadcasts.length = 0;
+  }
+  protected _step() {
     this._entities_map.clear();
     if (!this.replaying) {
       this.transform.update();
@@ -1138,6 +1139,7 @@ export class World {
 
     w.u32(this.lfw.cmds.length);
     for (const cmd of this.lfw.cmds) w.str(cmd);
+    this.lfw.write_keys(w);
 
     w.u32(this.puppets.size);
     for (const [pid, fighter] of this.puppets) {
@@ -1157,7 +1159,7 @@ export class World {
     for (const team of this.puppet_teams) w.f64(team);
     this.lfw.weapons.write_randomings(w);
     write_ice_piece_randomings(w, this.lfw);
-    write_val_bag_states(w, this.lfw);
+    this.val_bags.write(w);
   }
 
   read(r: ByteReader): boolean {
@@ -1314,6 +1316,7 @@ export class World {
       for (let i = 0; i < cmd_n; i++) this.lfw.cmds.push(r.str());
       this.lfw.lcmds.length = 0;
       this.lfw.broadcasts.length = 0;
+      this.lfw.read_keys(r);
 
       this.puppets.clear();
       this.puppet_teams.clear();
@@ -1352,7 +1355,7 @@ export class World {
       for (let i = 0; i < puppet_team_n; i++) this.puppet_teams.add(r.f64());
       this.lfw.weapons.read_randomings(r);
       read_ice_piece_randomings(r, this.lfw);
-      read_val_bag_states(r, this.lfw);
+      this.val_bags.read(r);
       return true;
     } finally {
       this.restoring = false;

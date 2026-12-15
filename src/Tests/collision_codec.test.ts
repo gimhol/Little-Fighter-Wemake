@@ -6,6 +6,7 @@ import { DataIndex } from "@/LFW/loader/DataIndex";
 import { WorldDataset } from "@/LFW/WorldDataset";
 import {
   EntityEnum,
+  ItrEffect,
   ItrKind,
   type IBdyInfo,
   type IEntityData,
@@ -138,6 +139,46 @@ describe("CollisionStore codec", () => {
     expect(new Uint8Array(view2.buffer, 0, writer2.off)).toEqual(
       new Uint8Array(view.buffer, 0, writer.off),
     );
+  });
+
+  test("WeaponSwing 碰撞还原创建时解析的 prefab", () => {
+    const fx = make_fixture();
+    const base = { kind: ItrKind.WeaponSwing } as unknown as IItrInfo;
+    (fx.frame_a.itr as IItrInfo[])[0] = base;
+    (fx.attacker.data as unknown as { itr_prefabs?: Record<string, IItrInfo> }).itr_prefabs = {
+      p1: { kind: ItrKind.Normal, effect: ItrEffect.Fire } as unknown as IItrInfo,
+    };
+    (fx.attacker as any).bearer = { frame: { wpoint: { attacking: "p1" } } };
+
+    const c = collision_new({
+      attacker: fx.attacker,
+      victim: fx.victim,
+      itr: base,
+      bdy: fx.bdy,
+      aframe: fx.frame_a,
+      bframe: fx.frame_b,
+      itr_index: 0,
+      bdy_index: 0,
+    });
+    expect(c.itr.kind).toBe(ItrKind.Normal);
+    expect(c.itr.effect).toBe(ItrEffect.Fire);
+    expect(c.swing_prefab).toBe("p1");
+    fx.store.add(c);
+    fx.store.retain(c.uid);
+
+    const view = new DataView(new ArrayBuffer(4096));
+    const writer = new ByteWriter(view);
+    fx.store.write(writer);
+
+    (fx.attacker as any).bearer = { frame: {} };
+    const reader = new ByteReader(view, 0, writer.off);
+    fx.store.read(reader);
+    expect(reader.off).toBe(writer.off);
+
+    const got = fx.store.get(c.uid)!;
+    expect(got.itr.kind).toBe(ItrKind.Normal);
+    expect(got.itr.effect).toBe(ItrEffect.Fire);
+    expect(got.swing_prefab).toBe("p1");
   });
 
   test("空 store 往返", () => {

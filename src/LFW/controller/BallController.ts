@@ -1,8 +1,9 @@
 
-import { ChaseStrategy, EMPTY_FRAME_INFO, FID, FrameBehavior, GK, UNSET_NUMBER, type IChaseInfo, type IFrameInfo } from "../defines";
+import { ChaseStrategy, EMPTY_FRAME_INFO, FID, FrameBehavior, GK, GONE_FRAME_INFO, UNSET_NUMBER, type IChaseInfo, type IFrameInfo } from "../defines";
 import { ChaseLost } from "../defines/ChaseLost";
 import type { Entity } from "../entity/Entity";
 import { closer_one, manhattan_xz } from "../helper";
+import { frame_ref_of } from "../loader/DataIndex";
 import { round_float as rf } from "../utils";
 import { BaseController } from "./BaseController";
 import type { ControllerResult } from "./ControllerResult";
@@ -215,8 +216,23 @@ export class BallController extends BaseController {
     w.f64(this.chase_x);
     w.f64(this.chase_y);
     w.f64(this.chase_z);
-    const frame_num = this.lfw.datas.frame_num(this.entity.data, this.frame);
-    w.u16(frame_num < 0 ? 0xffff : frame_num);
+    if (this.frame === GONE_FRAME_INFO) {
+      w.u8(2);
+    } else if (this.frame !== EMPTY_FRAME_INFO) {
+      const ref = frame_ref_of(this.frame);
+      if (ref) {
+        w.u8(1);
+        w.f64(ref.data_num);
+        w.f64(ref.index);
+      } else {
+        w.u8(0);
+        const frame_num = this.lfw.datas.frame_num(this.entity.data, this.frame);
+        w.u16(frame_num < 0 ? 0xffff : frame_num);
+      }
+    } else {
+      w.u8(0);
+      w.u16(0xffff);
+    }
     w.u8(this.gave_up ? 1 : 0);
     w.f64(this.dir_x);
     w.f64(this.dir_y);
@@ -231,10 +247,22 @@ export class BallController extends BaseController {
     this.chase_x = r.f64();
     this.chase_y = r.f64();
     this.chase_z = r.f64();
-    const frame_num = r.u16();
-    this.frame = frame_num === 0xffff
-      ? EMPTY_FRAME_INFO
-      : (this.lfw.datas.frame_at(this.entity.data, frame_num) ?? EMPTY_FRAME_INFO);
+    const frame_mode = r.u8();
+    if (frame_mode === 2) {
+      this.frame = GONE_FRAME_INFO;
+    } else if (frame_mode === 1) {
+      const data_num = r.f64();
+      const index = r.f64();
+      const data = this.lfw.datas.data_at(data_num);
+      this.frame = data
+        ? (this.lfw.datas.frame_at(data, index) ?? EMPTY_FRAME_INFO)
+        : EMPTY_FRAME_INFO;
+    } else {
+      const frame_num = r.u16();
+      this.frame = frame_num === 0xffff
+        ? EMPTY_FRAME_INFO
+        : (this.lfw.datas.frame_at(this.entity.data, frame_num) ?? EMPTY_FRAME_INFO);
+    }
     this.gave_up = r.u8() !== 0;
     this.dir_x = r.f64();
     this.dir_y = r.f64();

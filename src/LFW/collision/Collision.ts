@@ -118,6 +118,7 @@ export interface Collision extends ICollisionInits {
   real_injury_r: number | null;
   rest: number;
   mutual?: boolean;
+  swing_prefab?: string;
 }
 
 export function collision_new(o: Readonly<ICollisionInits>): Collision {
@@ -135,6 +136,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   const dz = vz - az;
   const a_cube = world.get_bounding(a, aframe, itr);
   const b_cube = world.get_bounding(v, bframe, bdy);
+  let swing_prefab: string | undefined;
 
   do {
     if (o.itr.kind !== ItrKind.WeaponSwing) break;
@@ -143,7 +145,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
     const itr_prefab = a.data.itr_prefabs?.[prefab_id];
     if (!itr_prefab) { itr_index = -1; break; }
     itr = { ...o.itr, ...itr_prefab };
-     
+    swing_prefab = prefab_id;
   } while (0);
 
   let rest = 0;
@@ -192,6 +194,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   c.real_injury = null;
   c.real_injury_r = null;
   c.mutual = false;
+  c.swing_prefab = swing_prefab;
   return c as Collision; // 虽然有个as.... 但是...
 }
 
@@ -234,6 +237,7 @@ export function collision_copy(src: Collision, dst: Collision): void {
   dst.real_injury_r = src.real_injury_r;
   dst.rest = src.rest;
   dst.mutual = src.mutual;
+  dst.swing_prefab = src.swing_prefab;
 }
 export function collision_get(attacker: Entity, victim: Entity): Collision | null {
   const aframe = attacker.frame;
@@ -291,6 +295,7 @@ export function collision_write(w: ByteWriter, c: Collision): void {
   w.f64(c.m_distance);
   w.f64(c.rest);
   w.bool(!!c.mutual);
+  w.str(c.swing_prefab ?? "");
 }
 
 export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
@@ -315,6 +320,7 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
   const m_distance = r.f64();
   const rest = r.f64();
   const mutual = r.bool();
+  const swing_prefab = r.str();
 
   const attacker = lfw.world.find_entity(aid);
   const victim = lfw.world.find_entity(vid);
@@ -349,6 +355,13 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
   c.m_distance = m_distance;
   c.rest = rest;
   c.mutual = mutual;
+  if (swing_prefab) {
+    const prefab = adata.itr_prefabs?.[swing_prefab];
+    c.itr = prefab ? { ...itr, ...prefab } : itr;
+  } else {
+    c.itr = itr;
+  }
+  c.swing_prefab = swing_prefab || void 0;
   return c;
 }
 export function collision_test(c: Collision): boolean {

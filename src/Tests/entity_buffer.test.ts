@@ -22,6 +22,7 @@ function make_fixture() {
   const opoint = { id: "test_opoint" } as unknown as IOpointInfo;
   const frame0 = { id: "0" } as unknown as IFrameInfo;
   const frame1 = { id: "1" } as unknown as IFrameInfo;
+  const frame2_0 = { id: "0" } as unknown as IFrameInfo;
   const terrain_info = terrain_info_new();
   terrain_info.id = "t1";
   terrain_info.x1 = 0;
@@ -38,7 +39,14 @@ function make_fixture() {
     },
     frames: { "0": frame0, "1": frame1 },
   } as unknown as IEntityData;
+  const data2 = {
+    id: "test_entity_2",
+    type: EntityEnum.Fighter,
+    base: {},
+    frames: { "0": frame2_0 },
+  } as unknown as IEntityData;
   index.add(data);
+  index.add(data2);
 
   const datas = {
     data_num: (d: IEntityData) => index.num_of(d),
@@ -93,8 +101,10 @@ function make_fixture() {
   return {
     world,
     data,
+    data2,
     frame0,
     frame1,
+    frame2_0,
     terrain_info,
     opoint,
     entity_map,
@@ -200,6 +210,26 @@ describe("Entity: 字节快照往返", () => {
     expect(b.terrain).toBe(fx.terrain_info);
     expect(b.catching).toBe(c);
     expect(b.catcher).toBe(c);
+  });
+
+  test("frame / prev_frame 按原始 data 还原", () => {
+    const fx = make_fixture();
+    const a = make_entity(fx.world, fx.data);
+    const b = make_entity(fx.world, fx.data);
+    (a as any)._data = fx.data2;
+    a.frame = fx.frame2_0;
+    a.prev_frame = fx.frame0;
+
+    const view = new DataView(new ArrayBuffer(4096));
+    const writer = new ByteWriter(view);
+    a.write(writer);
+    const reader = new ByteReader(view);
+    b.read(reader);
+
+    expect(reader.off).toBe(writer.off);
+    expect(b.data).toBe(fx.data2);
+    expect(b.frame).toBe(fx.frame2_0);
+    expect(b.prev_frame).toBe(fx.frame0);
   });
 
   test("read 会还原控制器的 player_id 与 player", () => {

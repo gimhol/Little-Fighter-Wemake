@@ -2,6 +2,8 @@ import { KeyStatus } from "./controller/KeyStatus";
 import { GK } from "./defines/GameKey";
 import type { LFW } from "./LFW";
 import type { World } from "./World";
+import type { ByteReader } from "./utils/ByteReader";
+import type { ByteWriter } from "./utils/ByteWriter";
 
 export class Keys {
   readonly lfw: LFW;
@@ -17,6 +19,33 @@ export class Keys {
   constructor(lfw: LFW) {
     this.lfw = lfw;
     this.world = lfw.world;
+  }
+  write(w: ByteWriter): void {
+    this[GK.L].write(w);
+    this[GK.R].write(w);
+    this[GK.U].write(w);
+    this[GK.D].write(w);
+    this[GK.a].write(w);
+    this[GK.j].write(w);
+    this[GK.d].write(w);
+  }
+  read(r: ByteReader): void {
+    this[GK.L].read(r);
+    this[GK.R].read(r);
+    this[GK.U].read(r);
+    this[GK.D].read(r);
+    this[GK.a].read(r);
+    this[GK.j].read(r);
+    this[GK.d].read(r);
+  }
+  reset(): void {
+    this[GK.L].reset();
+    this[GK.R].reset();
+    this[GK.U].reset();
+    this[GK.D].reset();
+    this[GK.a].reset();
+    this[GK.j].reset();
+    this[GK.d].reset();
   }
   mount(): void {
     this.lfw.regist_keys(this);

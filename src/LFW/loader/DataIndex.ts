@@ -10,6 +10,20 @@ interface IStampedFrame extends IFrameInfo {
   [FRAME_NUM]?: number;
 }
 
+export interface IFrameRef {
+  data_num: number;
+  index: number;
+}
+
+export function frame_ref_of(frame: Readonly<IFrameInfo>): IFrameRef | undefined {
+  const stamp = (frame as IStampedFrame)[FRAME_NUM];
+  if (stamp === undefined) return;
+  return {
+    data_num: Math.floor(stamp / (1 << FRAME_BITS)),
+    index: stamp & FRAME_MASK,
+  };
+}
+
 interface IFrameTable {
   map: Map<string, number>;
   list: IFrameInfo[];

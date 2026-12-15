@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import type { Entity } from "../LFW";
+import { ValBagStore } from "../LFW/base/ValBagStore";
 import { make_buring_smoke } from "../LFW/dat_translator/make_buring_smoke";
 import { make_fb_bat_chase_start } from "../LFW/dat_translator/frame_behavior/make_fb_bat_chase_start";
 import { make_fb_firzen_disater_start } from "../LFW/dat_translator/frame_behavior/make_fb_firzen_disater_start";
@@ -39,7 +40,7 @@ const opoint = (extra: Partial<IOpointInfo>): IOpointInfo =>
 const pre = (o: IOpointInfo, extra: Partial<IOpointInfoContext> = {}): IOpointInfo =>
   preprocess_opoint({ opoint: o, ...extra } as unknown as IOpointInfoContext);
 
-const make_emitter = (mt: FakeMt) => ({ frame, lfw: { mt } }) as unknown as Entity;
+const make_emitter = (mt: FakeMt) => ({ frame, lfw: { mt }, world: { val_bags: new ValBagStore() } }) as unknown as Entity;
 
 const with_warn = (fn: () => void) => {
   const prev = (Ditto as any).warn;
@@ -116,7 +117,7 @@ test("燃烧烟雾: gen_x/gen_y 与旧公式抽取序列一致", () => {
   const { width: w, height: h, centerx: cx, centery: cy } = frame;
   const exp_mt = new MersenneTwister(1234);
   const ref_mt = new MersenneTwister(1234);
-  const e = { frame, lfw: { mt: exp_mt } } as unknown as Entity;
+  const e = { frame, lfw: { mt: exp_mt }, world: { val_bags: new ValBagStore() } } as unknown as Entity;
   const o1 = pre(make_buring_smoke(1));
   const o2 = pre(make_buring_smoke(2));
   const ww = round(w / 6);
@@ -145,7 +146,7 @@ test("gen_spread_* 编译并携带发射者调用", () => {
 test("扩散迁移: 各工厂与旧 Randoming 机制抽取序列一致", () => {
   const exp_mt = new MersenneTwister(1234);
   const ref_mt = new MersenneTwister(1234);
-  const e = { frame, lfw: { mt: exp_mt } } as unknown as Entity;
+  const e = { frame, lfw: { mt: exp_mt }, world: { val_bags: new ValBagStore() } } as unknown as Entity;
   const spawn = (make: (f: any) => void): IOpointInfo => {
     const f: any = { centerx: 50, centery: 30 };
     make(f);

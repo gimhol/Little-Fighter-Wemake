@@ -32,6 +32,7 @@ import {
 } from "../defines";
 import type { ITerrainInfo } from "../defines/ITerrainInfo";
 import type { IWorldDataset } from "../defines/IWorldDataset";
+import { frame_ref_of } from "../loader/DataIndex";
 import { Ditto } from "../ditto";
 import type { States } from "../state";
 import { ENTITY_STATES } from "../state/ENTITY_STATES";
@@ -2419,32 +2420,25 @@ export class Entity {
     return { frame, which: w };
   }
 
-  private _frame_num(frame: Readonly<IFrameInfo>): number {
-    if (frame === EMPTY_FRAME_INFO) return FRAME_EMPTY;
-    if (frame === GONE_FRAME_INFO) return FRAME_GONE;
-    const n = this.lfw.datas.frame_num(this._data, frame);
-    return n < 0 ? FRAME_NONE : n;
+  private _write_frame_ref(w: ByteWriter, frame: Readonly<IFrameInfo>): void {
+    if (frame === EMPTY_FRAME_INFO) { w.f64(-1); w.f64(FRAME_EMPTY); return; }
+    if (frame === GONE_FRAME_INFO) { w.f64(-1); w.f64(FRAME_GONE); return; }
+    const ref = frame_ref_of(frame);
+    if (ref) { w.f64(ref.data_num); w.f64(ref.index); return; }
+    w.f64(-1); w.f64(FRAME_NONE);
   }
 
-  private _frame_num_by_id(id: string | undefined): number {
-    if (!id) return FRAME_NONE;
-    if (id === EMPTY_FRAME_INFO.id) return FRAME_EMPTY;
-    if (id === GONE_FRAME_INFO.id) return FRAME_GONE;
-    const n = this.lfw.datas.frame_index(this._data, id);
-    return n < 0 ? FRAME_NONE : n;
-  }
-
-  private _frame_at(num: number, fallback: Readonly<IFrameInfo>): Readonly<IFrameInfo> {
-    if (num === FRAME_EMPTY) return EMPTY_FRAME_INFO;
-    if (num === FRAME_GONE) return GONE_FRAME_INFO;
-    if (num === FRAME_NONE) return fallback;
-    return this.lfw.datas.frame_at(this._data, num) ?? fallback;
-  }
-
-  private _frame_id_at(num: number): string {
-    if (num === FRAME_NONE || num === FRAME_EMPTY) return '';
-    if (num === FRAME_GONE) return GONE_FRAME_INFO.id;
-    return this.lfw.datas.frame_at(this._data, num)?.id ?? '';
+  private _read_frame_ref(r: ByteReader, fallback: Readonly<IFrameInfo>): Readonly<IFrameInfo> {
+    const data_num = r.f64();
+    const index = r.f64();
+    if (data_num < 0) {
+      if (index === FRAME_EMPTY) return EMPTY_FRAME_INFO;
+      if (index === FRAME_GONE) return GONE_FRAME_INFO;
+      return fallback;
+    }
+    const data = this.lfw.datas.data_at(data_num);
+    if (!data) return fallback;
+    return this.lfw.datas.frame_at(data, index) ?? fallback;
   }
 
   private _after_blink_code(): number {
@@ -2644,6 +2638,7 @@ export class Entity {
     w.f64(this.transform_index);
     w.f64(this._lifetime);
     w.f64(this._spawn_time);
+    w.f64(this._atom_time);
     w.f64(this._reserve);
     w.f64(this._mounted);
     w.f64(this._ghosted);
@@ -2730,9 +2725,9 @@ export class Entity {
     w.f64(this.catcher?.id ?? 0);
     w.f64(this.bearer?.id ?? 0);
     w.f64(this.holding?.id ?? 0);
-    w.f64(this._frame_num(this.frame));
-    w.f64(this._frame_num(this.prev_frame));
-    w.f64(this._frame_num_by_id(this._landing_frame));
+    this._write_frame_ref(w, this.frame);
+    this._write_frame_ref(w, this.prev_frame);
+    w.str(this._landing_frame);
     w.f64(this._after_blink_code());
     w.f64(this.lfw.datas.data_num(this._data));
     w.f64(this.dismiss_data ? this.lfw.datas.data_num(this.dismiss_data) : -1);
@@ -2786,6 +2781,7 @@ export class Entity {
     this.transform_index = r.f64();
     this._lifetime = r.f64();
     this._spawn_time = r.f64();
+    this._atom_time = r.f64();
     this._reserve = r.f64();
     this._mounted = r.f64();
     this._ghosted = r.f64();
@@ -2872,9 +2868,9 @@ export class Entity {
     this.catcher = this.world.find_entity(r.f64()) ?? null;
     this.bearer = this.world.find_entity(r.f64()) ?? null;
     this.holding = this.world.find_entity(r.f64()) ?? null;
-    const frame_num = r.f64();
-    const prev_frame_num = r.f64();
-    const landing_frame_num = r.f64();
+    const frame = this._read_frame_ref(r, this.frame);
+    const prev_frame = this._read_frame_ref(r, this.prev_frame);
+    const landing_frame = r.str();
     const after_blink_code = r.f64();
     const data_num = r.f64();
     const dismiss_data_num = r.f64();
@@ -2887,9 +2883,9 @@ export class Entity {
 
     const data = this.lfw.datas.data_at(data_num);
     if (data) this._data = data;
-    this.frame = this._frame_at(frame_num, this.frame);
-    this.prev_frame = this._frame_at(prev_frame_num, this.prev_frame);
-    this._landing_frame = this._frame_id_at(landing_frame_num);
+    this.frame = frame;
+    this.prev_frame = prev_frame;
+    this._landing_frame = landing_frame;
     this._after_blink = this._after_blink_from(after_blink_code);
     this.dismiss_data = this.lfw.datas.data_at(dismiss_data_num) ?? null;
     const d0 = this.lfw.datas.data_at(transform_0_num);

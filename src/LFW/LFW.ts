@@ -25,6 +25,8 @@ import { Resources } from "./Resources";
 import * as UI from "./ui";
 import { regist_components } from './ui/component/_';
 import { array_del } from './utils/array/array_del';
+import type { ByteReader } from './utils/ByteReader';
+import type { ByteWriter } from './utils/ByteWriter';
 import { loop_offset } from './utils/container_help/loop_offset';
 import { MersenneTwister } from './utils/math/MersenneTwister';
 import { is_str } from './utils/type_check/is_str';
@@ -940,6 +942,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
 
   create_keys(): Keys {
     const r = this._keys_graves.take() ?? new Keys(this);
+    r.reset();
     r.mount();
     return r
   }
@@ -954,6 +957,30 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     const ok = array_del(this.mounted_keys, keys)
     if (!ok) return this.warn('recycle_keys', `keys not found!`);
     this._keys_graves.add(keys);
+  }
+
+  write_keys(w: ByteWriter): void {
+    if (!this._keys) {
+      w.bool(false);
+      return;
+    }
+    w.bool(true);
+    this._keys.write(w);
+  }
+
+  read_keys(r: ByteReader): void {
+    if (!r.bool()) {
+      this.clear_keys();
+      return;
+    }
+    this.keys.read(r);
+  }
+
+  clear_keys(): void {
+    const keys = this._keys;
+    if (!keys) return;
+    this._keys = void 0;
+    keys.unmount();
   }
 
 

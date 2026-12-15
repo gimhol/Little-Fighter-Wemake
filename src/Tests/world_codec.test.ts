@@ -9,6 +9,7 @@ import { Camera } from "@/LFW/Camera";
 import { Times } from "@/LFW/utils/Times";
 import { MersenneTwister } from "@/LFW/utils/math/MersenneTwister";
 import { PrevMap, PrevSet } from "@/LFW/base/PrevMap";
+import { ValBagStore } from "@/LFW/base/ValBagStore";
 import { Callbacks } from "@/LFW/base/Callbacks";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
 import { ByteReader } from "@/LFW/utils/ByteReader";
@@ -99,6 +100,8 @@ function make_world(fx: ReturnType<typeof make_data_fixture>) {
     cmds: [],
     lcmds: [],
     broadcasts: [],
+    write_keys(w: ByteWriter) { w.bool(false); },
+    read_keys(r: ByteReader) { r.bool(); },
     game_mode: undefined,
     sim_uis: new Set<any>(),
     mt: new MersenneTwister(1),
@@ -153,6 +156,7 @@ function make_world(fx: ReturnType<typeof make_data_fixture>) {
   w.ghosts = [];
   w.puppets = new Map();
   w.puppet_teams = new Set();
+  w.val_bags = new ValBagStore();
   w.buffs = new Map();
   w._dead_buffs = [];
   w._game_time = new Times();
@@ -342,6 +346,21 @@ describe("World: 字节快照往返", () => {
     expect(B.world.puppets.get("p2")).toBe(B.world.entities[1]);
     expect(B.world.puppets.get("stranger")).toBe(B.world.entities[1]);
     expect(B.world.puppets.get("p1")).toBe(B.world.entities[0]);
+  });
+
+  test("step 每帧推进 lifetime 并清空指令与广播", () => {
+    const fx = make_data_fixture();
+    const { world, lfw } = make_world(fx);
+    (world as any)._step = () => { };
+    lfw.cmds.push("cmd");
+    lfw.lcmds.push("lcmd");
+    lfw.broadcasts.push("bc");
+
+    world.step();
+    expect(world.lifetime).toBe(1);
+    expect(lfw.cmds).toEqual([]);
+    expect(lfw.lcmds).toEqual([]);
+    expect(lfw.broadcasts).toEqual([]);
   });
 
   test("safe 为 0 或 bg 不一致时拒绝读取", () => {
