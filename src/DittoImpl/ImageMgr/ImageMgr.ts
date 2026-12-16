@@ -14,6 +14,7 @@ import { wrap_text } from "@/LFW/utils/text/wrap_text";
 import type { IImageMgr, ImageOperation } from "../../LFW/ditto/image/IImageMgr";
 import { validate_ui_img_operation_crop } from "../../LFW/loader/validate_ui_img_operation_crop";
 import { is_positive_int, max, round } from "../../LFW/utils";
+import { format_reason } from "../../LFW/utils/format_reason";
 import { create_img_ele } from "../../Utils/create_img_ele";
 import { get_blob } from "../../Utils/get_blob";
 import * as T from "../_t";
@@ -197,9 +198,14 @@ export class ImageMgr implements IImageMgr {
     this.load_args.set(key, { src, operations });
     const fn = async () => {
       this.lfw.emit_progress(`${key}`, 0);
-      const info = await this.create_img_info(key, src, operations);
-      info.pic = await this.p_create_picture(info);
-      return info;
+      try {
+        const info = await this.create_img_info(key, src, operations);
+        info.pic = await this.p_create_picture(info);
+        return info;
+      } catch (e) {
+        const reason = format_reason(e);
+        throw new Error(`fail to load image: ${src}${reason ? `, reason: ${reason}` : ''}`, { cause: e });
+      }
     };
     return this.infos.fetch(key, fn).then((info) => {
       if (this.infos.get(key) === info) {

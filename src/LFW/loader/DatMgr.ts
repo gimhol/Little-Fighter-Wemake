@@ -31,6 +31,7 @@ import {
   is_weapon_data,
 } from "../entity/type_check";
 import { Randoming } from "../helper/Randoming";
+import { format_reason } from "../utils/format_reason";
 import { is_str } from "../utils/type_check";
 import type { IEntityDataContext } from "./IEntityDataContext";
 import { check_stage_info } from "./check_stage_info";
@@ -291,7 +292,7 @@ class Inner {
         if (id != cooked.id) this._add_object(cooked.id, cooked);
         if (alias) this._add_alias_object(alias, cooked)
       } catch (e) {
-        throw new Error(`fail to load obj: ${file}, reason: ${e}`)
+        throw new Error(`fail to load obj: ${file}, reason: ${format_reason(e)}`)
       }
     }
     for (const { file, skipped } of data.backgrounds) {
@@ -306,7 +307,7 @@ class Inner {
         const cooked = await this._cook_data(raw) as IBgData;
         this._add_bg(cooked)
       } catch (e) {
-        throw new Error(`fail to load bg: ${file}, reason: ${e}`)
+        throw new Error(`fail to load bg: ${file}, reason: ${format_reason(e)}`)
       }
     }
     const stages: IStageInfo[] = []

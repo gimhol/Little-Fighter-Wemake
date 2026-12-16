@@ -1,6 +1,7 @@
 import type { IPropsMeta } from "../../defines";
 import type { UINode } from "../UINode";
 import { parse_call_func_expression } from "../utils";
+import { format_reason } from "../../utils/format_reason";
 import { FadeOutOpacity } from "./FadeOutOpacity";
 import { UIComponent } from "./UIComponent";
 
@@ -97,20 +98,4 @@ export class LoadingContentText extends UIComponent<ILoadingContentTextProps> {
     this.set_area_prefix_visible(false);
     this.node.set_text(`loading failed: ${this.failed_reason}`)
   }
-}
-
-function format_reason(reason: any): string {
-  const texts: string[] = [];
-  const push = (v: any, fallback_url?: unknown) => {
-    if (v == null) return;
-    const msg = v instanceof Error ? (v.message || v.name) : String(v);
-    const url = v?.config?.url ?? fallback_url;
-    const text = typeof url === 'string' && url && !msg.includes(url) ? `${msg} (${url})` : msg;
-    if (text && !texts.includes(text)) texts.push(text);
-  };
-  const pairs = reason?.url_err_pair_list;
-  if (Array.isArray(pairs) && pairs.length) for (const [url, e] of pairs) push(e, url);
-  else push(reason);
-  if (!texts.length) push(reason);
-  return texts.join('; ') || 'unknown error';
 }
