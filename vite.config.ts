@@ -155,6 +155,15 @@ export default defineConfig(({ command, mode }) => {
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
+            const norm = id.replace(/\\/g, '/');
+            // @fimagine/writeboard 只被编辑器使用，留在 vendor 会随首屏加载；
+            // 交给 Rollup 归入按需加载的编辑器 chunk
+            if (norm.includes('/@fimagine/writeboard/')) return;
+            // three / React 运行时单独成块：体积大、更新频率低，便于长期缓存
+            if (norm.includes('/node_modules/three/')) return 'three';
+            if (/\/node_modules\/(react-dom|react-router-dom|react-router|react|scheduler)\//.test(norm)) {
+              return 'react';
+            }
             return 'vendor';
           }
           // 这三个 Utils 只被 lfw-dom 引用，留在 common 会产生 lfw-dom -> common 回边。
@@ -170,9 +179,9 @@ export default defineConfig(({ command, mode }) => {
           if (id.includes('/src/LFW/') || id.includes('/src/DittoImpl/') || id.includes('/src/Net/')) {
             return 'lfw-dom'
           }
-          if (id.match('/src/pages/')) {
-            return 'other-pages'
-          }
+          // 页面目录不强行合并：路由本身是 React.lazy 的，合并会让某个页面被
+          // 首屏依赖（如 init.ts 引入的 pages/network/Connection）时把其余页面
+          // 一并拖进首屏；交给 Rollup 按动态 import 自动拆块。
         },
         chunkFileNames: 'assets/js/[name].[hash].js',
         entryFileNames: 'assets/js/[name].[hash].js',

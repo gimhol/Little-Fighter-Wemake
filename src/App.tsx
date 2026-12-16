@@ -4,14 +4,13 @@ import { useShortcut } from "@/hooks/useShortcut";
 import classNames from "classnames";
 import device from "current-device";
 import qs from "qs";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router";
 import { DomAdapter } from "splittings-dom/dist/es/splittings-dom";
 import "splittings-dom/dist/es/splittings-dom.css";
 import { Workspaces } from "splittings/dist/es/splittings";
 import { AnyIdea } from "./AnyIdea";
-import { Changelog } from "./Changelog";
 import csses from "./App.module.scss";
 import { BgScrollerView } from "./BgScrollerView";
 import { Button } from "./Component/Buttons/Button";
@@ -30,7 +29,6 @@ import type { __Pointings } from "./DittoImpl";
 import { md5 } from "./DittoImpl";
 import { BG_INDICATINGS, ENTITY_INDICATINGS } from "./DittoImpl/renderer/INDICATINGS";
 import type { WorldRenderer } from "./DittoImpl/renderer/WorldRenderer";
-import EditorView from "./EditorView";
 import GamePad from "./GamePad";
 import { Difficulty, LFW, Settings, WorldDataset, type ISettings, type IWorldDataset } from "./LFW";
 import { CheatEnum, CtrlDevice } from "./LFW/defines";
@@ -78,6 +76,11 @@ import { useWorkspaces } from "./pages/dat_viewer/useWorkspaces";
 import { useCallbacks } from "./pages/network/useCallbacks";
 import { fetch_survival_rank, init_survival_rank } from "./survival_rank";
 import { is_toy_env } from "./toy_sdk";
+
+// 这两个浮层体积较大且只在用户打开时才需要，拆成按需加载的 chunk
+const Changelog = lazy(() => import("./Changelog").then((m) => ({ default: m.Changelog })));
+// 编辑器包含 @fimagine/writeboard，首次打开时才加载
+const EditorView = lazy(() => import("./EditorView"));
 
 type render_size_mode = "fixed" | "fill" | "cover" | "contain"
 type debug_ui_pos = "left" | "right" | "top" | "bottom"
@@ -209,6 +212,8 @@ function App() {
   const [bg_id, _set_bg_id] = useState(Defines.VOID_BG.id);
   const [dat_viewer_open, set_dat_viewer_open] = useState(false);
   const [editor_open, set_editor_open] = useState(false);
+  // 首次打开后保持挂载，关闭时仅隐藏，保留编辑器内部状态
+  const [editor_ever_opened, set_editor_ever_opened] = useState(false);
   const [idea_open, set_idea_open] = useState(false);
   const [changelog_open, set_changelog_open] = useState(false);
 
@@ -255,6 +260,9 @@ function App() {
   const show_volume_popup = can_hover_volume_popup && !is_mobile_container && !toy_mobile;
   /** 网页浮层打开时屏蔽游戏快捷键（Esc 等交给浮层自己处理） */
   const overlay_open = idea_open || net_settings_open || dat_viewer_open || editor_open || changelog_open;
+  useEffect(() => {
+    if (editor_open) set_editor_ever_opened(true)
+  }, [editor_open]);
   const { entity_flags, bg_flags } = world_settings;
 
   const aspect_override = useMemo(() => Defines.parse_aspect(params.aspect), [params.aspect]);
@@ -1237,11 +1245,15 @@ function App() {
       {game_cell_view}
       {pannel_cell_view}
       <DatViewer open={dat_viewer_open} onClose={() => set_dat_viewer_open(false)} />
-      <EditorView
-        open={editor_open}
-        onClose={() => set_editor_open(false)}
-        style={{ background: 'black', position: 'fixed', left: 0, top: 0, right: 0, bottom: 0, zIndex: 1 }}
-        lfw={lfw} />
+      {editor_ever_opened && (
+        <Suspense fallback={null}>
+          <EditorView
+            open={editor_open}
+            onClose={() => set_editor_open(false)}
+            style={{ background: 'black', position: 'fixed', left: 0, top: 0, right: 0, bottom: 0, zIndex: 1 }}
+            lfw={lfw} />
+        </Suspense>
+      )}
       {net_settings_open && lfw && (
         <NetSettings lfw={lfw} on_close={() => set_net_settings_open(false)} />
       )}
@@ -1249,7 +1261,9 @@ function App() {
         <AnyIdea lfw={lfw} page={ui_id} on_close={() => set_idea_open(false)} />
       )}
       {changelog_open && (
-        <Changelog lfw={lfw} on_close={() => set_changelog_open(false)} />
+        <Suspense fallback={null}>
+          <Changelog lfw={lfw} on_close={() => set_changelog_open(false)} />
+        </Suspense>
       )}
     </>
   );
