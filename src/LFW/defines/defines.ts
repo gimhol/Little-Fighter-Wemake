@@ -120,20 +120,20 @@ export namespace Defines {
     [WT.Drink]:    /**/ 1,
   }
   export const WT_BOUNCE_MIN_X: Record<WT, number> = {
-    [WT.None]:     /**/ 99,
-    [WT.Stick]:    /**/ 99,
+    [WT.None]:     /**/ 99999,
+    [WT.Stick]:    /**/ 99999,
     [WT.Heavy]:    /**/ 2,
-    [WT.Knife]:    /**/ 99,
+    [WT.Knife]:    /**/ 99999,
     [WT.Baseball]: /**/ 2,
     [WT.Drink]:    /**/ 2,
   }
   export const WT_BOUNCE_MIN_Z: Record<WT, number> = {
-    [WT.None]:     /**/ 99,
-    [WT.Stick]:    /**/ 99,
-    [WT.Heavy]:    /**/ 99,
-    [WT.Knife]:    /**/ 99,
-    [WT.Baseball]: /**/ 99,
-    [WT.Drink]:    /**/ 99,
+    [WT.None]:     /**/ 99999,
+    [WT.Stick]:    /**/ 99999,
+    [WT.Heavy]:    /**/ 99999,
+    [WT.Knife]:    /**/ 99999,
+    [WT.Baseball]: /**/ 99999,
+    [WT.Drink]:    /**/ 99999,
   }
   export const WT_BOUNCE_Y: Record<WT, number> = {
     [WT.None]:     /**/ 0.5,
@@ -160,28 +160,28 @@ export namespace Defines {
     [WT.Drink]:    /**/ 0.75,
   }
   export const WT_FAST_Y: Record<WT, number> = {
-    [WT.None]:     /**/ 99,
-    [WT.Stick]:    /**/ 99,
+    [WT.None]:     /**/ 99999,
+    [WT.Stick]:    /**/ 99999,
     [WT.Heavy]:    /**/ 1,
-    [WT.Knife]:    /**/ 99,
-    [WT.Baseball]: /**/ 99,
-    [WT.Drink]:    /**/ 99,
+    [WT.Knife]:    /**/ 99999,
+    [WT.Baseball]: /**/ 99999,
+    [WT.Drink]:    /**/ 99999,
   }
   export const WT_FAST_X: Record<WT, number> = {
-    [WT.None]:      /**/ 99,
-    [WT.Stick]:     /**/ 99,
+    [WT.None]:      /**/ 99999,
+    [WT.Stick]:     /**/ 99999,
     [WT.Heavy]:     /**/ 1,
-    [WT.Knife]:     /**/ 99,
+    [WT.Knife]:     /**/ 99999,
     [WT.Baseball]:  /**/ 4.5,
     [WT.Drink]:     /**/ 4.5,
   }
   export const WT_FAST_Z: Record<WT, number> = {
-    [WT.None]:     /**/ 99,
-    [WT.Stick]:    /**/ 99,
+    [WT.None]:     /**/ 99999,
+    [WT.Stick]:    /**/ 99999,
     [WT.Heavy]:    /**/ 1,
-    [WT.Knife]:    /**/ 99,
-    [WT.Baseball]: /**/ 99,
-    [WT.Drink]:    /**/ 99,
+    [WT.Knife]:    /**/ 99999,
+    [WT.Baseball]: /**/ 99999,
+    [WT.Drink]:    /**/ 99999,
   }
   /**
    * 默认值：当角色fall_value低于DEFAULT_FALL_VALUE_DIZZY时，角色应当进入眩晕状态

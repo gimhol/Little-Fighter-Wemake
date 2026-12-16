@@ -23,9 +23,9 @@ export class WeaponState_InTheSky extends WeaponState_Base {
     const { vy, vx, vz } = e;
     const { base, indexes } = e.data;
     const wt = e.base_type as WT
-    const fast_x = base.fast_vx ?? Defines.WT_FAST_X[wt] ?? 99;
-    const fast_y = base.fast_vy ?? Defines.WT_FAST_Y[wt] ?? 99;
-    const fast_z = base.fast_vz ?? Defines.WT_FAST_Z[wt] ?? 99;
+    const fast_x = base.fast_vx ?? Defines.WT_FAST_X[wt] ?? 99999;
+    const fast_y = base.fast_vy ?? Defines.WT_FAST_Y[wt] ?? 99999;
+    const fast_z = base.fast_vz ?? Defines.WT_FAST_Z[wt] ?? 99999;
 
     // 速度太快的，变为throwing
     if (
