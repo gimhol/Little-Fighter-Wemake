@@ -138,7 +138,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   } else if (itr.kind === IK.Normal && a.marks.has(Buff_GroupAttack.KIND)) {
     rest = max(min_vrest, (itr.arest || itr_arest) + vrest_offset)
   }
-  const c: Partial<Collision> = a.world.collision_store.acquire_shell()
+  const c: Collision = a.world.collision_store.acquire_shell()
   c.uid = a.lfw.new_id;
   c.lfw = a.lfw;
   c.world = a.world;
@@ -176,7 +176,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   c.real_injury_r = null;
   c.mutual = false;
   c.itr_prefab = itr_prefab_id;
-  return c as Collision; // 虽然有个as.... 但是...
+  return c
 }
 
 const inits: ICollisionInits = {} as ICollisionInits
