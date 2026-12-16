@@ -244,7 +244,7 @@ export function collision_get(attacker: Entity, victim: Entity): Collision | nul
       astate === SE.HeavyWeapon_OnHand
     )
   ) return null;
-    
+
   const aframe = attacker.frame;
   const bframe = victim.frame;
   const { itr } = aframe;
@@ -261,11 +261,9 @@ export function collision_get(attacker: Entity, victim: Entity): Collision | nul
       inits.itr_index = i;
       inits.bdy_index = j;
       const collision = collision_new(inits);
-      if (!collision_test(collision)) {
-        attacker.world.collision_store.recycle_shell(collision);
-        continue;
-      }
-      return collision
+      if (collision_test(collision)) return collision
+      attacker.world.collision_store.recycle_shell(collision);
+      continue;
     }
   }
   return null
