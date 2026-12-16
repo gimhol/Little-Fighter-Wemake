@@ -8,6 +8,7 @@ export class TeamSituationText extends UIComponent {
   static override readonly TAGS: string[] = ["TeamSituationText"]
 
   private _team: number | null = null;
+  private _dynamic_team = false;
   /** 队伍色随数据变化；字号、描边等静态样式在 UI 文件里 */
   private _team_color: string = 'white';
   private _text: string = ' ';
@@ -15,6 +16,7 @@ export class TeamSituationText extends UIComponent {
   override on_start(): void {
     super.on_start?.();
     this._team = this.num(0);
+    this._dynamic_team = this._team === null;
     if (this._team !== null) {
       this.set_team(this._team)
     } else {
@@ -23,11 +25,13 @@ export class TeamSituationText extends UIComponent {
     }
   }
   override on_stop(): void {
-    if (!this._team) {
+    if (this._dynamic_team) {
       this.world.callbacks.del(this)
+      this._dynamic_team = false;
     }
   }
   set_team(team: number) {
+    this._team = team;
     this._team_color = get_team_text_color(team, get_team_text_color(TeamEnum.Team_2))
     this.rr();
   }
@@ -47,9 +51,11 @@ export class TeamSituationText extends UIComponent {
   private rr() {
     if (this._team === null) return;
     const situation = this.world.team_situations.get(this._team);
-    if (!situation) return;
-    let text = `Man: ${situation.alives} HP: ${max(0, floor(situation.hp))}`;
-    if (situation.reserve) text += ` Reserve: ${situation.reserve}`;
+    const alives = situation?.alives ?? 0;
+    const hp = situation?.hp ?? 0;
+    const reserve = situation?.reserve ?? 0;
+    let text = `Man: ${alives} HP: ${max(0, floor(hp))}`;
+    if (reserve) text += ` Reserve: ${reserve}`;
     if (this._text == text && this._color === this._team_color) return;
     this._text = text;
     this._color = this._team_color;
