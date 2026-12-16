@@ -21,30 +21,36 @@
           "size": "794,450",
           "center": "0,0",
           "items": [
-            "ui/center_pause_label.ui.json5",
-            {
-              "i18n": "[Left | Right]: Switch Test Case   [Up | Down]: Switch Test Group   [Attack]: Replay   [F4]: Exit",
-              "style": "$val:txt_style",
-              "outlineColor": "#000000",
-              "outlineWidth": 1,
-              "outlineAlpha": 1,
-              "center": "0,1",
-              "pos": "0, 450"
-            },
-            {
-              "i18n": "None",
-              "style": "$val:txt_style",
-              "outlineColor": "#000000",
-              "outlineWidth": 1,
-              "outlineAlpha": 1,
-              "center": "0,0",
-              "pos": "300,0",
-              "id": "test_case_name"
-            }
+            "ui/center_pause_label.ui.json5"
           ],
           "flex": "shrink:0"
         }
       ]
+    },
+    {
+      "i18n": "[Left | Right]: Switch Test Case   [Up | Down]: Switch Test Group   [Attack]: Replay   [F4]: Exit",
+      "style": "$val:txt_style",
+      "outlineColor": "#000000",
+      "outlineWidth": 1,
+      "outlineAlpha": 1,
+      "center": "0,1",
+      "alignment": {
+        "left": "left",
+        "bottom": "bottom"
+      }
+    },
+    {
+      "i18n": "None",
+      "style": "$val:txt_style",
+      "outlineColor": "#000000",
+      "outlineWidth": 1,
+      "outlineAlpha": 1,
+      "center": "0.5,0",
+      "alignment": {
+        "left": "mid",
+        "top": "top"
+      },
+      "id": "test_case_name"
     }
   ]
 }

@@ -42,28 +42,36 @@
               "id": "game_settings_menu",
               "template": "ui/game_prepare_menu.ui.xml",
               "visible": false
-            },
-            {
-              "id": "bgm_switcher",
-              "center": "0,1",
-              "pos": "0, 450",
-              "i18n": "",
-              "style": {
-                "fill_style": "white"
-              },
-              "component": [
-                {
-                  "cls": "BGMSwitcher",
-                  "args": [
-                    0
-                  ]
-                },
-                "OpacityHover(0.7,1)"
-              ]
             }
           ],
           "flex": "shrink:0"
         }
+      ]
+    },
+    {
+      "id": "bgm_switcher",
+      "center": "0,1",
+      "i18n": "",
+      "style": {
+        "fill_style": "white",
+        "font": "12px Arial",
+        "line_width": 1
+      },
+      "outlineColor": "#005A8E",
+      "outlineWidth": 1,
+      "outlineAlpha": 1,
+      "alignment": {
+        "left": "left",
+        "bottom": "bottom"
+      },
+      "component": [
+        {
+          "cls": "BGMSwitcher",
+          "args": [
+            0
+          ]
+        },
+        "OpacityHover(0.7,1)"
       ]
     }
   ]
