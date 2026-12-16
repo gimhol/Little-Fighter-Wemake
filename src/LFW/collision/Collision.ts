@@ -1,14 +1,14 @@
 import type { LFW } from "../LFW";
 import type { World } from "../World";
 import { Buff_GroupAttack } from "../buff/Buff_GroupAttack";
-import { is_bot_ctrl } from "../entity/type_check";
 import { ENTITY_PRIORITY_MAP, HitFlag, IK, SE, type IBdyInfo, type IBounding, type IEntityData, type IFrameInfo, type IItrInfo, } from "../defines";
 import { Ditto } from "../ditto";
 import type { Entity } from "../entity";
+import { is_bot_ctrl } from "../entity/type_check";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 import { abs, max } from "../utils/math/base";
 import { collisions_keeper } from "./CollisionKeeper";
-import type { ByteWriter } from "../utils/ByteWriter";
-import type { ByteReader } from "../utils/ByteReader";
 
 export interface ICollisionInits {
   /**
@@ -79,22 +79,8 @@ export interface Collision extends ICollisionInits {
   bdy: Readonly<IBdyInfo>;
   aframe: Readonly<IFrameInfo>;
   bframe: Readonly<IFrameInfo>;
-
-  /**
-   * 攻击方判定框
-   *
-   * @type {IBounding}
-   * @memberof Collision
-   */
-  a_cube: Readonly<IBounding>;
-
-  /**
-   * 被攻击方的判定框
-   *
-   * @type {IBounding}
-   * @memberof Collision
-   */
-  b_cube: Readonly<IBounding>;
+  acube: Readonly<IBounding>;
+  bcube: Readonly<IBounding>;
   ax: number;
   ay: number;
   az: number;
@@ -108,8 +94,6 @@ export interface Collision extends ICollisionInits {
   itr_index: number;
   bdy_index: number;
   priority: number;
-
-  handlers: ICollisionFunc[];
   injury: number | null;
   injury_r: number | null;
   real_injury: number | null;
@@ -117,6 +101,7 @@ export interface Collision extends ICollisionInits {
   rest: number;
   mutual?: boolean;
   itr_prefab?: string;
+  handlers: ICollisionFunc[];
 }
 
 export function collision_new(o: Readonly<ICollisionInits>): Collision {
@@ -179,8 +164,8 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   c.itr_index = itr_index;
   c.bdy_index = bdy_index;
   c.m_distance = abs(dx) + abs(dy) + abs(dz);
-  c.a_cube = a_cube
-  c.b_cube = b_cube
+  c.acube = a_cube
+  c.bcube = b_cube
   c.rest = rest;
   if (c.handlers) c.handlers.length = 0;
   else c.handlers = [];
@@ -209,8 +194,8 @@ export function collision_copy(src: Collision, dst: Collision): void {
   dst.bdy = src.bdy;
   dst.aframe = src.aframe;
   dst.bframe = src.bframe;
-  dst.a_cube = src.a_cube;
-  dst.b_cube = src.b_cube;
+  dst.acube = src.acube;
+  dst.bcube = src.bcube;
   dst.ax = src.ax;
   dst.ay = src.ay;
   dst.az = src.az;
@@ -361,7 +346,7 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
 export function collision_test(c: Collision): boolean {
   if (c.bdy_index < 0) return false; // should not happen
   if (c.itr_index < 0) return false; // should not happen
-  const { itr, attacker, victim, a_cube, b_cube, bdy, rest } = c
+  const { itr, attacker, victim, acube: a_cube, bcube: b_cube, bdy, rest } = c
   if (!rest && attacker.arest) return false;
   if (rest && victim.get_v_rest(c.aid)) return false;
 
