@@ -2,7 +2,7 @@ import type { LFW } from "../LFW";
 import type { World } from "../World";
 import { Buff_GroupAttack } from "../buff/Buff_GroupAttack";
 import { is_bot_ctrl } from "../entity/type_check";
-import { ENTITY_PRIORITY_MAP, HitFlag, ItrKind, StateEnum, type IBdyInfo, type IBounding, type IEntityData, type IFrameInfo, type IItrInfo, } from "../defines";
+import { ENTITY_PRIORITY_MAP, HitFlag, IK, SE, type IBdyInfo, type IBounding, type IEntityData, type IFrameInfo, type IItrInfo, } from "../defines";
 import { Ditto } from "../ditto";
 import type { Entity } from "../entity";
 import { abs, max } from "../utils/math/base";
@@ -137,7 +137,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   let itr_prefab_id: string | undefined;
 
   do {
-    if (o.itr.kind !== ItrKind.WeaponSwing) break;
+    if (o.itr.kind !== IK.WeaponSwing) break;
     const prefab_id = a.bearer?.frame.wpoint?.attacking;
     if (!prefab_id) { itr_index = -1; break; }
     const itr_prefab = a.data.itr_prefabs?.[prefab_id];
@@ -150,7 +150,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   const { min_vrest, vrest_offset, itr_arest } = a.world.dataset;
   if (!itr.arest && itr.vrest) {
     rest = max(min_vrest, itr.vrest + vrest_offset)
-  } else if (itr.kind === ItrKind.Normal && a.marks.has(Buff_GroupAttack.KIND)) {
+  } else if (itr.kind === IK.Normal && a.marks.has(Buff_GroupAttack.KIND)) {
     rest = max(min_vrest, (itr.arest || itr_arest) + vrest_offset)
   }
   const c: Partial<Collision> = a.world.collision_store.acquire_shell()
@@ -234,6 +234,17 @@ export function collision_copy(src: Collision, dst: Collision): void {
   dst.itr_prefab = src.itr_prefab;
 }
 export function collision_get(attacker: Entity, victim: Entity): Collision | null {
+  const astate = attacker.state;
+
+  // 掉落(被击落/放下)的武器：在被重新拾取/主动投掷/被击中前不产生攻击判定
+  if (attacker.dropping) return null;
+  if (
+    victim.state === SE.Weapon_OnGround && (
+      astate === SE.Weapon_OnHand ||
+      astate === SE.HeavyWeapon_OnHand
+    )
+  ) return null;
+    
   const aframe = attacker.frame;
   const bframe = victim.frame;
   const { itr } = aframe;
@@ -353,23 +364,17 @@ export function collision_test(c: Collision): boolean {
   if (c.bdy_index < 0) return false; // should not happen
   if (c.itr_index < 0) return false; // should not happen
   const { itr, attacker, victim, a_cube, b_cube, bdy, rest } = c
-  // 掉落(被击落/放下)的武器：在被重新拾取/主动投掷/被击中前不产生攻击判定
-  if (attacker.dropping) return false;
-  if (
-    (attacker.state === StateEnum.Weapon_OnHand || attacker.state === StateEnum.HeavyWeapon_OnHand) &&
-    victim.state === StateEnum.Weapon_OnGround
-  ) return false;
   if (!rest && attacker.arest) return false;
   if (rest && victim.get_v_rest(c.aid)) return false;
 
-  if (itr.kind !== ItrKind.Heal) {
+  if (itr.kind !== IK.Heal) {
     const b_catcher = victim.catcher;
     if (victim.invulnerable) return false;
     if (b_catcher && b_catcher.frame.cpoint?.hurtable !== 1) return false
   }
 
   if (
-    (itr.kind === ItrKind.Pick || itr.kind === ItrKind.PickSecretly) &&
+    (itr.kind === IK.Pick || itr.kind === IK.PickSecretly) &&
     victim.bot_ignore == 1 &&
     is_bot_ctrl(attacker.ctrl)
   ) return false;
