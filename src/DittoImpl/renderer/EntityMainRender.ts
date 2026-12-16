@@ -798,7 +798,7 @@ export class EntityMainRender {
 
 
   private update_outline(): void {
-    const { ghosted, render_effect_time, outline_enabled } = this.entity;
+    const { ghosted, _render_effect_time: render_effect_time, outline_enabled } = this.entity;
     if (ghosted) return;
 
     if (this.render_effect_time == render_effect_time && this.outline_enabled === outline_enabled) return;

@@ -690,7 +690,7 @@ export class BotController extends BaseController {
       this.entity.invulnerable
     ) return 0
 
-    const { itr: itrs } = e
+    const { itr: itrs } = e.frame
     do {
       if (is_ball(e))
         break;

@@ -4,9 +4,9 @@ import type { World } from "../World";
 import { Callbacks } from "../base";
 import type { Buff } from "../buff/Buff";
 import type { BaseController } from "../controller/BaseController";
+import type { TControllerKind } from "../controller/IControllerSnapshot";
 import { InvalidController } from "../controller/InvalidController";
 import { acquire_ctrl_by_kind } from "../controller/create_ctrl_from_snapshot";
-import type { TControllerKind } from "../controller/IControllerSnapshot";
 import {
   Defines,
   EMPTY_FRAME_INFO,
@@ -26,25 +26,28 @@ import {
   OpointKind, OpointMultiEnum, OpointSpreading,
   SE,
   SpeedCtrl, SpeedMode,
-  StateEnum, type TEntityEnum, type TFace, type TNextFrame,
+  StateEnum,
+  type TFace, type TNextFrame,
   UNSET_NUMBER,
   WpointKind
 } from "../defines";
 import type { ITerrainInfo } from "../defines/ITerrainInfo";
 import type { IWorldDataset } from "../defines/IWorldDataset";
-import { frame_ref_of } from "../loader/DataIndex";
 import { Ditto } from "../ditto";
+import { frame_ref_of } from "../loader/DataIndex";
 import type { States } from "../state";
 import { ENTITY_STATES } from "../state/ENTITY_STATES";
 import type { State_Base } from "../state/State_Base";
 import { TerrainWorld } from "../terrain/TerrainWorld";
-import { abs, clamp, clamp_add, eqlt, find, is_num, max, min, pow, round_float as rf, round } from "../utils";
+import { abs, clamp, eqlt, find, is_num, max, min, pow, round_float as rf, round } from "../utils";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
+import { CountdownValue } from '../utils/CountdownValue';
+import { RecoveringValue } from '../utils/RecoveringValue';
 import { Times } from "../utils/Times";
 import { is_f_num, is_positive, is_str } from "../utils/type_check";
 import { DrinkInfo } from "./DrinkInfo";
 import { EnterFrameResult } from "./EnterFrameResult";
-import type { ByteReader } from "../utils/ByteReader";
-import type { ByteWriter } from "../utils/ByteWriter";
 import { AFTER_BLINK_GONE, AFTER_BLINK_NONE, AFTER_BLINK_RESPAWN, FRAME_EMPTY, FRAME_GONE, FRAME_NONE } from "./EntitySnapshot";
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
@@ -60,40 +63,38 @@ export class Entity {
   static readonly TAG: string = 'Entity';
   static readonly MotionlessWaitTicks: number = 16;
   static readonly AirCtrlAccelRatio: number = 0.05;
-  lfw: LFW;
-  world: World;
-  id: number = 0;
-  wait: number = 0;
-  variant: number = 0;
-  transforms: [IEntityData, IEntityData] | null = null;
-  transform_index: number = 0
-  protected _lifetime: number = 0;
-  protected _spawn_time: number = 0;
-
-  protected _render_effect_time: number = 0;
-  protected _outline_color: string = '';
-  protected _outline_alpha: number = 0.8;
-  protected _outline_width: number = 1;
-  protected _outline_enabled: number = UNSET_NUMBER;
-  protected _mix_color: string = '';
-  protected _mix_strength: number = 0;
-  protected _greyscale: number = 0;
-
-  prev_x: number = UNSET_NUMBER;
-  prev_y: number = UNSET_NUMBER;
-  prev_z: number = UNSET_NUMBER;
-  x: number = 0;
-  y: number = 0;
-  z: number = 0;
-  prev_vx: number = UNSET_NUMBER;
-  prev_vy: number = UNSET_NUMBER;
-  prev_vz: number = UNSET_NUMBER;
-  vx: number = 0;
-  vy: number = 0;
-  vz: number = 0;
-  land_vx: number = 0;
-  land_vy: number = 0;
-  land_vz: number = 0;
+  public lfw: LFW;
+  public world: World;
+  public id: number = 0;
+  public wait: number = 0;
+  public variant: number = 0;
+  public transforms: [IEntityData, IEntityData] | null = null;
+  public transform_index: number = 0
+  public lifetime: number = 0;
+  public _spawn_time: number = 0;
+  public _render_effect_time: number = 0;
+  public _outline_color: string = '';
+  public _outline_alpha: number = 0.8;
+  public _outline_width: number = 1;
+  public _outline_enabled: number = UNSET_NUMBER;
+  public _mix_color: string = '';
+  public _mix_strength: number = 0;
+  public _greyscale: number = 0;
+  public prev_x: number = UNSET_NUMBER;
+  public prev_y: number = UNSET_NUMBER;
+  public prev_z: number = UNSET_NUMBER;
+  public x: number = 0;
+  public y: number = 0;
+  public z: number = 0;
+  public prev_vx: number = UNSET_NUMBER;
+  public prev_vy: number = UNSET_NUMBER;
+  public prev_vz: number = UNSET_NUMBER;
+  public vx: number = 0;
+  public vy: number = 0;
+  public vz: number = 0;
+  public land_vx: number = 0;
+  public land_vy: number = 0;
+  public land_vz: number = 0;
 
   /**
    * 影分身
@@ -106,38 +107,27 @@ export class Entity {
   readonly callbacks = new Callbacks<IEntityCallbacks>()
   readonly emitters: number[] = [];
 
-  protected _data: IEntityData;
-  protected _origin_data_id: string = '';
-  protected _reserve: number = 0;
-  protected _mounted: number = 0;
-  protected _ghosted: number = 0;
-  protected _landing_frame: string = '';
-  protected readonly _hp_r_tick: Times = new Times();
-  protected readonly _mp_r_tick: Times = new Times();
+  public data: IEntityData;
+  public _origin_data_id: string = '';
+  public _reserve: number = 0;
+  public mounted: number = 0;
+  public ghosted: number = 0;
+  public _landing_frame: string = '';
+  public readonly _hp_r_tick: Times = new Times();
+  public readonly _mp_r_tick: Times = new Times();
   public drink: DrinkInfo | null = null;
   public fuse_bys: Entity[] = [];
   public dismiss_time: number = UNSET_NUMBER;
   public dismiss_data: IEntityData | null = null;
 
   public stat_bar: number = 0;
-  protected _resting: number = 0;
-  protected _resting_max: number = UNSET_NUMBER;
-  protected readonly _resting_tick: Times = new Times();
-  protected _toughness: number = 0;
-  protected _toughness_max: number = 0;
-  protected readonly _toughness_r_tick: Times = new Times();
-  protected _toughness_r_value: number = 0;
-  protected _toughness_resting: number = 0;
-  protected _toughness_resting_max: number = 0;
-  protected _fall_value: number = 0;
-  protected _fall_value_max: number = UNSET_NUMBER;
-  protected readonly _fall_r_tick: Times = new Times();
-  protected _fall_r_value: number = 0;
-  protected _defend_value: number = 0;
-  protected _defend_value_max: number = UNSET_NUMBER
-  protected readonly _defend_r_tick: Times = new Times();
-  protected _defend_r_value: number = 0;
-  protected _defend_ratio: number = UNSET_NUMBER;
+  public _resting: CountdownValue = new CountdownValue();
+  public _toughness_resting: CountdownValue = new CountdownValue();
+  public _fall_value: RecoveringValue = new RecoveringValue();
+  public _defend_value: RecoveringValue = new RecoveringValue();
+  public _toughness_value: RecoveringValue = new RecoveringValue();
+
+  public _defend_ratio: number = UNSET_NUMBER;
   public fallinjury: number = 0;
   public throwinjury: number = 0;
   /** TODO: 感觉可以考虑用scale来表达这个，这样还可以搞其他事情。 -Gim */
@@ -162,26 +152,19 @@ export class Entity {
    * @protected
    * @type {string|null}
    */
-  protected _name: string | null = null;
-
-  /**
-   * 所属队伍
-   *
-   * @protected
-   * @type {string}
-   */
-  protected _team: number = 0;
-  protected _mp: number = 0;
-  protected _mp_max: number = 0;
-  protected _hp: number = 0;
-  protected _hp_r: number = 0;
-  protected _hp_max: number = 0;
+  public _name: string | null = null;
+  public _team: number = 0;
+  public _mp: number = 0;
+  public _mp_max: number = 0;
+  public _hp: number = 0;
+  public _hp_r: number = 0;
+  public _hp_max: number = 0;
   public bearer: Entity | null = null;
   public holding: Entity | null = null;
-  protected _arest: number = 0;
+  public _arest: number = 0;
   public motionless: number = 0;
   public shaking: number = 0;
-  protected _motionless_ticks: number = 0;
+  public _motionless_ticks: number = 0;
 
   /**
    * 燃烧/坠落状态中，本次是否已弹跳过（防止重复弹跳）
@@ -285,14 +268,6 @@ export class Entity {
   terrain: ITerrainInfo;
   protected _atom_time: number;
   protected _from_wait_block: number = 0;
-
-
-  get lifetime() {
-    return this._lifetime
-  }
-  get render_effect_time() {
-    return this._render_effect_time
-  }
   get outline_color(): string {
     return this._outline_color || Defines.TeamInfoMap[this.team]?.outline_color || ''
   };
@@ -309,11 +284,8 @@ export class Entity {
   set mix_strength(v: number) { this._mix_strength = v; this._render_effect_time++; }
   get greyscale(): number { return this._greyscale; }
   set greyscale(v: number) { this._greyscale = v; this._render_effect_time++; }
-  get data(): IEntityData { return this._data };
-  get origin_data_id(): string { return this._origin_data_id || this._data.id };
-  get group() { return this._data.base.group };
-  get mounted() { return this._mounted }
-  get ghosted() { return this._ghosted }
+  get origin_data_id(): string { return this._origin_data_id || this.data.id };
+  get group() { return this.data.base.group };
   get reserve(): number { return this._reserve; }
   set reserve(v: number) {
     v = rf(v);
@@ -323,61 +295,57 @@ export class Entity {
     this.callbacks.call("on_reserve_changed", this, v, o);
   }
 
-  get type(): TEntityEnum { return this._data.type; }
-  get itr(): IItrInfo[] | undefined { return this.frame.itr; }
-  get bdy(): IBdyInfo[] | undefined { return this.frame.bdy; }
-  get toughness_resting_max(): number { return this._toughness_resting_max; }
-  set toughness_resting_max(v: number) { this._toughness_resting_max = rf(v); }
-  get resting_max(): number { return this._resting_max !== UNSET_NUMBER ? this._resting_max : this.world.dataset.resting_max; }
-  set resting_max(v: number) { this._resting_max = rf(v); }
-  get resting() { return this._resting; }
-  set resting(v: number) { this._resting = rf(v); }
-  get fall_value(): number { return this._fall_value; }
+  get toughness_resting_max(): number { return this._toughness_resting.max; }
+  set toughness_resting_max(v: number) { this._toughness_resting.max = rf(v); }
+  get resting_max(): number { return this._resting.max; }
+  set resting_max(v: number) { this._resting.max = rf(v); }
+  get resting() { return this._resting.value; }
+  set resting(v: number) { this._resting.value = rf(v); }
+  get fall_value(): number { return this._fall_value.value; }
   set fall_value(v: number) {
-    const o = this._fall_value;
+    const o = this._fall_value.value;
     if (o === v) return;
-    this._fall_value = rf(v);
-    if (v < o) {
-      this.resting = this.resting_max;
-      this.toughness_resting = this.toughness_resting_max;
-    }
+    this._fall_value.value = rf(v);
+    if (v >= o) return;
+    this.resting = this.resting_max;
+    this.toughness_resting = this.toughness_resting_max;
   }
 
-  get toughness(): number { return this._toughness; }
+  get toughness(): number { return this._toughness_value.value; }
   set toughness(v: number) {
     v = rf(v);
     if (v < 0) v = 0;
-    const o = this._toughness;
+    const o = this._toughness_value.value;
     if (o === v) return;
-    this._toughness = v;
+    this._toughness_value.value = v;
     if (v < o) this.toughness_resting = this.toughness_resting_max;
   }
 
-  get toughness_max(): number { return this._toughness_max; }
-  set toughness_max(v: number) { this._toughness_max = rf(v); }
-  get toughness_resting() { return this._toughness_resting; }
+  get toughness_max(): number { return this._toughness_value.max; }
+  set toughness_max(v: number) { this._toughness_value.max = rf(v); }
+  get toughness_resting() { return this._toughness_resting.value; }
   set toughness_resting(v: number) {
     v = rf(v);
-    const o = this._toughness_resting;
+    const o = this._toughness_resting.value;
     if (o === v) return;
-    this._toughness_resting = v;
+    this._toughness_resting.value = v;
   }
   get catch_time_max(): number { return this._catch_time_max !== UNSET_NUMBER ? this._catch_time_max : this.world.dataset.catch_time_max; }
   set catch_time_max(v: number) { this._catch_time_max = rf(v); }
-  get fall_value_max(): number { return this._fall_value_max !== UNSET_NUMBER ? this._fall_value_max : this.world.dataset.fall_value_max; }
-  set fall_value_max(v: number) { this._fall_value_max = rf(v); }
-  get defend_value(): number { return this._defend_value; }
+  get fall_value_max(): number { return this._fall_value.max; }
+  set fall_value_max(v: number) { this._fall_value.max = rf(v); }
+  get defend_value(): number { return this._defend_value.value; }
   set defend_value(v: number) {
-    const o = this._defend_value;
+    const o = this._defend_value.value;
     if (o === v) return;
-    this._defend_value = rf(v);
+    this._defend_value.value = rf(v);
     if (v < o) {
       this.resting = this.resting_max;
       this.toughness_resting = this.toughness_resting_max;
     }
   }
-  get defend_value_max(): number { return this._defend_value_max !== UNSET_NUMBER ? this._defend_value_max : this.world.dataset.defend_value_max }
-  set defend_value_max(v: number) { this._defend_value_max = rf(v); }
+  get defend_value_max(): number { return this._defend_value.max; }
+  set defend_value_max(v: number) { this._defend_value.max = rf(v); }
   get defend_ratio(): number { return this._defend_ratio !== UNSET_NUMBER ? this._defend_ratio : this.world.dataset.defend_ratio; }
   set defend_ratio(v: number) { this._defend_ratio = rf(v); }
 
@@ -410,7 +378,7 @@ export class Entity {
     if (v < o && !is_independent(this.team)) summary_mgr.get_team(this.team).mp_usage += o - v;
     this.callbacks.call("on_mp_changed", this, v, o);
     if (o > 0 && v <= 0) {
-      const nf = this.frame.on_exhaustion ?? this._data.on_exhaustion;
+      const nf = this.frame.on_exhaustion ?? this.data.on_exhaustion;
       if (nf) this.enter_frame(nf);
     }
   }
@@ -442,12 +410,12 @@ export class Entity {
       if (
         this.state !== StateEnum.Gone &&
         this.frame.id !== FrameId.Gone &&
-        this._data.base.brokens?.length
+        this.data.base.brokens?.length
       ) {
-        this.apply_opoints(this._data.base.brokens);
-        this.play_sound(this._data.base.dead_sounds);
+        this.apply_opoints(this.data.base.brokens);
+        this.play_sound(this.data.base.dead_sounds);
       }
-      const nf = this.frame.on_dead ?? this._data.on_dead;
+      const nf = this.frame.on_dead ?? this.data.on_dead;
       if (nf) this.enter_frame(nf);
     }
 
@@ -563,7 +531,7 @@ export class Entity {
     return g1 ?? g2
   }
   get itr_motionless(): number {
-    if (this.type === EntityEnum.Ball)
+    if (this.data.type === EntityEnum.Ball)
       return this.dataset('ball_itr_motionless')
     return this.dataset('itr_motionless')
   }
@@ -585,7 +553,7 @@ export class Entity {
   constructor(world: World, data: IEntityData, states: States = ENTITY_STATES, make_ctrl?: TCtrlFactory) {
     this.world = world;
     this.lfw = world.lfw;
-    this._data = data;
+    this.data = data;
     this._states = states;
     this._atom_time = world.dataset.atom_time;
     this.terrain = TerrainWorld.horizon;
@@ -600,12 +568,12 @@ export class Entity {
     this.terrain = TerrainWorld.horizon;
     this._spawn_time = 0;
     this._atom_time = world.dataset.atom_time;
-    this._data = data;
+    this.data = data;
     this._origin_data_id = data.id;
     this.id = lfw.new_id;
     this.wait = 0;
     this._motionless_ticks = 0;
-    this._lifetime = 0;
+    this.lifetime = 0;
     this.fallinjury = 0;
     this.ground_y = 0;
     this.prev_ground_y = 0;
@@ -613,8 +581,8 @@ export class Entity {
     this.transforms = null;
     this.transform_index = 0;
     this._reserve = 0
-    this._mounted = 0;
-    this._ghosted = 0;
+    this.mounted = 0;
+    this.ghosted = 0;
     this.prev_x = UNSET_NUMBER
     this.prev_y = UNSET_NUMBER
     this.prev_z = UNSET_NUMBER
@@ -626,14 +594,11 @@ export class Entity {
     this.dismiss_data = null;
     this.copies.length = 0
     this.stat_bar = 0;
-    this._toughness_resting_max = Defines.DEFAULT_TOUGHNESS_RESTING_MAX;
-    this._resting_max = data.base.resting_max ?? UNSET_NUMBER;
-    this._resting = 0;
-    this._toughness = 0;
-    this._toughness_max = 0;
-    this._toughness_resting = 0;
-    this._fall_value_max = data.base.fall_value_max ?? UNSET_NUMBER;
-    this._defend_value_max = data.base.defend_value_max ?? UNSET_NUMBER;
+    this._toughness_resting.reset();
+    this._toughness_resting.max = Defines.DEFAULT_TOUGHNESS_RESTING_MAX;
+    this._resting.reset();
+    this._resting.max = data.base.resting_max ?? this.world.dataset.resting_max;
+
     this._defend_ratio = data.base.defend_ratio ?? UNSET_NUMBER;
     this._catch_time_max = data.base.catch_time_max ?? UNSET_NUMBER;
     this.throwinjury = 0;
@@ -686,19 +651,15 @@ export class Entity {
     this._mp_r_tick.max = this.dataset('mp_r_ticks')
     this._mp_r_tick.value = 0;
 
-    this._fall_r_tick.reborn();
-    this._fall_r_tick.max = this.dataset('fall_r_ticks')
-    this._fall_r_tick.value = 0;
+    this._fall_value.reset();
+    this._fall_value.max = data.base.fall_value_max ?? this.world.dataset.fall_value_max;
+    this._fall_value.delta = this.dataset('fall_r_value');
+    this._fall_value.ticks = this.dataset('fall_r_ticks');
 
-    this._defend_r_tick.reborn();
-    this._defend_r_tick.max = this.dataset('defend_r_ticks');
-    this._defend_r_tick.value = 0;
-
-    this._resting_tick.reborn();
-
-    this._toughness_r_value = this.dataset('toughness_r_value');
-    this._defend_r_value = this.dataset('defend_r_value');
-    this._fall_r_value = this.dataset('fall_r_value');
+    this._defend_value.reset();
+    this._defend_value.max = data.base.defend_value_max ?? this.world.dataset.defend_value_max;
+    this._defend_value.delta = this.dataset('defend_r_value');
+    this._defend_value.ticks = this.dataset('defend_r_ticks');
 
     this._hp_max = this.dataset('hp_max');
     this._mp_max = this.dataset('mp_max');
@@ -750,15 +711,15 @@ export class Entity {
     auto_key_role(this);
   }
   reset_armor() {
-    const { armor } = this._data.base
+    const { armor } = this.data.base
     this.armor = armor || null;
-    this.toughness = this.toughness_max = armor?.toughness ?? 0;
-    this.toughness_resting = 0;
+    this._toughness_resting.reset();
     this.toughness_resting_max = armor?.toughness_resting ?? 0;
-    this._toughness_r_value = armor?.toughness_r_value ?? this.dataset('toughness_r_value')
-    this._toughness_r_tick.reborn();
-    this._toughness_r_tick.max = armor?.toughness_r_tick ?? this.dataset('toughness_r_tick');
-    this._toughness_r_tick.value = 0;
+    this._toughness_value.reset();
+    this._toughness_value.delta = armor?.toughness_r_value ?? this.dataset('toughness_r_value');
+    this._toughness_value.ticks = armor?.toughness_r_tick ?? this.dataset('toughness_r_tick');
+    this.toughness_max = armor?.toughness ?? 0;
+    this.toughness = this.toughness_max;
   }
   reset_hp(hp_max: number, hp_r: number = hp_max, hp: number = hp_r): void {
     this.hp_max = hp_max;
@@ -787,12 +748,12 @@ export class Entity {
   }
   find_auto_frame(): IFrameInfo {
     return (
-      this._state?.get_auto_frame?.(this) ?? this._data.frames["0"] ?? this.frame
+      this._state?.get_auto_frame?.(this) ?? this.data.frames["0"] ?? this.frame
     );
   }
 
   set_state(state_code: number): void {
-    const v = this._states.get(state_code) || this._states.fallback(this._data.type, state_code);
+    const v = this._states.get(state_code) || this._states.fallback(this.data.type, state_code);
     if (this._state === v) return;
     this._state?.leave?.(this);
     this._state = v || null;
@@ -1112,12 +1073,12 @@ export class Entity {
   }
 
   attach(ghost?: unknown): this {
-    if (this._mounted) return this;
+    if (this.mounted) return this;
     this._spawn_time = this.world.game_time;
-    this._mounted = 1;
+    this.mounted = 1;
     // 参数优先；未指定时使用数据里的 ghosted（残影数据）
-    this._ghosted = (ghost ?? this._data.base.ghosted) ? 1 : 0;
-    if (this._ghosted) this.motionless = this.shaking = 0;
+    this.ghosted = (ghost ?? this.data.base.ghosted) ? 1 : 0;
+    if (this.ghosted) this.motionless = this.shaking = 0;
     this.world.add_entities(this);
 
     this.set_state(this.frame.state)
@@ -1386,48 +1347,24 @@ export class Entity {
       return this.find_auto_frame();
     }
   }
-  toughness_recovering(): void {
-    if (this.toughness_resting > 0) {
-      if (!this.frame.toughness_recover)
-        return
-      this.toughness_resting = clamp_add(
-        this.toughness_resting,
-        -this._atom_time,
-        0,
-        this._toughness_resting_max,
-      );
+  recover_toughness(): void {
+    if (this._toughness_resting.value > 0) {
+      this._toughness_resting.update(this._atom_time, !!this.frame.toughness_recover);
       return;
     }
-
-    if (this.toughness >= this.toughness_max) return;
-    if (!this._toughness_r_tick.add(this._atom_time)) return;
-    this.toughness = clamp_add(this.toughness, this._toughness_r_value, 0, this._toughness_max);
+    this._toughness_value.update(this._atom_time);
   }
-
-  fall_value_recovering(): void {
-    if (this.fall_value >= this.fall_value_max) return;
-    if (!this._fall_r_tick.add(this._atom_time)) return;
-    this.fall_value = clamp_add(this.fall_value, this._fall_r_value, 0, this.fall_value_max,);
-  }
-  defend_value_recovering(): void {
-    if (this.defend_value >= this.defend_value_max) return;
-    if (!this._defend_r_tick.add(this._atom_time)) return;
-    this.defend_value = clamp_add(
-      this.defend_value,
-      this._defend_r_value,
-      0,
-      this.defend_value_max,
-    );
+  recover_defend_value(): void {
+    this._defend_value.update(this._atom_time);
   }
 
   stat_recovering(): void {
-    if (this.resting > 0) {
-      if (!this.frame.stat_recover) return;
-      this.resting = clamp_add(this.resting, -this._atom_time, 0, this.resting_max);
+    if (this._resting.value > 0) {
+      this._resting.update(this._atom_time, !!this.frame.stat_recover);
       return;
     }
-    this.fall_value_recovering();
-    this.defend_value_recovering();
+    this._fall_value.update(this._atom_time);
+    this.recover_defend_value();
   }
 
   private follow_wpoint(is_hold: 0 | 1) {
@@ -1568,7 +1505,7 @@ export class Entity {
     if (this.lfw.mt.debugging)
       this.lfw.mt.case(`e_${this.id}_${this.name}_start`)
     this._atom_time = this.world.dataset.atom_time;
-    this._lifetime += this._atom_time;
+    this.lifetime += this._atom_time;
     if (this.frame.facing) this.facing = this.handle_facing_flag(this.frame.facing)
     if (this.check_fusion_dismissing()) return;
     this.hp_recovering()
@@ -1618,7 +1555,7 @@ export class Entity {
     }
     this.update_ongoing_opoints();
     this.stat_recovering();
-    this.toughness_recovering();
+    this.recover_toughness();
 
     this._state?.pre_update?.(this);
 
@@ -1759,7 +1696,7 @@ export class Entity {
 
   update_ghost(): void {
     this._atom_time = this.world.dataset.atom_time;
-    this._lifetime += this._atom_time;
+    this.lifetime += this._atom_time;
     if (this.frame.facing) this.facing = this.handle_facing_flag(this.frame.facing)
     if (this.frame.hp) this.hp -= this.frame.hp * this._atom_time;
     if (this.frame.mp) this.mp -= this.frame.mp * this._atom_time;
@@ -1854,7 +1791,7 @@ export class Entity {
       this.prev_vy = 0;
       this._state?.on_landing?.(this);
 
-      this.play_sound(this._data.base.drop_sounds);
+      this.play_sound(this.data.base.drop_sounds);
       if (this.throwinjury) this.throwinjury = 0;
       if (this.fallinjury) {
         this.hp -= this.fallinjury;
@@ -2045,7 +1982,7 @@ export class Entity {
       return true;
     }
     if (throwinjury === -1 && (!is_survival_rank_mode(this.lfw.game_mode) || !is_boss(this.catching))) {
-      this.transfrom_to_next(catching._data);
+      this.transfrom_to_next(catching.data);
       this.drop_catching()
       catching.catcher = null;
       catching.enter_frame(catching.get_caught_end_frame());
@@ -2097,7 +2034,7 @@ export class Entity {
 
   transfrom_to_next(data?: IEntityData): boolean {
     const datas = this.transforms = data ?
-      [this._data, data] :
+      [this.data, data] :
       this.transforms;
     if (!datas?.length) return false;
     const curr_idx = this.transform_index;
@@ -2171,13 +2108,13 @@ export class Entity {
     this._ctrl = this.lfw.factory.acquire_ctrl(InvalidController, "", this);
   }
   release(): void {
-    if (!this._mounted) return;
+    if (!this.mounted) return;
     this.bearer?.drop_holding();
     this.catcher?.drop_catching();
     this.clean_holding()
     this.clean_catching()
 
-    this._mounted = 0;
+    this.mounted = 0;
     this.callbacks.call("on_disposed", this);
     this.callbacks.clear()
     this.dispose();
@@ -2201,7 +2138,7 @@ export class Entity {
   get_flag(other: Entity): number {
     let ret = this.team === other.team ? HitFlag.Ally : HitFlag.Enemy;
     if (this.hp <= 0) ret |= HitFlag.Dead;
-    return ret | this.type;
+    return ret | this.data.type;
   }
   is_ally(other: Entity): boolean {
     return this.team === other.team;
@@ -2241,14 +2178,14 @@ export class Entity {
     }
 
     const weaponact = wp_a?.weaponact;
-    const target = (weaponact && this._data.frames[weaponact])
+    const target = (weaponact && this.data.frames[weaponact])
       ? weaponact
-      : this._data.indexes?.on_hands?.[0];
+      : this.data.indexes?.on_hands?.[0];
     if (target && target !== this.frame.id) {
       this.enter_frame_by_id(target);
     }
 
-    const weight = this._data.base.weight || 1;
+    const weight = this.data.base.weight || 1;
     let dvx = wp_a?.dvx;
     let dvy = wp_a?.dvy;
     let dvz = wp_a?.dvz;
@@ -2492,7 +2429,7 @@ export class Entity {
       case FrameId.Gone:
         return GONE_FRAME_INFO;
     }
-    const ret = this._data.frames[id]
+    const ret = this.data.frames[id]
     if (ret) return ret;
     Ditto.warn(`[${Entity.TAG}::find_frame_by_id] frame not find! id: ${id}`);
     return this.find_auto_frame();
@@ -2555,10 +2492,10 @@ export class Entity {
     if (!is_human_ctrl(this.ctrl)) {
       this.ctrl = this.lfw.factory.create_ctrl(data.id, this.ctrl.player_id, this);
     }
-    const prev = this._data;
-    this._data = data;
+    const prev = this.data;
+    this.data = data;
     this.reset_armor()
-    this.callbacks.call("on_data_changed", this._data, prev, this)
+    this.callbacks.call("on_data_changed", this.data, prev, this)
     if (prev !== data && !this.world.restoring) this.world.callbacks.call("on_entity_changed", this, prev);
   }
 
@@ -2655,25 +2592,17 @@ export class Entity {
     w.f64(this.wait);
     w.f64(this.variant);
     w.f64(this.transform_index);
-    w.f64(this._lifetime);
+    w.f64(this.lifetime);
     w.f64(this._spawn_time);
     w.f64(this._atom_time);
     w.f64(this._reserve);
-    w.f64(this._mounted);
-    w.f64(this._ghosted);
-    w.f64(this._resting);
-    w.f64(this._resting_max);
-    w.f64(this._toughness);
-    w.f64(this._toughness_max);
-    w.f64(this._toughness_r_value);
-    w.f64(this._toughness_resting);
-    w.f64(this._toughness_resting_max);
-    w.f64(this._fall_value);
-    w.f64(this._fall_value_max);
-    w.f64(this._fall_r_value);
-    w.f64(this._defend_value);
-    w.f64(this._defend_value_max);
-    w.f64(this._defend_r_value);
+    w.f64(this.mounted);
+    w.f64(this.ghosted);
+    this._resting.write(w);
+    this._toughness_value.write(w);
+    this._toughness_resting.write(w);
+    this._fall_value.write(w);
+    this._defend_value.write(w);
     w.f64(this._defend_ratio);
     w.f64(this.fallinjury);
     w.f64(this.throwinjury);
@@ -2719,10 +2648,6 @@ export class Entity {
     w.f64(this.stat_bar ?? NaN);
     this._hp_r_tick.write(w);
     this._mp_r_tick.write(w);
-    this._resting_tick.write(w);
-    this._toughness_r_tick.write(w);
-    this._fall_r_tick.write(w);
-    this._defend_r_tick.write(w);
     w.f64(this.bounced);
     w.f64(this.lying_a_count);
     w.f64(this.lying_d_count);
@@ -2748,7 +2673,7 @@ export class Entity {
     this._write_frame_ref(w, this.prev_frame);
     w.str(this._landing_frame);
     w.f64(this._after_blink_code());
-    w.f64(this.lfw.datas.data_num(this._data));
+    w.f64(this.lfw.datas.data_num(this.data));
     w.f64(this.dismiss_data ? this.lfw.datas.data_num(this.dismiss_data) : -1);
     w.f64(this.transforms?.[0] ? this.lfw.datas.data_num(this.transforms[0]) : -1);
     w.f64(this.transforms?.[1] ? this.lfw.datas.data_num(this.transforms[1]) : -1);
@@ -2798,25 +2723,17 @@ export class Entity {
     this.wait = r.f64();
     this.variant = r.f64();
     this.transform_index = r.f64();
-    this._lifetime = r.f64();
+    this.lifetime = r.f64();
     this._spawn_time = r.f64();
     this._atom_time = r.f64();
     this._reserve = r.f64();
-    this._mounted = r.f64();
-    this._ghosted = r.f64();
-    this._resting = r.f64();
-    this._resting_max = r.f64();
-    this._toughness = r.f64();
-    this._toughness_max = r.f64();
-    this._toughness_r_value = r.f64();
-    this._toughness_resting = r.f64();
-    this._toughness_resting_max = r.f64();
-    this._fall_value = r.f64();
-    this._fall_value_max = r.f64();
-    this._fall_r_value = r.f64();
-    this._defend_value = r.f64();
-    this._defend_value_max = r.f64();
-    this._defend_r_value = r.f64();
+    this.mounted = r.f64();
+    this.ghosted = r.f64();
+    this._resting.read(r);
+    this._toughness_value.read(r);
+    this._toughness_resting.read(r);
+    this._fall_value.read(r);
+    this._defend_value.read(r);
     this._defend_ratio = r.f64();
     this.fallinjury = r.f64();
     this.throwinjury = r.f64();
@@ -2862,10 +2779,6 @@ export class Entity {
     this.stat_bar = r.f64();
     this._hp_r_tick.read(r);
     this._mp_r_tick.read(r);
-    this._resting_tick.read(r);
-    this._toughness_r_tick.read(r);
-    this._fall_r_tick.read(r);
-    this._defend_r_tick.read(r);
     this.bounced = r.f64();
     this.lying_a_count = r.f64();
     this.lying_d_count = r.f64();
@@ -2901,7 +2814,7 @@ export class Entity {
     this.dead_join_reserve = r.f64();
 
     const data = this.lfw.datas.data_at(data_num);
-    if (data) this._data = data;
+    if (data) this.data = data;
     this.frame = frame;
     this.prev_frame = prev_frame;
     this._landing_frame = landing_frame;
@@ -2910,7 +2823,7 @@ export class Entity {
     const d0 = this.lfw.datas.data_at(transform_0_num);
     const d1 = this.lfw.datas.data_at(transform_1_num);
     this.transforms = d0 && d1 ? [d0, d1] : null;
-    this.armor = this._data.base.armor || null;
+    this.armor = this.data.base.armor || null;
 
     r.u32_arr(this.copies);
     r.u32_arr(this.emitters);
@@ -2948,13 +2861,13 @@ export class Entity {
     if (state_tag === 0) this._state = null;
     else if (state_tag === 1) {
       const code = r.f64();
-      this._state = this._states.get(code) ?? this._states.fallback(this._data.type, code);
+      this._state = this._states.get(code) ?? this._states.fallback(this.data.type, code);
     } else {
       this._state = this._states.get(r.str()) ?? null;
     }
 
     if (r.u8()) {
-      if (!this.drink && this._data.base.drink) this.drink = new DrinkInfo(this._data.base.drink);
+      if (!this.drink && this.data.base.drink) this.drink = new DrinkInfo(this.data.base.drink);
       this.drink!.read(r);
     } else {
       this.drink = null;
@@ -2992,7 +2905,7 @@ export class Entity {
   }
 
   detach_for_rollback(): this {
-    this._mounted = 0;
+    this.mounted = 0;
     this.callbacks.clear();
     this.buffs.clear();
     this.clear_collision_lists();
@@ -3001,8 +2914,8 @@ export class Entity {
   }
 
   mount_for_rollback(): this {
-    if (this._mounted) return this;
-    this._mounted = 1;
+    if (this.mounted) return this;
+    this.mounted = 1;
     this.world.add_entities(this);
     return this;
   }

@@ -5,6 +5,8 @@ import { Summary } from "@/LFW/entity/Summary";
 import { SummaryMgr } from "@/LFW/entity/SummaryMgr";
 import { Randoming } from "@/LFW/helper/Randoming";
 import { WorldDataset } from "@/LFW/WorldDataset";
+import { CountdownValue } from "@/LFW/utils/CountdownValue";
+import { RecoveringValue } from "@/LFW/utils/RecoveringValue";
 import { PrevMap, PrevSet } from "@/LFW/base/PrevMap";
 import { team_situation_read, team_situation_write } from "@/LFW/rollback/team_situation";
 import type { ITeamSituation } from "@/LFW/World";
@@ -104,6 +106,64 @@ describe("rollback codecs", () => {
     expect(entities.has(9)).toBe(false);
     expect(b.get_entity(9).id).toBe(9);
     expect(b.get_entity(9).damage_sum).toBe(0);
+  });
+
+  test("RecoveringValue 往返", () => {
+    const a = new RecoveringValue();
+    a.value = 40;
+    a.max = 100;
+    a.delta = 3;
+    a.ticks = 5;
+    a.update(2);
+    const b = roundtrip(a, () => new RecoveringValue());
+    expect(b.value).toBe(40);
+    expect(b.max).toBe(100);
+    expect(b.delta).toBe(3);
+    expect(b.ticks).toBe(5);
+    b.update(3);
+    expect(b.value).toBe(43);
+  });
+
+  test("RecoveringValue 按 tick 恢复并封顶", () => {
+    const a = new RecoveringValue();
+    a.max = 10;
+    a.delta = 3;
+    a.ticks = 2;
+    a.update(1);
+    expect(a.value).toBe(0);
+    a.update(1);
+    expect(a.value).toBe(3);
+    a.update(1);
+    expect(a.value).toBe(3);
+    a.update(1);
+    expect(a.value).toBe(6);
+    a.update(1);
+    a.update(1);
+    expect(a.value).toBe(9);
+    a.update(1);
+    a.update(1);
+    expect(a.value).toBe(10);
+  });
+
+  test("CountdownValue 往返", () => {
+    const a = new CountdownValue();
+    a.value = 30;
+    a.max = 100;
+    const b = roundtrip(a, () => new CountdownValue());
+    expect(b.value).toBe(30);
+    expect(b.max).toBe(100);
+  });
+
+  test("CountdownValue 按帧递减且可禁用", () => {
+    const a = new CountdownValue();
+    a.max = 10;
+    a.value = 5;
+    a.update(2, false);
+    expect(a.value).toBe(5);
+    a.update(2, true);
+    expect(a.value).toBe(3);
+    a.update(10, true);
+    expect(a.value).toBe(0);
   });
 
   test("Randoming 往返", () => {

@@ -31,8 +31,8 @@ export function handle_weapon_is_hit(collision: Collision): void {
     victim.base_type === WT.Heavy
   );
   const w_on_w = !h_on_h && (
-    attacker.type === EE.Weapon &&
-    victim.type === EE.Weapon
+    attacker.data.type === EE.Weapon &&
+    victim.data.type === EE.Weapon
   );
   let vx: number, vy: number, vz: number;
   if (h_on_h) {
