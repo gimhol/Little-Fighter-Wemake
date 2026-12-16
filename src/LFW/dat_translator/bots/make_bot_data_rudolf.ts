@@ -18,6 +18,7 @@ export function make_bot_data_rudolf(): BotMaker {
       d_atk_max_x: 125,
       r_desire_min: 500,
       r_desire_max: 3000,
+      dash_desire: 5000,
       pick_weapon_f_x: 28,
     })
     .set_actions(
