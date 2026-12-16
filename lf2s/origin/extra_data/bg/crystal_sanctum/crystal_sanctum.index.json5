@@ -1,0 +1,9 @@
+{
+  "backgrounds": [
+    {
+      "id": "crystal_sanctum",
+      "type": "bg",
+      "file": "bg/crystal_sanctum/crystal_sanctum.bg.xml"
+    }
+  ]
+}

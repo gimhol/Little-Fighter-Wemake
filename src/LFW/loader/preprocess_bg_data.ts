@@ -1,6 +1,6 @@
 import { bg_data_fields } from "../defines/IBgData";
 import { bg_info_fields } from "../defines/IBgInfo";
-import { bg_layer_info_fields } from "../defines/IBgLayerInfo";
+import { bg_layer_info_fields, bg_layer_model_path } from "../defines/IBgLayerInfo";
 import { delete_undefined } from "../dat_translator/xml/delete_undefined";
 import { Ditto } from "../ditto/Instance";
 import { reorder_fields } from "../fields";
@@ -33,7 +33,8 @@ export function preprocess_bg_data(lfw: LFW, data: IBgData, jobs: Promise<ImageI
       reorder_fields(layer, bg_layer_info_fields)
       delete_undefined(layer);
       const { file } = layer
-      if (is_non_blank_str(file)) jobs.push(lfw.images.load_img(file, file));
+      if (is_non_blank_str(file) && !bg_layer_model_path(layer))
+        jobs.push(lfw.images.load_img(file, file));
     }
   }
   if (terrain?.length) {

@@ -6,9 +6,9 @@ import type { World } from "@/LFW/World";
 import type { Camera} from "../_t";
 import { AmbientLight, CSS2DRenderer, DirectionalLight, Object3D, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "../_t";
 import { BgRender } from "./BgRender";
-import type { BgLayerRender } from "./BgLayerRender";
 import { CursorRender } from "./CursorRender";
 import { EntityRenderer } from "./EntityRenderer";
+import type { IBgLayerView } from "./IBgLayerView";
 import { BG_INDICATINGS } from "./INDICATINGS";
 import { ShadowBatch } from "./ShadowBatch";
 import csses from "./styles.module.scss";
@@ -26,7 +26,7 @@ const by_group_z = (a: EntityRenderer[], b: EntityRenderer[]) => a[0].position.z
 
 type RenderPass =
   | { depth: number; groups: EntityRenderer[][] }
-  | { depth: number; layers: BgLayerRender[] };
+  | { depth: number; layers: IBgLayerView[] };
 
 export class WorldRenderer implements IWorldRenderer {
   readonly lfw: LFW;
@@ -286,8 +286,20 @@ export class WorldRenderer implements IWorldRenderer {
     // 左上前方照向原点（平行光只看方向）；可后续按观感调整
     this.directional_light.position.set(-300, 400, 600);
     this.scene.add(this.ambient_light, this.directional_light);
+    // 背景 / 前景 / 地图场景也可能渲染 3D 模型（PBR 材质需要光照）
+    this.add_bg_lights(this.bg_scene);
+    this.add_bg_lights(this.fg_scene);
+    this.add_bg_lights(this.bg_render.map_scene);
 
     window.addEventListener('resize', this.on_win_resize)
+  }
+
+  /** 给背景类场景补一套与主场景一致的光照；2D 图层的无光照材质不受影响 */
+  protected add_bg_lights(scene: Scene): void {
+    scene.add(new AmbientLight(0xffffff, 0.7));
+    const light = new DirectionalLight(0xffffff, 1.4);
+    light.position.set(-300, 400, 600);
+    scene.add(light);
   }
 
   add_entity(entity: Entity): void {
@@ -543,7 +555,7 @@ export class WorldRenderer implements IWorldRenderer {
     this.overlay_node.visible = false;
     this.world_node.updateMatrixWorld(true);
     for (const g of groups) for (const er of g) er.body.visible = false;
-    for (const lr of map_layers) lr.mesh.visible = false;
+    for (const lr of map_layers) lr.node.visible = false;
 
     const passes = this.build_render_passes(groups, map_layers);
     for (let i = 0; i < passes.length; i++) {
@@ -564,9 +576,9 @@ export class WorldRenderer implements IWorldRenderer {
 
   protected build_render_passes(
     groups: EntityRenderer[][],
-    map_layers: readonly BgLayerRender[],
+    map_layers: readonly IBgLayerView[],
   ): RenderPass[] {
-    const by_depth = new Map<number, BgLayerRender[]>();
+    const by_depth = new Map<number, IBgLayerView[]>();
     for (let i = 0; i < map_layers.length; i++) {
       const lr = map_layers[i];
       const depth = lr.depth;
@@ -597,15 +609,15 @@ export class WorldRenderer implements IWorldRenderer {
     return passes;
   }
 
-  protected render_map_layers(layers: readonly BgLayerRender[]): void {
+  protected render_map_layers(layers: readonly IBgLayerView[]): void {
     const r = this._renderer;
     if (!r) return;
     const bg = this.bg_render;
-    for (const lr of bg.map_layers) lr.mesh.visible = false;
+    for (const lr of bg.map_layers) lr.node.visible = false;
     let any = false;
     for (const lr of layers) {
       if (!lr.layer.visible) continue;
-      lr.mesh.visible = true;
+      lr.node.visible = true;
       any = true;
     }
     if (!any) return;

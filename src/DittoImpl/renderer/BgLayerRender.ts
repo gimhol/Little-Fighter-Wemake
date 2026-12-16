@@ -5,6 +5,7 @@ import { BgLayerIndicator } from "./BgLayerIndicator";
 import type { BgRender } from "./BgRender";
 import { get_static_plane_geometry } from "./GeometryKeeper";
 import { MaterialKind as Kind, MaterialFactory } from "./factory";
+import type { IBgLayerView } from "./IBgLayerView";
 
 const pos_mod = (v: number, period: number): number => ((v % period) + period) % period;
 
@@ -18,7 +19,7 @@ const BG_Z_SCALE = 1000;
 const scale_bg_z = (z: number): number => z < 0 ? z * BG_Z_SCALE : z;
 
 
-export class BgLayerRender {
+export class BgLayerRender implements IBgLayerView {
   readonly mesh: T.Mesh;
   readonly layer: Layer;
   readonly layers: readonly Layer[];
@@ -31,6 +32,8 @@ export class BgLayerRender {
   readonly height: number;
   readonly width_percent: number | null;
   get depth(): number | null { return this.layer.info.depth ?? null }
+  /** 供 map pass 统一控制可见性的根节点（2D 图层即 mesh 自身） */
+  get node(): T.Mesh { return this.mesh }
   protected readonly base_width: number;
   /** 源图显示尺寸（px），无图时为 0 */
   protected readonly src_w: number;

@@ -1,5 +1,12 @@
-import { todo, fields, flt, int, str } from "../fields";
+import { todo, fields, flt, int, obj, str } from "../fields";
+import type { IVec3Scale } from "./IModelInfo";
 import { make_schema } from "../utils/schema";
+
+const vec3_fields = fields<IVec3Scale>({
+  x: flt("X"),
+  y: flt("Y"),
+  z: flt("Z"),
+});
 
 export interface IBgLayerInfo {
   /** 预留的 */
@@ -87,6 +94,38 @@ export interface IBgLayerInfo {
   offsetAnimX?: number;
   /** UV偏移动画，纵轴(像素/秒) */
   offsetAnimY?: number;
+
+  /**
+   * 3D 模型资源路径（glb / gltf）。
+   *
+   * 与 `file` 二选一：设置本字段时该层按 3D 模型渲染。
+   * 也可以直接把 glb / gltf 路径写在 `file` 中，此时同样按模型层处理。
+   */
+  model?: string;
+
+  /**
+   * 模型缩放（缺省 1, 1, 1）。
+   *
+   * 单位与图层坐标一致；glTF 常用米制单位，地图使用像素，通常需要显式缩放。
+   */
+  scale?: IVec3Scale;
+
+  /** 模型旋转（欧拉角，弧度，缺省 0；three.js 默认 XYZ 顺序） */
+  rotation?: IVec3Scale;
+
+  /**
+   * 要播放的 glTF 动画片段名。
+   *
+   * - 缺省：只在模型加载后显示静态姿态
+   * - `"*"`：自动播放模型中的第一个动画片段
+   */
+  anim?: string;
+  /** 动画是否循环（非 0 循环，缺省 1） */
+  anim_loop?: number;
+  /** 动画速度倍率（缺省 1） */
+  anim_speed?: number;
+  /** 是否倒放（非 0 倒放，缺省 0） */
+  anim_reverse?: number;
 }
 export function bg_layer_info_new(): IBgLayerInfo {
   return {
@@ -126,6 +165,13 @@ export const bg_layer_info_fields = fields<IBgLayerInfo>({
   c2: int("C2"),
   offsetAnimX: flt("UV动画X"),
   offsetAnimY: flt("UV动画Y"),
+  model: str("模型"),
+  scale: obj("模型缩放", { nullable: true, fields: vec3_fields }),
+  rotation: obj("模型旋转(弧度)", { nullable: true, fields: vec3_fields }),
+  anim: str("模型动画片段"),
+  anim_loop: int("模型动画循环"),
+  anim_speed: flt("模型动画速度"),
+  anim_reverse: int("模型动画倒放"),
 })
 export const Schema_IBgLayerInfo = make_schema<IBgLayerInfo>({
   key: "IBgLayerInfo",
@@ -156,5 +202,54 @@ export const Schema_IBgLayerInfo = make_schema<IBgLayerInfo>({
     c2: { type: 'number', nullable: true },
     offsetAnimX: { type: 'number', nullable: true },
     offsetAnimY: { type: 'number', nullable: true },
+    model: { type: 'string', nullable: true },
+    scale: {
+      type: 'object',
+      nullable: true,
+      properties: {
+        x: { type: 'number', nullable: true },
+        y: { type: 'number', nullable: true },
+        z: { type: 'number', nullable: true },
+      },
+    },
+    rotation: {
+      type: 'object',
+      nullable: true,
+      properties: {
+        x: { type: 'number', nullable: true },
+        y: { type: 'number', nullable: true },
+        z: { type: 'number', nullable: true },
+      },
+    },
+    anim: { type: 'string', nullable: true },
+    anim_loop: { type: 'number', nullable: true },
+    anim_speed: { type: 'number', nullable: true },
+    anim_reverse: { type: 'number', nullable: true },
   },
 });
+
+const MODEL_FILE_RE = /\.(?:glb|gltf)$/i;
+
+/** 去掉模型路径的 `!`（精确）/ `?`（模糊）前缀 */
+export function strip_model_path_prefix(path: string): string {
+  return path.startsWith("!") || path.startsWith("?") ? path.slice(1) : path;
+}
+
+/** 路径是否为 glb / gltf（忽略 `!` / `?` 前缀，大小写不敏感） */
+export function is_bg_model_file(file: string | undefined): boolean {
+  if (!file) return false;
+  return MODEL_FILE_RE.test(strip_model_path_prefix(file.trim()));
+}
+
+/**
+ * 取图层的 3D 模型路径：显式 `model` 优先，否则当 `file` 是 glb / gltf 时使用它。
+ *
+ * 返回值保留原始的 `!` / `?` 前缀，由渲染层解析。
+ */
+export function bg_layer_model_path(info: Pick<IBgLayerInfo, "model" | "file">): string | undefined {
+  const model = info.model?.trim();
+  if (model) return model;
+  const file = info.file?.trim();
+  if (file && is_bg_model_file(file)) return file;
+  return void 0;
+}

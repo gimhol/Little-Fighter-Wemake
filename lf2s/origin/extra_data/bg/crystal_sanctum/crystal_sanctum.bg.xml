@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  3D 地图示例：Crystal Sanctum / 水晶圣所
+  整张地图就是下面这一个 glb（由 scripts/gen-crystal-sanctum.mjs 程序化生成），没有拆层。
+  - 模型内含：带透视的 Z 轴地板（从远处地平线铺到近处）+ 传送门/回廊/星空/近景石柱吊灯
+  - 需要和角色做前后遮挡的地图可以再给 layer 设置 depth，本示例不拆层
+  - 地形先按一块平地占位，地面高度 130（地形细节后续再调）
+-->
+<background id="crystal_sanctum"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/gimhol/little-fighter-2-WEMAKE/main/.vscode/schema/bg.xsd">
+  <base name="Crystal Sanctum" shadow="bg/sys/bc/s.png" group="hidden"
+    bound="0,1800,-120,40" height="450" shadowsize="37,9"/>
+  <layer model="bg/crystal_sanctum/crystal_sanctum.glb" x="0" y="0" z="0" anim="Idle" anim_loop="1"/>
+  <terrain type="0" name="sanctum_floor" x1="0" x2="1800" z1="-120" z2="40" h1="130" h2="130"/>
+</background>

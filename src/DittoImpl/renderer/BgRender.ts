@@ -1,9 +1,12 @@
 import type { Background } from "@/LFW/bg/Background";
 import type { World } from "@/LFW/World";
+import { bg_layer_model_path } from "@/LFW/defines/IBgLayerInfo";
 import { Ditto } from "@/LFW/ditto";
 import * as T from "../_t";
 import type { Object3D } from "../_t";
+import { BgModelRender } from "./BgModelRender";
 import { BgLayerRender } from "./BgLayerRender";
+import type { IBgLayerView } from "./IBgLayerView";
 import type { WorldRenderer } from "./WorldRenderer";
 
 export class BgRender {
@@ -16,8 +19,12 @@ export class BgRender {
   protected fg_cam_node: Object3D | null = null;
   protected map_root_node: Object3D | null = null;
   protected map_cam_node: Object3D | null = null;
-  protected layers: BgLayerRender[] = [];
-  readonly map_layers: BgLayerRender[] = [];
+  /** 3D 模型层：与实体共用游戏世界坐标，节点每帧镜像 world_node 的变换 */
+  protected bg_model_node: Object3D | null = null;
+  protected fg_model_node: Object3D | null = null;
+  protected map_model_node: Object3D | null = null;
+  protected layers: IBgLayerView[] = [];
+  readonly map_layers: IBgLayerView[] = [];
   readonly map_scene = new T.Scene();
   protected quaternion = new T.Quaternion();
 
@@ -33,6 +40,7 @@ export class BgRender {
 
     const files = new Set<string>();
     for (const layer of bg.layers) {
+      if (bg_layer_model_path(layer.info)) continue;
       const { file } = layer.info;
       if (file) files.add(file);
     }
@@ -61,7 +69,12 @@ export class BgRender {
     this.map_root_node.name = "Background(Map):" + base.name;
     this.map_cam_node = new T.Object3D();
     this.map_cam_node.name = "Background(Map Cam):" + base.name;
-    this.map_scene.add(this.map_root_node, this.map_cam_node);
+    this.bg_model_node = new T.Object3D();
+    this.bg_model_node.name = "Background(Model World):" + base.name;
+    this.map_model_node = new T.Object3D();
+    this.map_model_node.name = "Background(Map Model World):" + base.name;
+    this.map_scene.add(this.map_root_node, this.map_cam_node, this.map_model_node);
+    this.world_renderer.bg_container.add(this.bg_model_node);
 
     let content_l = Infinity;
     let content_r = -Infinity;
@@ -71,11 +84,15 @@ export class BgRender {
       const data_index = all_layers[i].data_index;
       let j = i + 1;
       while (j < all_layers.length && all_layers[j].data_index === data_index) j++;
-      const layer_render = new BgLayerRender(this, all_layers.slice(i, j))
+      const { info } = all_layers[i];
+      const group = all_layers.slice(i, j);
+      const is_model = !!bg_layer_model_path(info);
+      const layer_render: IBgLayerView = is_model
+        ? new BgModelRender(this, group)
+        : new BgLayerRender(this, group);
       this.layers.push(layer_render);
 
-      const { info } = all_layers[i];
-      if (!info.absolute && info.width_percent == null && layer_render.width > 0) {
+      if (layer_render instanceof BgLayerRender && !info.absolute && info.width_percent == null && layer_render.width > 0) {
         for (let k = 0; k < layer_render.anchors.length; k++) {
           const x = layer_render.anchors[k].position.x;
           content_l = Math.min(content_l, x);
@@ -84,17 +101,31 @@ export class BgRender {
       }
       const is_fg = info.z > 0;
       if (info.depth != null) {
-        if (info.absolute) this.map_cam_node.add(layer_render.mesh);
-        else this.map_root_node.add(layer_render.mesh);
+        if (is_model) {
+          (info.absolute ? this.map_cam_node : this.map_model_node).add(layer_render.node);
+        } else if (info.absolute) {
+          this.map_cam_node.add(layer_render.node);
+        } else {
+          this.map_root_node.add(layer_render.node);
+        }
         this.map_layers.push(layer_render);
       } else if (is_fg) {
         const [root, cam] = this.ensure_fg_nodes(base.name);
-        if (info.absolute) cam.add(layer_render.mesh);
-        else root.add(layer_render.mesh);
+        if (is_model) {
+          if (info.absolute) cam.add(layer_render.node);
+          else this.ensure_fg_model_node(base.name).add(layer_render.node);
+        } else if (info.absolute) {
+          cam.add(layer_render.node);
+        } else {
+          root.add(layer_render.node);
+        }
+      } else if (is_model) {
+        if (info.absolute) this.cam_node!.add(layer_render.node);
+        else this.bg_model_node!.add(layer_render.node);
       } else if (info.absolute) {
-        this.cam_node!.add(layer_render.mesh);
+        this.cam_node!.add(layer_render.node);
       } else {
-        this.root_node!.add(layer_render.mesh);
+        this.root_node!.add(layer_render.node);
       }
       i = j;
     }
@@ -114,6 +145,15 @@ export class BgRender {
     return [this.fg_root_node, this.fg_cam_node];
   }
 
+  /** 惰性创建前景模型的世界坐标根节点，挂到 fg_container */
+  protected ensure_fg_model_node(name: string | undefined): Object3D {
+    if (this.fg_model_node) return this.fg_model_node;
+    this.fg_model_node = new T.Object3D();
+    this.fg_model_node.name = "Foreground(Model World):" + name;
+    this.world_renderer.fg_container.add(this.fg_model_node);
+    return this.fg_model_node;
+  }
+
   protected clear_nodes(): void {
     this.root_node?.removeFromParent();
     this.cam_node?.removeFromParent();
@@ -121,12 +161,18 @@ export class BgRender {
     this.fg_cam_node?.removeFromParent();
     this.map_root_node?.removeFromParent();
     this.map_cam_node?.removeFromParent();
+    this.bg_model_node?.removeFromParent();
+    this.fg_model_node?.removeFromParent();
+    this.map_model_node?.removeFromParent();
     this.root_node = null
     this.cam_node = null
     this.fg_root_node = null
     this.fg_cam_node = null
     this.map_root_node = null
     this.map_cam_node = null
+    this.bg_model_node = null
+    this.fg_model_node = null
+    this.map_model_node = null
     this.map_layers.length = 0;
     for (const layer of this.layers) layer.release();
     this.layers.length = 0;
@@ -169,7 +215,27 @@ export class BgRender {
       map_cam_node.setRotationFromQuaternion(this.quaternion);
       map_cam_node.position.x = cam_x;
     }
+    // 3D 模型层与实体同处游戏世界坐标：镜像 WorldRenderer 里 world_node 的变换。
+    // 2D 图层沿用上面的“背景坐标系”（为兼容旧数据保留），模型层不受视差影响。
+    const { x, y, z, scale_x, scale_y, scale_z } = this.world.transform;
+    const { world_offset } = this.world_renderer;
+    const model_x = x + world_offset.x + scroll_x * (1 - scale_x);
+    const model_y = y + world_offset.y + cam_y * (1 - scale_y);
+    const model_z = z + world_offset.z;
+    this.update_model_node(this.bg_model_node, model_x, model_y, model_z, scale_x, scale_y, scale_z);
+    this.update_model_node(this.fg_model_node, model_x, model_y, model_z, scale_x, scale_y, scale_z);
+    this.update_model_node(this.map_model_node, model_x, model_y, model_z, scale_x, scale_y, scale_z);
     for (const layer of layers) layer.render(dt);
+  }
+
+  protected update_model_node(
+    node: Object3D | null,
+    x: number, y: number, z: number,
+    sx: number, sy: number, sz: number,
+  ): void {
+    if (!node) return;
+    node.position.set(x, y, z);
+    node.scale.set(sx, sy, sz);
   }
 
   set_indicator_visible(v: boolean): void {

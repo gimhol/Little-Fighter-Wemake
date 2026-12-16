@@ -181,6 +181,8 @@
       <xs:annotation>
         <xs:documentation>图层图片资源路径（可选）</xs:documentation>
         <xs:documentation>Layer image resource path (optional).</xs:documentation>
+        <xs:documentation>若写成 .glb / .gltf 路径，该层按 3D 模型层渲染（等价于设置 model 属性）</xs:documentation>
+        <xs:documentation>If the path ends with .glb / .gltf, the layer is rendered as a 3D model (same as setting model)</xs:documentation>
         <xs:documentation>支持倍数图：无 ! 时按 @4x.webp → @4x.png → @3x → @2x → 原路径 顺序自动选择可用版本</xs:documentation>
         <xs:documentation>Scale variants: without '!', tries @4x.webp → @4x.png → @3x → @2x → original path in order</xs:documentation>
         <xs:documentation>以 ! 开头 = 精确匹配：只使用该路径本身，不做 @Nx/格式回退查找</xs:documentation>
@@ -336,6 +338,52 @@
       <xs:annotation>
         <xs:documentation>UV 动画简写：[offsetAnimX, offsetAnimY]</xs:documentation>
         <xs:documentation>UV animation shorthand [offsetAnimX, offsetAnimY].</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="model" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>3D 模型资源路径（glb / gltf，可选）。与 file 二选一，设置后该层按模型渲染</xs:documentation>
+        <xs:documentation>3D model resource path (glb / gltf, optional). Alternative to file; the layer is rendered as a model</xs:documentation>
+        <xs:documentation>没有 depth 时模型作为背景渲染；设置 depth 后与角色按 z 深度交错渲染，可做“角色走到模型后面”</xs:documentation>
+        <xs:documentation>Without depth the model renders as background; with depth it is interleaved with characters by z depth</xs:documentation>
+        <xs:documentation>模型层使用游戏世界坐标（与角色/地形的 x、y 一致），跟随世界缩放，但不参与 2D 图层的视差</xs:documentation>
+        <xs:documentation>Model layers use game world coordinates (same x/y as characters/terrain), follow world zoom, and do not use 2D-layer parallax</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="scale" type="NumList">
+      <xs:annotation>
+        <xs:documentation>模型缩放 [x,y,z]（可选，缺省 1,1,1）。glTF 常用米制单位，通常需要显式缩放</xs:documentation>
+        <xs:documentation>Model scale [x,y,z] (optional, default 1,1,1). glTF often uses meters, so explicit scaling is usually needed</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="rotation" type="NumList">
+      <xs:annotation>
+        <xs:documentation>模型旋转 [x,y,z]（欧拉角，弧度，可选，缺省 0,0,0）</xs:documentation>
+        <xs:documentation>Model rotation [x,y,z] (Euler angles in radians, optional, default 0,0,0)</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="anim" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>要播放的 glTF 动画片段名（可选）。缺省不播放；写 * 播放第一个片段</xs:documentation>
+        <xs:documentation>glTF animation clip name to play (optional). None by default; use * for the first clip</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="anim_loop" type="xs:double">
+      <xs:annotation>
+        <xs:documentation>动画是否循环（非 0 循环，可选，缺省 1）</xs:documentation>
+        <xs:documentation>Loop animation (non-zero = loop, optional, default 1)</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="anim_speed" type="xs:double">
+      <xs:annotation>
+        <xs:documentation>动画速度倍率（可选，缺省 1）</xs:documentation>
+        <xs:documentation>Animation speed multiplier (optional, default 1)</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="anim_reverse" type="xs:double">
+      <xs:annotation>
+        <xs:documentation>动画是否倒放（非 0 倒放，可选，缺省 0）</xs:documentation>
+        <xs:documentation>Play animation backwards (non-zero = reverse, optional, default 0)</xs:documentation>
       </xs:annotation>
     </xs:attribute>
   </xs:complexType>

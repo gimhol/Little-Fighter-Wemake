@@ -1,7 +1,7 @@
 import { BG_INDICATINGS } from "@/DittoImpl/renderer/INDICATINGS";
 import type { LFW } from "@/LFW";
 import { InvalidController } from "@/LFW/controller/InvalidController";
-import { type IBgData, type IBgLayerInfo } from "@/LFW/defines";
+import { type IBgData, type IBgLayerInfo, bg_layer_model_path } from "@/LFW/defines";
 import { TE } from "@/LFW/defines/TeamEnum";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePreviewer } from "./ctx";
@@ -326,6 +326,7 @@ export function BackgroundPreviewer() {
             {rows.map((row) => {
               // 覆盖值（React state）优先；没被覆盖过时才用图层自身的透明度
               const opacity = overrides[row.index] ?? row.info.opacity ?? 1;
+              const model_path = bg_layer_model_path(row.info);
               return (
                 <div className={csses.layer_row} key={row.index}>
                   <input
@@ -337,7 +338,8 @@ export function BackgroundPreviewer() {
                     <div className={csses.layer_head}>
                       <span className={csses.layer_index}>#{row.index}{row.copies > 1 ? ` ×${row.copies}` : ""}</span>
                       {row.info.color !== void 0 && <span className={csses.swatch} style={{ background: "" + row.info.color }} />}
-                      <span className={csses.layer_name}>{row.info.file ?? row.info.color ?? "(空)"}</span>
+                      <span className={csses.layer_name}>{model_path ?? row.info.file ?? row.info.color ?? "(空)"}</span>
+                      {model_path && <span className={csses.badge}>模型</span>}
                       {row.info.z > 0 && <span className={csses.badge} data-warn="1">前景</span>}
                       {!!row.info.absolute && <span className={csses.badge}>绝对</span>}
                       {!!row.info.uv_loop && <span className={csses.badge}>UV</span>}

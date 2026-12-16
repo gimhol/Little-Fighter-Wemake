@@ -1,7 +1,18 @@
 import { bg_layer_info_fields, bg_layer_info_new, type IBgLayerInfo } from "../../defines";
+import type { IVec3Scale } from "../../defines/IModelInfo";
 import type { IXML, IXMLElement } from "../../ditto";
 import { reorder_fields } from "../../fields";
 import { delete_undefined } from "./delete_undefined";
+
+function read_vec3(el: IXMLElement, name: string): IVec3Scale | undefined {
+  const values = el.nums_attr_soft(name);
+  if (!values?.some((v) => v != null)) return void 0;
+  const ret: IVec3Scale = {};
+  if (values[0] != null) ret.x = values[0];
+  if (values[1] != null) ret.y = values[1];
+  if (values[2] != null) ret.z = values[2];
+  return ret;
+}
 
 export function xml_2_bg_layer(el: IXMLElement, index: number): IBgLayerInfo {
   const ret = bg_layer_info_new();
@@ -35,6 +46,13 @@ export function xml_2_bg_layer(el: IXMLElement, index: number): IBgLayerInfo {
   ret.c2          /**/ = el.get_num("c2") ?? ret.c2;
   ret.offsetAnimX /**/ = el.get_num("offsetAnimX") ?? offsetAnim?.[0] ?? ret.offsetAnimX;
   ret.offsetAnimY /**/ = el.get_num("offsetAnimY") ?? offsetAnim?.[1] ?? ret.offsetAnimY;
+  ret.model       /**/ = el.get_str("model") ?? ret.model;
+  ret.scale       /**/ = read_vec3(el, "scale") ?? ret.scale;
+  ret.rotation    /**/ = read_vec3(el, "rotation") ?? ret.rotation;
+  ret.anim        /**/ = el.get_str("anim") ?? ret.anim;
+  ret.anim_loop   /**/ = el.get_num("anim_loop") ?? ret.anim_loop;
+  ret.anim_speed  /**/ = el.get_num("anim_speed") ?? ret.anim_speed;
+  ret.anim_reverse /**/ = el.get_num("anim_reverse") ?? ret.anim_reverse;
 
   delete_undefined(ret)
   reorder_fields(ret, bg_layer_info_fields);
@@ -68,6 +86,12 @@ export function xml_x_bg_layer(xml: IXML, l: IBgLayerInfo, tag: string): IXMLEle
   layer.set_attr("file", l.file);
   layer.set_attr("color", l.color);
   layer.set_attr("opacity", l.opacity);
+  layer.set_attr("model", l.model);
+  if (l.scale) layer.set_arr_attr_soft("scale", [l.scale.x, l.scale.y, l.scale.z]);
+  if (l.rotation) layer.set_arr_attr_soft("rotation", [l.rotation.x, l.rotation.y, l.rotation.z]);
+  layer.set_attr("anim", l.anim);
+  layer.set_attr("anim_loop", l.anim_loop);
+  layer.set_attr("anim_speed", l.anim_speed);
+  layer.set_attr("anim_reverse", l.anim_reverse);
   return layer;
 }
-
