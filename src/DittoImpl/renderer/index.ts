@@ -10,6 +10,7 @@ export * from "./EntityMainRender";
 export * from "./EntityNameRender";
 export * from "./EntityRenderer";
 export * from "./EntityShadowRender";
+export * from "./EntitySpriteBatch";
 export * from "./EntityStatRender";
 export * from "./FrameIndicators";
 export * from "./GLTFZipLoader";

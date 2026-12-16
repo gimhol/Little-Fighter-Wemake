@@ -230,6 +230,11 @@ export class EntityMainRender {
     return this.model_node.visible;
   }
 
+  /** 当前实体的 2D 精灵网格（供按贴图合批读取，索引 0 是主体） */
+  get render_meshes(): readonly OutlineMesh[] {
+    return this.meshs;
+  }
+
   on_unmount(): void {
     this.node.removeFromParent();
     const images = this.lfw.images as ImageMgr;

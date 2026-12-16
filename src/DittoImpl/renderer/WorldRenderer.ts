@@ -8,6 +8,7 @@ import { AmbientLight, CSS2DRenderer, DirectionalLight, Object3D, OrthographicCa
 import { BgRender } from "./BgRender";
 import { CursorRender } from "./CursorRender";
 import { EntityRenderer } from "./EntityRenderer";
+import { EntitySpriteBatch } from "./EntitySpriteBatch";
 import type { IBgLayerView } from "./IBgLayerView";
 import { BG_INDICATINGS } from "./INDICATINGS";
 import { ShadowBatch } from "./ShadowBatch";
@@ -35,6 +36,7 @@ export class WorldRenderer implements IWorldRenderer {
   readonly bg_flags: TerrainIndicator;
   readonly cursor_render: CursorRender;
   readonly shadow_batch: ShadowBatch;
+  readonly sprite_batch: EntitySpriteBatch;
   readonly camera: Camera;
   readonly bg_camera: OrthographicCamera;
   readonly fg_camera: OrthographicCamera;
@@ -249,6 +251,7 @@ export class WorldRenderer implements IWorldRenderer {
     this.ui_bg_scene.matrixWorldAutoUpdate = false;
     this.ui_fg_scene.matrixWorldAutoUpdate = false;
     this.shadow_batch = new ShadowBatch(this);
+    this.sprite_batch = new EntitySpriteBatch(this);
 
     this.ui_bg_container = new Object3D();
     this.ui_bg_scene.add(this.ui_bg_container);
@@ -358,6 +361,7 @@ export class WorldRenderer implements IWorldRenderer {
   dfactor: number = 1;
   dirty: boolean = false;
   render_calls: number = 0;
+  render_batches: number = 0;
   render_entities_shown: number = 0;
   render_cost_ui: number = 0;
   render_cost_bg: number = 0;
@@ -365,6 +369,7 @@ export class WorldRenderer implements IWorldRenderer {
   render(dt: number): void {
     const info = this._renderer?.info;
     if (info) info.reset();
+    this.render_batches = 0;
     this.tu = this.world.TU;
     this.apply_camera_views(
       Math.max(1, Math.round(this.world.view_w || 0)),
@@ -534,6 +539,7 @@ export class WorldRenderer implements IWorldRenderer {
   protected render_world_entities(groups: EntityRenderer[][]): void {
     const r = this._renderer;
     if (!r) return;
+    this.sprite_batch.hide_all();
     const map_layers = this.bg_render.map_layers;
     if (!map_layers.length) {
       if (!groups.length) return;
@@ -640,12 +646,18 @@ export class WorldRenderer implements IWorldRenderer {
         for (const er of g) er.body.visible = false;
         i++;
       } else {
-        // 连续纯 2D 组并入一次 pass（同一 scene.render 内仍按 z 画家排序）
+        // 连续纯 2D 组：先尝试按贴图合批，合不了再走原来的合并 pass。
         let j = i;
-        while (j < n && !group_has_model(groups[j])) {
-          for (const er of groups[j]) er.body.visible = true;
-          j++;
+        while (j < n && !group_has_model(groups[j])) j++;
+        if (
+          this.sprite_batch.enabled &&
+          this.sprite_batch.render(groups, i, j, r, this.scene, this.camera)
+        ) {
+          i = j;
+          continue;
         }
+        // 连续纯 2D 组并入一次 pass（同一 scene.render 内仍按 z 画家排序）
+        for (let k = i; k < j; k++) for (const er of groups[k]) er.body.visible = true;
         r.clearDepth();
         r.render(this.scene, this.camera);
         for (let k = i; k < j; k++) for (const er of groups[k]) er.body.visible = false;
@@ -713,6 +725,7 @@ export class WorldRenderer implements IWorldRenderer {
     this._renderer?.dispose();
     this._renderer = void 0;
     this.shadow_batch.dispose();
+    this.sprite_batch.dispose();
     this.bg_render.release();
     this.bg_flags.release();
   }

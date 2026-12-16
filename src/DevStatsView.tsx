@@ -25,6 +25,7 @@ interface IRollbackDevDriver {
 }
 interface IRenderStats {
   render_calls?: number;
+  render_batches?: number;
   render_entities_shown?: number;
   render_cost_ui?: number;
   render_cost_bg?: number;
@@ -120,7 +121,7 @@ export function DevStatsView(props: IDevStatsViewProps) {
         set_inner_text(ref_coll, "COLL:" + world.collision_store.size);
         const rs = world.renderer as IRenderStats;
         set_inner_text(ref_rnd, "RND:" + world.render_cost.toFixed(2) + "ms");
-        set_inner_text(ref_call, "CALL:" + (rs.render_calls ?? 0));
+        set_inner_text(ref_call, "CALL:" + (rs.render_calls ?? 0) + " B:" + (rs.render_batches ?? 0));
         set_inner_text(ref_ui, "UI:" + (rs.render_cost_ui ?? 0).toFixed(2));
         set_inner_text(ref_bg, "BG:" + (rs.render_cost_bg ?? 0).toFixed(2));
         set_inner_text(ref_ent_rnd, "ENT:" + (rs.render_cost_ent ?? 0).toFixed(2) + " " + (rs.render_entities_shown ?? 0));
