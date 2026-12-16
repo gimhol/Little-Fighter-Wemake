@@ -1,3 +1,4 @@
+import { BaseController } from "../controller/BaseController";
 import { InvalidController } from "../controller/InvalidController";
 import { LocalController } from "../controller/LocalController";
 import { AGK, Defines, OID, StateEnum } from "../defines";
@@ -295,16 +296,26 @@ export class Director {
   }
 
   private _apply_ctrl(e: Entity, actor: IActorData, index: number, oid: string): void {
-    if (!actor.ctrl) return;
     const player_id = this._player_id(actor.player_id ?? "", e, index);
     if (actor.ctrl === "local") {
       e.ctrl = new LocalController(player_id, e);
-    } else if (actor.ctrl === "invalid") {
-      e.ctrl = new InvalidController(player_id, e);
-    } else {
-      const ctrl = this.lfw.factory.create_ctrl(oid, player_id, e);
-      if (ctrl) e.ctrl = ctrl;
+      return;
     }
+    if (actor.ctrl === "invalid") {
+      e.ctrl = new InvalidController(player_id, e);
+      return;
+    }
+    if (actor.ctrl === "bot") {
+      const ctrl = this.lfw.factory.create_ctrl(oid, player_id, e);
+      if (ctrl) {
+        e.ctrl = ctrl;
+        return;
+      }
+    }
+    // Test cases drive actors with scripted input; entities default to
+    // InvalidController, whose update() ignores all input, so install a
+    // working BaseController whenever no dedicated controller is available.
+    e.ctrl = new BaseController(player_id, e);
   }
 
   private _player_id(template: string, e: Entity, index: number): string {
