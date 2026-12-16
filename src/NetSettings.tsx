@@ -61,6 +61,16 @@ function toggle_team_outline(lfw: LFW) {
   settings.outline_enabled = settings.outline_enabled ? 0 : 1;
 }
 
+function toggle_bot_name_visible(lfw: LFW) {
+  const { settings } = lfw.world;
+  settings.bot_name_visible = settings.bot_name_visible ? 0 : 1;
+}
+
+function toggle_reserve_visible(lfw: LFW) {
+  const { settings } = lfw.world;
+  settings.reserve_visible = settings.reserve_visible ? 0 : 1;
+}
+
 function HSlider(props: { value: number; onChange(v: number): void }) {
   const { value, onChange } = props;
   const ref = useRef<HTMLDivElement>(null);
@@ -403,6 +413,24 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
               onClick={() => toggle_team_outline(lfw)}
             >
               {lfw.t(lfw.world.settings.outline_enabled ? "enable" : "disable")}
+            </div>
+          </div>
+          <div className={csses.misc_row}>
+            <div className={csses.misc_label}>{lfw.t("bot_name_visible")}</div>
+            <div
+              className={csses.toggle_cell}
+              onClick={() => toggle_bot_name_visible(lfw)}
+            >
+              {lfw.t(lfw.world.settings.bot_name_visible ? "enable" : "disable")}
+            </div>
+          </div>
+          <div className={csses.misc_row}>
+            <div className={csses.misc_label}>{lfw.t("reserve_visible")}</div>
+            <div
+              className={csses.toggle_cell}
+              onClick={() => toggle_reserve_visible(lfw)}
+            >
+              {lfw.t(lfw.world.settings.reserve_visible ? "enable" : "disable")}
             </div>
           </div>
           <div className={csses.misc_row}>

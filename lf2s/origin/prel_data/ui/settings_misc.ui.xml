@@ -57,6 +57,22 @@
           <string name="items">disable,enable</string>
         </values>
       </node>
+      <node id="bot_name_visible_row" template="ui/switcher_row.ui.xml">
+        <values>
+          <string name="prefix">bot_name_visible</string>
+          <string name="item0">disable</string>
+          <string name="item1">enable</string>
+          <string name="items">disable,enable</string>
+        </values>
+      </node>
+      <node id="reserve_visible_row" template="ui/switcher_row.ui.xml">
+        <values>
+          <string name="prefix">reserve_visible</string>
+          <string name="item0">disable</string>
+          <string name="item1">enable</string>
+          <string name="items">disable,enable</string>
+        </values>
+      </node>
       <node id="ups_row" template="ui/switcher_row.ui.xml">
         <values>
           <string name="prefix">UPS</string>

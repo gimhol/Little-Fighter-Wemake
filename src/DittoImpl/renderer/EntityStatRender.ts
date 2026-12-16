@@ -33,6 +33,7 @@ export class EntityStatRender {
   protected _heading: boolean = false;
   protected _heading_mp: boolean = false;
   protected _last_sync_lifetime = -1;
+  protected _last_reserve_hidden = false;
 
   entity: Entity;
   world_renderer: WorldRenderer;
@@ -140,8 +141,8 @@ export class EntityStatRender {
   }
 
   private update_reverse_text(e: Entity) {
-    const { reserve } = e;
-    if (!reserve) {
+    const { reserve, world } = e;
+    if (!reserve || world.settings.reserve_visible === 0) {
       this._reserve_mesh?.removeFromParent()
       this._reserve_mesh = null;
       return;
@@ -177,8 +178,10 @@ export class EntityStatRender {
     const _is_fighter = is_fighter(this.entity)
     this.bars_node.visible = !!stat_bar && _is_fighter && !invisible && hp > 0;
     const { lifetime } = this.entity;
-    if (lifetime !== this._last_sync_lifetime) {
+    const reserve_hidden = this.entity.world.settings.reserve_visible === 0;
+    if (lifetime !== this._last_sync_lifetime || reserve_hidden !== this._last_reserve_hidden) {
       this._last_sync_lifetime = lifetime;
+      this._last_reserve_hidden = reserve_hidden;
       this.sync_bars(this.entity);
       this.update_reverse_text(this.entity);
       if (this.entity.marks.has(Buff_Healing.KIND)) {

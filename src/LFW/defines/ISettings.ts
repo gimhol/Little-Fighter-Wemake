@@ -41,6 +41,12 @@ export interface ISettings {
   /** 队伍描边开关 */
   outline_enabled: number;
 
+  /** 是否显示 Bot 角色下方的名字 */
+  bot_name_visible: number;
+
+  /** 是否显示角色下方的余命数（xN） */
+  reserve_visible: number;
+
   /** 实体指示器开关（按位） */
   entity_flags: number;
 
@@ -55,6 +61,8 @@ export const settings_fields = fields<ISettings>({
   screen_w: int("逻辑视口宽"),
   screen_h: int("逻辑视口高"),
   outline_enabled: int("队伍描边", "", { min: 0, max: 1 }),
+  bot_name_visible: int("Bot 名字显示", "", { min: 0, max: 1 }),
+  reserve_visible: int("余命数显示", "", { min: 0, max: 1 }),
   entity_flags: int("实体指示器"),
   bg_flags: int("背景指示器", "", { min: 0, max: 3 }),
 });

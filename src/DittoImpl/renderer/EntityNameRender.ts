@@ -1,5 +1,5 @@
 import type { Entity} from "@/LFW";
-import { clamp, get_team_outline_color, get_team_text_color, round } from "@/LFW";
+import { clamp, get_team_outline_color, get_team_text_color, is_bot_ctrl, round } from "@/LFW";
 import type { WorldRenderer } from "./WorldRenderer";
 import { TextMesh } from "./meshs/TextMesh";
 import type { EntityRenderer } from "./EntityRenderer";
@@ -28,14 +28,15 @@ export class EntityNameRender {
   }
   render() {
     const { entity: e, world_renderer: { camera, world } } = this;
-    const { name } = e;
+    const { name, ctrl } = e;
     if (!name) { // 无名，移除之
       this._mesh?.removeFromParent()
       this._mesh = null;
       return;
     }
     const { name_visible, invisible } = e;
-    if (!name_visible || invisible) { // 不可见
+    const hide_bot_name = is_bot_ctrl(ctrl) && world.settings.bot_name_visible === 0;
+    if (!name_visible || invisible || hide_bot_name) { // 不可见
       if (this._mesh) this._mesh.visible = false;
       return;
     }

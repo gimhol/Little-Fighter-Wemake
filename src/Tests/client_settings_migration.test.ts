@@ -2,7 +2,7 @@ import { WorldDataset } from "@/LFW/WorldDataset";
 import { Settings } from "@/LFW/Settings";
 import { settings_fields } from "@/LFW/defines/ISettings";
 
-const CLIENT_FIELDS = ["screen_w", "screen_h", "outline_enabled", "entity_flags", "bg_flags"] as const;
+const CLIENT_FIELDS = ["screen_w", "screen_h", "outline_enabled", "bot_name_visible", "reserve_visible", "entity_flags", "bg_flags"] as const;
 
 describe("客户端表现字段", () => {
   test("属于客户端设置", () => {

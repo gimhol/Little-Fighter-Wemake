@@ -8,6 +8,8 @@ describe("Settings", () => {
     expect(settings.sync_render).toBe(SyncRenderEnum.FPS_60);
     expect(settings.render_w).toBeGreaterThan(0);
     expect(settings.render_h).toBeGreaterThan(0);
+    expect(settings.bot_name_visible).toBe(1);
+    expect(settings.reserve_visible).toBe(1);
   });
 
   test("修改触发回调并带上前后值", () => {
@@ -32,6 +34,8 @@ describe("Settings", () => {
       screen_w: settings.screen_w,
       screen_h: settings.screen_h,
       outline_enabled: 1,
+      bot_name_visible: 1,
+      reserve_visible: 1,
       entity_flags: 0,
       bg_flags: 0,
     });

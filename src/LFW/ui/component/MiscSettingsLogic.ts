@@ -30,6 +30,8 @@ export class MiscSettingsLogic extends UIComponent {
   get lang_row(): ArrowSwitcher | undefined    /**/ { return this._anys.i ||= this.node.search_node("language_row")?.search_component(ArrowSwitcher) }
   get stats_visible(): SliderHandle | undefined /**/ { return this._anys.j ||= this.node.search_node("stats_visible_row")?.search_component(SliderHandle) }
   get render_resolution(): ArrowSwitcher | undefined /**/ { return this._anys.k ||= this.node.search_node("render_resolution_row")?.search_component(ArrowSwitcher) }
+  get bot_name_visible(): SliderHandle | undefined /**/ { return this._anys.l ||= this.node.search_node("bot_name_visible_row")?.search_component(SliderHandle) }
+  get reserve_visible(): SliderHandle | undefined /**/ { return this._anys.m ||= this.node.search_node("reserve_visible_row")?.search_component(SliderHandle) }
 
 
   cbs: ISoundsCallback = {
@@ -105,6 +107,14 @@ export class MiscSettingsLogic extends UIComponent {
       this.lfw.broadcast("stats_visible_set:" + (v ? 1 : 0))
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
+    this.bot_name_visible?.on_value_changed((v) => {
+      this.world.settings.bot_name_visible = v;
+      this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
+    })
+    this.reserve_visible?.on_value_changed((v) => {
+      this.world.settings.reserve_visible = v;
+      this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
+    })
     this.render_resolution?.on_value_changed((v) => {
       const presets = this.resolution_presets();
       const preset = presets[v] ?? presets[0];
@@ -123,6 +133,8 @@ export class MiscSettingsLogic extends UIComponent {
     this.sfx_volume?.set_factor(this.lfw.sounds.sound_volume())
     this.sfx_toggle?.set_value(this.lfw.sounds.sound_muted() ? 0 : 1)
     this.team_outline?.set_factor(this.world.settings.outline_enabled)
+    this.bot_name_visible?.set_value(this.world.settings.bot_name_visible)
+    this.reserve_visible?.set_value(this.world.settings.reserve_visible)
     this.render_rate?.set_value(render_rate_options.indexOf(this.world.settings.sync_render));
     const ups_arr = [30, 60]
     const ups_idx = ups_arr.indexOf(this.world.dataset.UPS)
