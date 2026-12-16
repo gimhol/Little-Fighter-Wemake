@@ -205,7 +205,7 @@ export class Item {
       w.u8(1);
       w.f64(this.times);
     }
-    w.f64(this.data ? this.lfw.datas.data_num(this.data) : -1);
+    w.f64(this.data ? this.data.uid : -1);
     w.bool(this._released);
     this.end_delay.write(w);
     const ids: number[] = [];

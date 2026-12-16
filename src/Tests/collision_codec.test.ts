@@ -41,13 +41,8 @@ function make_fixture() {
   index.add(data_a);
   index.add(data_b);
   const datas = {
-    find: (id: string) =>
-      id === data_a.id ? data_a : id === data_b.id ? data_b : undefined,
-    data_num: (d: IEntityData) => index.num_of(d),
-    data_at: (n: number) => index.at(n),
-    frame_index: (d: IEntityData, frame_id: string) => index.frame_index(d, frame_id),
-    frame_at: (d: IEntityData, i: number) => index.frame_at(d, i),
     frame_by_uid: (uid: number) => index.frame_by_uid(uid),
+    data_by_frame_uid: (uid: number) => index.data_by_frame_uid(uid),
   };
   let next_id = 100;
   const lfw: any = {

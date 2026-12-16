@@ -217,19 +217,16 @@ export class BallController extends BaseController {
     w.f64(this.chase_z);
     if (this.frame === GONE_FRAME_INFO) {
       w.u8(2);
-    } else if (this.frame !== EMPTY_FRAME_INFO) {
+    } else if (this.frame === EMPTY_FRAME_INFO) {
+      w.u8(0);
+    } else {
       const uid = this.frame.uid;
       if (Number.isInteger(uid) && uid >= 0) {
         w.u8(1);
         w.f64(uid);
       } else {
         w.u8(0);
-        const frame_num = this.lfw.datas.frame_num(this.entity.data, this.frame);
-        w.u16(frame_num < 0 ? 0xffff : frame_num);
       }
-    } else {
-      w.u8(0);
-      w.u16(0xffff);
     }
     w.u8(this.gave_up ? 1 : 0);
     w.f64(this.dir_x);
@@ -252,10 +249,7 @@ export class BallController extends BaseController {
       const uid = r.f64();
       this.frame = this.lfw.datas.frame_by_uid(uid) ?? EMPTY_FRAME_INFO;
     } else {
-      const frame_num = r.u16();
-      this.frame = frame_num === 0xffff
-        ? EMPTY_FRAME_INFO
-        : (this.lfw.datas.frame_at(this.entity.data, frame_num) ?? EMPTY_FRAME_INFO);
+      this.frame = EMPTY_FRAME_INFO;
     }
     this.gave_up = r.u8() !== 0;
     this.dir_x = r.f64();

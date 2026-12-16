@@ -10,8 +10,6 @@ const target = { id: 7 } as unknown as Entity;
 function make_ctrl(): BallController {
   const players = new Map();
   const datas = {
-    frame_num: (_d: unknown, f: IFrameInfo) => (f === frame ? 0 : f === EMPTY_FRAME_INFO ? -1 : -1),
-    frame_at: (_d: unknown, i: number) => (i === 0 ? frame : undefined),
     frame_by_uid: (uid: number) => (uid === frame.uid ? frame : undefined),
   };
   const world = { find_entity: (id: number) => (id === 7 ? target : undefined) };

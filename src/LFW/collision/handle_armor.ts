@@ -13,7 +13,7 @@ import { is_armor_work } from "./is_armor_work";
  */
 export function handle_armor(collision: Collision): boolean {
   const { victim, attacker } = collision;
-  const { armor } = victim;
+  const { armor } = victim.data.base;
   /* 无护甲 */
   if (!armor || !is_armor_work(collision))
     return false;

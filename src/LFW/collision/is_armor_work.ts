@@ -8,7 +8,7 @@ import { StateEnum, ItrEffect, Defines } from "../defines";
  */
 export function is_armor_work(collision: Collision): boolean {
   const { victim } = collision;
-  const { armor } = victim;
+  const { armor } = victim.data.base;
 
   /* 无护甲 */
   if (!armor)

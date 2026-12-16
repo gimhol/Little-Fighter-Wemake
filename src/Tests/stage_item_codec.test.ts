@@ -47,7 +47,6 @@ function make_fixture() {
 
   const datas = {
     find: (id: string) => (id === data_a.id ? data_a : undefined),
-    data_num: (d: IEntityData) => index.num_of(d),
     data_at: (n: number) => index.at(n),
     get_randoming_by_group: (_group: string) => group,
     backgrounds: [bg_data],

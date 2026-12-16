@@ -16,7 +16,6 @@ import {
   GK,
   GONE_FRAME_INFO,
   HitFlag,
-  type IArmorInfo,
   type IBdyInfo,
   type IEntityData,
   type IFrameInfo, type IItrInfo, type INextFrame, type INextFrameResult, type IOpointInfo,
@@ -227,7 +226,6 @@ export class Entity {
   public dead_join_reserve: number = UNSET_NUMBER;
   public ctrl_visible: number = 0;
   protected _ctrl!: BaseController;
-  armor!: Readonly<IArmorInfo> | null;
   protected _opoints: [Readonly<IOpointInfo>, number][] = [];
   cpoint_dirty: 0 | 1 = 0;
 
@@ -711,7 +709,6 @@ export class Entity {
   }
   reset_armor() {
     const { armor } = this.data.base
-    this.armor = armor || null;
     this._toughness_resting.reset();
     this.toughness_resting_max = armor?.toughness_resting ?? 0;
     this._toughness_value.reset();
@@ -2666,10 +2663,10 @@ export class Entity {
     this._write_frame_ref(w, this.prev_frame);
     w.str(this._landing_frame);
     w.f64(this._after_blink_code());
-    w.f64(this.lfw.datas.data_num(this.data));
-    w.f64(this.dismiss_data ? this.lfw.datas.data_num(this.dismiss_data) : -1);
-    w.f64(this.transforms?.[0] ? this.lfw.datas.data_num(this.transforms[0]) : -1);
-    w.f64(this.transforms?.[1] ? this.lfw.datas.data_num(this.transforms[1]) : -1);
+    w.f64(this.data.uid);
+    w.f64(this.dismiss_data ? this.dismiss_data.uid : -1);
+    w.f64(this.transforms?.[0] ? this.transforms[0].uid : -1);
+    w.f64(this.transforms?.[1] ? this.transforms[1].uid : -1);
     w.f64(this.dead_join);
     w.f64(this.dead_join_hp);
     w.f64(this.dead_join_team);
@@ -2816,7 +2813,6 @@ export class Entity {
     const d0 = this.lfw.datas.data_at(transform_0_num);
     const d1 = this.lfw.datas.data_at(transform_1_num);
     this.transforms = d0 && d1 ? [d0, d1] : null;
-    this.armor = this.data.base.armor || null;
 
     r.u32_arr(this.copies);
     r.u32_arr(this.emitters);

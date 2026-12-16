@@ -379,23 +379,14 @@ export class DatMgr {
   get data_index(): DataIndex {
     return this._inner.index;
   }
-  data_num(data: IEntityData): number {
-    return this._inner.index.num_of(data);
-  }
   data_at(num: number): IEntityData | undefined {
     return this._inner.index.at(num);
   }
-  frame_index(data: IEntityData, frame_id: string): number {
-    return this._inner.index.frame_index(data, frame_id);
-  }
-  frame_num(data: IEntityData, frame: Readonly<IFrameInfo>): number {
-    return this._inner.index.frame_num(data, frame);
-  }
-  frame_at(data: IEntityData, index: number): IFrameInfo | undefined {
-    return this._inner.index.frame_at(data, index);
-  }
   frame_by_uid(uid: number): IFrameInfo | undefined {
     return this._inner.index.frame_by_uid(uid);
+  }
+  data_by_frame_uid(uid: number): IEntityData | undefined {
+    return this._inner.index.data_by_frame_uid(uid);
   }
   opoint_num(opoint: IOpointInfo): number {
     return this._inner.index.opoint_num(opoint);

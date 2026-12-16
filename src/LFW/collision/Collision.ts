@@ -103,10 +103,6 @@ export interface Collision extends ICollisionInits {
   dy: number;
   dz: number;
   m_distance: number;
-  adata_id: string;
-  vdata_id: string;
-  aframe_id: string;
-  bframe_id: string;
   itr_index: number;
   bdy_index: number;
   priority: number;
@@ -176,10 +172,6 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   c.dx = dx;
   c.dy = dy;
   c.dz = dz;
-  c.adata_id = a.data.id;
-  c.vdata_id = v.data.id;
-  c.aframe_id = aframe.id;
-  c.bframe_id = bframe.id;
   c.itr_index = itr_index;
   c.bdy_index = bdy_index;
   c.m_distance = abs(dx) + abs(dy) + abs(dz);
@@ -223,10 +215,6 @@ export function collision_copy(src: Collision, dst: Collision): void {
   dst.dy = src.dy;
   dst.dz = src.dz;
   dst.m_distance = src.m_distance;
-  dst.adata_id = src.adata_id;
-  dst.vdata_id = src.vdata_id;
-  dst.aframe_id = src.aframe_id;
-  dst.bframe_id = src.bframe_id;
   dst.itr_index = src.itr_index;
   dst.bdy_index = src.bdy_index;
   dst.priority = src.priority;
@@ -267,20 +255,11 @@ export function collision_get(attacker: Entity, victim: Entity): Collision | nul
 }
 
 export function collision_write(w: ByteWriter, c: Collision): void {
-  const datas = c.lfw.datas;
-  const adata = datas.find(c.adata_id);
-  const vdata = datas.find(c.vdata_id);
-  const adata_num = adata ? datas.data_num(adata) : -1;
-  const vdata_num = vdata ? datas.data_num(vdata) : -1;
-  const aframe_uid = adata ? c.aframe.uid : -1;
-  const bframe_uid = vdata ? c.bframe.uid : -1;
   w.u32(c.uid);
   w.u32(c.aid);
   w.u32(c.vid);
-  w.f64(adata_num);
-  w.f64(vdata_num);
-  w.f64(aframe_uid);
-  w.f64(bframe_uid);
+  w.f64(c.aframe.uid);
+  w.f64(c.bframe.uid);
   w.i32(c.itr_index);
   w.i32(c.bdy_index);
   w.f64(c.ax);
@@ -302,8 +281,6 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
   const uid = r.u32();
   const aid = r.u32();
   const vid = r.u32();
-  const adata_num = r.f64();
-  const vdata_num = r.f64();
   const aframe_uid = r.f64();
   const bframe_uid = r.f64();
   const itr_index = r.i32();
@@ -325,9 +302,6 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
   const attacker = lfw.world.find_entity(aid);
   const victim = lfw.world.find_entity(vid);
   if (!attacker || !victim) return null;
-  const adata = adata_num < 0 ? undefined : lfw.datas.data_at(adata_num);
-  const vdata = vdata_num < 0 ? undefined : lfw.datas.data_at(vdata_num);
-  if (!adata || !vdata) return null;
   const aframe = aframe_uid < 0 ? undefined : lfw.datas.frame_by_uid(aframe_uid);
   const bframe = bframe_uid < 0 ? undefined : lfw.datas.frame_by_uid(bframe_uid);
   if (!aframe || !bframe) return null;
@@ -337,10 +311,6 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
 
   const c = collision_new({ attacker, victim, aframe, bframe, itr, bdy, itr_index, bdy_index });
   c.uid = uid;
-  c.adata_id = adata.id;
-  c.vdata_id = vdata.id;
-  c.aframe_id = aframe.id;
-  c.bframe_id = bframe.id;
   c.itr_index = itr_index;
   c.bdy_index = bdy_index;
   c.ax = ax;
@@ -356,6 +326,8 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
   c.rest = rest;
   c.mutual = mutual;
   if (swing_prefab) {
+    const adata = lfw.datas.data_by_frame_uid(aframe_uid);
+    if (!adata) return null;
     const prefab = adata.itr_prefabs?.[swing_prefab];
     c.itr = prefab ? { ...itr, ...prefab } : itr;
   } else {

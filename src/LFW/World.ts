@@ -1080,7 +1080,7 @@ export class World {
     const lengths: number[] = [];
     for (const rec of records) {
       w.f64(rec.e.id);
-      w.f64(this.lfw.datas.data_num(rec.e.data));
+    w.f64(rec.e.data.uid);
       w.bool(rec.ghost);
       lengths.push(w.reserve(4));
     }
@@ -1494,6 +1494,5 @@ export class World {
     return 'win';
   }
 }
-
 
 
