@@ -57,7 +57,6 @@ describe("DataIndex", () => {
     index.add(a2);
     expect(index.at(a.uid)).toBe(a2);
     expect(index.frame_by_uid(a.frames["1"].uid)).toBe(a2.frames["1"]);
-    expect(index.data_by_frame_uid(a.frames["1"].uid)).toBe(a2);
   });
 
   test("uid 冲突会直接抛错", () => {
@@ -71,7 +70,6 @@ describe("DataIndex", () => {
     const d = make("louis", ["10", "2", "1"]);
     index.add(d);
     expect(index.frame_by_uid(d.frames["2"].uid)).toBe(d.frames["2"]);
-    expect(index.data_by_frame_uid(d.frames["2"].uid)).toBe(d);
     expect(index.frame_by_uid(0)).toBeUndefined();
   });
 

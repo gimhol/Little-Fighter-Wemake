@@ -3,7 +3,7 @@ const OPOINT_RUNTIME_BASE = 2 ** 50;
 
 export class DataIndex {
   private readonly _by_uid = new Map<number, IEntityData>();
-  private readonly _frames_by_uid = new Map<number, { data: IEntityData; frame: IFrameInfo }>();
+  private readonly _frames_by_uid = new Map<number, IFrameInfo>();
   private readonly _opoint_num = new WeakMap<IOpointInfo, number>();
   private readonly _opoints = new Map<number, IOpointInfo>();
   private _runtime_opoint_no = 0;
@@ -27,11 +27,7 @@ export class DataIndex {
   }
 
   frame_by_uid(uid: number): IFrameInfo | undefined {
-    return this._frames_by_uid.get(uid)?.frame;
-  }
-
-  data_by_frame_uid(uid: number): IEntityData | undefined {
-    return this._frames_by_uid.get(uid)?.data;
+    return this._frames_by_uid.get(uid);
   }
 
   opoint_num(opoint: IOpointInfo): number {
@@ -58,14 +54,14 @@ export class DataIndex {
         throw new Error(`[DataIndex] invalid frame uid: "${data.id}/${frame.id}"`);
       }
       const prev = this._frames_by_uid.get(frame.uid);
-      if (prev && prev.frame !== frame)
-        throw new Error(`[DataIndex] frame uid collision: "${prev.frame.id}" vs "${frame.id}" (${frame.uid})`);
-      if (!prev) this._frames_by_uid.set(frame.uid, { data, frame });
+      if (prev && prev !== frame)
+        throw new Error(`[DataIndex] frame uid collision: "${prev.id}" vs "${frame.id}" (${frame.uid})`);
+      if (!prev) this._frames_by_uid.set(frame.uid, frame);
     }
   }
   private _unindex_frames(data: IEntityData): void {
     for (const frame of Object.values(data.frames ?? {})) {
-      if (frame && this._frames_by_uid.get(frame.uid)?.frame === frame)
+      if (frame && this._frames_by_uid.get(frame.uid) === frame)
         this._frames_by_uid.delete(frame.uid);
     }
   }

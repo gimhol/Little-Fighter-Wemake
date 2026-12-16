@@ -48,7 +48,6 @@ function make_data_fixture() {
   const datas = {
     data_at: (n: number) => index.at(n),
     frame_by_uid: (uid: number) => index.frame_by_uid(uid),
-    data_by_frame_uid: (uid: number) => index.data_by_frame_uid(uid),
     opoint_num: (o: IOpointInfo) => index.opoint_num(o),
     opoint_at: (n: number) => index.opoint_at(n),
     register_opoint: (o: IOpointInfo) => index.register_opoint(o),

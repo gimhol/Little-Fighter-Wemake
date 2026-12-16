@@ -41,8 +41,8 @@ function make_fixture() {
   index.add(data_a);
   index.add(data_b);
   const datas = {
+    data_at: (n: number) => index.at(n),
     frame_by_uid: (uid: number) => index.frame_by_uid(uid),
-    data_by_frame_uid: (uid: number) => index.data_by_frame_uid(uid),
   };
   let next_id = 100;
   const lfw: any = {
@@ -129,6 +129,8 @@ describe("CollisionStore codec", () => {
     expect(got!.bframe).toBe(fx.frame_b);
     expect(got!.itr).toBe(fx.itr);
     expect(got!.bdy).toBe(fx.bdy);
+    expect(got!.adata).toBe(fx.attacker.data);
+    expect(got!.bdata).toBe(fx.victim.data);
     expect(got!.ax).toBe(1.5);
     expect(got!.dz).toBe(-7);
     expect(got!.rest).toBe(12);
@@ -163,7 +165,7 @@ describe("CollisionStore codec", () => {
     });
     expect(c.itr.kind).toBe(ItrKind.Normal);
     expect(c.itr.effect).toBe(ItrEffect.Fire);
-    expect(c.swing_prefab).toBe("p1");
+    expect(c.itr_prefab).toBe("p1");
     fx.store.add(c);
     fx.store.retain(c.uid);
 
@@ -179,7 +181,7 @@ describe("CollisionStore codec", () => {
     const got = fx.store.get(c.uid)!;
     expect(got.itr.kind).toBe(ItrKind.Normal);
     expect(got.itr.effect).toBe(ItrEffect.Fire);
-    expect(got.swing_prefab).toBe("p1");
+    expect(got.itr_prefab).toBe("p1");
   });
 
   test("空 store 往返", () => {

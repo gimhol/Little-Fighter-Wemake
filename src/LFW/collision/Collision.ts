@@ -2,7 +2,7 @@ import type { LFW } from "../LFW";
 import type { World } from "../World";
 import { Buff_GroupAttack } from "../buff/Buff_GroupAttack";
 import { is_bot_ctrl } from "../entity/type_check";
-import { ENTITY_PRIORITY_MAP, HitFlag, ItrKind, StateEnum, type IBdyInfo, type IBounding, type IFrameInfo, type IItrInfo, } from "../defines";
+import { ENTITY_PRIORITY_MAP, HitFlag, ItrKind, StateEnum, type IBdyInfo, type IBounding, type IEntityData, type IFrameInfo, type IItrInfo, } from "../defines";
 import { Ditto } from "../ditto";
 import type { Entity } from "../entity";
 import { abs, max } from "../utils/math/base";
@@ -73,6 +73,8 @@ export interface Collision extends ICollisionInits {
   vid: number;
   attacker: Entity;
   victim: Entity;
+  adata: IEntityData;
+  bdata: IEntityData;
   itr: Readonly<IItrInfo>;
   bdy: Readonly<IBdyInfo>;
   aframe: Readonly<IFrameInfo>;
@@ -114,7 +116,7 @@ export interface Collision extends ICollisionInits {
   real_injury_r: number | null;
   rest: number;
   mutual?: boolean;
-  swing_prefab?: string;
+  itr_prefab?: string;
 }
 
 export function collision_new(o: Readonly<ICollisionInits>): Collision {
@@ -132,7 +134,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   const dz = vz - az;
   const a_cube = world.get_bounding(a, aframe, itr);
   const b_cube = world.get_bounding(v, bframe, bdy);
-  let swing_prefab: string | undefined;
+  let itr_prefab_id: string | undefined;
 
   do {
     if (o.itr.kind !== ItrKind.WeaponSwing) break;
@@ -141,7 +143,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
     const itr_prefab = a.data.itr_prefabs?.[prefab_id];
     if (!itr_prefab) { itr_index = -1; break; }
     itr = { ...o.itr, ...itr_prefab };
-    swing_prefab = prefab_id;
+    itr_prefab_id = prefab_id;
   } while (0);
 
   let rest = 0;
@@ -159,6 +161,8 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   c.vid = v.id;
   c.attacker = a;
   c.victim = v;
+  c.adata = a.data;
+  c.bdata = v.data;
   c.itr = itr;
   c.bdy = bdy;
   c.aframe = aframe;
@@ -186,7 +190,7 @@ export function collision_new(o: Readonly<ICollisionInits>): Collision {
   c.real_injury = null;
   c.real_injury_r = null;
   c.mutual = false;
-  c.swing_prefab = swing_prefab;
+  c.itr_prefab = itr_prefab_id;
   return c as Collision; // 虽然有个as.... 但是...
 }
 
@@ -199,6 +203,8 @@ export function collision_copy(src: Collision, dst: Collision): void {
   dst.vid = src.vid;
   dst.attacker = src.attacker;
   dst.victim = src.victim;
+  dst.adata = src.adata;
+  dst.bdata = src.bdata;
   dst.itr = src.itr;
   dst.bdy = src.bdy;
   dst.aframe = src.aframe;
@@ -225,7 +231,7 @@ export function collision_copy(src: Collision, dst: Collision): void {
   dst.real_injury_r = src.real_injury_r;
   dst.rest = src.rest;
   dst.mutual = src.mutual;
-  dst.swing_prefab = src.swing_prefab;
+  dst.itr_prefab = src.itr_prefab;
 }
 export function collision_get(attacker: Entity, victim: Entity): Collision | null {
   const aframe = attacker.frame;
@@ -258,6 +264,8 @@ export function collision_write(w: ByteWriter, c: Collision): void {
   w.u32(c.uid);
   w.u32(c.aid);
   w.u32(c.vid);
+  w.f64(c.adata.uid);
+  w.f64(c.bdata.uid);
   w.f64(c.aframe.uid);
   w.f64(c.bframe.uid);
   w.i32(c.itr_index);
@@ -274,13 +282,15 @@ export function collision_write(w: ByteWriter, c: Collision): void {
   w.f64(c.m_distance);
   w.f64(c.rest);
   w.bool(!!c.mutual);
-  w.str(c.swing_prefab ?? "");
+  w.str(c.itr_prefab ?? "");
 }
 
 export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
   const uid = r.u32();
   const aid = r.u32();
   const vid = r.u32();
+  const adata_num = r.f64();
+  const bdata_num = r.f64();
   const aframe_uid = r.f64();
   const bframe_uid = r.f64();
   const itr_index = r.i32();
@@ -297,11 +307,14 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
   const m_distance = r.f64();
   const rest = r.f64();
   const mutual = r.bool();
-  const swing_prefab = r.str();
+  const itr_prefab = r.str();
 
   const attacker = lfw.world.find_entity(aid);
   const victim = lfw.world.find_entity(vid);
   if (!attacker || !victim) return null;
+  const adata = adata_num < 0 ? undefined : lfw.datas.data_at(adata_num);
+  const bdata = bdata_num < 0 ? undefined : lfw.datas.data_at(bdata_num);
+  if (!adata || !bdata) return null;
   const aframe = aframe_uid < 0 ? undefined : lfw.datas.frame_by_uid(aframe_uid);
   const bframe = bframe_uid < 0 ? undefined : lfw.datas.frame_by_uid(bframe_uid);
   if (!aframe || !bframe) return null;
@@ -311,6 +324,8 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
 
   const c = collision_new({ attacker, victim, aframe, bframe, itr, bdy, itr_index, bdy_index });
   c.uid = uid;
+  c.adata = adata;
+  c.bdata = bdata;
   c.itr_index = itr_index;
   c.bdy_index = bdy_index;
   c.ax = ax;
@@ -325,15 +340,13 @@ export function collision_read(lfw: LFW, r: ByteReader): Collision | null {
   c.m_distance = m_distance;
   c.rest = rest;
   c.mutual = mutual;
-  if (swing_prefab) {
-    const adata = lfw.datas.data_by_frame_uid(aframe_uid);
-    if (!adata) return null;
-    const prefab = adata.itr_prefabs?.[swing_prefab];
+  if (itr_prefab) {
+    const prefab = adata.itr_prefabs?.[itr_prefab];
     c.itr = prefab ? { ...itr, ...prefab } : itr;
   } else {
     c.itr = itr;
   }
-  c.swing_prefab = swing_prefab || void 0;
+  c.itr_prefab = itr_prefab || void 0;
   return c;
 }
 export function collision_test(c: Collision): boolean {
