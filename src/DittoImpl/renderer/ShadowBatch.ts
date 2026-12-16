@@ -2,7 +2,7 @@ import * as T from "../_t";
 import type { EntityRenderer } from "./EntityRenderer";
 import type { WorldRenderer } from "./WorldRenderer";
 
-const MAX_SHADOWS = 256;
+const MAX_SHADOWS = 2048;
 
 export class ShadowBatch {
   readonly world_renderer: WorldRenderer;
@@ -94,7 +94,11 @@ export class ShadowBatch {
     this._mesh.count = this._count;
     this._mesh.visible = this._count > 0;
     if (!this._count) return false;
+    this._mesh.instanceMatrix.clearUpdateRanges();
+    this._mesh.instanceMatrix.addUpdateRange(0, this._count * 16);
     this._mesh.instanceMatrix.needsUpdate = true;
+    this._opacity.clearUpdateRanges();
+    this._opacity.addUpdateRange(0, this._count);
     this._opacity.needsUpdate = true;
     return true;
   }
