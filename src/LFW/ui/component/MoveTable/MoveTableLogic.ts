@@ -1,6 +1,7 @@
-import { CheatEnum, Defines, EntityGroup, FacingFlag, GK, StateEnum, TeamEnum, type IMoveDemoEntity, type IMoveInfo, type IMoveListData, type IMoveStep, type LGK } from "../../../defines";
+import { CheatEnum, Defines, EntityGroup, FacingFlag, GK, StateEnum, TeamEnum, type IEntityData, type IMoveDemoEntity, type IMoveInfo, type IMoveListData, type IMoveStep, type LGK } from "../../../defines";
 import { type Entity } from "../../../entity";
 import { as_key_role } from "../../../entity/entity_helper";
+import { BaseController } from "../../../controller/BaseController";
 import { LFW } from "../../../LFW";
 import type { IUIKeyEvent } from "../../IUIKeyEvent";
 import type { UINode } from "../../UINode";
@@ -349,13 +350,20 @@ export class MoveTableLogic extends UIComponent {
     return ret;
   }
 
+  /** 招式演示需要真实处理输入，不能用默认的 InvalidController（它的 update 是空转的） */
+  private create_entity(data: IEntityData): Entity | undefined {
+    const entity = this.lfw.factory.create_entity(this.world, data);
+    if (entity) entity.ctrl = this.lfw.factory.acquire_ctrl(BaseController, "", entity);
+    return entity;
+  }
+
   private spawn_actor(list: IMoveListData, move?: IMoveInfo): Entity | null {
     const data = this.lfw.datas.find(list.oid);
     if (!data) {
       this.warn(`[MoveTableLogic] fighter data not found: ${list.oid}`);
       return null;
     }
-    const entity = this.lfw.factory.create_entity(this.world, data);
+    const entity = this.create_entity(data);
     if (!entity) return null;
     const { bg } = this.world;
     const x = list.x ?? ACTOR_X + (move?.dx ?? 0);
@@ -413,7 +421,7 @@ export class MoveTableLogic extends UIComponent {
       this.warn(`[MoveTableLogic] demo entity data not found: ${s.oid}`);
       return;
     }
-    const entity = this.lfw.factory.create_entity(this.world, data);
+    const entity = this.create_entity(data);
     if (!entity) return;
     const raw_x = s.x ?? ax + (s.dx ?? DEFAULT_ENTITY_DX) * facing;
     const x = this.clamp_x(ax + (raw_x - ax) * this._entity_fit);
