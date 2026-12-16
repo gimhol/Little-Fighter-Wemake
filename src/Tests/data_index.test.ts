@@ -1,12 +1,14 @@
 import { DataIndex } from "@/LFW/loader/DataIndex";
-import { hash_string } from "@/LFW/utils/hash_string";
-import { entity_data_new } from "@/LFW/defines/IEntityData";
+import { hash_string, hash_string_53 } from "@/LFW/utils/hash_string";
+import { entity_data_new, stamp_entity_frame_uids } from "@/LFW/defines/IEntityData";
 import type { IEntityData, IFrameInfo, IOpointInfo } from "@/LFW/defines";
 
 function make(id: string, frames: string[] = [], uid: number = hash_string(id)): IEntityData {
   const map: Record<string, IFrameInfo> = {};
   for (const fid of frames) map[fid] = { id: fid } as unknown as IFrameInfo;
-  return { uid, id, frames: map } as unknown as IEntityData;
+  const ret = { uid, id, frames: map } as unknown as IEntityData;
+  stamp_entity_frame_uids(ret);
+  return ret;
 }
 
 describe("DataIndex", () => {
@@ -52,13 +54,23 @@ describe("DataIndex", () => {
     expect(index.at(num)).toBe(a2);
   });
 
+  test("同 id 替换数据时重新登记旧帧 uid", () => {
+    const index = new DataIndex();
+    const a = make("louis", ["1"]);
+    index.add(a);
+    const a2 = make("louis", ["1"]);
+    index.add(a2);
+    expect(index.at(a.uid)).toBe(a2);
+    expect(index.frame_by_uid(a.frames["1"].uid)).toBe(a2.frames["1"]);
+  });
+
   test("uid 冲突会直接抛错", () => {
     const index = new DataIndex();
     index.add(make("a", [], 42));
     expect(() => index.add(make("b", [], 42))).toThrow(/collision/);
   });
 
-  test("帧索引按 frame id 排序，frame_num 走打号快路径", () => {
+  test("帧索引按 frame id 排序，frame_num 按 id 查", () => {
     const index = new DataIndex();
     const d = make("louis", ["10", "2", "1"]);
     index.add(d);
@@ -71,10 +83,34 @@ describe("DataIndex", () => {
     expect(index.frame_num(d, d.frames["1"])).toBe(0);
     expect(index.frame_num(d, d.frames["10"])).toBe(1);
     expect(index.frame_num(d, d.frames["2"])).toBe(2);
+    expect(index.frame_by_uid(d.frames["2"].uid)).toBe(d.frames["2"]);
     expect(index.frame_at(d, 0)).toBe(d.frames["1"]);
   });
 
-  test("打号不会出现在 JSON / Object.keys 里", () => {
+  test("帧 uid 由 data.id + frame.id 生成", () => {
+    const d = make("louis", ["10", "2", "1"]);
+    expect(d.frames["1"].uid).toBe(hash_string_53("louis\0" + "1"));
+    expect(d.frames["10"].uid).toBe(hash_string_53("louis\0" + "10"));
+    expect(d.frames["2"].uid).toBe(hash_string_53("louis\0" + "2"));
+    expect(Number.isSafeInteger(d.frames["2"].uid)).toBe(true);
+  });
+
+  test("不同 data 的同名帧拥有不同 uid", () => {
+    const a = make("a", ["0"]);
+    const b = make("b", ["0"]);
+    expect(a.frames["0"].uid).not.toBe(b.frames["0"].uid);
+  });
+
+  test("帧 uid 全局冲突会直接抛错", () => {
+    const index = new DataIndex();
+    const a = make("a", ["0"]);
+    const b = make("b", ["0"]);
+    b.frames["0"].uid = a.frames["0"].uid;
+    index.add(a);
+    expect(() => index.add(b)).toThrow(/frame uid collision/);
+  });
+
+  test("DataIndex 不修改帧的 JSON / Object.keys", () => {
     const d = make("louis", ["1", "2"]);
     const before = JSON.stringify(d.frames);
     const keys = Object.keys(d.frames["1"]);
@@ -120,6 +156,7 @@ describe("DataIndex", () => {
       frames: { "1": frame },
       base: { brokens: [op_a] },
     } as unknown as IEntityData;
+    stamp_entity_frame_uids(d);
     index.add(d);
 
     const num_a = index.opoint_num(op_a);

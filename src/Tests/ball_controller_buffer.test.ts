@@ -4,7 +4,7 @@ import type { Entity } from "@/LFW/entity/Entity";
 import { ByteReader } from "@/LFW/utils/ByteReader";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
 
-const frame = { id: "5" } as unknown as IFrameInfo;
+const frame = { id: "5", uid: 12345 } as unknown as IFrameInfo;
 const target = { id: 7 } as unknown as Entity;
 
 function make_ctrl(): BallController {
@@ -12,6 +12,7 @@ function make_ctrl(): BallController {
   const datas = {
     frame_num: (_d: unknown, f: IFrameInfo) => (f === frame ? 0 : f === EMPTY_FRAME_INFO ? -1 : -1),
     frame_at: (_d: unknown, i: number) => (i === 0 ? frame : undefined),
+    frame_by_uid: (uid: number) => (uid === frame.uid ? frame : undefined),
   };
   const world = { find_entity: (id: number) => (id === 7 ? target : undefined) };
   const entity = { id: 1, data: {}, lfw: { players, datas }, world } as unknown as Entity;

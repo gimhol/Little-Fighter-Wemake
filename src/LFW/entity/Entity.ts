@@ -34,7 +34,6 @@ import {
 import type { ITerrainInfo } from "../defines/ITerrainInfo";
 import type { IWorldDataset } from "../defines/IWorldDataset";
 import { Ditto } from "../ditto";
-import { frame_ref_of } from "../loader/DataIndex";
 import type { States } from "../state";
 import { ENTITY_STATES } from "../state/ENTITY_STATES";
 import type { State_Base } from "../state/State_Base";
@@ -2377,24 +2376,18 @@ export class Entity {
   }
 
   private _write_frame_ref(w: ByteWriter, frame: Readonly<IFrameInfo>): void {
-    if (frame === EMPTY_FRAME_INFO) { w.f64(-1); w.f64(FRAME_EMPTY); return; }
-    if (frame === GONE_FRAME_INFO) { w.f64(-1); w.f64(FRAME_GONE); return; }
-    const ref = frame_ref_of(frame);
-    if (ref) { w.f64(ref.data_num); w.f64(ref.index); return; }
-    w.f64(-1); w.f64(FRAME_NONE);
+    if (frame === EMPTY_FRAME_INFO) { w.f64(FRAME_EMPTY); return; }
+    if (frame === GONE_FRAME_INFO) { w.f64(FRAME_GONE); return; }
+    const uid = frame.uid;
+    w.f64(Number.isInteger(uid) && uid >= 0 ? uid : FRAME_NONE);
   }
 
   private _read_frame_ref(r: ByteReader, fallback: Readonly<IFrameInfo>): Readonly<IFrameInfo> {
-    const data_num = r.f64();
-    const index = r.f64();
-    if (data_num < 0) {
-      if (index === FRAME_EMPTY) return EMPTY_FRAME_INFO;
-      if (index === FRAME_GONE) return GONE_FRAME_INFO;
-      return fallback;
-    }
-    const data = this.lfw.datas.data_at(data_num);
-    if (!data) return fallback;
-    return this.lfw.datas.frame_at(data, index) ?? fallback;
+    const uid = r.f64();
+    if (uid === FRAME_EMPTY) return EMPTY_FRAME_INFO;
+    if (uid === FRAME_GONE) return GONE_FRAME_INFO;
+    if (uid < 0) return fallback;
+    return this.lfw.datas.frame_by_uid(uid) ?? fallback;
   }
 
   private _after_blink_code(): number {

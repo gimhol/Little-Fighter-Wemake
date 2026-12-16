@@ -1,6 +1,6 @@
 import { CondMaker, make_entity_special, make_fighter_special, make_weapon_special, xml_x_entity_data } from "../dat_translator";
 import { make_ball_special } from "../dat_translator/make_ball_special";
-import { C_Val, E_Val, type IEntityData } from "../defines";
+import { C_Val, E_Val, stamp_entity_frame_uids, type IEntityData } from "../defines";
 import { Ditto } from "../ditto";
 import { is_ball_data, is_fighter_data, is_weapon_data } from "../entity";
 import { is_non_blank_str, max } from "../utils";
@@ -104,8 +104,8 @@ export async function preprocess_entity_data(ctx: IEntityDataContext): Promise<I
   if (errors.length) Ditto.warn(errors);
 
   (data as any).xml = () => xml_x_entity_data(Ditto.XML, data).stringify()
+  stamp_entity_frame_uids(data);
   return data;
 }
-
 
 

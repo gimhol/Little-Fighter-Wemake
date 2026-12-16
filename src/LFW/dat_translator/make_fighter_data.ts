@@ -4,7 +4,7 @@ import { BdyKind } from "../defines/BdyKind";
 import { EntityEnum } from "../defines/EntityEnum";
 import { EntityVal as EV } from "../defines/EntityVal";
 import type { IDatContext } from "../defines/IDatContext";
-import { entity_data_uid, type IEntityData } from "../defines/IEntityData";
+import { entity_data_uid, stamp_entity_frame_uids, type IEntityData } from "../defines/IEntityData";
 import type { IFrameIndexes } from "../defines/IFrameIndexes";
 import type { INextFrame } from "../defines/INextFrame";
 import { ensure, foreach } from "../utils";
@@ -554,6 +554,7 @@ export function make_fighter_data(ctx: IDatContext): IEntityData {
   cook_transform_begin_expression_to_hit(ret.frames);
   cook_file_variants(ret);
   if (datIndex.bot) ret.base.bot_id = datIndex.bot
+  stamp_entity_frame_uids(ret);
   return ret;
 }
 function add_key_down_jump_atk(frame: IFrameInfo) {

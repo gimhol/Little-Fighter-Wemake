@@ -394,6 +394,9 @@ export class DatMgr {
   frame_at(data: IEntityData, index: number): IFrameInfo | undefined {
     return this._inner.index.frame_at(data, index);
   }
+  frame_by_uid(uid: number): IFrameInfo | undefined {
+    return this._inner.index.frame_by_uid(uid);
+  }
   opoint_num(opoint: IOpointInfo): number {
     return this._inner.index.opoint_num(opoint);
   }

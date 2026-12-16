@@ -29,6 +29,7 @@ import type { StateEnum } from "./StateEnum";
  * @interface IFrameInfo
  */
 export interface IFrameInfo extends IVelocityInfo {
+  uid: number;
 
   /**
    * 帧ID
@@ -334,6 +335,7 @@ export function frame_info_new(): IFrameInfo {
     centery: 0,
     width: 0,
     height: 0,
+    uid: -1,
   };
   return ret;
 }
@@ -446,12 +448,14 @@ export const frame_info_fields = fields<IFrameInfo>({
   __hit_ground_itrs: todo,
   __hit_ground_bdys: todo,
   __ERROR__: todo,
+  uid: int({ nullable: true }),
 });
 
 export const Schema_IFrameInfo = make_schema<IFrameInfo>({
   key: "IFrameInfo",
   type: "object",
   properties: {
+    uid: { type: 'number' },
     id: { type: 'string' },
     name: { type: 'string' },
     ref: { type: 'string', nullable: true },
@@ -532,4 +536,3 @@ export const Schema_IFrameInfo = make_schema<IFrameInfo>({
     ...Schema_IWorldDataset_Partial.properties!,
   },
 });
-

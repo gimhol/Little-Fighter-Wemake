@@ -199,7 +199,8 @@ const default_value: IFrameInfo = {
   height: 0,
   next: {},
   centerx: 0,
-  centery: 0
+  centery: 0,
+  uid: -1,
 }
 export default function FrameEditorDemoView() {
   const [value, set_value] = useState<IFrameInfo | undefined>(default_value)

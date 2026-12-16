@@ -1,6 +1,6 @@
 import { BaseController } from "@/LFW/controller/BaseController";
 import { DataIndex } from "@/LFW/loader/DataIndex";
-import { entity_data_uid } from "@/LFW/defines/IEntityData";
+import { entity_data_uid, stamp_entity_frame_uids } from "@/LFW/defines/IEntityData";
 import { Entity } from "@/LFW/entity/Entity";
 import { TerrainWorld } from "@/LFW/terrain/TerrainWorld";
 import { ENTITY_STATES } from "@/LFW/state/ENTITY_STATES";
@@ -48,6 +48,8 @@ function make_fixture() {
     base: {},
     frames: { "0": frame2_0 },
   } as unknown as IEntityData;
+  stamp_entity_frame_uids(data);
+  stamp_entity_frame_uids(data2);
   index.add(data);
   index.add(data2);
 
@@ -57,6 +59,7 @@ function make_fixture() {
     frame_num: (d: IEntityData, f: Readonly<IFrameInfo>) => index.frame_num(d, f),
     frame_index: (d: IEntityData, id: string) => index.frame_index(d, id),
     frame_at: (d: IEntityData, i: number) => index.frame_at(d, i),
+    frame_by_uid: (uid: number) => index.frame_by_uid(uid),
     opoint_num: (o: IOpointInfo) => index.opoint_num(o),
     opoint_at: (n: number) => index.opoint_at(n),
     register_opoint: (o: IOpointInfo) => index.register_opoint(o),

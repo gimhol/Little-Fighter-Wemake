@@ -1,7 +1,7 @@
 import { FrameBehavior } from "../defines";
 import { EntityEnum } from "../defines/EntityEnum";
 import type { IDatContext } from "../defines/IDatContext";
-import { entity_data_uid, type IEntityData } from "../defines/IEntityData";
+import { entity_data_uid, stamp_entity_frame_uids, type IEntityData } from "../defines/IEntityData";
 import { SpeedMode } from "../defines/SpeedMode";
 import { round_float } from "../utils";
 import { traversal } from "../utils/container_help/traversal";
@@ -54,5 +54,6 @@ export function make_ball_data(ctx: IDatContext): IEntityData {
     }
   });
 
+  stamp_entity_frame_uids(ret);
   return ret;
 }

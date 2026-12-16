@@ -13,4 +13,5 @@ export const EMPTY_FRAME_INFO: IFrameInfo = {
   next: Defines.NEXT_FRAME_AUTO,
   centerx: 0,
   centery: 0,
+  uid: -1,
 };

@@ -1,5 +1,5 @@
 import type { EntityEnum } from "../../defines";
-import { entity_data_fields, entity_data_new, type IEntityData } from "../../defines/IEntityData";
+import { entity_data_fields, entity_data_new, stamp_entity_frame_uids, type IEntityData } from "../../defines/IEntityData";
 import type { IXML, IXMLElement } from "../../ditto/xml";
 import { reorder_fields } from "../../fields";
 import { delete_undefined } from "./delete_undefined";
@@ -49,6 +49,7 @@ export function xml_2_entity_data(el: IXMLElement | undefined): IEntityData | un
   ret.pre_hitkeys   /**/ = xml_2_hit_key_map(el, 'pre_hitkey');
   ret.post_hitkeys  /**/ = xml_2_hit_key_map(el, 'post_hitkey');
   ret.frames        /**/ = xml_2_map(el, "frame", xml_2_frame) ?? {};
+  stamp_entity_frame_uids(ret);
   delete_undefined(ret);
   reorder_fields(ret, entity_data_fields);
   return ret;

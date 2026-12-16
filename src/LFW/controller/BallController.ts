@@ -3,7 +3,6 @@ import { ChaseStrategy, EMPTY_FRAME_INFO, FID, FrameBehavior, GK, GONE_FRAME_INF
 import { ChaseLost } from "../defines/ChaseLost";
 import type { Entity } from "../entity/Entity";
 import { closer_one, manhattan_xz } from "../helper";
-import { frame_ref_of } from "../loader/DataIndex";
 import { round_float as rf } from "../utils";
 import { BaseController } from "./BaseController";
 import type { ControllerResult } from "./ControllerResult";
@@ -219,11 +218,10 @@ export class BallController extends BaseController {
     if (this.frame === GONE_FRAME_INFO) {
       w.u8(2);
     } else if (this.frame !== EMPTY_FRAME_INFO) {
-      const ref = frame_ref_of(this.frame);
-      if (ref) {
+      const uid = this.frame.uid;
+      if (Number.isInteger(uid) && uid >= 0) {
         w.u8(1);
-        w.f64(ref.data_num);
-        w.f64(ref.index);
+        w.f64(uid);
       } else {
         w.u8(0);
         const frame_num = this.lfw.datas.frame_num(this.entity.data, this.frame);
@@ -251,12 +249,8 @@ export class BallController extends BaseController {
     if (frame_mode === 2) {
       this.frame = GONE_FRAME_INFO;
     } else if (frame_mode === 1) {
-      const data_num = r.f64();
-      const index = r.f64();
-      const data = this.lfw.datas.data_at(data_num);
-      this.frame = data
-        ? (this.lfw.datas.frame_at(data, index) ?? EMPTY_FRAME_INFO)
-        : EMPTY_FRAME_INFO;
+      const uid = r.f64();
+      this.frame = this.lfw.datas.frame_by_uid(uid) ?? EMPTY_FRAME_INFO;
     } else {
       const frame_num = r.u16();
       this.frame = frame_num === 0xffff

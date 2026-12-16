@@ -112,6 +112,7 @@ export function cook_frames(ctx: IDatContext): Record<string, IFrameInfo> {
       width: frame_pic_info?.w ?? 0,
       height: frame_pic_info?.h ?? 0,
       ...fields,
+      uid: -1,
     };
 
     for (const bdy of bdy_list) cook_bdy(bdy, frame);

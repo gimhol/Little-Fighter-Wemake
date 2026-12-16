@@ -1,27 +1,5 @@
 import type { IEntityData, IFrameInfo, IOpointInfo } from "../defines";
-
-const FRAME_NUM = Symbol("lfw.frame_num");
-const FRAME_BITS = 16;
-const FRAME_MASK = 0xffff;
 const OPOINT_RUNTIME_BASE = 2 ** 50;
-
-interface IStampedFrame extends IFrameInfo {
-  [FRAME_NUM]?: number;
-}
-
-export interface IFrameRef {
-  data_num: number;
-  index: number;
-}
-
-export function frame_ref_of(frame: Readonly<IFrameInfo>): IFrameRef | undefined {
-  const stamp = (frame as IStampedFrame)[FRAME_NUM];
-  if (stamp === undefined) return;
-  return {
-    data_num: Math.floor(stamp / (1 << FRAME_BITS)),
-    index: stamp & FRAME_MASK,
-  };
-}
 
 interface IFrameTable {
   map: Map<string, number>;
@@ -32,6 +10,7 @@ export class DataIndex {
   private readonly _num = new WeakMap<IEntityData, number>();
   private readonly _by_num = new Map<number, IEntityData>();
   private readonly _frames = new WeakMap<IEntityData, IFrameTable>();
+  private readonly _frames_by_uid = new Map<number, IFrameInfo>();
   private readonly _opoint_num = new WeakMap<IOpointInfo, number>();
   private readonly _opoints = new Map<number, IOpointInfo>();
   private _runtime_opoint_no = 0;
@@ -47,9 +26,10 @@ export class DataIndex {
     const prev = this._by_num.get(num);
     if (prev && prev !== data && prev.id !== data.id)
       throw new Error(`[DataIndex] uid collision: "${prev.id}" vs "${data.id}" (${num})`);
+    if (prev && prev !== data) this._unindex_frames(prev);
     this._num.set(data, num);
     this._by_num.set(num, data);
-    this._index_frames(data, num);
+    this._index_frames(data);
     this._index_opoints(data, num);
   }
 
@@ -66,11 +46,11 @@ export class DataIndex {
   }
 
   frame_num(data: IEntityData, frame: Readonly<IFrameInfo>): number {
-    const stamp = (frame as IStampedFrame)[FRAME_NUM];
-    const num = this._num.get(data);
-    if (stamp !== undefined && num !== undefined && Math.floor(stamp / 65536) === num)
-      return stamp & FRAME_MASK;
     return this.frame_index(data, frame.id);
+  }
+
+  frame_by_uid(uid: number): IFrameInfo | undefined {
+    return this._frames_by_uid.get(uid);
   }
 
   frame_index(data: IEntityData, frame_id: string): number {
@@ -98,7 +78,7 @@ export class DataIndex {
     return id;
   }
 
-  private _index_frames(data: IEntityData, num: number): void {
+  private _index_frames(data: IEntityData): void {
     const ids = Object.keys(data.frames ?? {}).sort();
     const map = new Map<string, number>();
     const list: IFrameInfo[] = [];
@@ -106,14 +86,22 @@ export class DataIndex {
       const frame = data.frames[ids[i]];
       map.set(ids[i], i);
       if (!frame) continue;
+      if (!Number.isInteger(frame.uid) || frame.uid < 0) {
+        throw new Error(`[DataIndex] invalid frame uid: "${data.id}/${frame.id}"`);
+      }
+      const prev = this._frames_by_uid.get(frame.uid);
+      if (prev && prev !== frame)
+        throw new Error(`[DataIndex] frame uid collision: "${prev.id}" vs "${frame.id}" (${frame.uid})`);
+      if (!prev) this._frames_by_uid.set(frame.uid, frame);
       list.push(frame);
-      if ((frame as IStampedFrame)[FRAME_NUM] !== undefined) continue;
-      Object.defineProperty(frame, FRAME_NUM, {
-        value: num * (1 << FRAME_BITS) + i,
-        configurable: true,
-      });
     }
     this._frames.set(data, { map, list });
+  }
+  private _unindex_frames(data: IEntityData): void {
+    for (const frame of Object.values(data.frames ?? {})) {
+      if (frame && this._frames_by_uid.get(frame.uid) === frame)
+        this._frames_by_uid.delete(frame.uid);
+    }
   }
   private _index_opoints(data: IEntityData, num: number): void {
     let k = 0;

@@ -3,7 +3,7 @@ import { ByteWriter } from "@/LFW/utils/ByteWriter";
 import { CollisionStore } from "@/LFW/collision/CollisionStore";
 import { collision_new } from "@/LFW/collision/Collision";
 import { DataIndex } from "@/LFW/loader/DataIndex";
-import { entity_data_uid } from "@/LFW/defines/IEntityData";
+import { entity_data_uid, stamp_entity_frame_uids } from "@/LFW/defines/IEntityData";
 import { WorldDataset } from "@/LFW/WorldDataset";
 import {
   EntityEnum,
@@ -36,6 +36,8 @@ function make_fixture() {
     base: {},
     frames: { b0: frame_b },
   } as unknown as IEntityData;
+  stamp_entity_frame_uids(data_a);
+  stamp_entity_frame_uids(data_b);
   index.add(data_a);
   index.add(data_b);
   const datas = {
@@ -45,6 +47,7 @@ function make_fixture() {
     data_at: (n: number) => index.at(n),
     frame_index: (d: IEntityData, frame_id: string) => index.frame_index(d, frame_id),
     frame_at: (d: IEntityData, i: number) => index.frame_at(d, i),
+    frame_by_uid: (uid: number) => index.frame_by_uid(uid),
   };
   let next_id = 100;
   const lfw: any = {

@@ -1,5 +1,5 @@
 import { todo, bool, fields, int, str } from "../fields";
-import { hash_string } from "../utils/hash_string";
+import { hash_string, hash_string_53 } from "../utils/hash_string";
 import { EntityEnum, type TEntityEnum } from "./EntityEnum";
 import type { IBdyInfo } from "./IBdyInfo";
 import { entity_info_new, type IEntityInfo } from "./IEntityInfo";
@@ -52,6 +52,14 @@ export interface IEntityData {
 
 export function entity_data_uid(id: string): number {
   return hash_string(id);
+}
+export function entity_frame_uid(data: IEntityData, frame_id: string): number {
+  return hash_string_53(`${data.id}\0${frame_id}`);
+}
+export function stamp_entity_frame_uids(data: IEntityData): void {
+  for (const frame of Object.values(data.frames ?? {})) {
+    if (frame) frame.uid = entity_frame_uid(data, frame.id);
+  }
 }
 export function entity_data_new(id: string = ""): IEntityData {
   return {

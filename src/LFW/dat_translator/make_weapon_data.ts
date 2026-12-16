@@ -1,7 +1,7 @@
 import { Defines, FrameBehavior, SpeedMode, WeaponEnum } from "../defines";
 import { EntityEnum } from "../defines/EntityEnum";
 import type { IDatContext } from "../defines/IDatContext";
-import { entity_data_uid, type IEntityData } from "../defines/IEntityData";
+import { entity_data_uid, stamp_entity_frame_uids, type IEntityData } from "../defines/IEntityData";
 import type { IFrameIndexes } from "../defines/IFrameIndexes";
 import { traversal } from "../utils/container_help/traversal";
 import { round_float } from "../utils/math/round_float";
@@ -114,5 +114,6 @@ export function make_weapon_data(ctx: IDatContext): IEntityData {
     processed: false,
     uid: entity_data_uid(datIndex.id),
   };
+  stamp_entity_frame_uids(ret);
   return ret;
 }

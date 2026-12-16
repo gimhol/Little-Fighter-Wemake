@@ -13,5 +13,6 @@ export const GONE_FRAME_INFO: IFrameInfo = {
   next: Defines.NEXT_FRAME_GONE,
   centerx: 0,
   centery: 0,
-  no_shadow: 1
+  no_shadow: 1,
+  uid: -1,
 };
