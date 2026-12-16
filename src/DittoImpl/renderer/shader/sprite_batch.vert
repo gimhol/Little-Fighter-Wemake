@@ -1,3 +1,7 @@
+attribute vec4 aM0;
+attribute vec4 aM1;
+attribute vec4 aM2;
+attribute vec4 aM3;
 attribute vec4 aClip;
 attribute vec4 aTexScale;
 attribute vec4 aOutline;
@@ -19,5 +23,7 @@ void main() {
   vOutline = aOutline;
   vParams = aParams;
   vMixColor = aMixFlip.rgb;
-  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  vec4 p = vec4(position, 1.0);
+  vec4 local = aM0 * p.x + aM1 * p.y + aM2 * p.z + aM3 * p.w;
+  gl_Position = projectionMatrix * modelViewMatrix * local;
 }

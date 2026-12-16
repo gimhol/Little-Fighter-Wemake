@@ -1,5 +1,5 @@
 import type { BufferGeometry, Camera, Material, Mesh, Object3D, Scene, Texture, WebGLRenderer } from "../_t";
-import { DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Matrix4, ShaderMaterial, Vector4 } from "../_t";
+import { DynamicDrawUsage, InstancedInterleavedBuffer, InstancedMesh, InterleavedBufferAttribute, Matrix4, ShaderMaterial, Vector4 } from "../_t";
 import type { EntityRenderer } from "./EntityRenderer";
 import { get_static_plane_geometry } from "./GeometryKeeper";
 import type { OutlineMaterial } from "./materials/OutlineMaterial";
@@ -24,15 +24,14 @@ interface ISpriteUnit {
   batch: boolean;
 }
 
+const INSTANCE_STRIDE = 36;
+
 class SpriteBatchSlot {
   readonly material: ShaderMaterial;
   mesh!: InstancedMesh;
   capacity: number = 0;
-  clip!: InstancedBufferAttribute;
-  tex_scale!: InstancedBufferAttribute;
-  outline!: InstancedBufferAttribute;
-  params!: InstancedBufferAttribute;
-  mix_flip!: InstancedBufferAttribute;
+  /** 变换矩阵和所有每实例属性打包在一个交错缓冲里，每批只上传一次 */
+  data!: InstancedInterleavedBuffer;
 
   constructor(material: ShaderMaterial) {
     this.material = material;
@@ -356,24 +355,20 @@ export class EntitySpriteBatch {
     });
   }
 
-  protected _make_geometry(capacity: number): BufferGeometry {
+  protected _make_geometry(capacity: number): { geometry: BufferGeometry; data: InstancedInterleavedBuffer } {
     const geometry = this._base_geo.clone();
-    const clip = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
-    const texScale = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
-    const outline = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
-    const params = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
-    const mixFlip = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
-    clip.setUsage(DynamicDrawUsage);
-    texScale.setUsage(DynamicDrawUsage);
-    outline.setUsage(DynamicDrawUsage);
-    params.setUsage(DynamicDrawUsage);
-    mixFlip.setUsage(DynamicDrawUsage);
-    geometry.setAttribute("aClip", clip);
-    geometry.setAttribute("aTexScale", texScale);
-    geometry.setAttribute("aOutline", outline);
-    geometry.setAttribute("aParams", params);
-    geometry.setAttribute("aMixFlip", mixFlip);
-    return geometry;
+    const data = new InstancedInterleavedBuffer(new Float32Array(capacity * INSTANCE_STRIDE), INSTANCE_STRIDE, 1);
+    data.setUsage(DynamicDrawUsage);
+    geometry.setAttribute("aM0", new InterleavedBufferAttribute(data, 4, 0));
+    geometry.setAttribute("aM1", new InterleavedBufferAttribute(data, 4, 4));
+    geometry.setAttribute("aM2", new InterleavedBufferAttribute(data, 4, 8));
+    geometry.setAttribute("aM3", new InterleavedBufferAttribute(data, 4, 12));
+    geometry.setAttribute("aClip", new InterleavedBufferAttribute(data, 4, 16));
+    geometry.setAttribute("aTexScale", new InterleavedBufferAttribute(data, 4, 20));
+    geometry.setAttribute("aOutline", new InterleavedBufferAttribute(data, 4, 24));
+    geometry.setAttribute("aParams", new InterleavedBufferAttribute(data, 4, 28));
+    geometry.setAttribute("aMixFlip", new InterleavedBufferAttribute(data, 4, 32));
+    return { geometry, data };
   }
 
   protected _ensure_capacity(slot: SpriteBatchSlot, need: number): void {
@@ -387,7 +382,7 @@ export class EntitySpriteBatch {
       slot.mesh.dispose();
     }
 
-    const geometry = this._make_geometry(capacity);
+    const { geometry, data } = this._make_geometry(capacity);
     const mesh = new InstancedMesh(geometry, slot.material, capacity);
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.matrixAutoUpdate = false;
@@ -399,66 +394,54 @@ export class EntitySpriteBatch {
 
     slot.mesh = mesh;
     slot.capacity = capacity;
-    slot.clip = geometry.getAttribute("aClip") as InstancedBufferAttribute;
-    slot.tex_scale = geometry.getAttribute("aTexScale") as InstancedBufferAttribute;
-    slot.outline = geometry.getAttribute("aOutline") as InstancedBufferAttribute;
-    slot.params = geometry.getAttribute("aParams") as InstancedBufferAttribute;
-    slot.mix_flip = geometry.getAttribute("aMixFlip") as InstancedBufferAttribute;
+    slot.data = data;
   }
 
   protected _write_batch(slot: SpriteBatchSlot, unit: ISpriteUnit, count: number): void {
-    const matrices = slot.mesh.instanceMatrix.array as Float32Array;
-    const clips = slot.clip.array as Float32Array;
-    const texScales = slot.tex_scale.array as Float32Array;
-    const outlines = slot.outline.array as Float32Array;
-    const params = slot.params.array as Float32Array;
-    const mixFlips = slot.mix_flip.array as Float32Array;
+    const data = slot.data.array as Float32Array;
 
     for (let i = 0; i < count; i++) {
       const item = this._items[unit.start + i];
       const mesh = item.obj as Mesh;
       const mat = item.outline!;
       const u = mat.uniforms;
-      const o = i * 4;
+      const o = i * INSTANCE_STRIDE;
 
       this._m4.copy(mesh.matrixWorld).premultiply(this._world_inv);
-      this._m4.toArray(matrices, i * 16);
+      this._m4.toArray(data, o);
 
-      clips[o] = u.x.value as number;
-      clips[o + 1] = u.y.value as number;
-      clips[o + 2] = u.w.value as number;
-      clips[o + 3] = u.h.value as number;
+      data[o + 16] = u.x.value as number;
+      data[o + 17] = u.y.value as number;
+      data[o + 18] = u.w.value as number;
+      data[o + 19] = u.h.value as number;
 
-      texScales[o] = u.tw.value as number;
-      texScales[o + 1] = u.th.value as number;
-      texScales[o + 2] = u.tsw.value as number;
-      texScales[o + 3] = u.tsh.value as number;
+      data[o + 20] = u.tw.value as number;
+      data[o + 21] = u.th.value as number;
+      data[o + 22] = u.tsw.value as number;
+      data[o + 23] = u.tsh.value as number;
 
       const oc = u.outlineColor.value;
-      outlines[o] = oc.r;
-      outlines[o + 1] = oc.g;
-      outlines[o + 2] = oc.b;
-      outlines[o + 3] = u.outlineAlpha.value as number;
+      data[o + 24] = oc.r;
+      data[o + 25] = oc.g;
+      data[o + 26] = oc.b;
+      data[o + 27] = u.outlineAlpha.value as number;
 
-      params[o] = u.outlineWidth.value as number;
-      params[o + 1] = u.gray.value as number;
-      params[o + 2] = u.opacity.value as number;
-      params[o + 3] = u.mixStength.value as number;
+      data[o + 28] = u.outlineWidth.value as number;
+      data[o + 29] = u.gray.value as number;
+      data[o + 30] = u.opacity.value as number;
+      data[o + 31] = u.mixStength.value as number;
 
       const mc = u.mixColor.value;
-      mixFlips[o] = mc.r;
-      mixFlips[o + 1] = mc.g;
-      mixFlips[o + 2] = mc.b;
-      mixFlips[o + 3] = u.flipX.value as number;
+      data[o + 32] = mc.r;
+      data[o + 33] = mc.g;
+      data[o + 34] = mc.b;
+      data[o + 35] = u.flipX.value as number;
     }
 
     slot.mesh.count = count;
-    slot.mesh.instanceMatrix.needsUpdate = true;
-    slot.clip.needsUpdate = true;
-    slot.tex_scale.needsUpdate = true;
-    slot.outline.needsUpdate = true;
-    slot.params.needsUpdate = true;
-    slot.mix_flip.needsUpdate = true;
+    slot.data.clearUpdateRanges();
+    slot.data.addUpdateRange(0, count * INSTANCE_STRIDE);
+    slot.data.needsUpdate = true;
     slot.material.uniforms.tex.value = unit.texture;
   }
 }
