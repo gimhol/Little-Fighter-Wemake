@@ -2,6 +2,7 @@ import { World } from "@/LFW/World";
 import { Entity } from "@/LFW/entity/Entity";
 import { BaseController } from "@/LFW/controller/BaseController";
 import { DataIndex } from "@/LFW/loader/DataIndex";
+import { entity_data_uid } from "@/LFW/defines/IEntityData";
 import { TerrainWorld } from "@/LFW/terrain/TerrainWorld";
 import { WorldDataset } from "@/LFW/WorldDataset";
 import { CollisionStore } from "@/LFW/collision/CollisionStore";
@@ -33,6 +34,7 @@ function make_data_fixture() {
   terrain_info.z1 = 0;
   terrain_info.z2 = 100;
   const data = {
+    uid: entity_data_uid("test_entity"),
     id: "test_entity",
     type: EntityEnum.Fighter,
     base: {

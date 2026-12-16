@@ -1,5 +1,6 @@
 import { BaseController } from "@/LFW/controller/BaseController";
 import { DataIndex } from "@/LFW/loader/DataIndex";
+import { entity_data_uid } from "@/LFW/defines/IEntityData";
 import { Entity } from "@/LFW/entity/Entity";
 import { TerrainWorld } from "@/LFW/terrain/TerrainWorld";
 import { ENTITY_STATES } from "@/LFW/state/ENTITY_STATES";
@@ -31,6 +32,7 @@ function make_fixture() {
   terrain_info.z2 = 100;
   const terrain = new TerrainWorld([terrain_info]);
   const data = {
+    uid: entity_data_uid("test_entity"),
     id: "test_entity",
     type: EntityEnum.Fighter,
     base: {
@@ -40,6 +42,7 @@ function make_fixture() {
     frames: { "0": frame0, "1": frame1 },
   } as unknown as IEntityData;
   const data2 = {
+    uid: entity_data_uid("test_entity_2"),
     id: "test_entity_2",
     type: EntityEnum.Fighter,
     base: {},

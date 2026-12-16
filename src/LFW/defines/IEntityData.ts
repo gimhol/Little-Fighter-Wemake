@@ -1,4 +1,5 @@
 import { todo, bool, fields, int, str } from "../fields";
+import { hash_string } from "../utils/hash_string";
 import { EntityEnum, type TEntityEnum } from "./EntityEnum";
 import type { IBdyInfo } from "./IBdyInfo";
 import { entity_info_new, type IEntityInfo } from "./IEntityInfo";
@@ -16,6 +17,7 @@ export type TFramePrefabs = {
   [x in string]?: IFrameInfo;
 }
 export interface IEntityData {
+  uid: number;
   id: string;
   type: TEntityEnum;
   alias_id?: string;
@@ -48,12 +50,16 @@ export interface IEntityData {
   __post_hitkeys_map?: Map<string, TNextFrame>;
 }
 
-export function entity_data_new(): IEntityData {
+export function entity_data_uid(id: string): number {
+  return hash_string(id);
+}
+export function entity_data_new(id: string = ""): IEntityData {
   return {
-    id: "",
+    id,
     type: EntityEnum.Entity,
     frames: {},
-    base: entity_info_new()
+    base: entity_info_new(),
+    uid: entity_data_uid(id),
   }
 }
 export const entity_data_fields = fields<IEntityData>({
@@ -74,4 +80,5 @@ export const entity_data_fields = fields<IEntityData>({
   __pics: todo({ nullable: true }),
   __pre_hitkeys_map: todo({ nullable: true }),
   __post_hitkeys_map: todo({ nullable: true }),
+  uid: int({ nullable: true }),
 })

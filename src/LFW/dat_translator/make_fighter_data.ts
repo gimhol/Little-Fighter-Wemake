@@ -4,7 +4,7 @@ import { BdyKind } from "../defines/BdyKind";
 import { EntityEnum } from "../defines/EntityEnum";
 import { EntityVal as EV } from "../defines/EntityVal";
 import type { IDatContext } from "../defines/IDatContext";
-import type { IEntityData } from "../defines/IEntityData";
+import { entity_data_uid, type IEntityData } from "../defines/IEntityData";
 import type { IFrameIndexes } from "../defines/IFrameIndexes";
 import type { INextFrame } from "../defines/INextFrame";
 import { ensure, foreach } from "../utils";
@@ -549,6 +549,7 @@ export function make_fighter_data(ctx: IDatContext): IEntityData {
     indexes,
     frames,
     processed: false,
+    uid: entity_data_uid(datIndex.id),
   };
   cook_transform_begin_expression_to_hit(ret.frames);
   cook_file_variants(ret);
@@ -591,4 +592,3 @@ function cook_transform_begin_expression_to_hit(frames: Record<string, IFrameInf
     foreach(frame.seqs, (n) => edit_next_frame(n));
   })
 }
-

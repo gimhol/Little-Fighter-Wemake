@@ -35,8 +35,7 @@ export function xml_2_entity_data(el: IXMLElement): IEntityData
 export function xml_2_entity_data(el: IXMLElement | undefined): IEntityData | undefined
 export function xml_2_entity_data(el: IXMLElement | undefined): IEntityData | undefined {
   if (!el) return void 0;
-  const ret         /**/ = entity_data_new();
-  ret.id            /**/ = el.get_str("id", ret.id);
+  const ret         /**/ = entity_data_new(el.get_str("id", ""));
   ret.type          /**/ = el.get_num("type", ret.type) as EntityEnum;
   ret.alias_id      /**/ = el.get_str("alias_id", ret.alias_id);
   ret.base          /**/ = xml_2_entity_info(el.child_by_tag("base")!);
@@ -54,4 +53,3 @@ export function xml_2_entity_data(el: IXMLElement | undefined): IEntityData | un
   reorder_fields(ret, entity_data_fields);
   return ret;
 }
-

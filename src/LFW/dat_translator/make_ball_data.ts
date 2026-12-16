@@ -1,7 +1,7 @@
 import { FrameBehavior } from "../defines";
 import { EntityEnum } from "../defines/EntityEnum";
 import type { IDatContext } from "../defines/IDatContext";
-import type { IEntityData } from "../defines/IEntityData";
+import { entity_data_uid, type IEntityData } from "../defines/IEntityData";
 import { SpeedMode } from "../defines/SpeedMode";
 import { round_float } from "../utils";
 import { traversal } from "../utils/container_help/traversal";
@@ -33,6 +33,7 @@ export function make_ball_data(ctx: IDatContext): IEntityData {
     base: info,
     frames: frames,
     processed: false,
+    uid: entity_data_uid(datIndex.id),
   };
   traversal(ret.frames, (_, frame) => {
     const hit_j = take(frame, "hit_j");
@@ -55,4 +56,3 @@ export function make_ball_data(ctx: IDatContext): IEntityData {
 
   return ret;
 }
-

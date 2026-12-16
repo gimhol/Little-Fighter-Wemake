@@ -12,6 +12,7 @@ import { xml_2_entity_data, xml_x_entity_data } from "../dat_translator/xml/xml_
 import { xml_to_stage_info_list } from "../dat_translator/xml/xml_x_stage_info";
 import { xml_to_directors } from "../dat_translator/xml/xml_x_director";
 import {
+  entity_data_uid,
   type IBgData,
   type IBotData,
   type IDataLists,
@@ -94,6 +95,7 @@ class Inner {
       return preprocess_bg_data(this.lfw, data, jobs);
     }
     // data 收窄为 IEntityData
+    if (!Number.isInteger(data.uid)) data.uid = entity_data_uid(data.id);
     if (is_ball_data(data))
       Factory.register_ctrl(data.id, BallController);
     else if (is_weapon_data(data))
@@ -594,4 +596,3 @@ export class DatMgr {
 interface IFindPredicate<T> {
   (value: T, index: number, obj: T[]): unknown;
 }
-

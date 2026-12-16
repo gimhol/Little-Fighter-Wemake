@@ -3,6 +3,7 @@ import { ByteWriter } from "@/LFW/utils/ByteWriter";
 import { CollisionStore } from "@/LFW/collision/CollisionStore";
 import { collision_new } from "@/LFW/collision/Collision";
 import { DataIndex } from "@/LFW/loader/DataIndex";
+import { entity_data_uid } from "@/LFW/defines/IEntityData";
 import { WorldDataset } from "@/LFW/WorldDataset";
 import {
   EntityEnum,
@@ -22,12 +23,14 @@ function make_fixture() {
   const frame_a = { id: "a0", itr: [itr] } as unknown as IFrameInfo;
   const frame_b = { id: "b0", bdy: [bdy] } as unknown as IFrameInfo;
   const data_a = {
+    uid: entity_data_uid("data_a"),
     id: "data_a",
     type: EntityEnum.Fighter,
     base: {},
     frames: { a0: frame_a },
   } as unknown as IEntityData;
   const data_b = {
+    uid: entity_data_uid("data_b"),
     id: "data_b",
     type: EntityEnum.Fighter,
     base: {},

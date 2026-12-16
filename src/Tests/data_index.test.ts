@@ -1,26 +1,33 @@
 import { DataIndex } from "@/LFW/loader/DataIndex";
 import { hash_string } from "@/LFW/utils/hash_string";
+import { entity_data_new } from "@/LFW/defines/IEntityData";
 import type { IEntityData, IFrameInfo, IOpointInfo } from "@/LFW/defines";
 
-function make(id: string, frames: string[] = []): IEntityData {
+function make(id: string, frames: string[] = [], uid: number = hash_string(id)): IEntityData {
   const map: Record<string, IFrameInfo> = {};
   for (const fid of frames) map[fid] = { id: fid } as unknown as IFrameInfo;
-  return { id, frames: map } as unknown as IEntityData;
+  return { uid, id, frames: map } as unknown as IEntityData;
 }
 
 describe("DataIndex", () => {
-  test("num_of / at 往返，数字由 id 决定", () => {
+  test("num_of / at 往返，数字来自 data.uid", () => {
     const index = new DataIndex();
-    const a = make("louis");
-    const b = make("bat");
+    const a = make("louis", [], 11);
+    const b = make("bat", [], 22);
     index.add(a);
     index.add(b);
 
-    expect(index.num_of(a)).toBe(hash_string("louis"));
-    expect(index.num_of(b)).toBe(hash_string("bat"));
+    expect(index.num_of(a)).toBe(11);
+    expect(index.num_of(b)).toBe(22);
     expect(index.at(index.num_of(a))).toBe(a);
     expect(index.at(99999999)).toBeUndefined();
     expect(index.size).toBe(2);
+  });
+
+  test("entity_data_new 生成 uid", () => {
+    const data = entity_data_new("louis");
+    expect(data.id).toBe("louis");
+    expect(data.uid).toBe(hash_string("louis"));
   });
 
   test("同一对象重复 add 不重复计数", () => {
@@ -45,10 +52,10 @@ describe("DataIndex", () => {
     expect(index.at(num)).toBe(a2);
   });
 
-  test("id 哈希冲突会直接抛错", () => {
-    const index = new DataIndex(() => 42);
-    index.add(make("a"));
-    expect(() => index.add(make("b"))).toThrow(/collision/);
+  test("uid 冲突会直接抛错", () => {
+    const index = new DataIndex();
+    index.add(make("a", [], 42));
+    expect(() => index.add(make("b", [], 42))).toThrow(/collision/);
   });
 
   test("帧索引按 frame id 排序，frame_num 走打号快路径", () => {
@@ -108,6 +115,7 @@ describe("DataIndex", () => {
     const op_b = { id: "op_b" } as unknown as IOpointInfo;
     const frame = { id: "1", opoint: [op_b] } as unknown as IFrameInfo;
     const d = {
+      uid: hash_string("d"),
       id: "d",
       frames: { "1": frame },
       base: { brokens: [op_a] },

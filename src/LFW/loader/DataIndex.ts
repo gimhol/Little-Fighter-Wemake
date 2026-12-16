@@ -1,5 +1,4 @@
 import type { IEntityData, IFrameInfo, IOpointInfo } from "../defines";
-import { hash_string } from "../utils/hash_string";
 
 const FRAME_NUM = Symbol("lfw.frame_num");
 const FRAME_BITS = 16;
@@ -37,18 +36,17 @@ export class DataIndex {
   private readonly _opoints = new Map<number, IOpointInfo>();
   private _runtime_opoint_no = 0;
 
-  constructor(private readonly _hash: (s: string) => number = hash_string) {}
-
   get size(): number {
     return this._by_num.size;
   }
 
   add(data: IEntityData): void {
     if (!data.id || this._num.has(data)) return;
-    const num = this._hash(data.id);
+    if (!Number.isInteger(data.uid)) throw new Error(`[DataIndex] invalid uid: ${data.id}`);
+    const num = data.uid;
     const prev = this._by_num.get(num);
     if (prev && prev !== data && prev.id !== data.id)
-      throw new Error(`[DataIndex] id hash collision: "${prev.id}" vs "${data.id}" (${num})`);
+      throw new Error(`[DataIndex] uid collision: "${prev.id}" vs "${data.id}" (${num})`);
     this._num.set(data, num);
     this._by_num.set(num, data);
     this._index_frames(data, num);

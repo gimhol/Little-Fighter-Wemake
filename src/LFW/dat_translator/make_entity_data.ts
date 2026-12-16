@@ -1,6 +1,6 @@
 import { EntityEnum } from "../defines/EntityEnum";
 import type { IDatContext } from "../defines/IDatContext";
-import type { IEntityData } from "../defines/IEntityData";
+import { entity_data_uid, type IEntityData } from "../defines/IEntityData";
 import { make_entity_special } from "./make_entity_special";
 
 export function make_entity_data(ctx: IDatContext): IEntityData {
@@ -11,6 +11,7 @@ export function make_entity_data(ctx: IDatContext): IEntityData {
     type: EntityEnum.Entity,
     base: info,
     frames: frames,
+    uid: entity_data_uid(datIndex.id),
   };
   make_entity_special(ret);
   return ret;

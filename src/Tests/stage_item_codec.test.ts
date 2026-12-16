@@ -1,6 +1,7 @@
 import { ByteReader } from "@/LFW/utils/ByteReader";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
 import { DataIndex } from "@/LFW/loader/DataIndex";
+import { entity_data_uid } from "@/LFW/defines/IEntityData";
 import { Randoming } from "@/LFW/helper/Randoming";
 import { Stage } from "@/LFW/stage/Stage";
 import { Item } from "@/LFW/stage/Item";
@@ -17,6 +18,7 @@ import {
 function make_fixture() {
   const index = new DataIndex();
   const data_a = {
+    uid: entity_data_uid("data_a"),
     id: "data_a",
     type: EntityEnum.Fighter,
     base: {},
