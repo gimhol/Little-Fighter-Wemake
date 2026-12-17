@@ -1,15 +1,26 @@
-import { BotVal, GameKey, OID, StateEnum } from "../../defines";
+import { BotVal, E_Val, GK, OID, SE } from "../../defines";
 import { range } from "../../utils";
-import { bot_ball_continuation } from "./bot_ball_continuation";
-import { bot_ball_dba } from "./bot_ball_dba";
-import { bot_ball_dbj } from "./bot_ball_dbj";
-import { bot_ball_dfa } from "./bot_ball_dfa";
-import { bot_ball_dfj } from "./bot_ball_dfj";
-import { bot_chasing_skill_action } from "./bot_chasing_skill_action";
-import { bot_explosion_dua } from "./bot_explosion_dua";
-import { bot_uppercut_dva } from "./bot_uppercut_dva";
+import { CondMaker } from "../CondMaker";
 import { BotMaker } from "./BotMaker";
+import { DESIRE_D_2, DESIRE_D_4, DESIRE_X_1, DESIRE_X_12, DESIRE_X_2, DESIRE_X_4 } from "./constants";
 import { frames } from "./frames";
+
+const mp_ge_40 = new CondMaker<BotVal | E_Val>()
+  .add(E_Val.MP, '>=', 40)
+  .done();
+const mp_ge_75 = new CondMaker<BotVal | E_Val>()
+  .add(E_Val.MP, '>=', 75)
+  .done();
+const mp_ge_75_and_enemy_not_oor = new CondMaker<BotVal | E_Val>()
+  .add(E_Val.MP, '>=', 75)
+  .and(BotVal.EnemyOutOfRange, '!=', 1)
+  .done();
+const mp_ge_100 = new CondMaker<BotVal | E_Val>()
+  .add(E_Val.MP, '>=', 100)
+  .done();
+const enemy_diff_x_lt_neg_100 = new CondMaker<BotVal | E_Val>()
+  .or(BotVal.EnemyDiffX, '<', -100)
+  .done();
 
 
 export function make_bot_data_dennis(): BotMaker {
@@ -22,95 +33,167 @@ export function make_bot_data_dennis(): BotMaker {
       d_atk_max_x: 125,
     })
     .set_actions(
-      // d>a
-      bot_ball_dfa(40, void 0, 50),
-      bot_ball_dba(40, void 0, 50),
+      // d>a（远距离高概率：x >= 240）
+      {
+        action_id: 'd>a',
+        desire: DESIRE_X_2,
+        eray: [{ x: 1, z: 0, min_x: 240 }],
+        expression: mp_ge_40,
+        keys: [GK.d, 'F', GK.a],
+      },
+      {
+        action_id: 'd>a_back',
+        desire: DESIRE_X_2,
+        eray: [{ x: 1, z: 0, min_x: -10000, max_x: -240 }],
+        expression: mp_ge_40,
+        keys: [GK.d, 'B', GK.a],
+      },
+      // d>a（其他距离低概率：x >= 50）
+      {
+        action_id: 'd>a_low',
+        desire: DESIRE_D_4,
+        eray: [{ x: 1, z: 0, min_x: 50 }],
+        expression: mp_ge_40,
+        keys: [GK.d, 'F', GK.a],
+      },
+      {
+        action_id: 'd>a_low_back',
+        desire: DESIRE_D_4,
+        eray: [{ x: 1, z: 0, min_x: -10000, max_x: -50 }],
+        expression: mp_ge_40,
+        keys: [GK.d, 'B', GK.a],
+      },
 
       // d>a+a
-      bot_ball_continuation("d>a+a", 0.8, 40),
+      {
+        action_id: 'd>a+a',
+        desire: DESIRE_X_12,
+        eray: [{ x: 1, z: 0 }],
+        expression: mp_ge_40,
+        keys: [GK.Attack],
+      },
 
       // dva
-      bot_uppercut_dva(75, 1 / 60),
+      {
+        action_id: 'dva',
+        desire: DESIRE_X_4,
+        eray: [{ x: 1, z: 0, min_x: -10, max_x: 120, max_d: 900 }],
+        expression: mp_ge_75,
+        keys: [GK.d, GK.D, GK.a],
+      },
 
-      // d>j
-      bot_ball_dfj(75, 1 / 60, 50, 300)((a, c) => {
-        a.eray?.push(
-          { ...a.eray![0], z: 0.3 },
-          { ...a.eray![0], z: -0.3 }
-        )
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
-        return a;
-      }),
-      bot_ball_dbj(75, 1 / 60, 50, 300)((a, c) => {
-        a.eray?.push(
-          { ...a.eray![0], z: 0.3 },
-          { ...a.eray![0], z: -0.3 }
-        )
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
-        return a;
-      }),
+      // d>j（中距离高概率：150 <= x <= 240）
+      {
+        action_id: 'd>j',
+        desire: DESIRE_X_2,
+        eray: [
+          { x: 1, z: 0, min_x: 150, max_x: 240 },
+          { x: 1, z: 0.3, min_x: 150, max_x: 240 },
+          { x: 1, z: -0.3, min_x: 150, max_x: 240 },
+        ],
+        expression: mp_ge_75_and_enemy_not_oor,
+        keys: [GK.d, 'F', GK.j],
+      },
+      {
+        action_id: 'd>j_back',
+        desire: DESIRE_X_2,
+        eray: [
+          { x: 1, z: 0, min_x: -240, max_x: -150 },
+          { x: 1, z: 0.3, min_x: -240, max_x: -150 },
+          { x: 1, z: -0.3, min_x: -240, max_x: -150 },
+        ],
+        expression: mp_ge_75_and_enemy_not_oor,
+        keys: [GK.d, 'B', GK.j],
+      },
+      // d>j（其他距离低概率：50 <= x <= 300）
+      {
+        action_id: 'd>j_low',
+        desire: DESIRE_D_4,
+        eray: [
+          { x: 1, z: 0, min_x: 50, max_x: 300 },
+          { x: 1, z: 0.3, min_x: 50, max_x: 300 },
+          { x: 1, z: -0.3, min_x: 50, max_x: 300 },
+        ],
+        expression: mp_ge_75_and_enemy_not_oor,
+        keys: [GK.d, 'F', GK.j],
+      },
+      {
+        action_id: 'd>j_low_back',
+        desire: DESIRE_D_4,
+        eray: [
+          { x: 1, z: 0, min_x: -300, max_x: -50 },
+          { x: 1, z: 0.3, min_x: -300, max_x: -50 },
+          { x: 1, z: -0.3, min_x: -300, max_x: -50 },
+        ],
+        expression: mp_ge_75_and_enemy_not_oor,
+        keys: [GK.d, 'B', GK.j],
+      },
 
       // run_atk+dva
-      bot_uppercut_dva(75, 0.3)(e => {
-        e.action_id = 'run_atk+dva'
-        return e
-      }),
-      // run_atk+d>j
-      bot_ball_dfj(75, 0.0365, 10, 100)(e => {
-        e.action_id = 'run_atk+d>j'
-        e.eray?.push(
-          { ...e.eray![0], z: 0.3 },
-          { ...e.eray![0], z: -0.3 }
-        )
-        return e;
-      }),
-      bot_ball_dbj(75, 0.0365, 10, 100)(e => {
-        e.action_id = 'run_atk+d>j_back'
-        e.eray?.push(
-          { ...e.eray![0], z: 0.3 },
-          { ...e.eray![0], z: -0.3 }
-        )
-        return e;
-      }),
-
+      {
+        action_id: 'run_atk+dva',
+        desire: DESIRE_D_2,
+        eray: [{ x: 1, z: 0, min_x: -10, max_x: 120, max_d: 900 }],
+        expression: mp_ge_75,
+        keys: [GK.d, GK.D, GK.a],
+      },
       // cancel_d>j
-      bot_ball_dfj(0, void 0, 0, 1000)((action, cond) => {
-        action.action_id = 'cancel_d>j'
-        const ray = action.eray![0]
-        ray.reverse = true
-        action.eray?.push(
-          { ...ray, z: 0.2 },
-          { ...ray, z: -0.2 }
-        );
-        action.expression = cond.or(BotVal.EnemyDiffX, "<", -100).done();
-        action.keys = [GameKey.Jump]
-        return action;
-      }),
+      {
+        action_id: 'cancel_d>j',
+        desire: DESIRE_X_2,
+        eray: [
+          { x: 1, z: 0, min_x: 0, max_x: 1000, reverse: true },
+          { x: 1, z: 0.2, min_x: 0, max_x: 1000, reverse: true },
+          { x: 1, z: -0.2, min_x: 0, max_x: 1000, reverse: true },
+        ],
+        expression: enemy_diff_x_lt_neg_100,
+        keys: [GK.Jump],
+      },
 
       // d^a
-      bot_explosion_dua(100, 1 / 60, bot_explosion_dua.MAX_X, 2000, 1000),
+      {
+        action_id: 'd^a',
+        desire: DESIRE_D_4,
+        eray: [{ x: 1, z: 0, min_x: 120, max_x: 2000, max_d: 1000000 }],
+        expression: mp_ge_100,
+        keys: [GK.d, GK.U, GK.a],
+      },
 
       // catching_d>j
-      bot_chasing_skill_action('d>j', 'catching_d>j', 75),
+      {
+        action_id: 'catching_d>j',
+        desire: DESIRE_X_1,
+        expression: mp_ge_75,
+        keys: [GK.d, 'F', GK.j],
+      },
 
       // catching_dva
-      bot_chasing_skill_action('dva', 'catching_dva', 75),
+      {
+        action_id: 'catching_dva',
+        desire: DESIRE_X_1,
+        expression: mp_ge_75,
+        keys: [GK.d, GK.D, GK.a],
+      },
 
     ).set_states(
-      [StateEnum.Catching],
+      [SE.Catching],
       ['catching_d>j', 'catching_dva', 'd^a']
     ).set_frames(
       [
         ...frames.standings,
         ...frames.walkings
       ],
-      ['d>a', 'd^a', 'dva', 'd>j', 'd>a_back', 'd>j_back']
+      [
+        'd>a', 'd>j', 'd>a_low', 'd>j_low',
+        'd^a', 'dva',
+        'd>a_back', 'd>j_back', 'd>a_low_back', 'd>j_low_back'
+      ]
     ).set_frames(
       [...frames.punchs],
-      ['dva', 'd>j', 'd>j_back']
+      ['dva', 'd>j', 'd>j_low', 'd>j_back', 'd>j_low_back']
     ).set_frames(
       [88, 89],
-      ['run_atk+dva', 'run_atk+d>j', 'run_atk+d>j_back']
+      ['run_atk+dva']
     ).set_frames(
       range(235, 262),
       ["d>a+a"]
