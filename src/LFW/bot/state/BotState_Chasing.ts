@@ -1,4 +1,4 @@
-import { AGK, Defines, GK, StateEnum, WeaponEnum, WT } from "../../defines";
+import { AGK, Defines, GK, OID, StateEnum, WeaponEnum, WT } from "../../defines";
 import { BotStateEnum, BSE } from "../../defines/BotStateEnum";
 import { abs, between, round } from '../../utils/math/base';
 import { round_float } from '../../utils/math/round_float';
@@ -47,10 +47,7 @@ export class BotState_Chasing extends BotState_Base {
 
     if (!en) return BSE.Idle;
 
-    if (out_of_reach) {
-      c.move_z_to(en.z);
-      return;
-    }
+    if (out_of_reach) return this.update_out_of_reach();
 
     const { facing: me_facing } = me
     const { x: my_x, z: my_z } = me;
@@ -128,6 +125,11 @@ export class BotState_Chasing extends BotState_Base {
       if (my_x < player_l) c.click(GK.R)
       if (my_x > player_r) c.click(GK.L)
     }
+  }
+  update_out_of_reach(): BotStateEnum | undefined {
+    const { en, c } = this;
+    if (!en) return;
+    c.move_z_to(en.z);
   }
 
   update_standing_walking(): BotStateEnum | undefined {

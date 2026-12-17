@@ -1008,7 +1008,8 @@ export class BotController extends BaseController {
     } else if (
       other.data.id === OID.Criminal &&
       me.team != this.stage.team &&
-      !this.world.alive_players_count_by_team.get(me.team)
+      !this.world.alive_players_count_by_team.get(me.team) &&
+      this.is_in_reach(other)
     ) {
       this.chasings.look(other);
     } else {
