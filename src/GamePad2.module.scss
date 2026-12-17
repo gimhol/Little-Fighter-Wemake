@@ -1,0 +1,172 @@
+.game_pad {
+  position      : absolute;
+  width         : 100%;
+  height        : 100%;
+  pointer-events: none;
+
+  --btn_size    : 60px;
+  --l_pad_size  : calc(var(--btn_size) * 4);
+  --l_pad_left  : calc(0.5 * var(--l_pad_size) + 10px);
+  --l_pad_bottom: calc(0.5 * var(--l_pad_size) + 10px);
+
+  --r_pad_right : 110px;
+  --r_pad_bottom: 110px;
+  --r_pad_size  : calc(var(--btn_size) * 3.5);
+
+  --l_btn_base_left  : calc(var(--l_pad_left) - var(--btn_size) / 2);
+  --l_btn_base_bottom: calc(var(--l_pad_bottom) - var(--btn_size) / 2);
+
+  --r_btn_base_right : calc(var(--r_pad_right) - var(--btn_size) / 2);
+  --r_btn_base_bottom: calc(var(--r_pad_bottom) - var(--btn_size) / 2);
+
+  // 空闲后渐隐；触摸时移除 idle，立即恢复显示
+  &.idle {
+    opacity   : 0;
+    transition: opacity 600ms ease;
+  }
+}
+
+
+._btn {
+  box-sizing      : border-box;
+  position        : absolute;
+  transition      : filter 100ms;
+  border-radius   : 100%;
+  overflow        : hidden;
+  pointer-events  : none;
+  width           : var(--btn_size);
+  height          : var(--btn_size);
+  user-select     : none;
+  border          : 2px dashed rgba(0, 0, 0, 0.432);
+  background-color: rgba(255, 255, 255, 0.39);
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  font-size       : 30px;
+
+  &.pressing {
+    filter      : invert(100%);
+    border-style: solid;
+  }
+
+  &::after {
+    color: black;
+  }
+}
+
+
+.left_pad,
+.right_pad {
+  pointer-events: all;
+  position      : absolute;
+  border-radius : 50%;
+  // background-color: red;
+}
+
+.left_pad {
+  left  : calc(var(--l_pad_left) - var(--l_pad_size) / 2);
+  bottom: calc(var(--l_pad_bottom) - var(--l_pad_size) / 2);
+  width : var(--l_pad_size);
+  height: var(--l_pad_size);
+}
+
+.right_pad {
+  right : calc(var(--r_pad_right) - var(--r_pad_size) / 2);
+  bottom: calc(var(--r_pad_bottom) - var(--r_pad_size) / 2);
+  width : var(--r_pad_size);
+  height: var(--r_pad_size);
+}
+
+.pad_text {
+  position : absolute;
+  color    : white;
+  opacity  : 0.5;
+  left     : 50%;
+  bottom   : 0px;
+  transform: translate(-50%);
+}
+
+.touch_circle {
+  position        : absolute;
+  border-radius   : 50%;
+  border          : 2px dashed rgba(0, 0, 0, 0.521);
+  pointer-events  : none;
+  transform       : translate(-50%, -50%);
+  width           : 60px;
+  height          : 60px;
+  color           : rgba(0, 0, 0, 0.3);
+  background-color: rgba(255, 255, 255, 0.3);
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+}
+
+.btn_U {
+  @extend ._btn;
+  left  : var(--l_btn_base_left);
+  bottom: calc(var(--l_btn_base_bottom) + 0.3 * var(--l_pad_size));
+
+  &::after {
+    content: "▲";
+  }
+}
+
+.btn_D {
+  @extend ._btn;
+  left  : var(--l_btn_base_left);
+  bottom: calc(var(--l_btn_base_bottom) - 0.3 * var(--l_pad_size));
+
+  &::after {
+    content: "▼";
+  }
+}
+
+.btn_L {
+  @extend ._btn;
+  left  : calc(var(--l_btn_base_bottom) - 0.3 * var(--l_pad_size));
+  bottom: var(--l_btn_base_bottom);
+
+  &::after {
+    content: "◀";
+  }
+}
+
+.btn_R {
+  @extend ._btn;
+  left  : calc(var(--l_btn_base_bottom) + 0.3 * var(--l_pad_size));
+  bottom: var(--l_btn_base_bottom);
+
+  &::after {
+    content: "▶";
+  }
+}
+
+.btn_a {
+  @extend ._btn;
+  right : calc(var(--r_btn_base_right) + 0.27 * var(--r_pad_size));
+  bottom: calc(var(--r_btn_base_bottom) - 0.1 * var(--r_pad_size));
+
+  &::after {
+    content: "A";
+  }
+}
+
+.btn_j {
+  @extend ._btn;
+  right : var(--r_btn_base_right);
+  bottom: calc(var(--r_btn_base_bottom) + 0.3 * var(--r_pad_size));
+
+  &::after {
+    content: "J";
+  }
+}
+
+.btn_d {
+  @extend ._btn;
+  right : calc(var(--r_btn_base_right) - 0.25 * var(--r_pad_size));
+  bottom: calc(var(--r_btn_base_bottom) - 0.13 * var(--r_pad_size));
+
+  &::after {
+    content: "D";
+  }
+}

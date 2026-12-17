@@ -846,9 +846,9 @@ function App() {
       <DanmuPanel lfw={lfw} />
       <GamePad
         id='game_pad'
+        lfw={lfw}
         player_id={app_state.touchpad}
         enabled={!!app_state.touchpad && app_state.touchpad_enabled}
-        lfw={lfw}
         container={() => ele_game_canvas?.parentElement} />
       <Loading loading={!ui_id} big className={csses.loading_img} />
       <div className={classNames(csses.top_bar, { [csses.toy_bar_shift]: toy_mobile })}>
