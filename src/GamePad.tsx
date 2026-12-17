@@ -46,9 +46,12 @@ function copy_touch(touch: Touch): ITouchInfo {
     end: false,
   };
 }
+const IDLE_HIDE_DELAY = 3000;
+
 export default function GamePad(props: IGamePadProps) {
   const { player_id, lfw, enabled, container, ..._p } = props;
   const [pressings, set_pressings] = useImmer<{ [x in GK]?: boolean }>({})
+  const ref_game_pad = useRef<HTMLDivElement>(null);
   const ref_btn_U = useRef<HTMLDivElement>(null);
   const ref_btn_D = useRef<HTMLDivElement>(null);
   const ref_btn_L = useRef<HTMLDivElement>(null);
@@ -82,6 +85,27 @@ export default function GamePad(props: IGamePadProps) {
     );
     const pressings_1 = new Map<GK, boolean>();
     const touches: ITouchInfo[] = [];
+    const game_pad = ref_game_pad.current;
+    let idle_timer: ReturnType<typeof setTimeout> | undefined;
+    const show_pad = () => {
+      if (idle_timer !== undefined) {
+        clearTimeout(idle_timer);
+        idle_timer = undefined;
+      }
+      game_pad?.classList.remove(csses.idle);
+    };
+    const schedule_hide = () => {
+      if (idle_timer !== undefined) clearTimeout(idle_timer);
+      idle_timer = setTimeout(() => {
+        idle_timer = undefined;
+        // 按住不放时保持显示，松手后再重新计时
+        if (touches.length > 0) {
+          schedule_hide();
+          return;
+        }
+        game_pad?.classList.add(csses.idle);
+      }, IDLE_HIDE_DELAY);
+    };
     const find_touch_index = (touch_id: number) => {
       return touches.findIndex((v) => v.id === touch_id);
     };
@@ -115,12 +139,14 @@ export default function GamePad(props: IGamePadProps) {
     };
     const touchstart = (e: TouchEvent) => {
       e.preventDefault();
+      show_pad();
       for (const t of e.changedTouches) touches.push(copy_touch(t));
       set_touchs([...touches])
       handle_touchs();
     };
     const touchmove = (e: TouchEvent) => {
       e.preventDefault();
+      show_pad();
       for (const t of e.changedTouches) {
         const idx = find_touch_index(t.identifier);
         if (idx >= 0) touches[idx] = copy_touch(t);
@@ -135,7 +161,11 @@ export default function GamePad(props: IGamePadProps) {
       }
       set_touchs([...touches])
       handle_touchs();
+      if (touches.length === 0) schedule_hide();
     };
+
+    show_pad();
+    schedule_hide();
 
     l_pad.addEventListener("touchstart", touchstart, { passive: false });
     l_pad.addEventListener("touchmove", touchmove, { passive: false });
@@ -147,6 +177,8 @@ export default function GamePad(props: IGamePadProps) {
     r_pad.addEventListener("touchcancel", touchend, { passive: false });
 
     return () => {
+      if (idle_timer !== undefined) clearTimeout(idle_timer);
+      game_pad?.classList.remove(csses.idle);
       l_pad.removeEventListener("touchstart", touchstart);
       l_pad.removeEventListener("touchmove", touchmove);
       l_pad.removeEventListener("touchend", touchend);
@@ -162,7 +194,7 @@ export default function GamePad(props: IGamePadProps) {
   if (!_c || !enabled) return <></>
 
   return createPortal(
-    <div {..._p} className={csses.game_pad}>
+    <div {..._p} className={csses.game_pad} ref={ref_game_pad}>
       <div className={csses.pad_text} ref={ref_pad_text} />
       <div className={csses.left_pad} ref={ref_left_pad} onContextMenu={e => { e.preventDefault(); e.stopPropagation() }} />
       <div className={csses.right_pad} ref={ref_right_pad} onContextMenu={e => { e.preventDefault(); e.stopPropagation() }} />

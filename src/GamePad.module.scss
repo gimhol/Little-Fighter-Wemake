@@ -18,6 +18,12 @@
 
   --r_btn_base_right : calc(var(--r_pad_right) - var(--btn_size) / 2);
   --r_btn_base_bottom: calc(var(--r_pad_bottom) - var(--btn_size) / 2);
+
+  // 空闲后渐隐；触摸时移除 idle，立即恢复显示
+  &.idle {
+    opacity   : 0;
+    transition: opacity 600ms ease;
+  }
 }
 
 
