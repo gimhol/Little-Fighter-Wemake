@@ -31,10 +31,8 @@ export class BotState_Idle extends BotState_Base {
     if (me.state === SE.Drink) c.click(GK.d)
   }
   override update() {
-    if (this.me.hp <= 0) return BSE.Dead;
-    if (this.me.state === SE.Lying) return BSE.Lying;
-    if (this.stage.is_stage_finish)
-      return BSE.StageEnd;
+    const next = this.check_common_state();
+    if (next) return next;
     const { c, me } = this;
     if (c.is_leave_goto_range(me))
       return BSE.Following;

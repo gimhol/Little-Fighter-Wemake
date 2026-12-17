@@ -15,8 +15,8 @@ export class BotState_StageEnd extends BotState_Base {
     this.ctrl.keys_up(AGK);
   }
   override update(): BSE | undefined {
-    if (this.me.hp <= 0) return BSE.Dead;
-    if (this.me.state === SE.Lying) return BSE.Lying;
+    const next = this.check_alive_state();
+    if (next) return next;
     const { c, me, stage } = this
     if (this.handle_block()) return;
 

@@ -1,5 +1,5 @@
 
-import { AGK, StateEnum } from "../../defines";
+import { AGK } from "../../defines";
 import { BSE } from "../../defines/BotStateEnum";
 import { BotState_Base } from "./BotState";
 
@@ -9,17 +9,11 @@ export class BotState_Avoiding extends BotState_Base {
     this.c.keys_up(AGK);
   }
   override update(): BSE | undefined {
-    if (this.me.hp <= 0) return BSE.Dead;
-    if (this.me.state === StateEnum.Lying) return BSE.Lying;
-    const { s } = this;
-    if (s.is_chapter_finish)
-      return BSE.Idle;
-    if (s.is_stage_finish)
-      return BSE.StageEnd;
-    const { c, me } = this;
+    const next = this.check_common_state();
+    if (next) return next;
+    const { c, me, av } = this;
     if (c.is_leave_goto_range(me))
       return BSE.Following;
-    const { av } = this
     if (this.handle_bot_actions('hba_a')) return;
     if (this.handle_defends('hd_a')) return;
     if (this.handle_block()) return;

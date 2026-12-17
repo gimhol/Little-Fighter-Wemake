@@ -8,13 +8,8 @@ export class BotState_Following extends BotState_Base {
     this.ctrl.keys_up(AGK);
   }
   override update() {
-    if (this.me.hp <= 0) return BSE.Dead;
-    if (this.me.state === StateEnum.Lying) return BSE.Lying;
-    const { s } = this;
-    if (s.is_chapter_finish)
-      return BSE.Idle;
-    if (s.is_stage_finish)
-      return BSE.StageEnd;
+    const next = this.check_common_state();
+    if (next) return next;
     if (this.handle_defends('hd_f')) return;
     if (this.handle_block()) return;
     this.random_jumping('rj_f');

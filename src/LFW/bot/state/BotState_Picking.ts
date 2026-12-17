@@ -17,11 +17,8 @@ export class BotState_Picking extends BotState_Base {
 
   override update(): BSE | undefined {
     const { c, me } = this;
-    if (me.hp <= 0) return BSE.Dead;
-    if (me.state === StateEnum.Lying) return BSE.Lying;
-    const { s } = this;
-    if (s.is_chapter_finish) return BSE.Idle;
-    if (s.is_stage_finish) return BSE.StageEnd;
+    const next = this.check_common_state();
+    if (next) return next;
     if (c.is_leave_goto_range(me)) return BSE.Following;
 
     const target = this.pickup;

@@ -2,6 +2,7 @@
 import type { IState } from "../../base/FSM";
 import { Defines, Difficulty, GK, StateEnum, WeaponEnum } from "../../defines";
 import type { BotStateEnum } from "../../defines/BotStateEnum";
+import { BSE } from "../../defines/BotStateEnum";
 import type { Entity } from "../../entity/Entity";
 import type { Stage } from "../../stage/Stage";
 import { abs, between, clamp, round, round_float } from "../../utils/math";
@@ -109,6 +110,17 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
 
   handle_bot_actions(where: string): boolean {
     return this.ctrl.handle_bot_actions(where);
+  }
+
+  protected check_alive_state(): BSE | undefined {
+    if (this.me.hp <= 0) return BSE.Dead;
+    if (this.me.state === StateEnum.Lying) return BSE.Lying;
+  }
+
+  protected check_common_state(): BSE | undefined {
+    const next = this.check_alive_state();
+    if (next) return next;
+    if (this.stage.is_stage_finish) return BSE.StageEnd;
   }
 
   protected move_away_from(av: Entity): void {
