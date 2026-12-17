@@ -29,7 +29,7 @@ export function make_bot_data_john(): BotMaker {
       bot_chasing_action('d^a', [GK.Defend, GK.Up, GK.Attack], 250),
       // dvj
       bot_idle_action('dvj', [GK.Defend, GK.Down, GK.Jump], 350)((a, c) => {
-        a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding]
+        a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding, BotStateEnum.Spacing]
         a.expression = c.and(E_Val.HpRecoverable, '>=', 100)
           .and(BotVal.Safe, '==', 1)
           .done()
@@ -38,7 +38,7 @@ export function make_bot_data_john(): BotMaker {
       // d^j
       bot_idle_action('d^j', [GK.Defend, GK.Up, GK.Jump], 350)((a, c) => {
         // todo, need ally test
-        a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding]
+        a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding, BotStateEnum.Spacing]
         a.expression = c
           .and(E_Val.HpRecoverable, '>=', 100)
           .and(BotVal.Safe, '==', 1).done()

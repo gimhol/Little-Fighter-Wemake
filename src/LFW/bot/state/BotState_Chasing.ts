@@ -1,4 +1,4 @@
-import { AGK, Defines, GK, OID, StateEnum, WeaponEnum, WT } from "../../defines";
+import { AGK, Defines, GK, StateEnum, WeaponEnum, WT } from "../../defines";
 import { BotStateEnum, BSE } from "../../defines/BotStateEnum";
 import { abs, between, round } from '../../utils/math/base';
 import { round_float } from '../../utils/math/round_float';
@@ -48,6 +48,7 @@ export class BotState_Chasing extends BotState_Base {
     if (!en) return BSE.Idle;
 
     if (out_of_reach) return this.update_out_of_reach();
+    if (c.should_space(en)) return BSE.Spacing;
 
     const { facing: me_facing } = me
     const { x: my_x, z: my_z } = me;

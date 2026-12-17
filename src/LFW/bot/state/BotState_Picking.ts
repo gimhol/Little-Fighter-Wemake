@@ -31,7 +31,7 @@ export class BotState_Picking extends BotState_Base {
     const enemy = c.chasings.get();
     const closest = this.closest(enemy, target);
     if (closest && closest === enemy)
-      return BSE.Chasing;
+      return this.c.should_space(enemy) ? BSE.Spacing : BSE.Chasing;
 
     if (this.handle_bot_actions('hba_p')) return;
     if (this.handle_defends('hd_p')) return;

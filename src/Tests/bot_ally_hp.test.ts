@@ -43,16 +43,17 @@ test("TeamHpRecoverable 取队伍可回血总量(hp_r - hp)", () => {
 
 test("Jan 治疗表达式可解析并按队伍可回血量与躲避状态判定", () => {
   const exp = new Expression<BotController>(
-    "mp>=200&&team_hp_recoverable>=50&&avoiding==0",
+    "mp>=200&&team_hp_recoverable>=50&&avoiding==0&&spacing==0",
     get_val_from_bot_ctrl,
   );
   expect(exp.run(ctrl(fighter("me", 1, 250), rec({ hp_r: 500, hp: 400 })))).toBe(true);
   expect(exp.run(ctrl(fighter("me", 1, 250), rec({ hp_r: 500, hp: 400 }), "Avoiding"))).toBe(false);
+  expect(exp.run(ctrl(fighter("me", 1, 250), rec({ hp_r: 500, hp: 400 }), "Spacing"))).toBe(false);
   expect(exp.run(ctrl(fighter("me", 1, 250), rec({ hp_r: 500, hp: 460 })))).toBe(false);
   expect(exp.run(ctrl(fighter("me", 1, 150), rec({ hp_r: 500, hp: 400 })))).toBe(false);
 });
 
 test("Jan 的 d^j 表达式与 BotVal 保持一致", () => {
   const action = make_bot_data_jan().bot.actions?.["d^j"];
-  expect(action?.expression).toBe("mp>=200&&team_hp_recoverable>=50&&avoiding==0");
+  expect(action?.expression).toBe("mp>=200&&team_hp_recoverable>=50&&avoiding==0&&spacing==0");
 });

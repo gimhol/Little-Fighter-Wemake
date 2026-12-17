@@ -13,7 +13,6 @@ const DIFFICULT_ROLL_CHANCE = 0.001;
  * - 简单/普通：什么都不按（倒地时不再输出按键）
  * - 困难/疯狂：有一定概率翻滚（倒地时双击方向键），困难概率极低
  * - 近战角色触发翻滚时一半朝目标、一半远离；远程角色始终远离
- * - 起身后按最近的敌人/躲避对象回到 Chasing / Avoiding，而不是一律回 Idle
  */
 export class BotState_Lying extends BotState_Base {
   readonly key = BSE.Lying;
@@ -36,7 +35,8 @@ export class BotState_Lying extends BotState_Base {
     const { en, av, pickup } = this;
     const closest = this.closest(en, av, pickup);
     if (av && av === closest) return BSE.Avoiding;
-    if (en && en === closest) return BSE.Chasing;
+    if (en && en === closest)
+      return c.should_space(en) ? BSE.Spacing : BSE.Chasing;
     if (pickup && pickup === closest) return BSE.Picking;
     return BSE.Idle;
   }

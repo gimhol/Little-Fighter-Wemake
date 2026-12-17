@@ -25,6 +25,7 @@ export function make_bot_data_jan(): BotMaker {
         a.expression = c
           .and(BotVal.TeamHpRecoverable, '>=', 50)
           .and(BotVal.Avoiding, '==', 0)
+          .and(BotVal.Spacing, '==', 0)
           .done();
         return a;
       }),

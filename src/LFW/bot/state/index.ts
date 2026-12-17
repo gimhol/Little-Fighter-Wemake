@@ -7,6 +7,7 @@ export * from "./BotState_Following";
 export * from "./BotState_Idle";
 export * from "./BotState_Lying";
 export * from "./BotState_Picking";
+export * from "./BotState_Spacing";
 export * from "./BotState_StageEnd";
 export * from "./closest";
 /*** AUTO EXPORT END ***/

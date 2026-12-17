@@ -89,7 +89,8 @@ export class BotState_Idle extends BotState_Base {
 
     const closest = this.closest(en, av, pickup)
     if (av && av == closest) return BSE.Avoiding;
-    if (en && en == closest) return BSE.Chasing;
+    if (en && en == closest)
+      return c.should_space(en) ? BSE.Spacing : BSE.Chasing;
     if (pickup && pickup == closest) return BSE.Picking;
   }
 

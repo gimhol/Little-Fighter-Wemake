@@ -15,6 +15,7 @@ export enum BotVal {
   /** 队伍可回血总量 */
   TeamHpRecoverable = "team_hp_recoverable",
   Avoiding = "avoiding",
+  Spacing = "spacing",
 }
 export const BotValDescriptions: Record<BotVal, string> = {
   [BotVal.Desire]: "",
@@ -28,4 +29,5 @@ export const BotValDescriptions: Record<BotVal, string> = {
   [BotVal.EnemyOutOfRange]: "",
   [BotVal.TeamHpRecoverable]: "",
   [BotVal.Avoiding]: "",
+  [BotVal.Spacing]: "",
 }

@@ -37,6 +37,7 @@ export const bot_val_getters: Record<BotVal, (e: BotController) => any> = {
     return r.hp_r - r.hp;
   },
   [BotVal.Avoiding]: e => e.fsm.state?.key === BotStateEnum.Avoiding ? 1 : 0,
+  [BotVal.Spacing]: e => e.fsm.state?.key === BotStateEnum.Spacing ? 1 : 0,
 }
 export const bot_entity_val_getters = new Map<string, IValGetter<BotController>>();
 

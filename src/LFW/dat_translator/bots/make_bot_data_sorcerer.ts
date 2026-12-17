@@ -26,14 +26,14 @@ export function make_bot_data_sorcerer(): BotMaker {
       bot_ball_dbj(125, void 0, 100, 10000),
       // dvj
       bot_idle_action('dvj', [GK.Defend, GK.Down, GK.Jump], 350)((a, c) => {
-        a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding]
+        a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding, BotStateEnum.Spacing]
         a.expression = c.and(E_Val.HpRecoverable, '>=', 50).and(BotVal.Safe, '==', 1).done()
         return a;
       }),
       // d^j
       bot_idle_action('d^j', [GK.Defend, GK.Up, GK.Jump], 350)((a, c) => {
         // todo, need ally test
-        a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding]
+        a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding, BotStateEnum.Spacing]
         a.expression = c.and(E_Val.HpRecoverable, '>=', 50).and(BotVal.Safe, '==', 1).done()
         return a;
       }),

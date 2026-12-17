@@ -37,6 +37,7 @@ import { BotState_Following } from "./state/BotState_Following";
 import { BotState_Idle } from './state/BotState_Idle';
 import { BotState_Lying } from './state/BotState_Lying';
 import { BotState_Picking } from './state/BotState_Picking';
+import { BotState_Spacing } from './state/BotState_Spacing';
 import { BotState_StageEnd } from "./state/BotState_StageEnd";
 import { BotTerrain, step_probe_new } from "./terrain/BotTerrain";
 import { is_ray_hit } from "./utils/is_ray_hit";
@@ -73,6 +74,7 @@ export class BotController extends BaseController {
       new BotState_Chasing(this),
       new BotState_Picking(this),
       new BotState_Avoiding(this),
+      new BotState_Spacing(this),
       new BotState_Following(this),
       new BotState_StageEnd(this),
       new BotState_Lying(this),
@@ -558,12 +560,7 @@ export class BotController extends BaseController {
       this.watching = e;
       return false
     }
-    if (this.bot_state === BSE.Avoiding) {
-      // 已拉开一定距离，攻击
-      return this.w_atk_too_far(e) || !this.can_back_off(e)
-    }
-
-    return !this.w_atk_too_close(e) || !this.can_back_off(e)
+    return true
   }
 
   should_pick(e: Entity): boolean {
@@ -623,22 +620,29 @@ export class BotController extends BaseController {
     if (av.hp <= 0) return false;
     if (av == me.holding) return false;
     if (av == me.catching) return false;
-    const { bot_state } = this
-    const ret = bot_state === BSE.Avoiding ?
+    const in_zone = this.avoidings.targets.includes(av) ?
       !this.is_leave_avoid_zone(av) :
       this.is_enter_avoid_zone(av);
 
     if (av.state === StateEnum.Lying && av.wakeup_invuln)
-      return ret;
-    if (av.invulnerable) return ret;
-    if (me.holding?.base_type === WT.Drink) return ret;
+      return in_zone;
+    if (av.invulnerable) return in_zone;
+    if (me.holding?.base_type === WT.Drink) return in_zone;
+    return false;
+  }
 
-    // 不再地上
+  should_space(e: Entity, sticky: boolean = false): boolean {
+    const { me } = this;
+    if (!me.mounted || !e.mounted) return false;
+    if (me.hp <= 0 || e.hp <= 0) return false;
+    if (e == me.holding || e == me.catching) return false;
+    if (this.box_gap(e) > NEAR_SCAN_RADIUS) return false;
+    if (me.holding?.base_type === WT.Drink) return false;
     if (me.ground_y != me.y) return false;
-
-    if (bot_state === BSE.Avoiding)
-      return this.w_atk_r_x > 0 && !this.w_atk_too_far(av) && this.can_back_off(av)
-    return this.w_atk_too_close(av) && this.can_back_off(av)
+    if (!this.can_back_off(e)) return false;
+    if (sticky)
+      return this.w_atk_r_x > 0 && !this.w_atk_too_far(e);
+    return this.w_atk_too_close(e);
   }
 
   /**
