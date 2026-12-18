@@ -822,19 +822,12 @@ export class Entity {
         const { type, min = 0, max = 355, skip_zero } = multi;
         switch ((multi_type = type)) {
           case OpointMultiEnum.AccordingEnemies:
-            enemies = this.world.list_entities(`ef_${this.team}`, (o) => is_fighter(o) && this.team != o.team && o.hp > 0);
+            enemies = this.world.alive_enemies(this.team);
             if (skip_zero && !enemies.length) break;
             count = clamp(enemies.length, min, max);
             break;
           case OpointMultiEnum.AccordingAllies:
-            allies = this.world.list_entities(`af_${this.team}`, (o) => {
-              if (!is_fighter(o)) return false;
-              if (this.team != o.team) return false;
-              if (o.hp <= 0) return false;
-              if (o == this) return false;
-              if (o.id == this.src_emitter) return false;
-              return true
-            });
+            allies = this.world.alive_allies(this.team, this.src_emitter ?? this.id);
             if (skip_zero && !allies.length) break;
             count = clamp(allies.length, min, max);
             break;

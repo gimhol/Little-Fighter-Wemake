@@ -346,6 +346,26 @@ export class World {
     return ret;
   }
 
+  alive_enemies(team: number): readonly Entity[] {
+    const name = `ef_${team}`
+    const ret = this._entities_map.get(name)
+    if (ret) return ret;
+    const predicate = (o: Entity) => {
+      return is_fighter(o) && team != o.team && o.hp > 0
+    }
+    return this.list_entities(name, predicate);
+  }
+
+  alive_allies(team: number, id: number): readonly Entity[] {
+    const name = `af_${team}`
+    const ret = this._entities_map.get(name)
+    if (ret) return ret;
+    const predicate = (o: Entity) => {
+      return is_fighter(o) && o.team == team && o.hp > 0 && o.id != id;
+    }
+    return this.list_entities(name, predicate);
+  }
+
 
   del_entity(entity: Entity): this {
     entity.set_frame(GONE_FRAME_INFO)
