@@ -227,7 +227,7 @@ export class Entity {
   public ctrl_visible: number = 0;
   protected _ctrl!: BaseController;
   protected _opoints: [Readonly<IOpointInfo>, number][] = [];
-  cpoint_dirty: 0 | 1 = 0;
+  public cpoint_dirty: number = 0;
 
   get foot_x() { return this.frame.centerx }
   get foot_y() { return this.frame.centery }
