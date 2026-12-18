@@ -1,6 +1,6 @@
 import { EG } from "../defines/EntityGroup";
 import type { IBounding } from "../defines/IBounding";
-import { round_float as rf } from "../utils";
+import { rf } from "../utils";
 import { cross_bounding } from "../utils/cross_bounding";
 import { max } from "../utils/math/base";
 import type { Entity } from "./Entity";

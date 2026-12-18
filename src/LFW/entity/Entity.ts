@@ -37,7 +37,7 @@ import type { States } from "../state";
 import { ENTITY_STATES } from "../state/ENTITY_STATES";
 import type { State_Base } from "../state/State_Base";
 import { TerrainWorld } from "../terrain/TerrainWorld";
-import { abs, clamp, eqlt, find, is_num, max, min, pow, round_float as rf, round } from "../utils";
+import { abs, clamp, eqlt, find, is_num, max, min, pow, rf, round } from "../utils";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
 import { CountdownValue } from '../utils/CountdownValue';

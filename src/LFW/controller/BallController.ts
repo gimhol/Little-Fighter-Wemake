@@ -3,7 +3,7 @@ import { ChaseStrategy, EMPTY_FRAME_INFO, FID, FrameBehavior, GK, GONE_FRAME_INF
 import { ChaseLost } from "../defines/ChaseLost";
 import type { Entity } from "../entity/Entity";
 import { closer_one, manhattan_xz } from "../helper";
-import { round_float as rf } from "../utils";
+import { rf } from "../utils";
 import { BaseController } from "./BaseController";
 import type { ControllerResult } from "./ControllerResult";
 import type { ByteReader } from "../utils/ByteReader";
