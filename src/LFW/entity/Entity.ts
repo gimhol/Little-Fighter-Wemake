@@ -2690,10 +2690,8 @@ export class Entity {
 
     w.u32_arr(this.collision_ids);
     w.u32_arr(this.collided_ids);
-    w.u32(this.blockers.size);
-    for (const id of this.blockers) w.u32(id);
-    w.u32(this.superpunchs.size);
-    for (const id of this.superpunchs) w.u32(id);
+    w.u32_set(this.blockers);
+    w.u32_set(this.superpunchs);
     w.u8(this.cpoint_dirty);
     w.u16(this._opoints.length);
     for (const [opoint, elapsed] of this._opoints) {
@@ -2864,12 +2862,9 @@ export class Entity {
     }
     r.u32_arr(this.collision_ids);
     r.u32_arr(this.collided_ids);
-    const blockers_n = r.u32();
-    this.blockers.clear();
-    for (let i = 0; i < blockers_n; i++) this.blockers.add(r.u32());
-    const superpunchs_n = r.u32();
-    this.superpunchs.clear();
-    for (let i = 0; i < superpunchs_n; i++) this.superpunchs.add(r.u32());
+    r.u32_set(this.blockers);
+    r.u32_set(this.superpunchs);
+    
     this.cpoint_dirty = r.u8() ? 1 : 0;
     const opoints_n = r.u16();
     this._opoints.length = 0;

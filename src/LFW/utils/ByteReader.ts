@@ -26,6 +26,12 @@ export class ByteReader {
     for (let i = 0; i < l; i++)
       o[i] = this.u32();
   }
+  u32_set(o: Set<number>): void {
+    o.clear();
+    const l = this.u32();
+    for (let i = 0; i < l; i++) 
+      o.add(this.u32());
+  }
   bytes(n: number): Uint8Array {
     this._need(n);
     const ret = new Uint8Array(n);
