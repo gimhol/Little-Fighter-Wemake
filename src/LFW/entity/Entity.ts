@@ -106,7 +106,7 @@ export class Entity {
   readonly emitters: number[] = [];
 
   public data: IEntityData;
-  public _origin_data_id: string = '';
+  public _origin_data_uid: number = 0;
   public _reserve: number = 0;
   public mounted: number = 0;
   public ghosted: number = 0;
@@ -283,7 +283,7 @@ export class Entity {
   set mix_strength(v: number) { this._mix_strength = v; this._render_effect_time++; }
   get greyscale(): number { return this._greyscale; }
   set greyscale(v: number) { this._greyscale = v; this._render_effect_time++; }
-  get origin_data_id(): string { return this._origin_data_id || this.data.id };
+  get origin_data_uid(): number { return this._origin_data_uid; };
   get group() { return this.data.base.group };
   get reserve(): number { return this._reserve; }
   set reserve(v: number) {
@@ -568,7 +568,7 @@ export class Entity {
     this._spawn_time = 0;
     this._atom_time = world.dataset.atom_time;
     this.data = data;
-    this._origin_data_id = data.id;
+    this._origin_data_uid = data.uid;
     this.id = lfw.new_id;
     this.wait = 0;
     this._motionless_ticks = 0;
@@ -2659,6 +2659,7 @@ export class Entity {
     w.str(this._landing_frame);
     w.f64(this._after_blink_code());
     w.f64(this.data.uid);
+    w.f64(this._origin_data_uid);
     w.f64(this.dismiss_data ? this.dismiss_data.uid : -1);
     w.f64(this.transforms?.[0] ? this.transforms[0].uid : -1);
     w.f64(this.transforms?.[1] ? this.transforms[1].uid : -1);
@@ -2788,6 +2789,7 @@ export class Entity {
     const landing_frame = r.str();
     const after_blink_code = r.f64();
     const data_num = r.f64();
+    const origin_data_uid = r.f64();
     const dismiss_data_num = r.f64();
     const transform_0_num = r.f64();
     const transform_1_num = r.f64();
@@ -2798,6 +2800,7 @@ export class Entity {
 
     const data = this.lfw.datas.data_at(data_num);
     if (data) this.data = data;
+    this._origin_data_uid = origin_data_uid;
     this.frame = frame;
     this.prev_frame = prev_frame;
     this._landing_frame = landing_frame;

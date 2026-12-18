@@ -140,7 +140,7 @@ function rank_player_name(lfw: LFW, player = rank_players(lfw)[0]): string {
 function rank_player_fighter(lfw: LFW, player = rank_players(lfw)[0]): string {
   const fighter = player ? lfw.world.puppets.get(player.id) : void 0
   const data = fighter
-    ? lfw.datas.find(fighter.origin_data_id) ?? fighter.data
+    ? lfw.datas.data_at(fighter.origin_data_uid) ?? fighter.data
     : void 0
   return `${data?.base?.name ?? ''}`
 }
