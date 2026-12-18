@@ -187,6 +187,7 @@ export async function cook_ui_info(
     disabled: void 0,
     clips: void 0,
     px: void 0,
+    dp: void 0,
     local_only: void 0,
     ignore_esc: void 0,
     touchable: void 0,
@@ -213,6 +214,7 @@ export async function cook_ui_info(
   ret.disabled        /**/ = parse_boolean(raw.disabled);
   ret.clips           /**/ = parse_boolean(raw.clips);
   ret.px              /**/ = parse_boolean(raw.px);
+  ret.dp = parse_boolean(raw.dp);
   ret.local_only        /**/ = parse_boolean(raw.local_only);
   ret.ignore_esc        /**/ = parse_boolean(raw.ignore_esc);
   ret.touchable         /**/ = parse_boolean(raw.touchable);
@@ -316,7 +318,7 @@ export async function cook_ui_info(
     if (ret.follow_screen) ret.pos = [0, 0, ret.pos[2]]
   }
   // 根节点开 px 时，尺寸始终取画布（逻辑视口），不按数据里的 size 换算
-  if (!parent && ret.px) {
+  if (!parent && (ret.px || ret.dp)) {
     const { view_w, view_h } = lfw.world;
     ret.size = [view_w || Defines.SAFE_SCREEN_WIDTH, view_h || Defines.SAFE_SCREEN_HEIGHT, 0]
     ret.size_declared = false;

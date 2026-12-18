@@ -109,7 +109,7 @@ function make_lfw(): any {
       pin: () => { },
     },
     factory: { create_components: () => [] },
-    world: { view_w: 794, view_h: 450, render_scale_x: 1, render_scale_y: 1 },
+    world: { view_w: 794, view_h: 450, px_scale_x: 1, px_scale_y: 1, dp_scale_x: 1, dp_scale_y: 1 },
   };
 }
 
@@ -126,8 +126,8 @@ async function build(view_w: number, view_h: number, sx: number, sy: number): Pr
   const lfw = make_lfw();
   lfw.world.view_w = view_w;
   lfw.world.view_h = view_h;
-  lfw.world.render_scale_x = sx;
-  lfw.world.render_scale_y = sy;
+  lfw.world.px_scale_x = sx;
+  lfw.world.px_scale_y = sy;
   const raw = ui_info(join(ROOT, 'lf2s/origin/prel_data/ui/settings_page.ui.xml'));
   const info = await cook_ui_info(lfw, raw);
   const root = UINodeBuilder.create(lfw, info);

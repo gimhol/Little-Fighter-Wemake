@@ -273,7 +273,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
    */
   protected _supersample(): number {
     const world = this._lfw?.world;
-    const r = world ? Math.max(world.render_scale_x, world.render_scale_y) : 0;
+    const r = world ? Math.max(world.px_scale_x, world.px_scale_y) : 0;
     if (!(r > 0)) return DEFAULT_SUPERSAMPLE;
     return Math.min(MAX_SUPERSAMPLE, Math.max(1, Math.ceil(r)));
   }

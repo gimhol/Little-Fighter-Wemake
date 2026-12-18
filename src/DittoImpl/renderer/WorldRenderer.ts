@@ -106,7 +106,7 @@ export class WorldRenderer implements IWorldRenderer {
     this.w = w;
     this.h = h;
     this._renderer?.setSize(w, h, false);
-    this.world.update_render_scale(w, h);
+    this.world.update_scales(w, h);
     return this;
   }
 
@@ -226,6 +226,7 @@ export class WorldRenderer implements IWorldRenderer {
     this._css_renderer.domElement.style.transformOrigin = `0px 0px`
     this.cursor_render.sync_overlay()
     this.apply_render_resolution()
+    this.world.update_scales()
   }
   constructor(world: World) {
     if (!world) debugger;

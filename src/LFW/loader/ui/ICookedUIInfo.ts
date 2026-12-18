@@ -34,6 +34,7 @@ export interface ICookedUIInfo extends IUIInfo {
   pos_declared?: boolean;
   follow_screen?: boolean;
   px?: boolean;
+  dp?: boolean;
   img?: IUIImgInfo;
   values: { [x in string]?: any };
   component: IComponentInfo[];

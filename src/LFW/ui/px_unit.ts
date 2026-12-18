@@ -3,6 +3,8 @@ import { round_float } from "../utils/math/round_float";
 import type { IAlignmentInfo } from "./alignment";
 import type { IFlexStyleData } from "./flex_style";
 
+export type TLengthUnit = "ui" | "px" | "dp";
+
 /** 渲染像素 → 逻辑单位的缩放；尺寸非法时按 1:1 */
 export function pixel_scale(render_px: number, view_px: number): number {
   return render_px > 0 && view_px > 0 ? render_px / view_px : 1;

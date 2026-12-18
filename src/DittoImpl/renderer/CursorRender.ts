@@ -149,7 +149,7 @@ export class CursorRender {
     this.sync_scale(view);
   }
   protected sync_scale(view: ICursorView): void {
-    const { render_scale_x: sx, render_scale_y: sy } = this.renderer.world;
+    const { px_scale_x: sx, px_scale_y: sy } = this.renderer.world;
     view.sprite.scale.set(view.w / (sx || 1), view.h / (sy || 1), 1);
   }
   protected sync_scales(): void {

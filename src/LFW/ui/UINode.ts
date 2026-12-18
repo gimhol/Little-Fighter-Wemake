@@ -16,7 +16,7 @@ import type { TUIActionPlace } from "./IUIInfo.dat";
 import type { IUIKeyEvent } from "./IUIKeyEvent";
 import type { LFWPointerEvent } from "./LFWPointerEvent";
 import { Style } from "./Style";
-import { px_to_ui, scale_css_px, type IPxLengths } from "./px_unit";
+import { px_to_ui, scale_css_px, type IPxLengths, type TLengthUnit } from "./px_unit";
 import type { IPopPageOpts, UILayer } from './UILayer';
 import { actor } from './action/Actor';
 import type { UIComponent } from './component/UIComponent';
@@ -86,9 +86,11 @@ export class UINode implements IDebugging {
   alignment: IAlignmentInfo | null = null;
   protected _alignment_done = false;
   protected _px: boolean | null = null;
+  protected _dp: boolean | null = null;
   protected _px_lengths?: IPxLengths;
-  protected _px_scale?: [number, number];
-  protected _px_root_scale?: [number, number];
+  protected _unit_scale?: [number, number];
+  protected _scale_unit?: TLengthUnit;
+  protected _root_scale?: [number, number, number, number];
 
   get text(): TextInfo | null { return this._text; }
   set text(v: TextInfo | null) {
@@ -250,9 +252,23 @@ export class UINode implements IDebugging {
   get local_only(): boolean { return this._local_only ?? this._parent?.local_only ?? false; }
   set local_only(v: boolean | undefined | null) { this._local_only = v ?? null; }
 
-  /** 本节点子树是否按渲染像素书写长度（继承父节点） */
-  get px(): boolean { return this._px ?? this._parent?.px ?? false; }
-  set px(v: boolean | undefined | null) { this._px = v ?? null; }
+  protected _length_unit_depth(unit: "px" | "dp", depth = 0): number {
+    const flag = unit === "px" ? this._px : this._dp;
+    if (flag != null) return flag ? depth : -1;
+    return this._parent ? this._parent._length_unit_depth(unit, depth + 1) : -1;
+  }
+  get length_unit(): TLengthUnit {
+    const px = this._length_unit_depth("px");
+    const dp = this._length_unit_depth("dp");
+    if (px < 0 && dp < 0) return "ui";
+    if (px < 0) return "dp";
+    if (dp < 0) return "px";
+    return dp <= px ? "dp" : "px";
+  }
+  get px(): boolean { return this.length_unit === "px"; }
+  set px(v: boolean | undefined | null) { this._px = v ?? null; this._unit_scale = void 0; }
+  get dp(): boolean { return this.length_unit === "dp"; }
+  set dp(v: boolean | undefined | null) { this._dp = v ?? null; this._unit_scale = void 0; }
 
   get ignore_key(): boolean { return this._ignore_key; }
   set ignore_key(v: boolean) { this._ignore_key = v; }
@@ -445,27 +461,35 @@ export class UINode implements IDebugging {
   }
 
   px_len(value: number, axis: "x" | "y" = "x"): number {
-    if (!this.px) return value;
-    const scale = axis === "x" ? this.lfw.world.render_scale_x : this.lfw.world.render_scale_y;
-    return px_to_ui(value, scale);
+    const unit = this.length_unit;
+    if (unit === "ui") return value;
+    return px_to_ui(value, this.length_scale(axis, unit));
+  }
+
+  protected length_scale(axis: "x" | "y", unit: TLengthUnit = this.length_unit): number {
+    const world = this.lfw.world;
+    if (unit === "dp") return axis === "x" ? world.dp_scale_x : world.dp_scale_y;
+    return axis === "x" ? world.px_scale_x : world.px_scale_y;
   }
 
   set_px_lengths(v: IPxLengths | undefined): this {
     this._px_lengths = v;
-    this._px_scale = void 0;
+    this._unit_scale = void 0;
+    this._scale_unit = void 0;
     return this.apply_px();
   }
 
-  protected apply_px(
-    scale_x: number = this.lfw.world.render_scale_x,
-    scale_y: number = this.lfw.world.render_scale_y,
-  ): this {
+  protected apply_px(scale_x?: number, scale_y?: number): this {
     const src = this._px_lengths;
     if (!src) return this;
-    if (this._px_scale?.[0] === scale_x && this._px_scale?.[1] === scale_y) return this;
-    this._px_scale = [scale_x, scale_y];
-    const fx = scale_x > 0 ? 1 / scale_x : 1;
-    const fy = scale_y > 0 ? 1 / scale_y : 1;
+    const unit = this.length_unit;
+    const sx = scale_x ?? this.length_scale("x", unit);
+    const sy = scale_y ?? this.length_scale("y", unit);
+    if (this._scale_unit === unit && this._unit_scale?.[0] === sx && this._unit_scale?.[1] === sy) return this;
+    this._scale_unit = unit;
+    this._unit_scale = [sx, sy];
+    const fx = sx > 0 ? 1 / sx : 1;
+    const fy = sy > 0 ? 1 / sy : 1;
 
     if (src.pos) this.move_to(src.pos[0] * fx, src.pos[1] * fy, this.pos.z);
     if (src.max) this.set_max(src.max[0] * fx, src.max[1] * fy);
@@ -957,20 +981,25 @@ export class UINode implements IDebugging {
   }
 
   /** flex 排版前从根节点重算整树的 px 长度 */
-  protected flush_px(scale_x?: number, scale_y?: number): void {
-    const sx = scale_x ?? this.lfw.world.render_scale_x;
-    const sy = scale_y ?? this.lfw.world.render_scale_y;
-    this.apply_px(sx, sy);
-    for (const child of this._children) child.flush_px(sx, sy);
+  protected flush_px(): void {
+    this.apply_px();
+    for (const child of this._children) child.flush_px();
   }
 
   update(dt: number) {
     if (this._root === this) {
-      const sx = this.lfw.world.render_scale_x;
-      const sy = this.lfw.world.render_scale_y;
-      if (this._px_root_scale?.[0] !== sx || this._px_root_scale?.[1] !== sy) {
-        this._px_root_scale = [sx, sy];
-        this.flush_px(sx, sy);
+      const sx = this.lfw.world.px_scale_x;
+      const sy = this.lfw.world.px_scale_y;
+      const dx = this.lfw.world.dp_scale_x;
+      const dy = this.lfw.world.dp_scale_y;
+      if (
+        this._root_scale?.[0] !== sx ||
+        this._root_scale?.[1] !== sy ||
+        this._root_scale?.[2] !== dx ||
+        this._root_scale?.[3] !== dy
+      ) {
+        this._root_scale = [sx, sy, dx, dy];
+        this.flush_px();
       }
     }
     this.flush_flex();
@@ -1251,4 +1280,3 @@ export class UINode implements IDebugging {
 }
 type TCls<R = any> = abstract new (...args: any) => R;
 type TCond<T extends TCls,> = (c: InstanceType<T>) => true | false | 'abort' | 'end';
-

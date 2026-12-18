@@ -29,11 +29,13 @@ interface IStubScale {
   y: number;
 }
 
-function make_lfw(scale: IStubScale = { x: 2, y: 4 }) {
+function make_lfw(scale: IStubScale = { x: 2, y: 4 }, dp: IStubScale = { x: 1, y: 1 }) {
   return {
     world: {
-      get render_scale_x() { return scale.x; },
-      get render_scale_y() { return scale.y; },
+      get px_scale_x() { return scale.x; },
+      get px_scale_y() { return scale.y; },
+      get dp_scale_x() { return dp.x; },
+      get dp_scale_y() { return dp.y; },
     },
     factory: { create_components: () => [] },
     t: (k: string) => k,
@@ -100,6 +102,10 @@ describe("px 数据解析", () => {
     expect(xml_to_ui_info(el({ size: "100,50", px: "1" })).px).toBe(true);
     expect(xml_to_ui_info(el({ size: "100,50", px: "false" })).px).toBe(false);
     expect(xml_to_ui_info(el({ size: "100,50" })).px).toBeUndefined();
+    expect(xml_to_ui_info(el({ size: "100,50", dp: "true" })).dp).toBe(true);
+    expect(xml_to_ui_info(el({ size: "100,50", dp: "1" })).dp).toBe(true);
+    expect(xml_to_ui_info(el({ size: "100,50", dp: "false" })).dp).toBe(false);
+    expect(xml_to_ui_info(el({ size: "100,50" })).dp).toBeUndefined();
   });
 
   test("根节点 px 的尺寸取画布，不按数据 size 缩放", async () => {
@@ -109,6 +115,11 @@ describe("px 数据解析", () => {
     expect(info.size_declared).toBe(false);
     expect(info.follow_screen).toBe(true);
 
+    const dp_info = await cook_ui_info(lfw, { id: "page_dp", dp: true, size: "100,100" });
+    expect(dp_info.size).toEqual([800, 450, 0]);
+    expect(dp_info.size_declared).toBe(false);
+    expect(dp_info.follow_screen).toBe(true);
+
     const normal = await cook_ui_info(lfw, { id: "page2", size: "100,100,0" });
     expect(normal.size).toEqual([100, 100, 0]);
   });
@@ -117,6 +128,8 @@ describe("px 数据解析", () => {
     const lfw = { world: { view_w: 800, view_h: 450 } } as any;
     const info = await cook_ui_info(lfw, { id: "x", px: true, size: "100,50" });
     expect(info.px).toBe(true);
+    const dp_on = await cook_ui_info(lfw, { id: "w", dp: true, size: "100,50" });
+    expect(dp_on.dp).toBe(true);
     const off = await cook_ui_info(lfw, { id: "y", px: false, size: "100,50" });
     expect(off.px).toBe(false);
     const missing = await cook_ui_info(lfw, { id: "z", size: "100,50" });
@@ -297,5 +310,112 @@ describe("UINodeBuilder 的 px 模式", () => {
 
     const normal = UINodeBuilder.create(lfw, cooked({ size: [10, 10, 0] }));
     expect(normal.px_len(100, "x")).toBe(100);
+  });
+});
+
+describe("UINodeBuilder 的 dp 模式", () => {
+  test("dp 按画布显示尺寸换算，不受渲染缩放影响", () => {
+    const lfw = make_lfw({ x: 2, y: 4 }, { x: 5, y: 10 });
+    const node = UINodeBuilder.create(lfw, cooked({
+      pos: [200, 100, 2],
+      size: [200, 100, 0],
+      dp: true,
+    }));
+    expect(node.length_unit).toBe("dp");
+    expect(node.x).toBe(40);
+    expect(node.y).toBe(10);
+    expect(node.z).toBe(2);
+    expect(node.w).toBe(40);
+    expect(node.h).toBe(10);
+    expect(node.px).toBe(false);
+    expect(node.dp).toBe(true);
+  });
+
+  test("px 与 dp 在混合子树中各用各的比例", () => {
+    const lfw = make_lfw({ x: 2, y: 4 }, { x: 5, y: 10 });
+    const root = UINodeBuilder.create(lfw, cooked({
+      id: "root",
+      pos: [0, 0, 0],
+      size: [200, 100, 0],
+      px: true,
+      items: [
+        cooked({ id: "child_dp", pos: [100, 50, 0], size: [100, 50, 0], dp: true }),
+        cooked({ id: "child_px", pos: [100, 50, 0], size: [100, 50, 0] }),
+      ],
+    }));
+    expect(root.length_unit).toBe("px");
+    expect(root.w).toBe(100);
+    expect(root.children[0].length_unit).toBe("dp");
+    expect(root.children[0].w).toBe(20);
+    expect(root.children[0].h).toBe(5);
+    expect(root.children[1].length_unit).toBe("px");
+    expect(root.children[1].w).toBe(50);
+    expect(root.children[1].h).toBe(12.5);
+  });
+
+  test("dp 继承、退出与冲突优先级", () => {
+    const lfw = make_lfw({ x: 2, y: 4 }, { x: 5, y: 10 });
+    const root = UINodeBuilder.create(lfw, cooked({
+      id: "root",
+      size: [200, 100, 0],
+      dp: true,
+      items: [
+        cooked({ id: "inherit", pos: [100, 50, 0], size: [100, 50, 0] }),
+        cooked({ id: "off", pos: [100, 50, 0], size: [100, 50, 0], dp: false }),
+        cooked({ id: "phys", pos: [100, 50, 0], size: [100, 50, 0], px: true }),
+        cooked({ id: "both", pos: [100, 50, 0], size: [100, 50, 0], px: true, dp: true }),
+      ],
+    }));
+    const [inherit, off, phys, both] = root.children;
+    expect(inherit.length_unit).toBe("dp");
+    expect(inherit.w).toBe(20);
+    expect(off.length_unit).toBe("ui");
+    expect(off.w).toBe(100);
+    expect(phys.length_unit).toBe("px");
+    expect(phys.w).toBe(50);
+    expect(both.length_unit).toBe("dp");
+    expect(both.w).toBe(20);
+  });
+
+  test("画布显示缩放变化后重算 dp，渲染缩放变化不影响 dp", () => {
+    const render = { x: 2, y: 4 };
+    const dp = { x: 5, y: 10 };
+    const lfw = make_lfw(render, dp);
+    const root = UINodeBuilder.create(lfw, cooked({
+      pos: [0, 0, 0],
+      size: [100, 100, 0],
+      dp: true,
+      items: [
+        cooked({ id: "child", pos: [50, 50, 0], size: [50, 50, 0] }),
+      ],
+    }));
+    expect(root.w).toBe(20);
+    expect(root.children[0].x).toBe(10);
+    expect(root.children[0].w).toBe(10);
+
+    dp.x = 10;
+    dp.y = 20;
+    root.update(0);
+    expect(root.w).toBe(10);
+    expect(root.children[0].x).toBe(5);
+    expect(root.children[0].w).toBe(5);
+
+    render.x = 4;
+    render.y = 8;
+    root.update(0);
+    expect(root.w).toBe(10);
+    expect(root.children[0].w).toBe(5);
+  });
+
+  test("px_len 按当前单位换算", () => {
+    const lfw = make_lfw({ x: 2, y: 4 }, { x: 5, y: 10 });
+    const phys = UINodeBuilder.create(lfw, cooked({ px: true, size: [10, 10, 0] }));
+    const logical = UINodeBuilder.create(lfw, cooked({ dp: true, size: [10, 10, 0] }));
+    const none = UINodeBuilder.create(lfw, cooked({ size: [10, 10, 0] }));
+    expect(phys.px_len(100, "x")).toBe(50);
+    expect(phys.px_len(100, "y")).toBe(25);
+    expect(logical.px_len(100, "x")).toBe(20);
+    expect(logical.px_len(100, "y")).toBe(10);
+    expect(none.px_len(100, "x")).toBe(100);
   });
 });

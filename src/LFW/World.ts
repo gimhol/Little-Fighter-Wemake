@@ -103,11 +103,12 @@ export class World {
   restoring: boolean = false;
   replaying: boolean = false;
   readonly camera: Camera;
-  /** 这种相机位置控制感觉有点问题 */
   public renderer: IWorldRenderer;
   /** 渲染像素 / UI 逻辑单位的缩放 */
-  protected _render_scale_x: number = 1;
-  protected _render_scale_y: number = 1;
+  protected _px_scale_x: number = 1;
+  protected _px_scale_y: number = 1;
+  protected _dp_scale_x: number = 1;
+  protected _dp_scale_y: number = 1;
 
   readonly transform: Transform = new Transform()
   readonly entity_map = new Map<number, Entity>();
@@ -188,9 +189,9 @@ export class World {
       this.renderer.set_render_resolution?.(this.settings.render_w, this.settings.render_h);
       const viewport = Defines.resolution_viewport(this.settings.render_w, this.settings.render_h);
       if (viewport) this.set_view_size(viewport.w, viewport.h);
-      this.update_render_scale();
+      this.update_scales();
     } else if (k === 'screen_w' || k === 'screen_h') {
-      this.update_render_scale();
+      this.update_scales();
       this.renderer.set_view_size?.(this.settings.screen_w, this.settings.screen_h);
     } else if (k === 'sync_render')
       this.start_render();
@@ -212,13 +213,17 @@ export class World {
   }
   get view_w(): number { return this.settings.screen_w }
   get view_h(): number { return this.settings.screen_h }
-  get render_scale_x(): number { return this._render_scale_x }
-  get render_scale_y(): number { return this._render_scale_y }
+  get px_scale_x(): number { return this._px_scale_x }
+  get px_scale_y(): number { return this._px_scale_y }
+  get dp_scale_x(): number { return this._dp_scale_x }
+  get dp_scale_y(): number { return this._dp_scale_y }
 
   /** 尺寸变化时重算渲染缩放 */
-  update_render_scale(w?: number, h?: number): this {
-    this._render_scale_x = pixel_scale(w ?? this.renderer?.w ?? 0, this.view_w);
-    this._render_scale_y = pixel_scale(h ?? this.renderer?.h ?? 0, this.view_h);
+  update_scales(w?: number, h?: number): this {
+    this._px_scale_x = pixel_scale(w ?? this.renderer?.w ?? 0, this.view_w);
+    this._px_scale_y = pixel_scale(h ?? this.renderer?.h ?? 0, this.view_h);
+    this._dp_scale_x = pixel_scale(this.renderer?.real_w ?? 0, this.view_w);
+    this._dp_scale_y = pixel_scale(this.renderer?.real_h ?? 0, this.view_h);
     return this;
   }
   set_view_size(w: number, h: number): this {
@@ -268,7 +273,7 @@ export class World {
     this._stage = new Stage(this, Defines.VOID_STAGE);
     this.camera = new Camera(this);
     this.renderer = new Ditto.WorldRender(this);
-    this.update_render_scale();
+    this.update_scales();
     this.dataset.on_dataset_change = this.on_dataset_change.bind(this)
     this.settings.on_settings_change = this.on_settings_change.bind(this)
   }
@@ -1479,5 +1484,3 @@ export class World {
     return 'win';
   }
 }
-
-

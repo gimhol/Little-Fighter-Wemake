@@ -84,9 +84,11 @@ export class UINodeBuilder {
       node.foregroundAlpha = info.foregroundAlpha;
 
     node.px = info.px;
-    if (node.px) node.set_px_lengths(UINodeBuilder.px_lengths_of(info));
-    if (info.i18n) node.set_i18n(info.i18n, node.px ? null : info.txt_info);
-    else if (node.px && info.txt_info) node.set_text(info.txt_info.text);
+    node.dp = info.dp;
+    const length_unit = node.length_unit;
+    if (length_unit !== "ui") node.set_px_lengths(UINodeBuilder.px_lengths_of(info));
+    if (info.i18n) node.set_i18n(info.i18n, length_unit === "ui" ? info.txt_info : null);
+    else if (length_unit !== "ui" && info.txt_info) node.set_text(info.txt_info.text);
     else node.text = info.txt_info ?? null;
 
     node.set_actions(info.actions);
