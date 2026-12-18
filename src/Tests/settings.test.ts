@@ -27,7 +27,7 @@ describe("Settings", () => {
   test("dump_settings 只包含设置字段", () => {
     const settings = new Settings(true);
     settings.render_w = 0;
-    expect(settings.dump_settings()).toEqual({
+    expect(settings.dump()).toEqual({
       render_h: settings.render_h,
       render_w: 0,
       sync_render: SyncRenderEnum.FPS_60,

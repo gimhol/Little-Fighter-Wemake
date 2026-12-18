@@ -21,18 +21,20 @@ export class Settings implements ISettings {
   reserve_visible: number = 1;
   entity_flags: number = 0;
   bg_flags: number = 0;
-
-  constructor() {
-    make_private_properties(
-      `${Settings.TAG}::constructor`,
-      this,
-      (key) => {
-        return settings_fields.has(key as keyof ISettings)
-      },
-      (key, curr, prev) => {
-        this.on_settings_change?.(key as keyof ISettings, curr, prev)
-      }
-    )
+  // touchpad_player:
+  constructor(pure = false) {
+    if (!pure) {
+      make_private_properties(
+        `${Settings.TAG}::constructor`,
+        this,
+        (key) => {
+          return settings_fields.has(key as keyof ISettings)
+        },
+        (key, curr, prev) => {
+          this.on_settings_change?.(key as keyof ISettings, curr, prev)
+        }
+      )
+    }
   }
   on_settings_change?: (k: keyof ISettings, curr: ISettings[typeof k], prev: ISettings[typeof k]) => void;
 
