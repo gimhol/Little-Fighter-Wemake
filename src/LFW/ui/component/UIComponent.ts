@@ -11,6 +11,8 @@ import type { LFWPointerEvent } from "../LFWPointerEvent";
 import type { UINode } from "../UINode";
 import type { IUICompnentCallbacks } from "./IUICompnentCallbacks";
 import { UIProps } from "./UIProps";
+
+export type UIComponentCls = abstract new (...args: never[]) => UIComponent;
 /**
  * 组件
  * 

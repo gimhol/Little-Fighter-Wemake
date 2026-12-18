@@ -9,7 +9,7 @@ import type { GameMode, IDataInfo } from './defines';
 import * as D from "./defines";
 import { CMD, CMD_NAMES } from "./defines/CMD";
 import { AGK } from './defines/GameKey';
-import type { IGameZipInfo } from "./defines/IFullGameZipInfo";
+import { GAME_ZIP_INFO, type IGameZipInfo } from "./defines/IFullGameZipInfo";
 import * as I from "./ditto";
 import type { Entity } from './entity/Entity';
 import { is_ball_data, is_bot_ctrl, is_entity_data, is_fighter, is_fighter_data, is_human_ctrl, is_weapon_data } from './entity/type_check';
@@ -17,11 +17,12 @@ import { Factory } from "./Factory";
 import * as Helper from "./helper";
 import { I18N } from "./I18N";
 import type { ILFWCallback } from "./ILFWCallback";
-import type { ICookedUIInfo } from './loader/ui/ICookedUIInfo';
 import { Keys } from "./Keys";
 import { DatMgr } from "./loader/DatMgr";
+import type { ICookedUIInfo } from './loader/ui/ICookedUIInfo';
 import { PlayerInfo } from "./PlayerInfo";
 import { Resources } from "./Resources";
+import { Settings } from './Settings';
 import * as UI from "./ui";
 import { regist_components } from './ui/component/_';
 import { array_del } from './utils/array/array_del';
@@ -37,7 +38,6 @@ import { ZipMgr, type ILoadedZip } from "./ZipMgr";
 /** 生存排行周期 */
 export type SurvivalRankPeriod = 'all' | 'month' | 'week' | 'day'
 
-export type UIComponentClass = abstract new (...args: never[]) => UI.UIComponent;
 /** 生存排行榜单条目（轻量，仅展示用） */
 export interface SurvivalRankItem {
   rank: number
@@ -66,14 +66,6 @@ export interface SurvivalRankBoardData {
   mine: SurvivalRankMy | null
 }
 
-const DEFAULT_INFO: Readonly<IGameZipInfo> = {
-  type: "FULL",
-  version: 0,
-  title: "Legacy Flame War Origin Full Game",
-  description: "Legacy Flame War Origin Full Game Zip",
-  author: "Gim",
-  paths: ["prel.zip.json", "data.zip.json"],
-}
 export interface ILFWOptions {
   screen_w?: number;
   screen_h?: number;
@@ -84,13 +76,13 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   static VERSION_NAME: string = `v0.0.0`;
   static readonly DATA_VERSION: number = D.Defines.DATA_VERSION;
   static readonly DATA_TYPE: string = 'DataZip';
-  private static _INFO: Readonly<IGameZipInfo> = DEFAULT_INFO;
-  private static _ZIPS: (I.IZip | string)[] = [...DEFAULT_INFO.paths];
-  static get IS_DEFAULT_INFO() { return this._INFO == DEFAULT_INFO; }
+  private static _INFO: Readonly<IGameZipInfo> = GAME_ZIP_INFO;
+  private static _ZIPS: (I.IZip | string)[] = [...GAME_ZIP_INFO.paths];
+  static get IS_DEFAULT_INFO() { return this._INFO == GAME_ZIP_INFO; }
   static get INFO(): Readonly<IGameZipInfo> { return this._INFO }
   static set INFO(v: Readonly<IGameZipInfo> | null | undefined) {
     // NOTE: is it stupid? - Gim
-    const next = v ?? DEFAULT_INFO;
+    const next = v ?? GAME_ZIP_INFO;
     if (next == this._INFO) return;
     this._INFO = next;
     this._ZIPS = this._INFO.paths;
@@ -152,8 +144,9 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     throw e;
   }
 
+  readonly settings: Settings = new Settings()
 
-  get lang(): string { return this._i18n.lang }
+  get lang(): string { return this.i18n.lang }
   set lang(v: string) { this.set_lang(v) }
   /** 语言版本号：每次切换语言递增，供渲染层判断是否需要重新解析/重绘文本 */
   get lang_version(): number { return this._lang_version }
@@ -163,7 +156,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
    * （'zh-hans' / 'zh-hant' / '' 等，沿别名表解析到无别名为止）。
    */
   canonical_lang(lang: string = this.lang): string {
-    return this._i18n.canonical(lang);
+    return this.i18n.canonical(lang);
   }
 
   set_lang(lang: string): void {
@@ -171,10 +164,10 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       this.warn('set_lang', `lang should be string, but got ${lang}`)
       return;
     }
-    const prev = this._i18n.lang;
+    const prev = this.i18n.lang;
     if (prev === lang) return;
 
-    this._i18n.lang = lang;
+    this.i18n.lang = lang;
     this._lang_version++;
 
     // 有 i18n 绑定的节点重新翻译/测量；其余文本节点由渲染层按 lang_version 重绘
@@ -202,7 +195,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   readonly bgms: string[] = []
   readonly layers: UI.UILayers;
 
-  protected readonly _singletons = new Map<UIComponentClass, UI.UIComponent>();
+  protected readonly _singletons = new Map<UI.UIComponentCls, UI.UIComponent>();
   protected _host_node?: UI.UINode;
 
   /** @deprecated 使用 `layers` */
@@ -216,15 +209,15 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     return this._host_node = node;
   }
 
-  get_singleton<T extends UI.UIComponent>(cls: UIComponentClass): T | undefined {
+  get_singleton<T extends UI.UIComponent>(cls: UI.UIComponentCls): T | undefined {
     return this._singletons.get(cls) as T | undefined;
   }
 
-  adopt_singleton(cls: UIComponentClass, component: UI.UIComponent): void {
+  adopt_singleton(cls: UI.UIComponentCls, component: UI.UIComponent): void {
     this._singletons.set(cls, component);
   }
 
-  release_singleton(cls: UIComponentClass): void {
+  release_singleton(cls: UI.UIComponentCls): void {
     const component = this._singletons.get(cls);
     if (!component) return;
     this._singletons.delete(cls);
@@ -238,7 +231,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   protected _playable: boolean = false;
   protected _mt = new MersenneTwister(Date.now())
   protected _ui_loaded = false;
-  protected _i18n = new I18N();
+  readonly i18n = new I18N();
   protected _lang_version: number = 0;
   protected _strings = new Map<string, { [x in string]?: string }>()
   protected _strings_list = new Map<string, { [x in string]?: string[] }>();
@@ -446,7 +439,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       on_modal_close: (curr, closed) => this.callbacks.call("on_ui_changed", curr, closed[0]),
     })
 
-    this._i18n.add({
+    this.i18n.add({
       '': {
         VERSION_NAME: LFW.VERSION_NAME,
         DATA_LIST: '',
@@ -680,7 +673,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     if (is_first) {
       const { data } = await this.resources.import_json("builtin_data/launch/strings.json")
       check()
-      this._i18n.add(data)
+      this.i18n.add(data)
 
       await this.load_builtin_ui()
       check()
@@ -735,18 +728,18 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     const check = this.dispose_guard('load_data');
 
     let r = await zip.file("strings.json")?.json();
-    if (r) this._i18n.add(r)
+    if (r) this.i18n.add(r)
 
     check()
     r = await zip.file("strings.json5")?.json()
-    if (r) this._i18n.add(r)
+    if (r) this.i18n.add(r)
 
     check()
     const i18n_files = zip.file(/\.(i18n|strings)\.json5?$/)
     for (const file of i18n_files) {
       const i18n_words = await file.json().catch(() => null);
       check()
-      if (i18n_words) this._i18n.add(i18n_words)
+      if (i18n_words) this.i18n.add(i18n_words)
     }
 
     check()
@@ -838,12 +831,12 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   }
 
   t(name: string, ...args: string[]): string {
-    let ret = this._i18n.string(name)
+    let ret = this.i18n.string(name)
     for (let i = 0; i < args.length; i++)
       ret = ret.split(`%${i + 1}`).join(`${args[i]}`);
     return ret;
   }
-  strings(name: string): string[] { return this._i18n.strings(name) }
+  strings(name: string): string[] { return this.i18n.strings(name) }
 
   protected async load_builtin_ui(): Promise<ICookedUIInfo[]> {
     const check = this.dispose_guard('load_builtin_ui');
@@ -935,7 +928,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     const DATA_LIST = LFW._ZIPS.slice(2).map(v => typeof v === 'string' ? v : v.name)
     if (!LFW.IS_DEFAULT_INFO)
       DATA_LIST.unshift(LFW.INFO?.title)
-    this._i18n.add({ '': { DATA_LIST } })
+    this.i18n.add({ '': { DATA_LIST } })
 
     this.callbacks.call('on_extra_zips_changed', this)
   }

@@ -1,8 +1,8 @@
 import { Callbacks } from './base/Callbacks';
 import { FPS } from './base/FPS';
 import { PrevMap, PrevSet, type ReadonlyPrevMap, type ReadonlyPrevSet } from './base/PrevMap';
-import { ValBagStore } from './base/ValBagStore';
 import { Ticker } from './base/Ticker';
+import { ValBagStore } from './base/ValBagStore';
 import { Background } from "./bg/Background";
 import type { Buff } from "./buff/Buff";
 import { Camera } from './Camera';
@@ -17,14 +17,14 @@ import {
   FID,
   GK,
   GONE_FRAME_INFO,
-  type IBdyInfo, type IBgData, type IBounding,
-  type IFrameInfo, type IItrInfo,
-  type ITerrainInfo,
-  type IVector3Like,
   OID,
   SE,
   UNSET_NUMBER,
-  WT
+  WT,
+  type IBdyInfo, type IBgData, type IBounding,
+  type IFrameInfo, type IItrInfo,
+  type ITerrainInfo,
+  type IVector3Like
 } from "./defines";
 import { SyncRenderEnum } from "./defines/SyncRenderEnum";
 import { Ditto } from './ditto/Instance';
@@ -42,18 +42,18 @@ import { spark_point } from './entity/entity_helper';
 import { summary_mgr } from "./entity/SummaryMgr";
 import type { IWorldCallbacks } from "./IWorldCallbacks";
 import type { LFW } from "./LFW";
-import { team_situation_read, team_situation_write } from './rollback/team_situation';
-import { Settings } from "./Settings";
+import type { Settings } from "./Settings";
 import { Stage } from "./stage/Stage";
 import { read_ice_piece_randomings, write_ice_piece_randomings } from './state/spawn_ice_piece';
+import { TeamSituation } from './TeamSituation';
 import { TerrainWorld } from "./terrain/TerrainWorld";
 import { Transform } from "./Transform";
 import { pixel_scale } from "./ui/px_unit";
 import { round_float } from './utils';
-import { between, floor, max, min, round } from './utils/math/base';
-import { clamp } from './utils/math/clamp';
 import type { ByteReader } from './utils/ByteReader';
 import type { ByteWriter } from './utils/ByteWriter';
+import { between, floor, max, min, round } from './utils/math/base';
+import { clamp } from './utils/math/clamp';
 import { Times } from './utils/Times';
 import { WorldDataset } from "./WorldDataset";
 const LOOKUP_UPDATE_INTERVAL = 2;
@@ -68,21 +68,11 @@ const x_sorter = (a: Entity, b: Entity) => {
 function write_number(w: ByteWriter, v: number): void { w.f64(v); }
 function read_number(r: ByteReader): number { return r.f64(); }
 
-export interface ITeamSituation {
-  team: number;
-  hp_max: number;
-  hp_r: number;
-  hp: number;
-  alives: number;
-  reserve: number;
-}
-
 export class World {
   static readonly TAG: string = "World";
   readonly lfw: LFW;
   readonly dataset: WorldDataset = new WorldDataset()
-  /** 客户端本地设置（联机时不同步） */
-  readonly settings: Settings = new Settings()
+  get settings(): Settings { return this.lfw.settings }
   readonly callbacks = new Callbacks<IWorldCallbacks>();
   private _sleeping: boolean = false;
   private _bg: Background;
@@ -136,8 +126,8 @@ export class World {
   public alive_players_count: number = 0;
   public readonly alive_players_count_by_team = new Map<number, number>();
   private readonly _alive_players_by_team = new Map<number, number>();
-  private readonly _team_situations = new PrevMap<number, ITeamSituation>();
-  get team_situations(): ReadonlyPrevMap<number, ITeamSituation> {
+  private readonly _team_situations = new PrevMap<number, TeamSituation>();
+  get team_situations(): ReadonlyPrevMap<number, TeamSituation> {
     return this._team_situations;
   }
   private readonly _alive_teams = new PrevSet<number>();
@@ -809,21 +799,15 @@ export class World {
       }
 
       if (is_fighter(a)) {
-        const { team, hp_max, hp_r, hp, reserve } = a;
-        const alive = hp > 0;
+        const { team, hp } = a;
+        if (hp > 0) this._alive_teams.add(team);
         let r = this._team_situations.draft(team);
         if (!r) {
-          r = { team, hp_max: 0, hp_r: 0, hp: 0, alives: 0, reserve: 0 }
+          r = new TeamSituation();
           this._team_situations.set(team, r);
         }
-        r.hp_max += hp_max;
-        r.hp_r += hp_r;
-        r.hp += hp;
-        r.reserve += reserve;
-        if (alive) {
-          this._alive_teams.add(team)
-          r.alives += 1
-        }
+        r.add(a);
+
 
         const x = a.x - cam_w / 2 + a.facing * lead;
         const z = a.z;
@@ -1080,7 +1064,7 @@ export class World {
     const lengths: number[] = [];
     for (const rec of records) {
       w.f64(rec.e.id);
-    w.f64(rec.e.data.uid);
+      w.f64(rec.e.data.uid);
       w.bool(rec.ghost);
       lengths.push(w.reserve(4));
     }
@@ -1127,7 +1111,7 @@ export class World {
       w.f64(team);
       w.f64(count);
     }
-    this._team_situations.write(w, write_number, team_situation_write);
+    this._team_situations.write(w, write_number, TeamSituation.write);
     this._alive_teams.write(w, write_number);
 
     w.u32(this.ground_weapon_counts.size);
@@ -1301,7 +1285,7 @@ export class World {
       for (let i = 0; i < team_count_n; i++) {
         this.alive_players_count_by_team.set(r.f64(), r.f64());
       }
-      this._team_situations.read(r, read_number, team_situation_read);
+      this._team_situations.read(r, read_number, TeamSituation.read2);
       this._alive_teams.read(r, read_number);
 
       this.ground_weapon_counts.clear();

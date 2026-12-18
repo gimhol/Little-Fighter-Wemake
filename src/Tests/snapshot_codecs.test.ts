@@ -8,11 +8,10 @@ import { WorldDataset } from "@/LFW/WorldDataset";
 import { CountdownValue } from "@/LFW/utils/CountdownValue";
 import { RecoveringValue } from "@/LFW/utils/RecoveringValue";
 import { PrevMap, PrevSet } from "@/LFW/base/PrevMap";
-import { team_situation_read, team_situation_write } from "@/LFW/rollback/team_situation";
-import type { ITeamSituation } from "@/LFW/World";
+import { TeamSituation } from "@/LFW/TeamSituation";
 import type { Entity } from "@/LFW/entity/Entity";
 
-class TestBuff extends Buff {}
+class TestBuff extends Buff { }
 
 function roundtrip<T>(a: T, make: () => T): T {
   const view = new DataView(new ArrayBuffer(1024));
@@ -197,10 +196,10 @@ describe("rollback codecs", () => {
   });
 
   test("PrevMap / PrevSet 与 ITeamSituation 往返", () => {
-    const map = new PrevMap<number, ITeamSituation>();
+    const map = new PrevMap<number, TeamSituation>();
     map.begin();
-    map.set(1, { team: 1, hp_max: 100, hp_r: 80, hp: 60, alives: 2, reserve: 1 });
-    map.set(2, { team: 2, hp_max: 200, hp_r: 150, hp: 100, alives: 1, reserve: 0 });
+    map.set(1, TeamSituation.create({ team: 1, hp_max: 100, hp_r: 80, hp: 60, alives: 2, reserve: 1 }));
+    map.set(2, TeamSituation.create({ team: 2, hp_max: 200, hp_r: 150, hp: 100, alives: 1, reserve: 0 }));
     map.commit();
     const set = new PrevSet<number>();
     set.begin();
@@ -210,13 +209,13 @@ describe("rollback codecs", () => {
 
     const view = new DataView(new ArrayBuffer(1024));
     const writer = new ByteWriter(view);
-    map.write(writer, (w, k) => w.f64(k), team_situation_write);
+    map.write(writer, (w, k) => w.f64(k), TeamSituation.write);
     set.write(writer, (w, v) => w.f64(v));
 
-    const map2 = new PrevMap<number, ITeamSituation>();
+    const map2 = new PrevMap<number, TeamSituation>();
     const set2 = new PrevSet<number>();
     const reader = new ByteReader(view);
-    map2.read(reader, (r) => r.f64(), team_situation_read);
+    map2.read(reader, (r) => r.f64(), TeamSituation.read2);
     set2.read(reader, (r) => r.f64());
     expect(reader.off).toBe(writer.off);
     expect([...map2.curr.entries()]).toEqual([...map.curr.entries()]);
