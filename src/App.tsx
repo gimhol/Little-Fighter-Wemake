@@ -170,7 +170,7 @@ const init_world_dataset = (): IWorldDataset => {
   ret.key_hit_duration = low_device ? 5 : 10;
   return ret;
 }
-const init_world_settings = (): ISettings => new Settings(true).dump_settings()
+const init_world_settings = (): ISettings => new Settings(true).dump()
 const world_dataset_version = md5(JSON.stringify(init_world_dataset()))
 const world_settings_version = md5(JSON.stringify(init_world_settings()))
 const app_state_version = '2'

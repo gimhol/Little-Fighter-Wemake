@@ -1,4 +1,4 @@
-import { fields, int } from "../fields";
+import { fields, int, str } from "../fields";
 
 /**
  * 客户端本地设置
@@ -51,6 +51,9 @@ export interface ISettings {
 
   /** 背景指示器开关（按位） */
   bg_flags: number;
+
+  touchpad_player: string;
+  touchpad_type: number;
 }
 
 export const settings_fields = fields<ISettings>({
@@ -64,4 +67,6 @@ export const settings_fields = fields<ISettings>({
   reserve_visible: int("余命数显示", "", { min: 0, max: 1 }),
   entity_flags: int("实体指示器"),
   bg_flags: int("背景指示器", "", { min: 0, max: 3 }),
+  touchpad_player: str("touchpad_player"),
+  touchpad_type: int("touchpad_type"),
 });

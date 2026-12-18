@@ -21,7 +21,9 @@ export class Settings implements ISettings {
   reserve_visible: number = 1;
   entity_flags: number = 0;
   bg_flags: number = 0;
-  // touchpad_player:
+  touchpad_player: string = '';
+  touchpad_type: number = 0;
+
   constructor(pure = false) {
     if (!pure) {
       make_private_properties(
@@ -50,6 +52,8 @@ export class Settings implements ISettings {
       reserve_visible: this.reserve_visible,
       entity_flags: this.entity_flags,
       bg_flags: this.bg_flags,
+      touchpad_player: this.touchpad_player,
+      touchpad_type: this.touchpad_type,
     }
     return ret;
   }
