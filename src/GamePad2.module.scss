@@ -13,11 +13,11 @@
   --r_pad_bottom: 110px;
   --r_pad_size  : calc(var(--btn_size) * 3.5);
 
-  --l_btn_base_left  : calc(var(--l_pad_left) - var(--btn_size) / 2);
-  --l_btn_base_bottom: calc(var(--l_pad_bottom) - var(--btn_size) / 2);
-
   --r_btn_base_right : calc(var(--r_pad_right) - var(--btn_size) / 2);
   --r_btn_base_bottom: calc(var(--r_pad_bottom) - var(--btn_size) / 2);
+
+  --stick_base_size : calc(var(--btn_size) * 3);
+  --stick_knob_size : calc(var(--btn_size) * 1.1);
 
   // 空闲后渐隐；触摸时移除 idle，立即恢复显示
   &.idle {
@@ -77,6 +77,40 @@
   height: var(--r_pad_size);
 }
 
+.stick_base {
+  box-sizing      : border-box;
+  position        : absolute;
+  left            : calc(var(--l_pad_left) - var(--stick_base_size) / 2);
+  bottom          : calc(var(--l_pad_bottom) - var(--stick_base_size) / 2);
+  width           : var(--stick_base_size);
+  height          : var(--stick_base_size);
+  pointer-events  : none;
+  border-radius   : 50%;
+  border          : 2px dashed rgba(0, 0, 0, 0.32);
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.stick_knob {
+  box-sizing      : border-box;
+  position        : absolute;
+  left            : var(--l_pad_left);
+  bottom          : var(--l_pad_bottom);
+  width           : var(--stick_knob_size);
+  height          : var(--stick_knob_size);
+  transform       : translate(-50%, 50%);
+  pointer-events  : none;
+  border-radius   : 50%;
+  border          : 2px dashed rgba(0, 0, 0, 0.432);
+  background-color: rgba(255, 255, 255, 0.39);
+  transition      : left 120ms ease-out, bottom 120ms ease-out, filter 100ms;
+
+  &.active {
+    filter      : invert(100%);
+    border-style: solid;
+    transition  : filter 100ms;
+  }
+}
+
 .pad_text {
   position : absolute;
   color    : white;
@@ -99,46 +133,6 @@
   display         : flex;
   align-items     : center;
   justify-content : center;
-}
-
-.btn_U {
-  @extend ._btn;
-  left  : var(--l_btn_base_left);
-  bottom: calc(var(--l_btn_base_bottom) + 0.3 * var(--l_pad_size));
-
-  &::after {
-    content: "▲";
-  }
-}
-
-.btn_D {
-  @extend ._btn;
-  left  : var(--l_btn_base_left);
-  bottom: calc(var(--l_btn_base_bottom) - 0.3 * var(--l_pad_size));
-
-  &::after {
-    content: "▼";
-  }
-}
-
-.btn_L {
-  @extend ._btn;
-  left  : calc(var(--l_btn_base_bottom) - 0.3 * var(--l_pad_size));
-  bottom: var(--l_btn_base_bottom);
-
-  &::after {
-    content: "◀";
-  }
-}
-
-.btn_R {
-  @extend ._btn;
-  left  : calc(var(--l_btn_base_bottom) + 0.3 * var(--l_pad_size));
-  bottom: var(--l_btn_base_bottom);
-
-  &::after {
-    content: "▶";
-  }
 }
 
 .btn_a {

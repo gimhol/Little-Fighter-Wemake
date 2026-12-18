@@ -36,33 +36,35 @@ interface ITouchInfo {
   y: number;
   r: number;
   end: boolean;
+  pad: 'left' | 'right';
 }
-function copy_touch(touch: Touch): ITouchInfo {
+function copy_touch(touch: Touch, pad: ITouchInfo['pad']): ITouchInfo {
   return {
     id: touch.identifier,
     x: touch.pageX,
     y: touch.pageY,
     r: 30, // Math.max(touch.radiusX, touch.radiusY, 20),
     end: false,
+    pad,
   };
 }
 const IDLE_HIDE_DELAY = 3000;
+const STICK_DEAD_ZONE = 0.3;
 
 export default function GamePad2(props: IGamePad2Props) {
   const { player_id, lfw, enabled, container, ..._p } = props;
   const [pressings, set_pressings] = useImmer<{ [x in GK]?: boolean }>({})
   const ref_game_pad = useRef<HTMLDivElement>(null);
-  const ref_btn_U = useRef<HTMLDivElement>(null);
-  const ref_btn_D = useRef<HTMLDivElement>(null);
-  const ref_btn_L = useRef<HTMLDivElement>(null);
-  const ref_btn_R = useRef<HTMLDivElement>(null);
   const ref_btn_a = useRef<HTMLDivElement>(null);
   const ref_btn_j = useRef<HTMLDivElement>(null);
   const ref_btn_d = useRef<HTMLDivElement>(null);
   const ref_left_pad = useRef<HTMLDivElement>(null);
   const ref_right_pad = useRef<HTMLDivElement>(null);
+  const ref_stick_base = useRef<HTMLDivElement>(null);
+  const ref_stick_knob = useRef<HTMLDivElement>(null);
   const ref_pad_text = useRef<HTMLDivElement>(null);
   const [touchs, set_touchs] = useState<ITouchInfo[]>();
+  const [stick, set_stick] = useState({ x: 0, y: 0, active: false });
 
   useEffect(() => {
     if (!enabled) return;
@@ -72,16 +74,12 @@ export default function GamePad2(props: IGamePad2Props) {
     const player = lfw.players.get(player_id)
     if (!player) return;
     const btn_infos = [
-      { key: GK.U, circ: () => get_circ(ref_btn_U) },
-      { key: GK.D, circ: () => get_circ(ref_btn_D) },
-      { key: GK.L, circ: () => get_circ(ref_btn_L) },
-      { key: GK.R, circ: () => get_circ(ref_btn_R) },
       { key: GK.d, circ: () => get_circ(ref_btn_d) },
       { key: GK.j, circ: () => get_circ(ref_btn_j) },
       { key: GK.a, circ: () => get_circ(ref_btn_a) },
     ];
     const pressings_0 = new Map<GK, boolean>(
-      btn_infos.map(v => [v.key, false])
+      [GK.U, GK.D, GK.L, GK.R, GK.d, GK.j, GK.a].map(v => [v, false])
     );
     const pressings_1 = new Map<GK, boolean>();
     const touches: ITouchInfo[] = [];
@@ -116,6 +114,7 @@ export default function GamePad2(props: IGamePad2Props) {
       pressings_1.clear();
       for (const { circ, key } of btn_infos) {
         pressings_1.set(key, touches.some(t => {
+          if (t.pad !== 'right') return false;
           const c = circ()
           const xx = pow(c.x - t.x, 2);
           const yy = pow(c.y - t.y, 2);
@@ -123,6 +122,41 @@ export default function GamePad2(props: IGamePad2Props) {
           return xx + yy < rr
         }))
       }
+      // 左侧摇杆：取第一根落在左触控区的触点，按相对摇杆中心的偏移决定方向
+      const stick_touch = touches.find((v) => v.pad === 'left');
+      let stick_x = 0;
+      let stick_y = 0;
+      let nx = 0;
+      let ny = 0;
+      if (stick_touch) {
+        const base = get_circ(ref_stick_base);
+        const knob = get_circ(ref_stick_knob);
+        const max = base.r - knob.r;
+        if (max > 0) {
+          let dx = stick_touch.x - base.x;
+          let dy = stick_touch.y - base.y;
+          const len = Math.hypot(dx, dy);
+          if (len > max) {
+            dx = dx / len * max;
+            dy = dy / len * max;
+          }
+          stick_x = dx;
+          stick_y = dy;
+          nx = dx / max;
+          ny = dy / max;
+        }
+      }
+      // 只做方向判定，不传力度
+      pressings_1.set(GK.U, ny < -STICK_DEAD_ZONE);
+      pressings_1.set(GK.D, ny > STICK_DEAD_ZONE);
+      pressings_1.set(GK.L, nx < -STICK_DEAD_ZONE);
+      pressings_1.set(GK.R, nx > STICK_DEAD_ZONE);
+      const stick_active = !!stick_touch;
+      set_stick((prev) =>
+        prev.x === stick_x && prev.y === stick_y && prev.active === stick_active
+          ? prev
+          : { x: stick_x, y: stick_y, active: stick_active }
+      );
       for (const [key, prev] of pressings_0) {
         if (prev == !!pressings_1.get(key)) continue;
         if (prev) {
@@ -140,7 +174,8 @@ export default function GamePad2(props: IGamePad2Props) {
     const touchstart = (e: TouchEvent) => {
       e.preventDefault();
       show_pad();
-      for (const t of e.changedTouches) touches.push(copy_touch(t));
+      const pad: ITouchInfo['pad'] = e.currentTarget === l_pad ? 'left' : 'right';
+      for (const t of e.changedTouches) touches.push(copy_touch(t, pad));
       set_touchs([...touches])
       handle_touchs();
     };
@@ -149,7 +184,7 @@ export default function GamePad2(props: IGamePad2Props) {
       show_pad();
       for (const t of e.changedTouches) {
         const idx = find_touch_index(t.identifier);
-        if (idx >= 0) touches[idx] = copy_touch(t);
+        if (idx >= 0) touches[idx] = copy_touch(t, touches[idx].pad);
       }
       set_touchs([...touches])
       handle_touchs();
@@ -198,10 +233,14 @@ export default function GamePad2(props: IGamePad2Props) {
       <div className={csses.pad_text} ref={ref_pad_text} />
       <div className={csses.left_pad} ref={ref_left_pad} onContextMenu={e => { e.preventDefault(); e.stopPropagation() }} />
       <div className={csses.right_pad} ref={ref_right_pad} onContextMenu={e => { e.preventDefault(); e.stopPropagation() }} />
-      <div className={cns(csses.btn_U, pressings.U ? csses.pressing : void 0)} ref={ref_btn_U} />
-      <div className={cns(csses.btn_D, pressings.D ? csses.pressing : void 0)} ref={ref_btn_D} />
-      <div className={cns(csses.btn_L, pressings.L ? csses.pressing : void 0)} ref={ref_btn_L} />
-      <div className={cns(csses.btn_R, pressings.R ? csses.pressing : void 0)} ref={ref_btn_R} />
+      <div className={csses.stick_base} ref={ref_stick_base} />
+      <div
+        className={cns(csses.stick_knob, stick.active ? csses.active : void 0)}
+        ref={ref_stick_knob}
+        style={{
+          left: `calc(var(--l_pad_left) ${stick.x < 0 ? '-' : '+'} ${Math.abs(stick.x)}px)`,
+          bottom: `calc(var(--l_pad_bottom) ${stick.y > 0 ? '-' : '+'} ${Math.abs(stick.y)}px)`,
+        }} />
       <div className={cns(csses.btn_a, pressings.a ? csses.pressing : void 0)} ref={ref_btn_a} />
       <div className={cns(csses.btn_j, pressings.j ? csses.pressing : void 0)} ref={ref_btn_j} />
       <div className={cns(csses.btn_d, pressings.d ? csses.pressing : void 0)} ref={ref_btn_d} />
