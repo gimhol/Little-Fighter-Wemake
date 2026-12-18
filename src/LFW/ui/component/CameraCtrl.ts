@@ -1,4 +1,5 @@
 import { cos, round } from '../../utils/math/base';
+import { UNSET_NUMBER } from "../../defines";
 import { CMD } from "../../defines/CMD";
 import type { Entity } from "../../entity";
 import { UIComponent } from "./UIComponent";
@@ -21,11 +22,12 @@ export class CameraCtrl extends UIComponent {
     if (v == this._staring) return;
     if (this._staring) {
       this._staring.outline_width = 1;
-      this._staring.outline_color = '';
+      this._staring.outline_color = UNSET_NUMBER;
     }
     this._staring = v;
     if (this._staring) {
-      this._staring.outline_color = this._staring.outline_color ?? 'rgb(255, 0, 0)';
+      if (this._staring.outline_color === UNSET_NUMBER)
+        this._staring.outline_color = 0xff0000;
     }
   }
   override update(dt: number): void {
@@ -65,7 +67,7 @@ export class CameraCtrl extends UIComponent {
     this.lfw.push_cmd(CMD.DIST_CAM)
     if (this._staring) {
       this._staring.outline_width = 1;
-      this._staring.outline_color = '';
+      this._staring.outline_color = UNSET_NUMBER;
     }
   }
 

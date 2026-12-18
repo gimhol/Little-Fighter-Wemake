@@ -143,11 +143,11 @@ export class LittleFunnyAutoGame extends UIComponent {
     fighter.enter_frame_by_id("running_0")
     fighter.attach()
     fighter.greyscale = 0.3;
-    fighter.mix_color = '#364791';
+    fighter.mix_color = 0x364791;
     fighter.mix_strength = 0.3;
     fighter.outline_width = 1;
     fighter.outline_alpha = 1;
-    fighter.outline_color = '#131C47';
+    fighter.outline_color = 0x131c47;
     return fighter;
   }
 }

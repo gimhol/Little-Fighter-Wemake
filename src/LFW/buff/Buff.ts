@@ -1,4 +1,4 @@
-import type { IEntityData } from "../defines";
+import { UNSET_NUMBER, type IEntityData } from "../defines";
 import { GONE_FRAME_INFO } from "../defines/GONE_FRAME_INFO";
 import type { IBuffRenderer } from "../ditto/render/IBuffRenderer";
 import type { Entity } from "../entity";
@@ -145,7 +145,7 @@ export abstract class Buff {
       if (!effect) return;
       effect.outline_alpha = 0;
       effect.outline_width = 0;
-      effect.outline_color = '';
+      effect.outline_color = UNSET_NUMBER;
       this.place_effect(effect, victim);
       effect.enter_frame_by_id(this.effect_frame_id);
       effect.attach(true);

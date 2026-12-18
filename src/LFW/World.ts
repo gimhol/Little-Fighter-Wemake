@@ -1018,7 +1018,7 @@ export class World {
     if (!e) return;
     e.outline_alpha = 0;
     e.outline_width = 0;
-    e.outline_color = '';
+    e.outline_color = UNSET_NUMBER;
     e.set_position(x, y, z);
     e.enter_frame_by_id(f);
     e.attach(true);
@@ -1036,7 +1036,7 @@ export class World {
     if (!e) return;
     e.outline_alpha = 0;
     e.outline_width = 0;
-    e.outline_color = '';
+    e.outline_color = UNSET_NUMBER;
     e.x = round(x);
     e.y = round(y);
     e.z = round(z);

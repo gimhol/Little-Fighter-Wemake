@@ -129,9 +129,9 @@ export class Item {
       outline_color,
     } = this.info;
     if (this.times) this.times--;
-    e.outline_color = outline_color ?? ''
+    e.outline_color = outline_color ?? UNSET_NUMBER;
     if (is_fighter(e)) {
-      e.outline_color = outline_color ?? '#FF0000'
+      e.outline_color = outline_color ?? 0xff0000
       e.stat_bar = 0;
       e.wakeup_invuln = 0;
     }

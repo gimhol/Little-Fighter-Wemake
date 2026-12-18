@@ -1,5 +1,5 @@
 import type { IEntityData, IFrameInfo, IFramePic, IPictureInfo, TFace , LFW, World } from "@/LFW";
-import { abs, Buff_Electroshock, clamp, cos, Entity, floor, max, sin } from "@/LFW";
+import { abs, Buff_Electroshock, clamp, cos, Entity, floor, max, sin, UNSET_NUMBER } from "@/LFW";
 import type { IFrameModel, IFrameModelPose } from "@/LFW/defines/IFrameModel";
 import type { IModelInfo } from "@/LFW/defines/IModelInfo";
 import { Ditto } from "@/LFW/ditto";
@@ -716,8 +716,8 @@ export class EntityMainRender {
     const hulls = this.model_hulls
     if (!hulls.length) return
     const { ghosted, outline_color, outline_alpha, outline_width, outline_enabled } = this.entity
-    const show = !ghosted && !!outline_color && !!outline_alpha && !!outline_enabled
-    const key = `${show}:${outline_color || ''}:${outline_alpha}:${outline_width}:${outline_enabled}:${this.model_sx}`
+    const show = !ghosted && outline_color !== UNSET_NUMBER && !!outline_alpha && !!outline_enabled
+    const key = `${show}:${outline_color}:${outline_alpha}:${outline_width}:${outline_enabled}:${this.model_sx}`
     if (key === this.model_outline_key) return
     this.model_outline_key = key
     const width_world = show ? outline_width + 1 : 0
@@ -732,7 +732,7 @@ export class EntityMainRender {
       }
       const k = max(abs(scale.x), abs(scale.y), abs(scale.z), 1e-6)
       m.uniforms.uOutline.value = width_world / k
-      m.uniforms.uColor.value.set(outline_color || '#000')
+      m.uniforms.uColor.value.set(outline_color === UNSET_NUMBER ? 0 : outline_color)
       m.uniforms.uAlpha.value = show ? outline_alpha : 0
       // 恒定 BackSide：three 会按 matrixWorld 行列式为负自动翻转 frontFace，
       // 镜像(scale.x=-1)时仍渲染世界背面(far side)，不会把外扩正面盖到模型上
@@ -820,7 +820,7 @@ export class EntityMainRender {
       mix_strength
     } = this.entity;
 
-    if (outline_color && outline_alpha && outline_enabled) {
+    if (outline_color !== UNSET_NUMBER && outline_alpha && outline_enabled) {
       m.outlineColor.set(outline_color);
       m.outlineAlpha = outline_alpha;
       m.outlineWidth = outline_width * (this.img?.scale ?? 1)
@@ -852,4 +852,3 @@ export class EntityMainRender {
     this.blood_mesh.position.set(this.centerx + bx, this.centery - by, bz);
   }
 }
-

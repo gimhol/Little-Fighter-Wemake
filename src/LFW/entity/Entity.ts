@@ -71,11 +71,11 @@ export class Entity {
   public lifetime: number = 0;
   public _spawn_time: number = 0;
   public _render_effect_time: number = 0;
-  public _outline_color: string = '';
+  public _outline_color: number = UNSET_NUMBER;
   public _outline_alpha: number = 0.8;
   public _outline_width: number = 1;
   public _outline_enabled: number = UNSET_NUMBER;
-  public _mix_color: string = '';
+  public _mix_color: number = 0;
   public _mix_strength: number = 0;
   public _greyscale: number = 0;
   public prev_x: number = UNSET_NUMBER;
@@ -265,18 +265,20 @@ export class Entity {
   terrain: ITerrainInfo;
   protected _atom_time: number;
   protected _from_wait_block: number = 0;
-  get outline_color(): string {
-    return this._outline_color || Defines.TeamInfoMap[this.team]?.outline_color || ''
+  get outline_color(): number {
+    return this._outline_color !== UNSET_NUMBER
+      ? this._outline_color
+      : Defines.TeamInfoMap[this.team]?.outline_color ?? UNSET_NUMBER;
   };
-  set outline_color(v: string) { this._outline_color = v; this._render_effect_time++; }
+  set outline_color(v: number) { this._outline_color = v; this._render_effect_time++; }
   get outline_alpha(): number { return this._outline_alpha; }
   set outline_alpha(v: number) { this._outline_alpha = v; this._render_effect_time++; }
   get outline_width(): number { return this._outline_width; }
   set outline_width(v: number) { this._outline_width = v; this._render_effect_time++; }
   get outline_enabled(): number { return this._outline_enabled !== UNSET_NUMBER ? this._outline_enabled : this.world.settings.outline_enabled; }
   set outline_enabled(v: number) { this._outline_enabled = v; this._render_effect_time++; }
-  get mix_color(): string { return this._mix_color; }
-  set mix_color(v: string) { this._mix_color = v; this._render_effect_time++; }
+  get mix_color(): number { return this._mix_color; }
+  set mix_color(v: number) { this._mix_color = v; this._render_effect_time++; }
   get mix_strength(): number { return this._mix_strength; }
   set mix_strength(v: number) { this._mix_strength = v; this._render_effect_time++; }
   get greyscale(): number { return this._greyscale; }
@@ -697,11 +699,11 @@ export class Entity {
     this._opoints.length = 0;
     this.cpoint_dirty = 0;
     this.clear_collision_lists();
-    this._outline_color = '';
+    this._outline_color = UNSET_NUMBER;
     this._outline_alpha = 0.8;
     this._outline_width = 1;
     this._outline_enabled = UNSET_NUMBER;
-    this._mix_color = '';
+    this._mix_color = 0;
     this._mix_strength = 0;
     this._greyscale = 0;
     this._render_effect_time = 0;
