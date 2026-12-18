@@ -1,5 +1,4 @@
 import { fields, int } from "../fields";
-import type { SyncRenderEnum } from "./SyncRenderEnum";
 
 /**
  * 客户端本地设置
@@ -10,9 +9,9 @@ export interface ISettings {
   /**
    * 渲染帧率
    *
-   * @type {SyncRenderEnum}
+   * @type {number}
    */
-  sync_render: number | SyncRenderEnum;
+  sync_render: number;
 
   /**
    * 渲染分辨率宽

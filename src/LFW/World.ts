@@ -23,6 +23,7 @@ import {
   WT,
   type IBdyInfo, type IBgData, type IBounding,
   type IFrameInfo, type IItrInfo,
+  type ISettings,
   type ITerrainInfo,
   type IVector3Like
 } from "./defines";
@@ -182,7 +183,7 @@ export class World {
   on_dataset_change(k: string, curr: any, prev: any) {
     this.callbacks.call('on_dataset_change', k as any, curr, prev, this)
   };
-  on_settings_change(k: string, curr: any, prev: any) {
+  on_settings_change(k: keyof ISettings, curr: ISettings[typeof k], prev: ISettings[typeof k]) {
     if (k === 'render_w' || k === 'render_h') {
       this.renderer.set_render_resolution?.(this.settings.render_w, this.settings.render_h);
       const viewport = Defines.resolution_viewport(this.settings.render_w, this.settings.render_h);
@@ -193,7 +194,7 @@ export class World {
       this.renderer.set_view_size?.(this.settings.screen_w, this.settings.screen_h);
     } else if (k === 'sync_render')
       this.start_render();
-    this.callbacks.call('on_settings_change', k as any, curr, prev, this)
+    this.callbacks.call('on_settings_change', k, curr, prev, this)
   };
   get max_render_w(): number { return this.renderer.max_w ?? 0 }
   get max_render_h(): number { return this.renderer.max_h ?? 0 }
