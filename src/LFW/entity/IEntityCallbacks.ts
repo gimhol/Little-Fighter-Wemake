@@ -55,6 +55,5 @@ export interface IEntityCallbacks<E extends Entity = Entity> {
 
   on_disposed?(e: E): void;
 
-  on_reserve_changed?(e: E, value: number, prev: number): void;
   on_data_changed?(value: IEntityData, prev: IEntityData, e: E): void;
 }

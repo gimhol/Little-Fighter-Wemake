@@ -282,13 +282,7 @@ export class Entity {
   get origin_data_uid(): f64 { return this._origin_data_uid; };
   get group() { return this.data.base.group };
   get reserve(): f64 { return this._reserve; }
-  set reserve(v: f64) {
-    v = rf(v);
-    const o = this._reserve;
-    if (o === v) return;
-    this._reserve = v;
-    this.callbacks.call("on_reserve_changed", this, v, o);
-  }
+  set reserve(v: f64) { this._reserve = rf(v); }
 
   get toughness_resting_max(): f64 { return this._toughness_resting.max; }
   set toughness_resting_max(v: f64) { this._toughness_resting.max = rf(v); }
