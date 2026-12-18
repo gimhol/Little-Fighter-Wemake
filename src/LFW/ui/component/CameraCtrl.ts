@@ -2,6 +2,7 @@ import { cos, round } from '../../utils/math/base';
 import { UNSET_NUMBER } from "../../defines";
 import { CMD } from "../../defines/CMD";
 import type { Entity } from "../../entity";
+import { set_team } from "../../entity/entity_helper";
 import { UIComponent } from "./UIComponent";
 /**
  * 按键的相机控制
@@ -22,7 +23,7 @@ export class CameraCtrl extends UIComponent {
     if (v == this._staring) return;
     if (this._staring) {
       this._staring.outline_width = 1;
-      this._staring.outline_color = UNSET_NUMBER;
+      set_team(this._staring, this._staring.team);
     }
     this._staring = v;
     if (this._staring) {
@@ -67,7 +68,7 @@ export class CameraCtrl extends UIComponent {
     this.lfw.push_cmd(CMD.DIST_CAM)
     if (this._staring) {
       this._staring.outline_width = 1;
-      this._staring.outline_color = UNSET_NUMBER;
+      set_team(this._staring, this._staring.team);
     }
   }
 

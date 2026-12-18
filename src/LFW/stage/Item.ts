@@ -131,9 +131,9 @@ export class Item {
     } = this.info;
     if (this.times) this.times--;
     set_team(e, this.stage.team);
-    e.outline_color = outline_color ?? UNSET_NUMBER;
+    if (outline_color != null) e.outline_color = outline_color;
+    else if (is_fighter(e)) e.outline_color = 0xff0000;
     if (is_fighter(e)) {
-      e.outline_color = outline_color ?? 0xff0000
       e.stat_bar = 0;
       e.wakeup_invuln = 0;
     }

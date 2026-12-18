@@ -53,7 +53,6 @@ export class CharacterState_Lying extends CharacterState_Base {
       set_team(e, e.dead_join_team === UNSET_NUMBER ? TeamEnum.Team_1 : e.dead_join_team);
       e.reserve = e.dead_join_reserve === UNSET_NUMBER ? 0 : e.dead_join_reserve;
       e.lfw.world.etc(e.x, e.y, e.z, '6')
-      e.outline_color = UNSET_NUMBER;
       e.dead_join = 0;
       e.dead_join_hp = UNSET_NUMBER;
       e.dead_join_team = UNSET_NUMBER;

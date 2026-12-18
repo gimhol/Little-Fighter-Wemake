@@ -2640,6 +2640,7 @@ export class Entity {
     w.f64(this.land_vz);
     w.f64(this.id);
     w.f64(this._team);
+    w.f64(this._outline_color);
     w.f64(this.catching?.id ?? 0);
     w.f64(this.catcher?.id ?? 0);
     w.f64(this.bearer?.id ?? 0);
@@ -2770,6 +2771,7 @@ export class Entity {
     this.land_vz = r.f64();
     this.id = r.f64();
     this._team = r.f64();
+    this.outline_color = r.f64();
     this.catching = this.world.find_entity(r.f64()) ?? null;
     this.catcher = this.world.find_entity(r.f64()) ?? null;
     this.bearer = this.world.find_entity(r.f64()) ?? null;
