@@ -38,6 +38,8 @@ describe("Settings", () => {
       reserve_visible: 1,
       entity_flags: 0,
       bg_flags: 0,
+      touchpad_player: "",
+      touchpad_type: 0,
     });
   });
 });

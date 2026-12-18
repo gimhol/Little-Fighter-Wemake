@@ -16,20 +16,12 @@ export class PlayerCtrlType extends UIComponent {
   override on_click(e: IUIPointerEvent) {
     this.node.focused = true;
     e.stop_immediate_propagation();
+    const count = CtrlDevice.Gamepad_4 + 1;
     const ctrl: CtrlDevice = (
       e.button === 2 ?
-        (this.player.ctrl + 5) % 6 :
-        (this.player.ctrl + 1) % 6
+        (this.player.ctrl + count - 1) % count :
+        (this.player.ctrl + 1) % count
     ) as CtrlDevice;
-    if (ctrl === CtrlDevice.TouchScreen) {
-      for (const [, p] of this.lfw.players) {
-        if (p === this.player)
-          continue;
-        if (p.ctrl !== CtrlDevice.TouchScreen)
-          continue;
-        p.set_ctrl(CtrlDevice.Keyboard, true).save()
-      }
-    }
     this.player.set_ctrl(ctrl, true).save()
   }
   on_ctrl_changed(c: CtrlDevice) {
@@ -38,4 +30,3 @@ export class PlayerCtrlType extends UIComponent {
     })
   }
 }
-

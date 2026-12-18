@@ -138,11 +138,6 @@
                   pos: "56,0",
                   img: { path: "sprite/CS5.png" },
                 },
-                {
-                  visible: false,
-                  pos: "56,0",
-                  img: { path: "sprite/CS7.png" },
-                },
               ],
             },
           ],

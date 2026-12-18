@@ -80,7 +80,9 @@ export class PlayerInfo {
       if (is_str(name)) this.set_name(name, true)
       if (keys) for (const k in keys) this.set_key(k, keys[k as keyof typeof keys], true)
       if (second_keys) for (const k in second_keys) this.set_second_key(k, second_keys[k as keyof typeof keys], true)
-      if (ctrl !== this.ctrl) this.set_ctrl(ctrl, true)
+      // TouchScreen 已移除，旧存档中的越界值回退为当前设备（默认键盘）
+      if (ctrl !== this.ctrl && ctrl >= CtrlDevice.Keyboard && ctrl <= CtrlDevice.Gamepad_4)
+        this.set_ctrl(ctrl, true)
       return true;
     } catch (e) {
       Ditto.warn("[PlayerInfo::load] load failed, reason", e);

@@ -30,8 +30,9 @@ import { md5 } from "./DittoImpl";
 import { BG_INDICATINGS, ENTITY_INDICATINGS } from "./DittoImpl/renderer/INDICATINGS";
 import type { WorldRenderer } from "./DittoImpl/renderer/WorldRenderer";
 import GamePad from "./GamePad";
+import GamePad2 from "./GamePad2";
 import { Difficulty, LFW, Settings, WorldDataset, type ISettings, type IWorldDataset } from "./LFW";
-import { CheatEnum, CtrlDevice } from "./LFW/defines";
+import { CheatEnum } from "./LFW/defines";
 import { CMD } from "./LFW/defines/CMD";
 import { Defines } from "./LFW/defines/defines";
 import { Ditto, type IZip } from "./LFW/ditto";
@@ -85,6 +86,15 @@ const EditorView = lazy(() => import("./EditorView"));
 type render_size_mode = "fixed" | "fill" | "cover" | "contain"
 type debug_ui_pos = "left" | "right" | "top" | "bottom"
 type showing_panel = "world_tuning" | "stage" | "bg" | "weapon" | "bot" | "player" | ""
+
+const TOUCH_PAD_TYPE_OFF = 0;
+const TOUCH_PAD_TYPE_BUTTON = 1;
+const TOUCH_PAD_TYPE_JOYSTICK = 2;
+const TOUCH_PAD_TYPE_ITEMS = [
+  { value: TOUCH_PAD_TYPE_OFF, label: "触控方式: 关闭" },
+  { value: TOUCH_PAD_TYPE_BUTTON, label: "触控方式: 按钮式" },
+  { value: TOUCH_PAD_TYPE_JOYSTICK, label: "触控方式: 摇杆式" },
+];
 
 function TopButton(props: IToggleImgProps) {
   return (
@@ -157,8 +167,6 @@ const init_app_state = () => ({
   custom_h_align: 0.5,
   custom_v_align: 0.5,
   dev_ui_pos: 'bottom' as debug_ui_pos,
-  touchpad: '',
-  touchpad_enabled: !!low_device,
   sync_render: low_device ? 1 : 1,
   UPS: low_device ? 30 : 60,
 })
@@ -522,37 +530,17 @@ function App() {
       }
       set_viewport({ w: lfw.world.view_w, h: lfw.world.view_h });
       _set_bg_id(lfw.world.stage.bg.id);
-      const on_touchstart = () => set_app_state(d => {
-        d.touchpad_enabled = true;
-        d.touchpad = d.touchpad || Array.from(lfw.players.keys())[0]
-      })
+      // 尚未绑定玩家时，首次触摸自动绑定 1P 并开启默认按钮式触控板
+      const on_touchstart = () => {
+        const settings = lfw.world.settings;
+        if (settings.touchpad_player && lfw.players.has(settings.touchpad_player)) return;
+        const first = lfw.players.keys().next().value;
+        if (!first) return;
+        settings.touchpad_player = first;
+        if (settings.touchpad_type === TOUCH_PAD_TYPE_OFF)
+          settings.touchpad_type = TOUCH_PAD_TYPE_BUTTON;
+      };
       window.addEventListener("touchstart", on_touchstart);
-      const del_lf2_callback = lfw.callbacks.add({
-        controller_detected: ({ id }) => set_app_state(draft => {
-          if (draft.touchpad === id)
-            draft.touchpad_enabled = false
-        }),
-        keyboard_detected: ({ id }) => set_app_state(draft => {
-          if (draft.touchpad === id)
-            draft.touchpad_enabled = false
-        }),
-      })
-      for (const [id, player] of lfw.players) {
-        player.callbacks.add({
-          on_ctrl_changed(value) {
-            set_app_state(draft => {
-              if (value === CtrlDevice.TouchScreen && draft.touchpad !== id) {
-                draft.touchpad_enabled = true
-                draft.touchpad = id
-              } else if (value !== CtrlDevice.TouchScreen && draft.touchpad === id) {
-                draft.touchpad_enabled = false
-                draft.touchpad = ''
-              }
-
-            })
-          },
-        })
-      }
       _set_is_fullscreen(!!fullscreen.target);
       _set_paused(lfw.world.paused);
 
@@ -581,7 +569,6 @@ function App() {
         window.removeEventListener('blur', blur);
         window.removeEventListener('focus', focus);
         del_page_visit();
-        del_lf2_callback();
       };
     },
   })
@@ -740,6 +727,45 @@ function App() {
     ],
     [players],
   );
+  const touch_pad_player_id =
+    players.some((v) => v.id === world_settings.touchpad_player)
+      ? world_settings.touchpad_player
+      : '';
+  const touch_pad_type = world_settings.touchpad_type;
+  const touch_pad_on = touch_pad_type !== TOUCH_PAD_TYPE_OFF && !!touch_pad_player_id;
+  const set_touch_pad_type = (type: number) => {
+    if (!lfw) {
+      set_world_settings(d => {
+        d.touchpad_type = type;
+        if (type !== TOUCH_PAD_TYPE_OFF && !d.touchpad_player)
+          d.touchpad_player = players[0]?.id ?? '';
+      });
+      return;
+    }
+    const settings = lfw.world.settings;
+    settings.touchpad_type = type;
+    if (
+      type !== TOUCH_PAD_TYPE_OFF &&
+      (!settings.touchpad_player || !lfw.players.has(settings.touchpad_player))
+    ) {
+      const first = lfw.players.keys().next().value;
+      if (first) settings.touchpad_player = first;
+    }
+  };
+  const set_touch_pad_player = (id: string) => {
+    if (!lfw) {
+      set_world_settings(d => {
+        d.touchpad_player = id;
+        if (d.touchpad_type === TOUCH_PAD_TYPE_OFF)
+          d.touchpad_type = TOUCH_PAD_TYPE_BUTTON;
+      });
+      return;
+    }
+    const settings = lfw.world.settings;
+    settings.touchpad_player = id;
+    if (settings.touchpad_type === TOUCH_PAD_TYPE_OFF)
+      settings.touchpad_type = TOUCH_PAD_TYPE_BUTTON;
+  };
 
   useShortcut("Escape", overlay_open, () => lfw?.push_cmd(CMD.F4));
   useShortcut("F8", overlay_open, () => lfw?.push_cmd(CMD.F8));
@@ -844,12 +870,22 @@ function App() {
         {app_state.show_bg_scroll && <BgScrollerView lfw={lfw} />}
       </div>
       <DanmuPanel lfw={lfw} />
-      <GamePad
-        id='game_pad'
-        lfw={lfw}
-        player_id={app_state.touchpad}
-        enabled={!!app_state.touchpad && app_state.touchpad_enabled}
-        container={() => ele_game_canvas?.parentElement} />
+      {touch_pad_type === TOUCH_PAD_TYPE_BUTTON && touch_pad_player_id !== '' && (
+        <GamePad
+          id='game_pad'
+          lfw={lfw}
+          player_id={touch_pad_player_id}
+          enabled={true}
+          container={() => ele_game_canvas?.parentElement} />
+      )}
+      {touch_pad_type === TOUCH_PAD_TYPE_JOYSTICK && touch_pad_player_id !== '' && (
+        <GamePad2
+          id='game_pad'
+          lfw={lfw}
+          player_id={touch_pad_player_id}
+          enabled={true}
+          container={() => ele_game_canvas?.parentElement} />
+      )}
       <Loading loading={!ui_id} big className={csses.loading_img} />
       <div className={classNames(csses.top_bar, { [csses.toy_bar_shift]: toy_mobile })}>
         {/* 只有桌面壳（Electron/Wails，暴露 window.runtime）需要无边框窗口拖拽；
@@ -1209,10 +1245,21 @@ function App() {
         </Combine>
         <Combine>
           <StatusButton
-            value={app_state.touchpad}
+            value={touch_pad_on ? touch_pad_player_id : ''}
             items={touch_pad_player_items}
             parse={i => [i.value, i.label]}
-            onChange={(v) => set_app_state(d => { d.touchpad = v! })} />
+            onChange={(v) => {
+              if (!v) {
+                set_touch_pad_type(TOUCH_PAD_TYPE_OFF);
+                return;
+              }
+              set_touch_pad_player(String(v));
+            }} />
+          <StatusButton
+            value={touch_pad_type}
+            items={TOUCH_PAD_TYPE_ITEMS}
+            parse={i => [i.value, i.label]}
+            onChange={(v) => set_touch_pad_type(Number(v))} />
         </Combine>
       </div>
       <Show show={app_state.showing_panel === "player"}>
@@ -1221,10 +1268,12 @@ function App() {
             key={idx}
             lfw={lfw!}
             info={info}
-            touch_pad_on={app_state.touchpad === info.id}
+            touch_pad_on={touch_pad_on && touch_pad_player_id === info.id}
             on_click_toggle_touch_pad={() => {
-              const is_me = app_state.touchpad === info.id;
-              set_app_state(draft => { draft.touchpad = is_me ? "" : info.id })
+              if (touch_pad_on && touch_pad_player_id === info.id)
+                set_touch_pad_type(TOUCH_PAD_TYPE_OFF);
+              else
+                set_touch_pad_player(info.id);
             }}
           />
         ))}

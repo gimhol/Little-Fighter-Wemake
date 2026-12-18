@@ -28,8 +28,8 @@ const CTRL_ICON_PATHS = [
   "sprite/CS3.png",
   "sprite/CS4.png",
   "sprite/CS5.png",
-  "sprite/CS7.png",
 ];
+const CTRL_DEVICE_COUNT = CtrlDevice.Gamepad_4 + 1;
 const RENDER_RATE_OPTIONS = [
   SyncRenderEnum.Half,
   SyncRenderEnum.Sync,
@@ -211,14 +211,7 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
   const cycle_ctrl = (pid: string, dir: -1 | 1) => {
     const player = lfw.players.get(pid);
     if (!player) return;
-    const ctrl = (((player.ctrl + dir) % 6) + 6) % 6 as CtrlDevice;
-    if (ctrl === CtrlDevice.TouchScreen) {
-      for (const [, p] of lfw.players) {
-        if (p === player) continue;
-        if (p.ctrl !== CtrlDevice.TouchScreen) continue;
-        p.set_ctrl(CtrlDevice.Keyboard, true).save();
-      }
-    }
+    const ctrl = (((player.ctrl + dir) % CTRL_DEVICE_COUNT) + CTRL_DEVICE_COUNT) % CTRL_DEVICE_COUNT as CtrlDevice;
     player.set_ctrl(ctrl, true).save();
   };
 
