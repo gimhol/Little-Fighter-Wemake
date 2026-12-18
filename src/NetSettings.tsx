@@ -11,6 +11,12 @@ import { useNickname } from "./pages/network/nickname_store";
 import csses from "./NetSettings.module.scss";
 
 const PLAYER_IDS = ["1", "2", "3", "4"];
+const TOUCHPAD_MODE_ITEMS = [
+  "touchpad_mode_off",
+  "touchpad_mode_joystick",
+  "touchpad_mode_button",
+];
+const TOUCHPAD_MODE_VALUES = [0, 2, 1];
 const KEY_ROWS: GameKey[] = [GameKey.U, GameKey.D, GameKey.L, GameKey.R, GameKey.a, GameKey.j, GameKey.d];
 const KEY_I18N: Record<GameKey, string> = {
   [GameKey.U]: "ctrl_settings.key_up",
@@ -214,8 +220,27 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
     const ctrl = (((player.ctrl + dir) % CTRL_DEVICE_COUNT) + CTRL_DEVICE_COUNT) % CTRL_DEVICE_COUNT as CtrlDevice;
     player.set_ctrl(ctrl, true).save();
   };
+  const step_touchpad_mode = (dir: -1 | 1) => {
+    const settings = lfw.world.settings;
+    const index = Math.max(0, TOUCHPAD_MODE_VALUES.indexOf(settings.touchpad_type));
+    const next = (index + dir + TOUCHPAD_MODE_VALUES.length) % TOUCHPAD_MODE_VALUES.length;
+    const mode = TOUCHPAD_MODE_VALUES[next];
+    settings.touchpad_type = mode;
+    if (mode && (!settings.touchpad_player || !lfw.players.has(settings.touchpad_player))) {
+      const first = lfw.players.keys().next().value;
+      if (first) settings.touchpad_player = first;
+    }
+  };
+  const step_touchpad_player = (dir: -1 | 1) => {
+    const settings = lfw.world.settings;
+    const index = Math.max(0, PLAYER_IDS.indexOf(settings.touchpad_player));
+    const next = (index + dir + PLAYER_IDS.length) % PLAYER_IDS.length;
+    settings.touchpad_player = PLAYER_IDS[next];
+  };
 
   const lang_index = Math.max(0, LANG_CODES.indexOf(lfw.canonical_lang()));
+  const touchpad_mode_index = Math.max(0, TOUCHPAD_MODE_VALUES.indexOf(lfw.world.settings.touchpad_type));
+  const touchpad_player_index = Math.max(0, PLAYER_IDS.indexOf(lfw.world.settings.touchpad_player));
   const render_index = Math.max(0, RENDER_RATE_OPTIONS.indexOf(lfw.world.settings.sync_render));
   const resolution_presets = Defines.render_resolution_presets_within(
     lfw.world.max_render_w,
@@ -373,6 +398,26 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
               <button className={csses.arrow} onClick={() => step_lang(-1)}>◀</button>
               <div className={csses.switcher_label}>{lfw.t(LANG_ITEMS[lang_index])}</div>
               <button className={csses.arrow} onClick={() => step_lang(1)}>▶</button>
+            </div>
+          </div>
+          <div className={csses.misc_row}>
+            <div className={csses.misc_label}>{lfw.t("touchpad_mode")}</div>
+            <div className={csses.switcher}>
+              <button className={csses.arrow} onClick={() => step_touchpad_mode(-1)}>◀</button>
+              <div className={csses.switcher_label}>
+                {lfw.t(TOUCHPAD_MODE_ITEMS[touchpad_mode_index])}
+              </div>
+              <button className={csses.arrow} onClick={() => step_touchpad_mode(1)}>▶</button>
+            </div>
+          </div>
+          <div className={csses.misc_row}>
+            <div className={csses.misc_label}>{lfw.t("touchpad_player")}</div>
+            <div className={csses.switcher}>
+              <button className={csses.arrow} onClick={() => step_touchpad_player(-1)}>◀</button>
+              <div className={csses.switcher_label}>
+                {PLAYER_IDS[touchpad_player_index]}P
+              </div>
+              <button className={csses.arrow} onClick={() => step_touchpad_player(1)}>▶</button>
             </div>
           </div>
           <div className={csses.misc_row}>

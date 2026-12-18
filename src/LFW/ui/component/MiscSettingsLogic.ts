@@ -16,6 +16,10 @@ const render_rate_options = [
 ]
 /** 语言行选项顺序，须与 language_row 的 items 一致（'' 表示英文 base） */
 const lang_codes = ["", "zh-hans", "zh-hant", "de", "es", "fr", "hu", "it", "ja", "ko", "nl", "pl", "pt", "ro", "ru"]
+/** 触控方式行选项顺序，须与 touchpad_mode_row 的 items 一致：关闭 / 摇杆式 / 按钮式 */
+const touchpad_mode_values = [0, 2, 1];
+/** 触控玩家行选项顺序，须与 touchpad_player_row 的 items 一致 */
+const touchpad_player_ids = ["1", "2", "3", "4"];
 export class MiscSettingsLogic extends UIComponent {
   static override readonly TAGS: string[] = ["MiscSettingsLogic"];
   protected _anys: { [x in string]?: any } = {}
@@ -32,6 +36,8 @@ export class MiscSettingsLogic extends UIComponent {
   get render_resolution(): ArrowSwitcher | undefined /**/ { return this._anys.k ||= this.node.search_node("render_resolution_row")?.search_component(ArrowSwitcher) }
   get bot_name_visible(): SliderHandle | undefined /**/ { return this._anys.l ||= this.node.search_node("bot_name_visible_row")?.search_component(SliderHandle) }
   get reserve_visible(): SliderHandle | undefined /**/ { return this._anys.m ||= this.node.search_node("reserve_visible_row")?.search_component(SliderHandle) }
+  get touchpad_mode(): ArrowSwitcher | undefined /**/ { return this._anys.n ||= this.node.search_node("touchpad_mode_row")?.search_component(ArrowSwitcher) }
+  get touchpad_player(): ArrowSwitcher | undefined /**/ { return this._anys.o ||= this.node.search_node("touchpad_player_row")?.search_component(ArrowSwitcher) }
 
 
   cbs: ISoundsCallback = {
@@ -45,6 +51,8 @@ export class MiscSettingsLogic extends UIComponent {
     on_settings_change: (key, value) => {
       if (key === 'sync_render') this.render_rate?.set_value(render_rate_options.indexOf(value as SyncRenderEnum))
       else if (key === 'render_w' || key === 'render_h') this.sync_render_resolution();
+      else if (key === 'touchpad_type') this.sync_touchpad_mode();
+      else if (key === 'touchpad_player') this.sync_touchpad_player();
     },
   }
   cbs3: ILFWCallback = {
@@ -115,6 +123,25 @@ export class MiscSettingsLogic extends UIComponent {
       this.world.settings.reserve_visible = v;
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
+    this.touchpad_mode?.on_value_changed((v) => {
+      const mode = touchpad_mode_values[v] ?? 0;
+      this.world.settings.touchpad_type = mode;
+      if (
+        mode &&
+        (!this.world.settings.touchpad_player ||
+          !this.lfw.players.has(this.world.settings.touchpad_player))
+      ) {
+        const first = this.lfw.players.keys().next().value;
+        if (first) this.world.settings.touchpad_player = first;
+      }
+      this.lfw.sounds.play_preset(mode ? 'ok' : 'cancel')
+    })
+    this.touchpad_player?.on_value_changed((v) => {
+      const id = touchpad_player_ids[v];
+      if (!id) return;
+      this.world.settings.touchpad_player = id;
+      this.lfw.sounds.play_preset('ok')
+    })
     this.render_resolution?.on_value_changed((v) => {
       const presets = this.resolution_presets();
       const preset = presets[v] ?? presets[0];
@@ -141,6 +168,8 @@ export class MiscSettingsLogic extends UIComponent {
     this.ups?.set_value(ups_idx < 0 ? 1 : ups_idx);
     const cur_lang = this.lfw.canonical_lang();
     this.lang_row?.set_value(lang_codes.indexOf(cur_lang));
+    this.sync_touchpad_mode();
+    this.sync_touchpad_player();
     this.sync_render_resolution();
   }
 
@@ -156,6 +185,14 @@ export class MiscSettingsLogic extends UIComponent {
     const idx = this.resolution_presets()
       .findIndex(v => v.w === render_w && v.h === render_h);
     this.render_resolution?.set_value(idx < 0 ? 0 : idx);
+  }
+  protected sync_touchpad_mode(): void {
+    const idx = touchpad_mode_values.indexOf(this.world.settings.touchpad_type);
+    this.touchpad_mode?.set_value(idx < 0 ? 0 : idx);
+  }
+  protected sync_touchpad_player(): void {
+    const idx = touchpad_player_ids.indexOf(this.world.settings.touchpad_player);
+    this.touchpad_player?.set_value(idx < 0 ? 0 : idx);
   }
   override on_stop(): void {
     this.lfw.sounds.callbacks.del(this.cbs)

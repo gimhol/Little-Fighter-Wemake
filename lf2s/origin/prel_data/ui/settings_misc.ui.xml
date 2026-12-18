@@ -12,6 +12,18 @@
       </properties>
     </component>
     <node id="settings_list" flex="display:flex; direction:column; align:stretch; gap:6; fit_h:true; shrink:0">
+      <node id="touchpad_mode_row" template="ui/arrow_switcher_row.ui.xml">
+        <values>
+          <string name="prefix">touchpad_mode</string>
+          <string name="items">touchpad_mode_off,touchpad_mode_joystick,touchpad_mode_button</string>
+        </values>
+      </node>
+      <node id="touchpad_player_row" template="ui/arrow_switcher_row.ui.xml">
+        <values>
+          <string name="prefix">touchpad_player</string>
+          <string name="items">1P,2P,3P,4P</string>
+        </values>
+      </node>
       <node id="language_row" template="ui/arrow_switcher_row.ui.xml">
         <values>
           <string name="prefix">language</string>

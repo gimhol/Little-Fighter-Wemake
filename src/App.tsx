@@ -90,10 +90,11 @@ type showing_panel = "world_tuning" | "stage" | "bg" | "weapon" | "bot" | "playe
 const TOUCH_PAD_TYPE_OFF = 0;
 const TOUCH_PAD_TYPE_BUTTON = 1;
 const TOUCH_PAD_TYPE_JOYSTICK = 2;
+const TOUCH_PAD_TYPE_DEFAULT = TOUCH_PAD_TYPE_JOYSTICK;
 const TOUCH_PAD_TYPE_ITEMS = [
   { value: TOUCH_PAD_TYPE_OFF, label: "触控方式: 关闭" },
-  { value: TOUCH_PAD_TYPE_BUTTON, label: "触控方式: 按钮式" },
   { value: TOUCH_PAD_TYPE_JOYSTICK, label: "触控方式: 摇杆式" },
+  { value: TOUCH_PAD_TYPE_BUTTON, label: "触控方式: 按钮式" },
 ];
 
 function TopButton(props: IToggleImgProps) {
@@ -538,7 +539,7 @@ function App() {
         if (!first) return;
         settings.touchpad_player = first;
         if (settings.touchpad_type === TOUCH_PAD_TYPE_OFF)
-          settings.touchpad_type = TOUCH_PAD_TYPE_BUTTON;
+          settings.touchpad_type = TOUCH_PAD_TYPE_DEFAULT;
       };
       window.addEventListener("touchstart", on_touchstart);
       _set_is_fullscreen(!!fullscreen.target);
@@ -757,14 +758,14 @@ function App() {
       set_world_settings(d => {
         d.touchpad_player = id;
         if (d.touchpad_type === TOUCH_PAD_TYPE_OFF)
-          d.touchpad_type = TOUCH_PAD_TYPE_BUTTON;
+          d.touchpad_type = TOUCH_PAD_TYPE_DEFAULT;
       });
       return;
     }
     const settings = lfw.world.settings;
     settings.touchpad_player = id;
     if (settings.touchpad_type === TOUCH_PAD_TYPE_OFF)
-      settings.touchpad_type = TOUCH_PAD_TYPE_BUTTON;
+      settings.touchpad_type = TOUCH_PAD_TYPE_DEFAULT;
   };
 
   useShortcut("Escape", overlay_open, () => lfw?.push_cmd(CMD.F4));
