@@ -1,6 +1,7 @@
 import { StateEnum } from "../defines/StateEnum";
 import { WeaponEnum } from "../defines/WeaponType";
 import type { Entity } from "../entity/Entity";
+import { set_team } from "../entity/entity_helper";
 import { CharacterState_Base } from "./CharacterState_Base";
 
 export class CharacterState_Injured extends CharacterState_Base {
@@ -12,7 +13,7 @@ export class CharacterState_Injured extends CharacterState_Base {
     const holding = e.holding
     if (holding?.base_type === WeaponEnum.Heavy) {
       e.drop_holding()
-      holding.team = e.team;
+      set_team(holding, e.team);
     }
   }
 }

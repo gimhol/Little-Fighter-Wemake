@@ -15,6 +15,7 @@ import { DummyEnum } from "./LFW/bot/DummyEnum";
 import { LocalController } from "./LFW/controller/LocalController";
 import { CMD } from "./LFW/defines/CMD";
 import type { GameKey } from "./LFW/defines/GameKey";
+import { set_team as set_entity_team } from "./LFW/entity/entity_helper";
 import { is_bot_ctrl } from "./LFW/entity/type_check";
 import type { LFW } from "./LFW";
 
@@ -153,7 +154,7 @@ export function PlayerRow(props: Props) {
             onChange={(v) => {
               set_team(v)
               if (!puppet) return;
-              puppet.team = v || lfw.new_team;
+              set_entity_team(puppet, v || lfw.new_team);
             }}
           />
           <Button onClick={on_click_toggle}>{t(puppet ? "Del" : "Add")}</Button>

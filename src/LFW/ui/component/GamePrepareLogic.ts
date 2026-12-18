@@ -1,7 +1,7 @@
 import { Defines, Difficulty, FacingFlag, GameMode, is_survival_rank_mode, SurvivalRankOids, TeamEnum } from "../../defines";
 import type { IPropsMeta } from "../../defines/ISchema";
 import { Ditto } from "../../ditto";
-import { as_key_role } from "../../entity/entity_helper";
+import { as_key_role, set_team } from "../../entity/entity_helper";
 import type { ILFWCallback } from "../../ILFWCallback";
 import { WorldDataset } from "../../WorldDataset";
 import { BackgroundSwitcher } from "./BackgroundSwitcher";
@@ -206,7 +206,7 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
         Ditto.warn(`[${GamePrepareLogic.TAG}::start_game] failed to create fighter. figher data: ${fighter_data}`);
         continue;
       }
-      fighter.team = slot_info.team || this.lfw.new_team;
+      set_team(fighter, slot_info.team || this.lfw.new_team);
       fighter.stat_bar = 0;
       fighter.facing = is_stage_mode ?
         FacingFlag.Right :

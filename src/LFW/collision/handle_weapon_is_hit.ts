@@ -1,5 +1,6 @@
 import type { Collision } from "../collision/Collision";
 import { Defines, EE, SparkEnum, WT } from "../defines";
+import { set_team } from "../entity/entity_helper";
 import { calc_itr_velocity } from "./calc_itr_velocity";
 import { handle_injury } from "./handle_injury";
 import { handle_rest } from "./handle_rest";
@@ -68,9 +69,9 @@ export function handle_weapon_is_hit(collision: Collision): void {
 
   if (h_on_h) {
     if (!collision.mutual) {
-      victim.team = attacker.team;
+          set_team(victim, attacker.team);
     }
   } else if (!victim.is_on_ground) {
-    victim.team = attacker.team;
+        set_team(victim, attacker.team);
   }
 }

@@ -1,5 +1,6 @@
 import { CMD } from "../defines/CMD";
 import { Ditto } from "../ditto/Instance";
+import { set_team } from "../entity/entity_helper";
 import { CMDS } from "./CMDS";
 
 const help = `Usage: SPAWN --oid=<oid> [options]
@@ -45,7 +46,7 @@ CMDS.register(CMD.SPAWN, help, (ctx) => {
       lfw.factory.create_entity_with_bot('', ctx.world, data);
     if (!e) continue;
     const team_id = team ? Number(team) : NaN;
-    e.team = Number.isFinite(team_id) ? team_id : lfw.new_team;
+        set_team(e, Number.isFinite(team_id) ? team_id : lfw.new_team);
     if (name) e.name = name;
     if (facing === 1 || facing === -1) e.facing = facing;
     if (x != void 0) {

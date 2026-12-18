@@ -11,6 +11,7 @@ import type { IAction_VBuff } from "../defines/actions/IAction_VBuff";
 import { HitFlag } from "../defines/HitFlag";
 import { ensure, max, min, round } from "../utils";
 import type { Entity } from "./Entity";
+import { set_team } from "./entity_helper";
 import { turn_face } from "./face_helper";
 import { is_bot_ctrl } from "./type_check";
 
@@ -82,7 +83,7 @@ export const collision_action_handlers: IActionHandler = {
   },
   [AT.V_TURN_TEAM]: (a, { victim, attacker }) => {
     const team = a.data?.team;
-    victim.team = team ? team : attacker.team;
+        set_team(victim, team ? team : attacker.team);
   },
   [AT.FUSION]: (a, c) => {
     const { data: { oid, act, time } } = a;

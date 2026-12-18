@@ -8,7 +8,7 @@ import type { IStagePhaseInfo } from "../../defines/IStagePhaseInfo";
 import { StageActions } from "../../defines/StageActions";
 import { StageGroup } from "../../defines/StageGroup";
 import type { Entity } from "../../entity";
-import { as_key_role } from "../../entity/entity_helper";
+import { as_key_role, set_team } from "../../entity/entity_helper";
 import { Randoming } from "../../helper/Randoming";
 import type { IWorldCallbacks } from "../../IWorldCallbacks";
 import type { LFW } from "../../LFW";
@@ -286,7 +286,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       this._coms.push(player);
       const fighter = this.lfw.factory.create_entity_with_bot(player.id, this.world, fighter_data);
       if (!fighter) continue;
-      fighter.team = team ?? this.lfw.new_team;
+      set_team(fighter, team ?? this.lfw.new_team);
       this.lfw.mt.mark = 'demo_startup_fighter_facing'
       fighter.facing = is_stage_mode ?
         FacingFlag.Right :

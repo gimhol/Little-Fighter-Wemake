@@ -2,6 +2,7 @@ import { EntityEnum, ItrKind, SpeedMode, StateEnum } from "../defines";
 import { calc_v } from "../entity/calc_v";
 import { summary_mgr } from "../entity/SummaryMgr";
 import type { Entity } from "../entity/Entity";
+import { set_team } from "../entity/entity_helper";
 import { Buff } from "./Buff";
 
 export class Buff_MagicFlute extends Buff {
@@ -39,7 +40,7 @@ export class Buff_MagicFlute extends Buff {
           case StateEnum.HeavyWeapon_InTheSky:
             break;
           default:
-            if (attacker) victim.team = attacker.team;
+                if (attacker) set_team(victim, attacker.team);
             victim.enter_frame_by_id(victim.data.indexes?.in_the_skys?.[0]);
             break;
         }
@@ -47,5 +48,4 @@ export class Buff_MagicFlute extends Buff {
     return
   }
 }
-
 

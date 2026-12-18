@@ -50,7 +50,7 @@ import { AFTER_BLINK_GONE, AFTER_BLINK_NONE, AFTER_BLINK_RESPAWN, FRAME_EMPTY, F
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
 import { calc_v } from "./calc_v";
-import { as_key_role, auto_key_role } from "./entity_helper";
+import { as_key_role, auto_key_role, set_team } from "./entity_helper";
 import { turn_face } from "./face_helper";
 import { is_ball_ctrl, is_boss, is_fighter, is_human_ctrl } from "./type_check";
 export interface IEntityRenderer {
@@ -265,11 +265,7 @@ export class Entity {
   terrain: ITerrainInfo;
   protected _atom_time: f64;
   protected _from_wait_block: u8 = 0;
-  get outline_color(): f64 {
-    return this._outline_color !== UNSET_NUMBER
-      ? this._outline_color
-      : Defines.TeamInfoMap[this.team]?.outline_color ?? UNSET_NUMBER;
-  };
+  get outline_color(): f64 { return this._outline_color };
   set outline_color(v: f64) { this._outline_color = v; this._render_effect_time++; }
   get outline_alpha(): f64 { return this._outline_alpha; }
   set outline_alpha(v: f64) { this._outline_alpha = v; this._render_effect_time++; }
@@ -952,11 +948,11 @@ export class Entity {
       const attacker = emitter.world.collision_store.get(lastest)?.attacker ?? emitter;
       this.emitters[0] = attacker.id;
       this.emitters.length = 1;
-      this.team = attacker.team;
+      set_team(this, attacker.team);
       this.facing = emitter.facing;
     } else {
       this.emitters.push(...emitter.emitters, emitter.id);
-      this.team = emitter.team;
+      set_team(this, emitter.team);
       this.facing = emitter.facing;
     }
     const { pos_type } = opoint;
@@ -1425,7 +1421,7 @@ export class Entity {
       id: FrameId.Auto,
     };
     holding.enter_frame(nf);
-    holding.team = this.team;
+    set_team(holding, this.team);
     /*
     避免掉落的武器能被相同攻击对象立刻打中
     */
@@ -2150,7 +2146,7 @@ export class Entity {
   follow_bearer() {
     const { bearer } = this;
     if (!bearer) return;
-    this.team = bearer.team;
+    set_team(this, bearer.team);
     if (this.hp <= 0 && this.bearer) {
       this.drop_holding()
       return;
@@ -2869,7 +2865,7 @@ export class Entity {
     r.u32_arr(this.collided_ids);
     r.u32_set(this.blockers);
     r.u32_set(this.superpunchs);
-    
+
     this.cpoint_dirty = r.u8() ? 1 : 0;
     const opoints_n = r.u16();
     this._opoints.length = 0;

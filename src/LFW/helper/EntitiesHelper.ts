@@ -1,5 +1,6 @@
 import type { IEntityData } from "../defines";
 import type { Entity } from "../entity/Entity";
+import { set_team } from "../entity/entity_helper";
 import type { LFW } from "../LFW";
 
 export class ObjectsHelper {
@@ -25,7 +26,7 @@ export class ObjectsHelper {
       const entity = this.lfw.factory.create_entity(this.lfw.world, data);
       if (!entity) continue;
       entity.ctrl = this.lfw.factory.create_ctrl(entity.data.id, "", entity)
-      entity.team = team || this.lfw.new_team
+          set_team(entity, team || this.lfw.new_team)
       this.lfw.random_entity_info(entity)
       entity.attach();
       ret.push(entity);

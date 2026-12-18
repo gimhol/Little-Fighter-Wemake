@@ -1,5 +1,6 @@
 import type { Collision } from "../collision/Collision";
 import { Defines, SparkEnum, StateEnum } from "../defines";
+import { set_team } from "../entity/entity_helper";
 import { handle_rest } from "./handle_rest";
 import { handle_stiffness } from "./handle_stiffness";
 
@@ -15,7 +16,7 @@ export function handle_ball_is_hit_a(collision: Collision): void {
   switch (victim.state) {
     case StateEnum.Ball_Flying:
     case StateEnum.Ball_Rebounding:
-      victim.team = attacker.team;
+      set_team(victim, attacker.team);
       break;
   }
 

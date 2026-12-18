@@ -2,6 +2,7 @@ import { LocalController } from "../controller/LocalController";
 import { CMD } from "../defines/CMD";
 import { Ditto } from "../ditto/Instance";
 import { is_human_ctrl } from "../entity";
+import { set_team } from "../entity/entity_helper";
 import { CMDS } from "./CMDS";
 
 const help = `Usage: SET_PUPPET --player_id=<id> --oid=<fighter> [--team=<team>]
@@ -41,7 +42,7 @@ CMDS.register(CMD.SET_PUPPET, help, (ctx) => {
   }
 
   f.name = player_info.name;
-  if (team) f.team = Number(team);
+      if (team) set_team(f, Number(team));
   if (f.data !== data) f.transform(data);
   if (!is_human_ctrl(f.ctrl) || f.ctrl.player_id != player_id)
     f.ctrl = lfw.factory.acquire_ctrl(LocalController, player_id, f);

@@ -3,6 +3,7 @@ import { TE } from "../../defines/TeamEnum";
 import { EntityGroup } from '../../defines/EntityGroup';
 import type { Entity } from "../../entity";
 import { type IEntityCallbacks } from "../../entity";
+import { set_team } from "../../entity/entity_helper";
 import { ActionDirector } from '../../director/ActionDirector';
 import { UIComponent } from "./UIComponent";
 
@@ -69,7 +70,7 @@ export class LittleFunnyAutoGame extends UIComponent {
       if (!newguy) break;
       if (newguy.team !== TE.Team_1) {
         this.world.etc(newguy.x, newguy.y, newguy.z, '6')
-        newguy.team = TE.Team_1
+        set_team(newguy, TE.Team_1)
       }
       this._teams[1].soldiers.push(newguy)
     }
@@ -81,12 +82,12 @@ export class LittleFunnyAutoGame extends UIComponent {
       if (!newguy) break;
       if (newguy.team !== TE.Team_2) {
         this.world.etc(newguy.x, newguy.y, newguy.z, '6')
-        newguy.team = TE.Team_2
+        set_team(newguy, TE.Team_2)
       }
       this._teams[2].soldiers.push(newguy)
     }
     for (const guy of freeguys) {
-      guy.team = TE.Team_3;
+      set_team(guy, TE.Team_3);
     }
   }
   private _director = new ActionDirector().offset(5000, () => {
@@ -128,7 +129,7 @@ export class LittleFunnyAutoGame extends UIComponent {
     if (!data) return;
     const fighter = this.lfw.factory.create_entity_with_bot('', this.world, data)
     if (!fighter) return;
-    fighter.team = team;
+    set_team(fighter, team);
     const facing = fighter.facing = lr ? -1 : 1;
     const x = (this._ox = (this._ox + 1) % 2) * -facing
     fighter.callbacks.add(this._fighter_cbs)

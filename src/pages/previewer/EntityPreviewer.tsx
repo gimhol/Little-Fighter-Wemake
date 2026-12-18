@@ -2,7 +2,7 @@
 import { ENTITY_INDICATINGS } from "@/DittoImpl/renderer/INDICATINGS";
 import type { Entity, IEntityData, IFrameInfo } from "@/LFW";
 import { Defines, FrameId, TeamEnum } from "@/LFW/defines";
-import { as_key_role } from "@/LFW/entity/entity_helper";
+import { as_key_role, set_team } from "@/LFW/entity/entity_helper";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePreviewer } from "./ctx";
 import { FitButtons } from "./FitButtons";
@@ -173,7 +173,7 @@ export function EntityPreviewer() {
     const e = lfw.factory.create_entity(world, data);
     if (!e) return;
     last_preview_id = e.id;
-    e.team = TeamEnum.Team_1;
+    set_team(e, TeamEnum.Team_1);
     as_key_role(e, false);
     e.ctrl_visible = 0;
     e.reset_hp(DEMO_HP)

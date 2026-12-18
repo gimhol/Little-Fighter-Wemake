@@ -3,6 +3,7 @@ import { Defines, Difficulty, type IEntityData, type IStageObjectInfo, type ISta
 import { TeamEnum } from "../defines/TeamEnum";
 import type { Entity } from "../entity/Entity";
 import type { IEntityCallbacks } from "../entity/IEntityCallbacks";
+import { set_team } from "../entity/entity_helper";
 import { is_fighter, is_fighter_data, is_weapon } from "../entity/type_check";
 import { Randoming } from "../helper/Randoming";
 import type { LFW } from "../LFW";
@@ -129,6 +130,7 @@ export class Item {
       outline_color,
     } = this.info;
     if (this.times) this.times--;
+    set_team(e, this.stage.team);
     e.outline_color = outline_color ?? UNSET_NUMBER;
     if (is_fighter(e)) {
       e.outline_color = outline_color ?? 0xff0000
@@ -177,7 +179,6 @@ export class Item {
     if (is_fighter(e))
       e.name = e.data.base.name;
 
-    e.team = this.stage.team;
     e.attach();
 
     if (facing == 1 || facing == -1) e.facing = facing;

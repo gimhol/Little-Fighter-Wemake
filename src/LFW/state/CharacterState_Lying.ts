@@ -2,6 +2,7 @@ import { UNSET_NUMBER } from "../defines";
 import { GK, StateEnum, WeaponEnum } from "../defines";
 import { TeamEnum } from "../defines/TeamEnum";
 import type { Entity } from "../entity/Entity";
+import { set_team } from "../entity/entity_helper";
 import { round_float } from "../utils/math/round_float";
 import { CharacterState_Base } from "./CharacterState_Base";
 
@@ -17,7 +18,7 @@ export class CharacterState_Lying extends CharacterState_Base {
     const holding = e.holding
     if (holding) e.drop_holding();
     if (holding?.base_type === WeaponEnum.Heavy)
-      holding.team = e.team;
+      set_team(holding, e.team);
     e.toughness = e.toughness_max;
     e.toughness_resting = 0;
     if (e.hp <= 0) this.on_dead(e)
@@ -49,7 +50,7 @@ export class CharacterState_Lying extends CharacterState_Base {
       e.invulnerable = 30
       e.reset_hp(e.dead_join_hp === UNSET_NUMBER ? e.hp_max : e.dead_join_hp);
       e.reset_mp(e.mp_max);
-      e.team = e.dead_join_team === UNSET_NUMBER ? TeamEnum.Team_1 : e.dead_join_team;
+      set_team(e, e.dead_join_team === UNSET_NUMBER ? TeamEnum.Team_1 : e.dead_join_team);
       e.reserve = e.dead_join_reserve === UNSET_NUMBER ? 0 : e.dead_join_reserve;
       e.lfw.world.etc(e.x, e.y, e.z, '6')
       e.outline_color = UNSET_NUMBER;

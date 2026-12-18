@@ -1,6 +1,6 @@
 import { CheatEnum, Defines, EntityGroup, FacingFlag, GK, StateEnum, TeamEnum, type IEntityData, type IMoveDemoEntity, type IMoveInfo, type IMoveListData, type IMoveStep, type LGK } from "../../../defines";
 import { type Entity } from "../../../entity";
-import { as_key_role } from "../../../entity/entity_helper";
+import { as_key_role, set_team } from "../../../entity/entity_helper";
 import { BaseController } from "../../../controller/BaseController";
 import { LFW } from "../../../LFW";
 import type { IUIKeyEvent } from "../../IUIKeyEvent";
@@ -372,7 +372,7 @@ export class MoveTableLogic extends UIComponent {
     entity.facing = list.facing ?? FacingFlag.R;
     as_key_role(entity, false);
     entity.attach();
-    entity.team = list.team ?? TeamEnum.Team_1;
+    set_team(entity, list.team ?? TeamEnum.Team_1);
     entity.mp_max = DEMO_MP;
     entity.mp = DEMO_MP;
     entity.ctrl_visible = 1;
@@ -430,7 +430,7 @@ export class MoveTableLogic extends UIComponent {
     entity.facing = s.facing ?? (x >= ax ? FacingFlag.L : FacingFlag.R);
     as_key_role(entity, false);
     entity.attach();
-    entity.team = s.team ?? TeamEnum.Team_2;
+    set_team(entity, s.team ?? TeamEnum.Team_2);
     entity.reset_hp(
       s.hp_max ?? DEFAULT_ENTITY_HP,
       s.hp_r ?? DEFAULT_ENTITY_HP,

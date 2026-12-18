@@ -1,5 +1,6 @@
 import { StateEnum, WT } from "../defines";
 import { is_ball, is_weapon } from "../entity";
+import { set_team } from "../entity/entity_helper";
 import { round } from "../utils/math/base";
 import { normalize } from "../utils/math/normalize";
 import type { Collision } from "./Collision";
@@ -26,7 +27,7 @@ export function handle_itr_kind_whirlwind(c: Collision) {
 
   if (!is_weapon(victim)) return;
   if (!victim.bearer && victim.base_type !== WT.Heavy) {
-    victim.team = attacker.team;
+        set_team(victim, attacker.team);
   }
 
   switch (victim.state) {
