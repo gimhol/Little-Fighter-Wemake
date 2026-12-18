@@ -59,75 +59,75 @@ export interface IEntityRenderer {
 /* TODO: Entity过于厚重了 -Gim */
 export class Entity {
   static readonly TAG: string = 'Entity';
-  static readonly MotionlessWaitTicks: number = 16;
-  static readonly AirCtrlAccelRatio: number = 0.05;
+  static readonly MotionlessWaitTicks: u16 = 16;
+  static readonly AirCtrlAccelRatio: f64 = 0.05;
   public lfw: LFW;
   public world: World;
-  public id: number = 0;
-  public wait: number = 0;
-  public variant: number = 0;
+  public id: u32 = 0;
+  public wait: f64 = 0;
+  public variant: u16 = 0;
   public transforms: [IEntityData, IEntityData] | null = null;
-  public transform_index: number = 0
-  public lifetime: number = 0;
-  public _spawn_time: number = 0;
-  public _render_effect_time: number = 0;
-  public _outline_color: number = UNSET_NUMBER;
-  public _outline_alpha: number = 0.8;
-  public _outline_width: number = 1;
-  public _outline_enabled: number = UNSET_NUMBER;
-  public _mix_color: number = 0;
-  public _mix_strength: number = 0;
-  public _greyscale: number = 0;
-  public prev_x: number = UNSET_NUMBER;
-  public prev_y: number = UNSET_NUMBER;
-  public prev_z: number = UNSET_NUMBER;
-  public x: number = 0;
-  public y: number = 0;
-  public z: number = 0;
-  public prev_vx: number = UNSET_NUMBER;
-  public prev_vy: number = UNSET_NUMBER;
-  public prev_vz: number = UNSET_NUMBER;
-  public vx: number = 0;
-  public vy: number = 0;
-  public vz: number = 0;
-  public land_vx: number = 0;
-  public land_vy: number = 0;
-  public land_vz: number = 0;
+  public transform_index: u16 = 0
+  public lifetime: f64 = 0;
+  public _spawn_time: f64 = 0;
+  public _render_effect_time: u32 = 0;
+  public _outline_color: f64 = UNSET_NUMBER;
+  public _outline_alpha: f64 = 0.8;
+  public _outline_width: f64 = 1;
+  public _outline_enabled: f64 = UNSET_NUMBER;
+  public _mix_color: u32 = 0;
+  public _mix_strength: f64 = 0;
+  public _greyscale: f64 = 0;
+  public prev_x: f64 = UNSET_NUMBER;
+  public prev_y: f64 = UNSET_NUMBER;
+  public prev_z: f64 = UNSET_NUMBER;
+  public x: f64 = 0;
+  public y: f64 = 0;
+  public z: f64 = 0;
+  public prev_vx: f64 = UNSET_NUMBER;
+  public prev_vy: f64 = UNSET_NUMBER;
+  public prev_vz: f64 = UNSET_NUMBER;
+  public vx: f64 = 0;
+  public vy: f64 = 0;
+  public vz: f64 = 0;
+  public land_vx: f64 = 0;
+  public land_vy: f64 = 0;
+  public land_vz: f64 = 0;
 
   /**
    * 影分身
    */
-  protected readonly copies: number[] = [];
-  protected readonly vrests = new Map<number, number>();
+  protected readonly copies: u32[] = [];
+  protected readonly vrests = new Map<u32, u32>();
   /* TODO: 我是否需要一个“物理引擎”来实现这个效果？ */
-  readonly blockers = new Set<number>();
-  readonly superpunchs = new Set<number>();
+  readonly blockers = new Set<u32>();
+  readonly superpunchs = new Set<u32>();
   readonly callbacks = new Callbacks<IEntityCallbacks>()
-  readonly emitters: number[] = [];
+  readonly emitters: u32[] = [];
 
   public data: IEntityData;
-  public _origin_data_uid: number = 0;
-  public _reserve: number = 0;
-  public mounted: number = 0;
-  public ghosted: number = 0;
+  public _origin_data_uid: f64 = 0;
+  public _reserve: f64 = 0;
+  public mounted: u8 = 0;
+  public ghosted: u8 = 0;
   public _landing_frame: string = '';
   public readonly _hp_r_tick: Times = new Times();
   public readonly _mp_r_tick: Times = new Times();
   public drink: DrinkInfo | null = null;
   public fuse_bys: Entity[] = [];
-  public dismiss_time: number = UNSET_NUMBER;
+  public dismiss_time: f64 = UNSET_NUMBER;
   public dismiss_data: IEntityData | null = null;
 
-  public stat_bar: number = 0;
+  public stat_bar: u8 = 0;
   public _resting: CountdownValue = new CountdownValue();
   public _toughness_resting: CountdownValue = new CountdownValue();
   public _fall_value: RecoveringValue = new RecoveringValue();
   public _defend_value: RecoveringValue = new RecoveringValue();
   public _toughness_value: RecoveringValue = new RecoveringValue();
 
-  public _defend_ratio: number = UNSET_NUMBER;
-  public fallinjury: number = 0;
-  public throwinjury: number = 0;
+  public _defend_ratio: f64 = UNSET_NUMBER;
+  public fallinjury: f64 = 0;
+  public throwinjury: f64 = 0;
   /** TODO: 感觉可以考虑用scale来表达这个，这样还可以搞其他事情。 -Gim */
   public facing: TFace = 1;
   public frame: Readonly<IFrameInfo> = EMPTY_FRAME_INFO;
@@ -136,14 +136,14 @@ export class Entity {
   public catcher: Entity | null = null;
   protected _states: States;
   protected readonly _next_frame_by_id: INextFrame = { id: '' };
-  aabb_min_x: number = 0;
-  aabb_max_x: number = 0;
-  aabb_min_z: number = 0;
-  aabb_max_z: number = 0;
+  aabb_min_x: f64 = 0;
+  aabb_max_x: f64 = 0;
+  aabb_min_z: f64 = 0;
+  aabb_max_z: f64 = 0;
   /** 在world中运算，左侧可见长度，用于判断出界 */
-  l_len: number = 0;
+  l_len: f64 = 0;
   /** 在world中运算，右侧可见长度，用于判断出界 */
-  r_len: number = 0;
+  r_len: f64 = 0;
   /**
    * 实体名称
    *
@@ -151,36 +151,36 @@ export class Entity {
    * @type {string|null}
    */
   public _name: string | null = null;
-  public _team: number = 0;
-  public _mp: number = 0;
-  public _mp_max: number = 0;
-  public _hp: number = 0;
-  public _hp_r: number = 0;
-  public _hp_max: number = 0;
+  public _team: f64 = 0;
+  public _mp: f64 = 0;
+  public _mp_max: f64 = 0;
+  public _hp: f64 = 0;
+  public _hp_r: f64 = 0;
+  public _hp_max: f64 = 0;
   public bearer: Entity | null = null;
   public holding: Entity | null = null;
-  public _arest: number = 0;
-  public motionless: number = 0;
-  public shaking: number = 0;
-  public _motionless_ticks: number = 0;
+  public _arest: f64 = 0;
+  public motionless: f64 = 0;
+  public shaking: f64 = 0;
+  public _motionless_ticks: f64 = 0;
 
   /**
    * 燃烧/坠落状态中，本次是否已弹跳过（防止重复弹跳）
    */
-  public bounced: number = 0;
-  public lying_a_count: number = 0;
-  public lying_d_count: number = 0;
-  public lying_c_count: number = 0;
-  public drop_hurted: number = 0;
-  public dropping: number = 0;
+  public bounced: u8 = 0;
+  public lying_a_count: u32 = 0;
+  public lying_d_count: u32 = 0;
+  public lying_c_count: u32 = 0;
+  public drop_hurted: u8 = 0;
+  public dropping: u8 = 0;
 
   /**
    * 抓人剩余值
    *
    * 当抓住一个被击晕的人时，此值充满。
    */
-  protected _catch_time: number = 0;
-  protected _catch_time_max: number = UNSET_NUMBER;
+  protected _catch_time: f64 = 0;
+  protected _catch_time_max: f64 = UNSET_NUMBER;
 
   /**
    * 隐身计数，每帧-1
@@ -188,7 +188,7 @@ export class Entity {
    * @protected
    * @type {number}
    */
-  protected _invisible: number = 0;
+  protected _invisible: f64 = 0;
 
   /**
    * 无敌时间计数，每帧-1
@@ -196,7 +196,7 @@ export class Entity {
    * @protected
    * @type {number}
    */
-  protected _invulnerable: number = 0;
+  protected _invulnerable: f64 = 0;
 
   /**
    * 闪烁计数，每帧-1
@@ -204,7 +204,7 @@ export class Entity {
    * @protected
    * @type {number}
    */
-  protected _blinking: number = 0;
+  protected _blinking: f64 = 0;
 
   /**
    * 闪烁完毕后下一动作
@@ -215,22 +215,22 @@ export class Entity {
   protected _after_blink: string = '';
 
   protected _state!: State_Base | null;
-  public name_visible: number = 0;
+  public name_visible: u8 = 0;
   /** 是否有起身无敌 */
-  public wakeup_invuln: number = 0;
+  public wakeup_invuln: u8 = 0;
   /** 死亡后是否消失 */
-  public dead_gone: number = 0;
-  public dead_join: number = 0;
-  public dead_join_hp: number = UNSET_NUMBER;
-  public dead_join_team: number = UNSET_NUMBER;
-  public dead_join_reserve: number = UNSET_NUMBER;
-  public ctrl_visible: number = 0;
+  public dead_gone: u8 = 0;
+  public dead_join: u8 = 0;
+  public dead_join_hp: f64 = UNSET_NUMBER;
+  public dead_join_team: f64 = UNSET_NUMBER;
+  public dead_join_reserve: f64 = UNSET_NUMBER;
+  public ctrl_visible: u8 = 0;
   protected _ctrl!: BaseController;
-  protected _opoints: [Readonly<IOpointInfo>, number][] = [];
-  public cpoint_dirty: number = 0;
+  protected _opoints: [Readonly<IOpointInfo>, f64][] = [];
+  public cpoint_dirty: u8 = 0;
 
-  get foot_x() { return this.frame.centerx }
-  get foot_y() { return this.frame.centery }
+  get foot_x(): f64 { return this.frame.centerx }
+  get foot_y(): f64 { return this.frame.centery }
 
   /**
    * 当前tick碰撞信息
@@ -240,7 +240,7 @@ export class Entity {
    * @type {Collision[]}
    * @memberof Entity
    */
-  readonly collision_ids: number[] = [];
+  readonly collision_ids: u32[] = [];
 
   /**
    * 当前tick被碰撞信息
@@ -250,43 +250,43 @@ export class Entity {
    * @type {Collision[]}
    * @memberof Entity
    */
-  readonly collided_ids: number[] = [];
+  readonly collided_ids: u32[] = [];
 
-  public ground_y: number = 0;
-  public prev_ground_y: number = 0;
+  public ground_y: f64 = 0;
+  public prev_ground_y: f64 = 0;
   /** 是否在地面上 */
-  is_on_ground: number = 0;
+  is_on_ground: u8 = 0;
 
   readonly buffs = new Map<string, Buff>()
   readonly marks = new Map<string, string>();
   renderer: IEntityRenderer | undefined;
   get is_puppet(): boolean { return this.world.is_puppet(this) }
-  jumping = { x: 0, y: 0, z: 0, t: 0 }
+  jumping: { x: f64; y: f64; z: f64; t: f64 } = { x: 0, y: 0, z: 0, t: 0 }
   terrain: ITerrainInfo;
-  protected _atom_time: number;
-  protected _from_wait_block: number = 0;
-  get outline_color(): number {
+  protected _atom_time: f64;
+  protected _from_wait_block: u8 = 0;
+  get outline_color(): f64 {
     return this._outline_color !== UNSET_NUMBER
       ? this._outline_color
       : Defines.TeamInfoMap[this.team]?.outline_color ?? UNSET_NUMBER;
   };
-  set outline_color(v: number) { this._outline_color = v; this._render_effect_time++; }
-  get outline_alpha(): number { return this._outline_alpha; }
-  set outline_alpha(v: number) { this._outline_alpha = v; this._render_effect_time++; }
-  get outline_width(): number { return this._outline_width; }
-  set outline_width(v: number) { this._outline_width = v; this._render_effect_time++; }
-  get outline_enabled(): number { return this._outline_enabled !== UNSET_NUMBER ? this._outline_enabled : this.world.settings.outline_enabled; }
-  set outline_enabled(v: number) { this._outline_enabled = v; this._render_effect_time++; }
-  get mix_color(): number { return this._mix_color; }
-  set mix_color(v: number) { this._mix_color = v; this._render_effect_time++; }
-  get mix_strength(): number { return this._mix_strength; }
-  set mix_strength(v: number) { this._mix_strength = v; this._render_effect_time++; }
-  get greyscale(): number { return this._greyscale; }
-  set greyscale(v: number) { this._greyscale = v; this._render_effect_time++; }
-  get origin_data_uid(): number { return this._origin_data_uid; };
+  set outline_color(v: f64) { this._outline_color = v; this._render_effect_time++; }
+  get outline_alpha(): f64 { return this._outline_alpha; }
+  set outline_alpha(v: f64) { this._outline_alpha = v; this._render_effect_time++; }
+  get outline_width(): f64 { return this._outline_width; }
+  set outline_width(v: f64) { this._outline_width = v; this._render_effect_time++; }
+  get outline_enabled(): f64 { return this._outline_enabled !== UNSET_NUMBER ? this._outline_enabled : this.world.settings.outline_enabled; }
+  set outline_enabled(v: f64) { this._outline_enabled = v; this._render_effect_time++; }
+  get mix_color(): u32 { return this._mix_color; }
+  set mix_color(v: u32) { this._mix_color = v; this._render_effect_time++; }
+  get mix_strength(): f64 { return this._mix_strength; }
+  set mix_strength(v: f64) { this._mix_strength = v; this._render_effect_time++; }
+  get greyscale(): f64 { return this._greyscale; }
+  set greyscale(v: f64) { this._greyscale = v; this._render_effect_time++; }
+  get origin_data_uid(): f64 { return this._origin_data_uid; };
   get group() { return this.data.base.group };
-  get reserve(): number { return this._reserve; }
-  set reserve(v: number) {
+  get reserve(): f64 { return this._reserve; }
+  set reserve(v: f64) {
     v = rf(v);
     const o = this._reserve;
     if (o === v) return;
@@ -294,14 +294,14 @@ export class Entity {
     this.callbacks.call("on_reserve_changed", this, v, o);
   }
 
-  get toughness_resting_max(): number { return this._toughness_resting.max; }
-  set toughness_resting_max(v: number) { this._toughness_resting.max = rf(v); }
-  get resting_max(): number { return this._resting.max; }
-  set resting_max(v: number) { this._resting.max = rf(v); }
-  get resting() { return this._resting.value; }
-  set resting(v: number) { this._resting.value = rf(v); }
-  get fall_value(): number { return this._fall_value.value; }
-  set fall_value(v: number) {
+  get toughness_resting_max(): f64 { return this._toughness_resting.max; }
+  set toughness_resting_max(v: f64) { this._toughness_resting.max = rf(v); }
+  get resting_max(): f64 { return this._resting.max; }
+  set resting_max(v: f64) { this._resting.max = rf(v); }
+  get resting(): f64 { return this._resting.value; }
+  set resting(v: f64) { this._resting.value = rf(v); }
+  get fall_value(): f64 { return this._fall_value.value; }
+  set fall_value(v: f64) {
     const o = this._fall_value.value;
     if (o === v) return;
     this._fall_value.value = rf(v);
@@ -310,8 +310,8 @@ export class Entity {
     this.toughness_resting = this.toughness_resting_max;
   }
 
-  get toughness(): number { return this._toughness_value.value; }
-  set toughness(v: number) {
+  get toughness(): f64 { return this._toughness_value.value; }
+  set toughness(v: f64) {
     v = rf(v);
     if (v < 0) v = 0;
     const o = this._toughness_value.value;
@@ -320,21 +320,21 @@ export class Entity {
     if (v < o) this.toughness_resting = this.toughness_resting_max;
   }
 
-  get toughness_max(): number { return this._toughness_value.max; }
-  set toughness_max(v: number) { this._toughness_value.max = rf(v); }
-  get toughness_resting() { return this._toughness_resting.value; }
-  set toughness_resting(v: number) {
+  get toughness_max(): f64 { return this._toughness_value.max; }
+  set toughness_max(v: f64) { this._toughness_value.max = rf(v); }
+  get toughness_resting(): f64 { return this._toughness_resting.value; }
+  set toughness_resting(v: f64) {
     v = rf(v);
     const o = this._toughness_resting.value;
     if (o === v) return;
     this._toughness_resting.value = v;
   }
-  get catch_time_max(): number { return this._catch_time_max !== UNSET_NUMBER ? this._catch_time_max : this.world.dataset.catch_time_max; }
-  set catch_time_max(v: number) { this._catch_time_max = rf(v); }
-  get fall_value_max(): number { return this._fall_value.max; }
-  set fall_value_max(v: number) { this._fall_value.max = rf(v); }
-  get defend_value(): number { return this._defend_value.value; }
-  set defend_value(v: number) {
+  get catch_time_max(): f64 { return this._catch_time_max !== UNSET_NUMBER ? this._catch_time_max : this.world.dataset.catch_time_max; }
+  set catch_time_max(v: f64) { this._catch_time_max = rf(v); }
+  get fall_value_max(): f64 { return this._fall_value.max; }
+  set fall_value_max(v: f64) { this._fall_value.max = rf(v); }
+  get defend_value(): f64 { return this._defend_value.value; }
+  set defend_value(v: f64) {
     const o = this._defend_value.value;
     if (o === v) return;
     this._defend_value.value = rf(v);
@@ -343,10 +343,10 @@ export class Entity {
       this.toughness_resting = this.toughness_resting_max;
     }
   }
-  get defend_value_max(): number { return this._defend_value.max; }
-  set defend_value_max(v: number) { this._defend_value.max = rf(v); }
-  get defend_ratio(): number { return this._defend_ratio !== UNSET_NUMBER ? this._defend_ratio : this.world.dataset.defend_ratio; }
-  set defend_ratio(v: number) { this._defend_ratio = rf(v); }
+  get defend_value_max(): f64 { return this._defend_value.max; }
+  set defend_value_max(v: f64) { this._defend_value.max = rf(v); }
+  get defend_ratio(): f64 { return this._defend_ratio !== UNSET_NUMBER ? this._defend_ratio : this.world.dataset.defend_ratio; }
+  set defend_ratio(v: f64) { this._defend_ratio = rf(v); }
 
   get name(): string {
     if (this._name !== null)
@@ -364,10 +364,10 @@ export class Entity {
     this.callbacks.call("on_name_changed", this, v || '', o);
   }
 
-  get mp(): number {
+  get mp(): f64 {
     return this._mp;
   }
-  set mp(v: number) {
+  set mp(v: f64) {
     const o = this._mp;
     v = max(0, v)
     v = rf(v)
@@ -382,17 +382,17 @@ export class Entity {
     }
   }
 
-  get hp_r(): number {
+  get hp_r(): f64 {
     return this._hp_r;
   }
-  set hp_r(v: number) {
+  set hp_r(v: f64) {
     this._hp_r = rf(max(0, v))
   }
 
-  get hp(): number {
+  get hp(): f64 {
     return this._hp;
   }
-  set hp(v: number) {
+  set hp(v: f64) {
     const o = this._hp;
     v = max(0, v)
     v = rf(v)
@@ -424,17 +424,17 @@ export class Entity {
       this.hp_r = 0;
     }
   }
-  get mp_max(): number {
+  get mp_max(): f64 {
     return this._mp_max ?? this.world.dataset.mp_max;
   }
-  set mp_max(v: number) {
+  set mp_max(v: f64) {
     this._mp_max = rf(max(0, v))
   }
 
-  get hp_max(): number {
+  get hp_max(): f64 {
     return this._hp_max ?? this.world.dataset.hp_max;
   }
-  set hp_max(v: number) {
+  set hp_max(v: f64) {
     this._hp_max = rf(max(0, v))
   }
 
@@ -444,7 +444,7 @@ export class Entity {
    * @type {string}
    * @memberof Entity
    */
-  get team(): number {
+  get team(): f64 {
     return this._team;
   }
 
@@ -454,7 +454,7 @@ export class Entity {
    * @type {string}
    * @memberof Entity
    */
-  set team(v) {
+  set team(v: f64) {
     if (v == this._team) return;
     const o = this._team;
     this._team = v;
@@ -463,8 +463,8 @@ export class Entity {
     ++this._render_effect_time;
   }
 
-  get src_emitter(): number | undefined { return this.emitters[0] }
-  get emitter(): number | undefined { return this.emitters[this.emitters.length - 1] }
+  get src_emitter(): u32 | undefined { return this.emitters[0] }
+  get emitter(): u32 | undefined { return this.emitters[this.emitters.length - 1] }
 
   /**
    * 闪烁计数
@@ -472,10 +472,10 @@ export class Entity {
    * @readonly
    * @type {number}
    */
-  get blinking() {
+  get blinking(): f64 {
     return this._blinking;
   }
-  set blinking(v: number) {
+  set blinking(v: f64) {
     this._blinking = rf(max(0, v));
   }
 
@@ -485,10 +485,10 @@ export class Entity {
    * @readonly
    * @type {number}
    */
-  get invisible() {
+  get invisible(): f64 {
     return this._invisible;
   }
-  set invisible(v: number) {
+  set invisible(v: f64) {
     this._invisible = rf(max(0, v));
   }
 
@@ -498,14 +498,14 @@ export class Entity {
    * @readonly
    * @type {number}
    */
-  get invulnerable() {
+  get invulnerable(): f64 {
     return this._invulnerable;
   }
-  set invulnerable(v: number) {
+  set invulnerable(v: f64) {
     this._invulnerable = rf(max(0, v));
   }
 
-  get bot_ignore(): number | undefined {
+  get bot_ignore(): f64 | undefined {
     return this.frame.bot_ignore ?? this.data.base.bot_ignore;
   }
 
@@ -521,30 +521,30 @@ export class Entity {
     if (prev) this.lfw.factory.release_ctrl(prev);
   }
 
-  get spawn_time() { return this._spawn_time }
-  get gravity(): number {
+  get spawn_time(): f64 { return this._spawn_time }
+  get gravity(): f64 {
     const g1 = this._state?.get_gravity?.(this);
     const g2 = this.ctrl.is_end(GK.Defend) ?
       this.dataset('gravity') :
       this.dataset('gravity_d')
     return g1 ?? g2
   }
-  get itr_motionless(): number {
+  get itr_motionless(): f64 {
     if (this.data.type === EntityEnum.Ball)
       return this.dataset('ball_itr_motionless')
     return this.dataset('itr_motionless')
   }
-  get arest(): number {
+  get arest(): f64 {
     return this._arest;
   }
-  set arest(v: number) {
+  set arest(v: f64) {
     if (v == this._arest) return;
     this._arest = rf(v);
   }
-  get weight(): number {
+  get weight(): f64 {
     return this.data.base.weight ?? 1;
   }
-  get base_type(): number {
+  get base_type(): u16 {
     return this.data.base.type ?? 0
   }
 
@@ -1203,15 +1203,15 @@ export class Entity {
       }
     }
   }
-  get dvx(): number | undefined {
+  get dvx(): f64 | undefined {
     const { dvx: v } = this.frame;
     return v ? v * (this.dataset("fvx_f") as number) : v;
   }
-  get dvy(): number | undefined {
+  get dvy(): f64 | undefined {
     const { dvy: v } = this.frame;
     return v ? v * (this.dataset("fvy_f") as number) : v;
   }
-  get dvz(): number | undefined {
+  get dvz(): f64 | undefined {
     const { dvz: v } = this.frame;
     return v ? v * (this.dataset("fvz_f") as number) : v;
   }

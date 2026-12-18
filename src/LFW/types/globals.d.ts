@@ -10,3 +10,11 @@ interface ImageBitmap {
   /** 释放 ImageBitmap 持有的资源 */
   close(): void;
 }
+/** 实际就是number，只是拿来看的 */
+type u8 = number;
+/** 实际就是number，只是拿来看的 */
+type u16 = number;
+/** 实际就是number，只是拿来看的 */
+type u32 = number;
+/** 实际就是number，只是拿来看的 */
+type f64 = number;
