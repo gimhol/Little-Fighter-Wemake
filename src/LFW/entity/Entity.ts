@@ -1896,8 +1896,7 @@ export class Entity {
         const prev_hp = this.hp;
         this.hp -= injury;
         this.hp_r -= injury * (1 - this.dataset('hp_recoverability'))
-        if (shaking || motionless)
-          summary_mgr.apply_damage(cer, injury, this, prev_hp);
+        summary_mgr.apply_damage(cer, abs(injury), this, prev_hp);
       }
       if (shaking) this.shaking = max(shaking, this.shaking);
       if (motionless) cer.motionless = max(motionless, cer.motionless);
