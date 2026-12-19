@@ -1,5 +1,13 @@
 export enum ActionTarget {
+  /** 
+   * 碰撞下：collision.attacker
+   * 实体下: target_entity
+   */
   Attacker = 1 << 0,
+  /** 
+   * 碰撞下：collision.victim
+   * 实体下: target_entity.catching
+   */
   Victim = 1 << 1,
   Holder = 1 << 2,
   Catcher = 1 << 3,

@@ -16,8 +16,8 @@ import type { IAction_TurnFace } from "./IAction_TurnFace";
 import type { IAction_TurnTeam } from "./IAction_TurnTeam";
 import type { IAction_Error } from "./IAction_Error";
 
-export type TAction = TCollisionAction;
-export type TCollisionAction =
+/** 碰撞用 */
+export type TAction =
   IAction_Sound |
   IAction_NextFrame |
   IAction_SetProp |

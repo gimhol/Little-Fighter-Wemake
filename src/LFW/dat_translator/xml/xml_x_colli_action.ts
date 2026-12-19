@@ -1,8 +1,8 @@
-import type { TCollisionAction } from "../../defines/actions/TAction";
+import type { TAction } from "../../defines/actions/TAction";
 import type { IXML } from "../../ditto/xml/IXML";
 import type { IXMLElement } from "../../ditto/xml/IXMLElement";
 
-export function xml_x_colli_action(xml: IXML, action: TCollisionAction, tag: string): IXMLElement {
+export function xml_x_colli_action(xml: IXML, action: TAction, tag: string): IXMLElement {
   const ret = xml.create(tag);
   ret.set_attr("type", action.type);
   ret.set_attr("test", action.test);
@@ -12,7 +12,7 @@ export function xml_x_colli_action(xml: IXML, action: TCollisionAction, tag: str
   return ret;
 }
 
-export function xml_2_colli_action(el: IXMLElement): TCollisionAction {
+export function xml_2_colli_action(el: IXMLElement): TAction {
   const ret: any = {}
   ret.test    /**/ = el.get_str("test");
   ret.pretest /**/ = el.get_bool("pretest");

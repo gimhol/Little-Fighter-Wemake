@@ -1,16 +1,15 @@
-import type { Collision } from "../collision/Collision";
 import type { IAction_NextFrame, IAction_SetProp, IAction_Sound } from "../defines";
 import type { ActionType } from "../defines/actions/ActionType";
 import type { IAction_Broadcast } from "../defines/actions/IAction_Broadcast";
-import type { IAction_Buff } from "../defines/actions/IAction_Buff";
 import type { IAction_BrokenDefend } from "../defines/actions/IAction_BrokenDefend";
+import type { IAction_Buff } from "../defines/actions/IAction_Buff";
 import type { IAction_Defend } from "../defines/actions/IAction_Defend";
 import type { IAction_Error } from "../defines/actions/IAction_Error";
 import type { IAction_Fusion } from "../defines/actions/IAction_Fusion";
-import type { IAction_ReboundVX } from "../defines/actions/IAction_ReboundVX";
-import type { IAction_SetVelocity } from "../defines/actions/IAction_SetVelocity";
-import type { IAction_SetFacing } from "../defines/actions/IAction_SetFacing";
 import type { IAction_Parallel } from "../defines/actions/IAction_Parallel";
+import type { IAction_ReboundVX } from "../defines/actions/IAction_ReboundVX";
+import type { IAction_SetFacing } from "../defines/actions/IAction_SetFacing";
+import type { IAction_SetVelocity } from "../defines/actions/IAction_SetVelocity";
 import type { IAction_StealValue } from "../defines/actions/IAction_StealValue";
 import type { IAction_TurnFace } from "../defines/actions/IAction_TurnFace";
 import type { IAction_TurnTeam } from "../defines/actions/IAction_TurnTeam";
@@ -39,6 +38,6 @@ interface IActionPayload extends IActionPayloadBase {
   [ActionType.ERROR]: IAction_Error;
 }
 
-export type IActionHandler = {
-  [K in ActionType]: (action: IActionPayload[K], collision: Collision) => any;
+export type IActionHandler<T> = {
+  [K in ActionType]: (action: IActionPayload[K], target: T) => any;
 };

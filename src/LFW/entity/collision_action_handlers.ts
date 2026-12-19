@@ -7,11 +7,12 @@ import type { IAction_Buff } from "../defines/actions/IAction_Buff";
 import type { IAction_NextFrame } from "../defines/actions/IAction_NextFrame";
 import type { IAction_Defend } from "../defines/actions/IAction_Defend";
 import type { IAction_BrokenDefend } from "../defines/actions/IAction_BrokenDefend";
-import type { TCollisionAction } from "../defines/actions/TAction";
+import type { TAction } from "../defines/actions/TAction";
 import type { INextFrame } from "../defines/INextFrame";
 import type { Collision } from "../collision/Collision";
 import { ActionTarget, type TActionTarget } from "../defines/actions/ActionTarget";
 import type { TSetVelocityFacing } from "../defines/actions/IAction_SetVelocity";
+import { pick_action_targets } from "./action_target_helper";
 import { HitFlag } from "../defines/HitFlag";
 import { ensure, max, min, round } from "../utils";
 import type { Entity } from "./Entity";
@@ -19,7 +20,7 @@ import { set_team } from "./entity_helper";
 import { turn_face } from "./face_helper";
 import { is_bot_ctrl } from "./type_check";
 
-export const collision_action_handlers: IActionHandler = {
+export const collision_action_handlers: IActionHandler<Collision> = {
   [AT.SOUND]: (a, c) => {
     for (const e of pick_action_targets(a.data.target ?? ActionTarget.Attacker, c.attacker, c.victim))
       e.play_sound(a.data.path, a.data.pos);
@@ -54,7 +55,7 @@ export const collision_action_handlers: IActionHandler = {
     for (const child of actions) {
       if (child.tester && child.tester.run(c) === false) continue;
       const handler = collision_action_handlers[child.type] as
-        ((action: TCollisionAction, collision: Collision) => unknown) | undefined;
+        ((action: TAction, collision: Collision) => unknown) | undefined;
       handler?.(child, c);
     }
   },
@@ -169,33 +170,6 @@ function resolve_facing(
   if (facing === 2) return victim.facing as TFace;
   if (facing === -2) return -victim.facing as TFace;
   return 1;
-}
-
-function pick_action_targets(
-  target: TActionTarget,
-  attacker: Entity,
-  victim: Entity,
-): Entity[] {
-  const ret: Entity[] = [];
-  if (target & ActionTarget.Attacker) ret.push(attacker);
-  if (target & ActionTarget.Victim) ret.push(victim);
-  if (target & ActionTarget.Holder) {
-    const e = attacker.bearer ?? victim.bearer;
-    if (e) ret.push(e);
-  }
-  if (target & ActionTarget.Catcher) {
-    const e = victim.catcher ?? attacker.catcher;
-    if (e) ret.push(e);
-  }
-  if (target & ActionTarget.Holding) {
-    const e = attacker.holding ?? victim.holding;
-    if (e) ret.push(e);
-  }
-  if (target & ActionTarget.Catching) {
-    const e = attacker.catching ?? victim.catching;
-    if (e) ret.push(e);
-  }
-  return ret;
 }
 
 function apply_next_frame(

@@ -1,12 +1,12 @@
 import { Expression } from "../base/Expression";
-import type { TCollisionAction } from "../defines";
+import type { TAction } from "../defines";
 import { ActionType } from "../defines/actions/ActionType";
 import type { LFW } from "../LFW";
 import { is_non_blank_str } from "../utils";
 import { get_val_geter_from_collision } from "./get_val_from_collision";
 import { preprocess_next_frame } from "./preprocess_next_frame";
 
-export function preprocess_action(lfw: LFW, action: TCollisionAction, jobs: Promise<unknown>[]): TCollisionAction {
+export function preprocess_action(lfw: LFW, action: TAction, jobs: Promise<unknown>[]): TAction {
   action.tester = action.test ? new Expression(
     action.test, get_val_geter_from_collision
   ) : void 0

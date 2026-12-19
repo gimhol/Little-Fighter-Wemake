@@ -4,7 +4,7 @@ import { ALL_HIT_FLAG, HIT_FLAG_DESC_MAP, HIT_FLAG_NAME_MAP } from "./HitFlag";
 import type { IExpression } from "./IExpression";
 import type { IQube } from "./IQube";
 import type { IQubePair } from "./IQubePair";
-import type { TCollisionAction } from "./actions/TAction";
+import type { TAction } from "./actions/TAction";
 import { todo, fields, int, str } from "../fields";
 import type { TNextFrame } from "./INextFrame";
 
@@ -34,10 +34,10 @@ export interface IBdyInfo extends Partial<IQube> {
   /**
    * 产生collision时，执行的actions
    * [LFW]
-   * @type {?TCollisionAction[]}
+   * @type {?TAction[]}
    * @memberof IBdyInfo
    */
-  actions?: TCollisionAction[];
+  actions?: TAction[];
 
   test?: string;
 
