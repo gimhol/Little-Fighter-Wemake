@@ -1,5 +1,5 @@
 import { cook_cpoint } from "../LFW/dat_translator/cook_cpoint";
-import type { ICpoint, IFrameInfo } from "../LFW/defines";
+import { ActionTarget, ActionType, Defines, type ICpoint, type IFrameInfo } from "../LFW/defines";
 
 function cook(raw: ICpoint): ICpoint {
   cook_cpoint(raw, {} as IFrameInfo);
@@ -29,5 +29,27 @@ describe("cook_cpoint", () => {
     expect(neg.injury).toBe(20);
     expect(neg.shaking).toBeUndefined();
     expect(neg.motionless).toBeUndefined();
+  });
+
+  test("throwinjury 负值转为 action，生成数据不再保留 throwinjury", () => {
+    const gone = cook({ kind: 1, throwinjury: -2 });
+    expect(gone.throwinjury).toBeUndefined();
+    expect(gone.actions).toEqual([{
+      type: ActionType.NEXT_FRAME,
+      data: { ...Defines.NEXT_FRAME_GONE, target: ActionTarget.Attacker },
+    }]);
+
+    const transform = cook({ kind: 1, throwinjury: -1 });
+    expect(transform.throwinjury).toBeUndefined();
+    expect(transform.actions).toEqual([{
+      type: ActionType.TRANSFORM_TO_CATCHING,
+      data: { target: ActionTarget.Attacker },
+    }]);
+  });
+
+  test("正 throwinjury 保持为数值", () => {
+    const pos = cook({ kind: 1, throwinjury: 30 });
+    expect(pos.throwinjury).toBe(30);
+    expect(pos.actions).toBeUndefined();
   });
 });

@@ -19,7 +19,7 @@ import {
   type IBdyInfo,
   type IEntityData,
   type IFrameInfo, type IItrInfo, type INextFrame, type INextFrameResult, type IOpointInfo,
-  is_independent, is_survival_rank_mode, ItrKind, type IVector3,
+  is_independent, ItrKind, type IVector3,
   type IVector3Like,
   type IVelocityInfo,
   OpointKind, OpointMultiEnum, OpointSpreading,
@@ -52,7 +52,8 @@ import { summary_mgr } from "./SummaryMgr";
 import { calc_v } from "./calc_v";
 import { as_key_role, auto_key_role, set_team } from "./entity_helper";
 import { turn_face } from "./face_helper";
-import { is_ball_ctrl, is_boss, is_fighter, is_human_ctrl } from "./type_check";
+import { run_entity_actions } from "./entity_action_handlers";
+import { is_ball_ctrl, is_fighter, is_human_ctrl } from "./type_check";
 export interface IEntityRenderer {
   render(dt: number, dfactor: number): void;
 }
@@ -1933,7 +1934,7 @@ export class Entity {
       return true;
     }
 
-    const { throwvx, throwvy, throwvz, throwinjury = 0, decrease = 0 } = cpoint_a;
+    const { throwvx, throwvy, throwvz, decrease = 0 } = cpoint_a;
 
     if (decrease) {
       this.add_catch_time(-abs(decrease) * this._atom_time * 0.5);
@@ -1946,17 +1947,8 @@ export class Entity {
       }
     }
 
-    if (throwinjury < -1) {
-      this.enter_frame(Defines.NEXT_FRAME_GONE);
-      return true;
-    }
-    if (throwinjury === -1 && (!is_survival_rank_mode(this.lfw.game_mode) || !is_boss(this.catching))) {
-      this.transfrom_to_next(catching.data);
-      this.drop_catching()
-      catching.catcher = null;
-      catching.enter_frame(catching.get_caught_end_frame());
-      return true;
-    }
+    if (cpoint_a.actions?.length && run_entity_actions(cpoint_a.actions, this)) return true;
+
     if (throwvx || throwvy || throwvz) {
       this.set_catching(null);
       return false;

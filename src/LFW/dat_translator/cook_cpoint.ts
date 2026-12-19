@@ -1,7 +1,7 @@
-import { CPointKind, type IFrameInfo } from "../defines";
+import { ActionTarget, ActionType, CPointKind, Defines, type IFrameInfo, type TAction } from "../defines";
 import { FacingFlag } from "../defines/FacingFlag";
 import type { ICpoint } from "../defines/ICpoint";
-import { abs } from "../utils";
+import { abs, ensure } from "../utils";
 import { is_num, is_str } from "../utils/type_check";
 import { get_next_frame_by_raw_id } from "./get_the_next";
 import { take } from "./take";
@@ -16,7 +16,24 @@ export function cook_cpoint(cpoint: ICpoint, frame: IFrameInfo): void {
   cpoint.throwvx = take_not_zero_num(cpoint, "throwvx");
   cpoint.throwvy = take_not_zero_num(cpoint, "throwvy");
   cpoint.throwvz = take_not_zero_num(cpoint, "throwvz");
-  cpoint.throwinjury = take_not_zero_num(cpoint, "throwinjury");
+  const throwinjury = take_not_zero_num(cpoint, "throwinjury");
+  if (throwinjury !== undefined) {
+    if (throwinjury < -1) {
+      const action: TAction = {
+        type: ActionType.NEXT_FRAME,
+        data: { ...Defines.NEXT_FRAME_GONE, target: ActionTarget.Attacker },
+      };
+      cpoint.actions = ensure(cpoint.actions, action);
+    } else if (throwinjury === -1) {
+      const action: TAction = {
+        type: ActionType.TRANSFORM_TO_CATCHING,
+        data: { target: ActionTarget.Attacker },
+      };
+      cpoint.actions = ensure(cpoint.actions, action);
+    } else {
+      cpoint.throwinjury = throwinjury;
+    }
+  }
   cpoint.decrease = take_num(cpoint, 'decrease');
 
   const cover = take_not_zero_num(cpoint, "cover");

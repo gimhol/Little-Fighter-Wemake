@@ -1,6 +1,6 @@
 import type { IActionHandler } from "../base/IActionHandler";
 import { grant_buff } from "../buff/grant_buff";
-import { type TFace } from "../defines";
+import { is_survival_rank_mode, type TFace } from "../defines";
 import { ActionTarget, type TActionTarget } from "../defines/actions/ActionTarget";
 import { ActionType as AT } from "../defines/actions/ActionType";
 import type { IAction_BrokenDefend } from "../defines/actions/IAction_BrokenDefend";
@@ -16,6 +16,7 @@ import { pick_action_targets } from "./action_target_helper";
 import type { Entity } from "./Entity";
 import { set_team } from "./entity_helper";
 import { turn_face } from "./face_helper";
+import { is_boss } from "./type_check";
 
 export const entity_action_handlers: IActionHandler<Entity> = {
   [AT.SOUND]: (a, entity) => {
@@ -52,10 +53,7 @@ export const entity_action_handlers: IActionHandler<Entity> = {
     const { actions } = a.data;
     if (!actions?.length) return;
     for (const child of actions) {
-      if (child.tester && child.tester.run(entity) === false) continue;
-      const handler = entity_action_handlers[child.type] as
-        ((action: TAction, entity: Entity) => unknown) | undefined;
-      handler?.(child, entity);
+      run_entity_action(child, entity);
     }
   },
   [AT.BROKEN_DEFEND]: () => 0,
@@ -75,6 +73,21 @@ export const entity_action_handlers: IActionHandler<Entity> = {
     for (const e of pick_action_targets(target, entity, entity.catching))
       set_team(e, team ? team : entity.team);
   },
+  [AT.TRANSFORM_TO_CATCHING]: (a, entity) => {
+    const { target = ActionTarget.Attacker } = a.data ?? {};
+    let handled = false;
+    for (const e of pick_action_targets(target, entity, entity.catching)) {
+      const caught = e.catching;
+      if (!caught) continue;
+      if (is_survival_rank_mode(e.lfw.game_mode) && is_boss(caught)) continue;
+      e.transfrom_to_next(caught.data);
+      e.drop_catching();
+      caught.catcher = null;
+      caught.enter_frame(caught.get_caught_end_frame());
+      handled = true;
+    }
+    return handled;
+  },
   [AT.FUSION]: () => 0,
   [AT.BROADCAST]: (a, entity) => {
     entity.lfw.broadcast(a.data.msg);
@@ -84,6 +97,22 @@ export const entity_action_handlers: IActionHandler<Entity> = {
   [AT.ERROR]: (a) => Ditto.alert(a.data.msg),
   [AT.NONE]: () => void 0
 };
+
+export function run_entity_action(action: TAction, entity: Entity): unknown {
+  if (action.tester && action.tester.run(entity) === false) return;
+  const handler = entity_action_handlers[action.type] as
+    ((action: TAction, entity: Entity) => unknown) | undefined;
+  return handler?.(action, entity);
+}
+
+export function run_entity_actions(actions: TAction[] | undefined, entity: Entity): boolean {
+  if (!actions?.length) return false;
+  let handled = false;
+  for (const action of actions) {
+    if (run_entity_action(action, entity)) handled = true;
+  }
+  return handled;
+}
 
 function resolve_facing(
   facing: TSetVelocityFacing,
@@ -111,10 +140,14 @@ function apply_next_frame(
     if (frames) frames.push(item);
     else groups.set(target, [item]);
   }
+  let handled = false;
   for (const [target, frames] of groups) {
-    for (const e of pick_action_targets(target, entity, entity.catching))
+    for (const e of pick_action_targets(target, entity, entity.catching)) {
       e.enter_frame(frames.length === 1 ? frames[0] : frames);
+      handled = true;
+    }
   }
+  return handled;
 }
 
 function apply_buff(

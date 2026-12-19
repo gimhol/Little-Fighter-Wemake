@@ -78,6 +78,7 @@ export const collision_action_handlers: IActionHandler<Collision> = {
     for (const e of pick_action_targets(target, attacker, victim))
       set_team(e, team ? team : attacker.team);
   },
+  [AT.TRANSFORM_TO_CATCHING]: () => 0,
   [AT.FUSION]: (a, c) => {
     const { data: { oid, act, time } } = a;
     const { attacker, victim } = c;
