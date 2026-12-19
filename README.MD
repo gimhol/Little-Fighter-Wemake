@@ -1,7 +1,5 @@
 # Legacy Flame War
 
-![title](docs/image/readme.title.png)
-
 [中文](README.MD) | [English](README.EN.MD)
 
 [玩正式版](https://lf.gim.ink/latest) | [玩预览版](https://gimhol.github.io/Little-Fighter-Wemake/) | [其他？](https://lf.gim.ink/)
@@ -19,19 +17,12 @@
 ## 快捷链接
 
 - [CHANGELOG](./CHANGELOG.MD)
-- [多人联机游戏](./docs/Multiplayer%20Online%20Game/README.MD)
-- [构建与运行](./docs/Build%20Instructions/README.MD)
-- [自定义游戏](./docs/Custom%20Game/README.MD)
+- [多人联机游戏](<./docs/Multiplayer%20Online%20Game/README.MD>)
+- [构建与运行](<./docs/Build%20Instructions/README.MD>)
+- [自定义游戏](<./docs/Custom%20Game/README.MD>)
 - [版权说明](./COPYRIGHT.MD)
 - [功能建议、体验反馈](https://github.com/gimhol/Little-Fighter-Wemake/discussions)
 - [问题反馈指南](./docs/问题反馈指南.MD)
-
-## 截图
-
-![入口页](./docs/image/custom_game_guide_0.en.png)
-![主页](./docs/image/main_page_small_fighting.gif)
-![闯关模式(生存)](./docs/image/team_outline_effect_stage_mode.png)
-![对战模式](./docs/image/team_outline_effect_vs_mode.png)
 
 ## 进行中
 
