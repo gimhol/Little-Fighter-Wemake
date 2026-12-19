@@ -55,6 +55,7 @@ export const collision_action_handlers: IActionHandler<Collision> = {
     if (!actions?.length) return;
     for (const child of actions) {
       if (child.tester && child.tester.run(c) === false) continue;
+      if (child.type === AT.DEFEND || child.type === AT.BROKEN_DEFEND) continue;
       const handler = collision_action_handlers[child.type] as
         ((action: TAction, collision: Collision) => unknown) | undefined;
       handler?.(child, c);

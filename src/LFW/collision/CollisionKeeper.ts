@@ -146,15 +146,15 @@ export class CollisionKeeper {
     })
     if (!handle_ball_frozen(victim, attacker, itr)) {
       itr.actions?.forEach((action, idx) => {
-        if (action.type === ActionType.DEFEND || action.type === ActionType.BROKEN_DEFEND) return;
         const test_result = action.pretest ? itr_tests?.[idx] : action.tester?.run(collision);
         if (test_result === false) return;
+        if (action.type === ActionType.DEFEND || action.type === ActionType.BROKEN_DEFEND) return;
         collision_action_handlers[action.type](action as any, collision)
       })
       bdy.actions?.forEach((action, idx) => {
-        if (action.type === ActionType.DEFEND || action.type === ActionType.BROKEN_DEFEND) return;
         const test_result = action.pretest ? bdy_tests?.[idx] : action.tester?.run(collision);
         if (test_result === false) return;
+        if (action.type === ActionType.DEFEND || action.type === ActionType.BROKEN_DEFEND) return;
         collision_action_handlers[action.type](action as any, collision)
       })
     }
