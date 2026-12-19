@@ -1,4 +1,4 @@
-import { ActionType, EntityGroup, HitFlag, type IAction_VBuff, type IEntityData } from "../../defines";
+import { ActionTarget, ActionType, EntityGroup, HitFlag, type IAction_Buff, type IEntityData } from "../../defines";
 import { ensure, traversal } from "../../utils";
 
 /**
@@ -16,9 +16,10 @@ export function make_fighter_data_louisex(data: IEntityData): IEntityData {
       frame.itr?.forEach(itr => {
         if (itr.kind !== 0) return;
         if (itr.effect) return;
-        const action: IAction_VBuff = {
-          type: ActionType.V_BUFF,
+        const action: IAction_Buff = {
+          type: ActionType.BUFF,
           data: {
+            target: ActionTarget.Victim,
             hitflag: HitFlag.EnemyFighter | HitFlag.AllyFighter,
             duration: 400,
             buff: "Electroshock"

@@ -49,9 +49,7 @@ export enum ActionType {
   /** 吸血 */
   VALUE_STEAL = 'VALUE_STEAL',
 
-  A_BUFF = "A_BUFF",
-
-  V_BUFF = "V_BUFF",
+  BUFF = "BUFF",
 
   ERROR = "ERROR",
 
@@ -78,8 +76,7 @@ export const ActionTypeDescriptions: Record<ActionType, string> = {
   [ActionType.FUSION]: "",
   [ActionType.BROADCAST]: "",
   [ActionType.VALUE_STEAL]: "",
-  [ActionType.A_BUFF]: "",
-  [ActionType.V_BUFF]: "",
+  [ActionType.BUFF]: "",
   [ActionType.ERROR]: "",
   [ActionType.NONE]: "什么都不做，可以用于actions判定的提前返回",
 }

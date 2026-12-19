@@ -3,11 +3,11 @@ import type { IActionHandler } from "../base/IActionHandler";
 import { grant_buff } from "../buff/grant_buff";
 import { UNSET_NUMBER, type TFace } from "../defines";
 import { ActionType as AT } from "../defines/actions/ActionType";
-import type { IAction_ABuff } from "../defines/actions/IAction_ABuff";
+import type { IAction_Buff } from "../defines/actions/IAction_Buff";
 import type { TAction } from "../defines/actions/TAction";
 import type { Collision } from "../collision/Collision";
-import { SetVelocityTarget, type TSetVelocityFacing, type TSetVelocityTarget } from "../defines/actions/IAction_SetVelocity";
-import type { IAction_VBuff } from "../defines/actions/IAction_VBuff";
+import { ActionTarget, type TActionTarget } from "../defines/actions/ActionTarget";
+import type { TSetVelocityFacing } from "../defines/actions/IAction_SetVelocity";
 import { HitFlag } from "../defines/HitFlag";
 import { ensure, max, min, round } from "../utils";
 import type { Entity } from "./Entity";
@@ -32,7 +32,7 @@ export const collision_action_handlers: IActionHandler = {
     (c.victim as any)[name] = a.data?.value;
   },
   [AT.SET_VELOCITY]: (a, { attacker, victim }) => {
-    const { target = SetVelocityTarget.Attacker, x, y, z, facing = 0 } = a.data;
+    const { target = ActionTarget.Attacker, x, y, z, facing = 0 } = a.data;
     const dir = resolve_facing(facing, attacker, victim);
     const vx = x == null ? null : x * dir;
     const vz = z == null ? null : z * dir;
@@ -41,7 +41,7 @@ export const collision_action_handlers: IActionHandler = {
     }
   },
   [AT.SET_FACING]: (a, { attacker, victim }) => {
-    const { target = SetVelocityTarget.Attacker, facing = 0 } = a.data;
+    const { target = ActionTarget.Attacker, facing = 0 } = a.data;
     if (!facing) return;
     const dir = resolve_facing(facing, attacker, victim);
     for (const e of pick_action_targets(target, attacker, victim)) {
@@ -162,8 +162,7 @@ export const collision_action_handlers: IActionHandler = {
     }
     t.hp_r = max(t.hp_r, t.hp);
   },
-  [AT.V_BUFF]: (a, c) => apply_buff(a, c.attacker, c.victim),
-  [AT.A_BUFF]: (a, c) => apply_buff(a, c.victim, c.attacker),
+  [AT.BUFF]: (a, c) => apply_buff(a, c.attacker, c.victim),
   [AT.ERROR]: (a) => Ditto.alert(a.data.msg),
   [AT.NONE]: () => void 0
 };
@@ -181,26 +180,26 @@ function resolve_facing(
 }
 
 function pick_action_targets(
-  target: TSetVelocityTarget,
+  target: TActionTarget,
   attacker: Entity,
   victim: Entity,
 ): Entity[] {
   const ret: Entity[] = [];
-  if (target & SetVelocityTarget.Attacker) ret.push(attacker);
-  if (target & SetVelocityTarget.Victim) ret.push(victim);
-  if (target & SetVelocityTarget.Holder) {
+  if (target & ActionTarget.Attacker) ret.push(attacker);
+  if (target & ActionTarget.Victim) ret.push(victim);
+  if (target & ActionTarget.Holder) {
     const e = attacker.bearer ?? victim.bearer;
     if (e) ret.push(e);
   }
-  if (target & SetVelocityTarget.Catcher) {
+  if (target & ActionTarget.Catcher) {
     const e = victim.catcher ?? attacker.catcher;
     if (e) ret.push(e);
   }
-  if (target & SetVelocityTarget.Holding) {
+  if (target & ActionTarget.Holding) {
     const e = attacker.holding ?? victim.holding;
     if (e) ret.push(e);
   }
-  if (target & SetVelocityTarget.Catching) {
+  if (target & ActionTarget.Catching) {
     const e = attacker.catching ?? victim.catching;
     if (e) ret.push(e);
   }
@@ -208,17 +207,20 @@ function pick_action_targets(
 }
 
 function apply_buff(
-  action: IAction_VBuff | IAction_ABuff,
+  action: IAction_Buff,
   attacker: Entity,
   victim: Entity
 ) {
   const { data } = action;
   if (!data) return;
-  const { hitflag, duration = 0, buff = '' } = data;
-  if (typeof hitflag == 'number') {
-    if (!(hitflag & victim.data.type)) return;
-    const ally_flag = attacker.is_ally(victim) ? HitFlag.Ally : HitFlag.Enemy;
-    if (!(hitflag & ally_flag)) return;
+  const { target = ActionTarget.Attacker, hitflag, duration = 0, buff = '' } = data;
+  for (const t of pick_action_targets(target, attacker, victim)) {
+    const src = t === attacker ? victim : attacker;
+    if (typeof hitflag == 'number') {
+      if (!(hitflag & t.data.type)) continue;
+      const ally_flag = src.is_ally(t) ? HitFlag.Ally : HitFlag.Enemy;
+      if (!(hitflag & ally_flag)) continue;
+    }
+    grant_buff(buff, src, t, duration);
   }
-  grant_buff(buff, attacker, victim, duration);
 }

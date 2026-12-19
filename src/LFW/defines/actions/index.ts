@@ -1,7 +1,8 @@
 /*** AUTO EXPORT START ***/
+export * from "./ActionTarget";
 export * from "./ActionType";
-export * from "./IAction_ABuff";
 export * from "./IAction_Base";
+export * from "./IAction_Buff";
 export * from "./IAction_Broadcast";
 export * from "./IAction_BrokenDefend";
 export * from "./IAction_Defend";
@@ -18,6 +19,5 @@ export * from "./IAction_Sound";
 export * from "./IAction_StealValue";
 export * from "./IAction_TurnFace";
 export * from "./IAction_TurnTeam";
-export * from "./IAction_VBuff";
 export * from "./TAction";
 /*** AUTO EXPORT END ***/

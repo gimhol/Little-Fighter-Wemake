@@ -7,9 +7,6 @@ import type { Entity } from "../entity/Entity";
  *
  * 该 buff 本身只是“标记”：模块加载时把 KIND 登记进 group_attack_flags，
  * 碰撞逻辑在 collision_new 里据此把 kind0 itr 的 rest 当 vrest 处理。
- *
- * 通过 itr 的 A_BUFF action 施加到攻击者自身，例如：
- *   { type: ActionType.A_BUFF, data: { buff: Buff_GroupAttack.KIND, duration: 240 } }
  */
 export class Buff_GroupAttack extends Buff {
   static override readonly KIND = "GroupAttack";

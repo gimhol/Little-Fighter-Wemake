@@ -309,8 +309,8 @@
     <model id="1" rotation="0.5,0.50" offset="0,-7,0" />
     <next id="65" blink_time="56"/>
     <bdy ref="on_ground">
-      <action type="A_BUFF" test="itr_kind==2|itr_kind==7">
-        <data buff="GroupAttack" duration="1080" hitflag="63"/>
+      <action type="BUFF" test="itr_kind==2|itr_kind==7">
+        <data target="1" buff="GroupAttack" duration="1080" hitflag="63"/>
       </action>
       <action type="A_SET_PROP" test="itr_kind==2|itr_kind==7">
         <data name="holding"/>

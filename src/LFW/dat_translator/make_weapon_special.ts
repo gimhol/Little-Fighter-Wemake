@@ -1,4 +1,4 @@
-import { BdyKind, Defines, EntityEnum, EntityGroup, type IOpointInfo, OID, SetVelocityTarget, StateEnum, WT } from "../defines";
+import { ActionTarget, BdyKind, Defines, EntityEnum, EntityGroup, type IOpointInfo, OID, StateEnum, WT } from "../defines";
 import { ActionType } from "../defines/actions/ActionType";
 import { CollisionVal as C_Val } from "../defines/CollisionVal";
 import type { IEntityData } from "../defines/IEntityData";
@@ -138,11 +138,11 @@ export function make_weapon_special(data: IEntityData) {
               actions: [
                 {
                   type: ActionType.SET_VELOCITY,
-                  data: { target: SetVelocityTarget.Victim, x: BASEBALL_HIT_SPEED, facing: 1 },
+                  data: { target: ActionTarget.Victim, x: BASEBALL_HIT_SPEED, facing: 1 },
                 },
                 {
                   type: ActionType.SET_FACING,
-                  data: { target: SetVelocityTarget.Victim, facing: 1 },
+                  data: { target: ActionTarget.Victim, facing: 1 },
                 },
                 {
                   type: ActionType.A_SOUND,

@@ -1,8 +1,8 @@
 import type { Collision } from "../collision/Collision";
 import type { IAction_NextFrame, IAction_SetProp, IAction_Sound } from "../defines";
 import type { ActionType } from "../defines/actions/ActionType";
-import type { IAction_ABuff } from "../defines/actions/IAction_ABuff";
 import type { IAction_Broadcast } from "../defines/actions/IAction_Broadcast";
+import type { IAction_Buff } from "../defines/actions/IAction_Buff";
 import type { IAction_BrokenDefend } from "../defines/actions/IAction_BrokenDefend";
 import type { IAction_Defend } from "../defines/actions/IAction_Defend";
 import type { IAction_Error } from "../defines/actions/IAction_Error";
@@ -14,7 +14,6 @@ import type { IAction_Parallel } from "../defines/actions/IAction_Parallel";
 import type { IAction_StealValue } from "../defines/actions/IAction_StealValue";
 import type { IAction_TurnFace } from "../defines/actions/IAction_TurnFace";
 import type { IAction_TurnTeam } from "../defines/actions/IAction_TurnTeam";
-import type { IAction_VBuff } from "../defines/actions/IAction_VBuff";
 
 
 type IActionPayloadBase = {
@@ -42,8 +41,7 @@ interface IActionPayload extends IActionPayloadBase {
   [ActionType.FUSION]: IAction_Fusion;
   [ActionType.BROADCAST]: IAction_Broadcast;
   [ActionType.VALUE_STEAL]: IAction_StealValue;
-  [ActionType.V_BUFF]: IAction_VBuff;
-  [ActionType.A_BUFF]: IAction_ABuff;
+  [ActionType.BUFF]: IAction_Buff;
   [ActionType.ERROR]: IAction_Error;
 }
 
