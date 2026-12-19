@@ -1,6 +1,6 @@
 import { Expression } from "../base/Expression";
 import { CondMaker, set_bdy_kind, set_hit_flag } from "../dat_translator";
-import { ActionType, B_K, C_Val, E_E, HitFlag, I_K, O_ID, OLD_BDY_KIND_GOTO_MAX, OLD_BDY_KIND_GOTO_MIN, SE, StateEnum, type IBdyInfo } from "../defines";
+import { ActionTarget, ActionType, B_K, C_Val, E_E, HitFlag, I_K, O_ID, OLD_BDY_KIND_GOTO_MAX, OLD_BDY_KIND_GOTO_MIN, SE, StateEnum, type IBdyInfo } from "../defines";
 import { between, ensure } from "../utils";
 import { get_val_geter_from_collision } from "./get_val_from_collision";
 import type { IBdyInfoContext } from "./IEntityDataContext";
@@ -38,11 +38,11 @@ export function preprocess_bdy(ctx: IBdyInfoContext): IBdyInfo {
       ).done();
 
     bdy.actions = ensure(bdy.actions, {
-      type: ActionType.V_NEXT_FRAME,
-      data: { id: `${kind - 1000}` },
+      type: ActionType.NEXT_FRAME,
+      data: { target: ActionTarget.Victim, id: `${kind - 1000}` },
     }, {
-      type: ActionType.V_TURN_TEAM,
-      data: { team: 0 }
+      type: ActionType.TURN_TEAM,
+      data: { target: ActionTarget.Victim, team: 0 }
     })
   }
 

@@ -1,4 +1,4 @@
-import { type IBdyInfo, ActionType, C_Val, E_E, I_K, OID, S_E } from "../defines";
+import { type IBdyInfo, ActionTarget, ActionType, C_Val, E_E, I_K, OID, S_E } from "../defines";
 import type { IBdyInfoContext } from "../loader/IEntityDataContext";
 import { CondMaker } from "./CondMaker";
 import { EditBdy } from "./EditBdy";
@@ -47,8 +47,9 @@ export function cook_ball_bdy_get_hit_to_frame_20(ctx: IBdyInfoContext): IBdyInf
     /* 受攻击判定 */
     test: co.done(),
     actions: [{
-      type: ActionType.V_NEXT_FRAME,
+      type: ActionType.NEXT_FRAME,
       data: {
+        target: ActionTarget.Victim,
         id: "20"
       }
     }]

@@ -2436,8 +2436,9 @@
           hit_flag: 61,
           actions: [
             {
-              type: "v_broken_defend",
+              type: "broken_defend",
               data: {
+                target: 2,
                 id: "112",
               },
             },
@@ -2455,8 +2456,9 @@
           hit_flag: 61,
           actions: [
             {
-              type: "v_broken_defend",
+              type: "broken_defend",
               data: {
+                target: 2,
                 id: "112",
               },
             },
@@ -2869,14 +2871,16 @@
           hit_flag: 61,
           actions: [
             {
-              type: "v_broken_defend",
+              type: "broken_defend",
               data: {
+                target: 2,
                 id: "112",
               },
             },
             {
-              type: "v_defend",
+              type: "defend",
               data: {
+                target: 2,
                 id: "111",
               },
             },
@@ -2929,14 +2933,16 @@
           hit_flag: 61,
           actions: [
             {
-              type: "v_broken_defend",
+              type: "broken_defend",
               data: {
+                target: 2,
                 id: "112",
               },
             },
             {
-              type: "v_defend",
+              type: "defend",
               data: {
+                target: 2,
                 id: "111",
               },
             },

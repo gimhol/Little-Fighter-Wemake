@@ -16,7 +16,7 @@ const ENTER_FRAME_RESULT_NAMES: Record<number, string> = {
   [EnterFrameResult.Fallback]: 'Fallback',
 };
 
-/** `A_SET_PROP` 那套属性名 */
+/** `SET_PROP` 那套属性名 */
 const PROPS = [
   'hp', 'hp_r', 'hp_max', 'mp', 'mp_max', 'invisible', 'invulnerable', 'toughness',
   'fallinjury', 'throwinjury', 'motionless', 'shaking', 'facing', 'arest', 'dropping',
@@ -185,7 +185,7 @@ Frame & name / 帧与名字:
   --state=<state_code>         set state / 设置状态码（数值）
   --name=<text>                display name / 显示名（空 = 回到数据里的名字）
   --name_visible=<0|1>         draw the name or not / 是否显示名字
-Props / 属性（同 \`A_SET_PROP\` 那套）:
+Props / 属性（同 \`SET_PROP\` 那套）:
   hp hp_r hp_max mp mp_max invisible invulnerable toughness fallinjury
   throwinjury motionless shaking facing arest dropping team reserve stat_bar
   holding / bearer 也可以写实体 id（\`--holding=#102\`）连起来；写数字或空 = 断开`;

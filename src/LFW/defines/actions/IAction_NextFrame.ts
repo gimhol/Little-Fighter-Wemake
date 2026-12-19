@@ -1,16 +1,13 @@
 import type { IAction_Base } from "./IAction_Base";
 import type { ActionType } from "./ActionType";
-import type { TNextFrame } from "../INextFrame";
+import type { INextFrame } from "../INextFrame";
+import type { TActionTarget } from "./ActionTarget";
 
-/**
- * 动作: 进入指定帧数
- */
+export type TActionNextFrame =
+  | (INextFrame & { target?: TActionTarget })
+  | (INextFrame & { target?: TActionTarget })[];
 
 export interface IAction_NextFrame extends IAction_Base {
-  type: ActionType.A_NEXT_FRAME | ActionType.V_NEXT_FRAME;
-
-  /**
-   * 指定帧
-   */
-  data: TNextFrame;
+  type: ActionType.NEXT_FRAME;
+  data: TActionNextFrame;
 }

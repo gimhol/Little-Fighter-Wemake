@@ -37,7 +37,7 @@ export function cook_ball_frame_state_3000(ctx: IFrameInfoContext) {
       case ItrKind.Normal:
         // 命中跳转至10
         itr.actions = ensure(itr.actions, {
-          type: ActionType.A_NEXT_FRAME,
+          type: ActionType.NEXT_FRAME,
           data: { id: "10" }
         });
         break

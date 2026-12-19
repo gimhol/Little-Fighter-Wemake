@@ -1,4 +1,4 @@
-import { OID, StateEnum } from "../defines";
+import { ActionTarget, OID, StateEnum } from "../defines";
 import { ActionType } from "../defines/actions/ActionType";
 import { CollisionVal as C_Val } from "../defines/CollisionVal";
 import { EntityEnum } from "../defines/EntityEnum";
@@ -44,8 +44,9 @@ export function cook_ball_frame_state_3001(ctx: IFrameInfoContext) {
       /* 受攻击判定 */
       test: cond.done(),
       actions: [{
-        type: ActionType.V_NEXT_FRAME,
+        type: ActionType.NEXT_FRAME,
         data: {
+          target: ActionTarget.Victim,
           id: "20"
         }
       }]
@@ -60,7 +61,7 @@ export function cook_ball_frame_state_3001(ctx: IFrameInfoContext) {
     switch (itr.kind) {
       case ItrKind.Normal:
         itr.actions = ensure(itr.actions, {
-          type: ActionType.A_NEXT_FRAME,
+          type: ActionType.NEXT_FRAME,
           test: new CondMaker<C_Val>()
             .add(C_Val.AttackerType, '==', EntityEnum.Ball)
             .done(),

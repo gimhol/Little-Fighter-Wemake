@@ -89,7 +89,7 @@ export function make_weapon_special(data: IEntityData) {
           if (handled.has(itr)) throw new Error('already handle!')
           handled.add(itr)
           itr.actions = ensure(itr.actions, {
-            type: ActionType.A_NEXT_FRAME,
+            type: ActionType.NEXT_FRAME,
             data: Defines.NEXT_FRAME_GONE,
             pretest: true,
             test: new CondMaker<C_Val>()
@@ -145,7 +145,7 @@ export function make_weapon_special(data: IEntityData) {
                   data: { target: ActionTarget.Victim, facing: 1 },
                 },
                 {
-                  type: ActionType.A_SOUND,
+                  type: ActionType.SOUND,
                   data: { path: BASEBALL_HIT_SOUNDS },
                 },
               ],

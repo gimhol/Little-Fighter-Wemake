@@ -122,13 +122,13 @@ export function preprocess_itr(ctx: IItrInfoContext): IItrInfo {
         .and(C_Val.VictimBaseType, "==", WeaponEnum.Heavy)
         .done()
       itr.actions = ensure(itr.actions, {
-        type: ActionType.A_NEXT_FRAME,
+        type: ActionType.NEXT_FRAME,
         desc: "picking_light 捡起轻型武器",
         pretest: true,
         test: test_1,
         data: { id: "115" },
       }, {
-        type: ActionType.A_NEXT_FRAME,
+        type: ActionType.NEXT_FRAME,
         pretest: true,
         test: test_2,
         desc: "picking_heavy 捡起重型武器",
@@ -190,7 +190,7 @@ export function preprocess_itr(ctx: IItrInfoContext): IItrInfo {
       set_hit_flag(itr, itr.hit_flag ?? HitFlag.AllBoth)
       if (itr.dvx) {
         itr.actions = ensure(itr.actions, {
-          type: ActionType.A_NEXT_FRAME,
+          type: ActionType.NEXT_FRAME,
           data: get_next_frame_by_raw_id(itr.dvx, 'frame'),
         })
       }

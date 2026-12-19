@@ -34,7 +34,7 @@ export function make_fb_jan_angle_blessing(frame: IFrameInfo) {
     ...set_hit_flag({}, HitFlag.AllyFighter),
     actions: [
       {
-        type: ActionType.A_NEXT_FRAME,
+        type: ActionType.NEXT_FRAME,
         data: {
           id: "60"
         }

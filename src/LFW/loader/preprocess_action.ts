@@ -12,8 +12,7 @@ export function preprocess_action(lfw: LFW, action: TCollisionAction, jobs: Prom
   ) : void 0
   action.type = action.type.toUpperCase() as ActionType;
   switch (action.type) {
-    case ActionType.A_SOUND:
-    case ActionType.V_SOUND:
+    case ActionType.SOUND:
       for (const sound of action.data.path) {
         if (is_non_blank_str(sound) && !lfw.sounds.has(sound))
           jobs.push(lfw.sounds.load(sound, sound));
@@ -24,12 +23,9 @@ export function preprocess_action(lfw: LFW, action: TCollisionAction, jobs: Prom
         action.data.actions = action.data.actions.map(child => preprocess_action(lfw, child, jobs));
       }
       break;
-    case ActionType.A_NEXT_FRAME:
-    case ActionType.V_NEXT_FRAME:
-    case ActionType.A_DEFEND:
-    case ActionType.V_DEFEND:
-    case ActionType.A_BROKEN_DEFEND:
-    case ActionType.V_BROKEN_DEFEND:
+    case ActionType.NEXT_FRAME:
+    case ActionType.DEFEND:
+    case ActionType.BROKEN_DEFEND:
       preprocess_next_frame(action.data);
       break;
   }

@@ -21,23 +21,17 @@ type IActionPayloadBase = {
 };
 
 interface IActionPayload extends IActionPayloadBase {
-  [ActionType.A_SOUND]: IAction_Sound;
-  [ActionType.A_NEXT_FRAME]: IAction_Defend | IAction_BrokenDefend | IAction_NextFrame;
-  [ActionType.A_SET_PROP]: IAction_SetProp;
-  [ActionType.A_BROKEN_DEFEND]: IAction_BrokenDefend;
-  [ActionType.A_DEFEND]: IAction_Defend;
-  [ActionType.V_SOUND]: IAction_Sound;
-  [ActionType.V_NEXT_FRAME]: IAction_Defend | IAction_BrokenDefend | IAction_NextFrame;
-  [ActionType.V_SET_PROP]: IAction_SetProp;
+  [ActionType.SOUND]: IAction_Sound;
+  [ActionType.NEXT_FRAME]: IAction_Defend | IAction_BrokenDefend | IAction_NextFrame;
+  [ActionType.SET_PROP]: IAction_SetProp;
+  [ActionType.DEFEND]: IAction_Defend;
+  [ActionType.BROKEN_DEFEND]: IAction_BrokenDefend;
   [ActionType.SET_VELOCITY]: IAction_SetVelocity;
   [ActionType.SET_FACING]: IAction_SetFacing;
   [ActionType.PARALLEL]: IAction_Parallel;
-  [ActionType.V_BROKEN_DEFEND]: IAction_BrokenDefend;
-  [ActionType.V_DEFEND]: IAction_Defend;
-  [ActionType.A_REBOUND_VX]: IAction_ReboundVX;
-  [ActionType.V_REBOUND_VX]: IAction_ReboundVX;
-  [ActionType.V_TURN_FACE]: IAction_TurnFace;
-  [ActionType.V_TURN_TEAM]: IAction_TurnTeam;
+  [ActionType.REBOUND_VX]: IAction_ReboundVX;
+  [ActionType.TURN_FACE]: IAction_TurnFace;
+  [ActionType.TURN_TEAM]: IAction_TurnTeam;
   [ActionType.FUSION]: IAction_Fusion;
   [ActionType.BROADCAST]: IAction_Broadcast;
   [ActionType.VALUE_STEAL]: IAction_StealValue;

@@ -1,4 +1,5 @@
 import { ActionType } from "../defines/actions/ActionType";
+import { ActionTarget } from "../defines/actions/ActionTarget";
 import { CollisionVal as C_Val } from "../defines/CollisionVal";
 import { ItrKind } from "../defines/ItrKind";
 import { StateEnum } from "../defines/StateEnum";
@@ -13,12 +14,13 @@ export function cook_ball_frame_state_3005(ctx: IFrameInfoContext) {
     for (const bdy of frame.bdy) {
       bdy.actions = bdy.actions || [];
       bdy.actions.push({
-        type: ActionType.V_NEXT_FRAME,
+        type: ActionType.NEXT_FRAME,
         test: new CondMaker<C_Val>()
           .add(C_Val.AttackerState, "==", StateEnum.Ball_3005)
           .or(C_Val.ItrKind, "==", ItrKind.JohnShield)
           .done(),
         data: {
+          target: ActionTarget.Victim,
           id: "20"
         }
       })
@@ -27,7 +29,7 @@ export function cook_ball_frame_state_3005(ctx: IFrameInfoContext) {
   foreach(frame.itr, itr => {
     if (itr.kind === ItrKind.Normal)
       itr.actions = ensure(itr.actions, {
-        type: ActionType.A_NEXT_FRAME,
+        type: ActionType.NEXT_FRAME,
         test: new CondMaker<C_Val>()
           .add(C_Val.VictimState, "==", StateEnum.Ball_3005)
           .done(),

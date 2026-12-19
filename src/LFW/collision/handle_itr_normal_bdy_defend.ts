@@ -35,32 +35,24 @@ export function handle_itr_normal_bdy_defend(collision: Collision) {
     const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
     victim.world.spark3(collision, spark_fid, spark_oid);
     itr.actions?.forEach((action) => {
-      if (action.type === AT.A_DEFEND)
-        collision_action_handlers[AT.A_NEXT_FRAME](action, collision);
-      if (action.type === AT.V_DEFEND)
-        collision_action_handlers[AT.V_NEXT_FRAME](action, collision);
+      if (action.type === AT.DEFEND)
+        collision_action_handlers[AT.NEXT_FRAME](action, collision);
     })
     bdy.actions?.forEach((action) => {
-      if (action.type === AT.A_BROKEN_DEFEND)
-        collision_action_handlers[AT.A_NEXT_FRAME](action, collision);
-      if (action.type === AT.V_BROKEN_DEFEND)
-        collision_action_handlers[AT.V_NEXT_FRAME](action, collision);
+      if (action.type === AT.BROKEN_DEFEND)
+        collision_action_handlers[AT.NEXT_FRAME](action, collision);
     })
   } else {
     const spark_fid = itr.spark_fid ?? bdy.spark_fid ?? SparkEnum.DefendHit;
     const spark_oid = itr.spark_oid ?? bdy.spark_oid ?? Defines.SPARK_OID;
     victim.world.spark3(collision, spark_fid, spark_oid);
     itr.actions?.forEach((action) => {
-      if (action.type === AT.A_DEFEND)
-        collision_action_handlers[AT.A_NEXT_FRAME](action, collision);
-      if (action.type === AT.V_DEFEND)
-        collision_action_handlers[AT.V_NEXT_FRAME](action, collision);
+      if (action.type === AT.DEFEND)
+        collision_action_handlers[AT.NEXT_FRAME](action, collision);
     })
     bdy.actions?.forEach((action) => {
-      if (action.type === AT.A_DEFEND)
-        collision_action_handlers[AT.A_NEXT_FRAME](action, collision);
-      if (action.type === AT.V_DEFEND)
-        collision_action_handlers[AT.V_NEXT_FRAME](action, collision);
+      if (action.type === AT.DEFEND)
+        collision_action_handlers[AT.NEXT_FRAME](action, collision);
     })
   }
 }

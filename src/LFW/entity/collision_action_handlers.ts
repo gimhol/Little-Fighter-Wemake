@@ -4,7 +4,11 @@ import { grant_buff } from "../buff/grant_buff";
 import { UNSET_NUMBER, type TFace } from "../defines";
 import { ActionType as AT } from "../defines/actions/ActionType";
 import type { IAction_Buff } from "../defines/actions/IAction_Buff";
+import type { IAction_NextFrame } from "../defines/actions/IAction_NextFrame";
+import type { IAction_Defend } from "../defines/actions/IAction_Defend";
+import type { IAction_BrokenDefend } from "../defines/actions/IAction_BrokenDefend";
 import type { TCollisionAction } from "../defines/actions/TAction";
+import type { INextFrame } from "../defines/INextFrame";
 import type { Collision } from "../collision/Collision";
 import { ActionTarget, type TActionTarget } from "../defines/actions/ActionTarget";
 import type { TSetVelocityFacing } from "../defines/actions/IAction_SetVelocity";
@@ -16,20 +20,16 @@ import { turn_face } from "./face_helper";
 import { is_bot_ctrl } from "./type_check";
 
 export const collision_action_handlers: IActionHandler = {
-  [AT.A_SOUND]: (a, c) => c.attacker.play_sound(a.data.path, a.data.pos),
-  [AT.A_NEXT_FRAME]: (a, c) => c.attacker.enter_frame(a.data),
-  [AT.A_SET_PROP]: (a, c) => {
-    const name = a.data?.name;
-    if (!name) return;
-    (c.attacker as any)[name] = a.data?.value;
+  [AT.SOUND]: (a, c) => {
+    for (const e of pick_action_targets(a.data.target ?? ActionTarget.Attacker, c.attacker, c.victim))
+      e.play_sound(a.data.path, a.data.pos);
   },
-
-  [AT.V_SOUND]: (a, c) => c.victim.play_sound(a.data.path, a.data.pos),
-  [AT.V_NEXT_FRAME]: (a, c) => c.victim.enter_frame(a.data),
-  [AT.V_SET_PROP]: (a, c) => {
-    const name = a.data?.name;
+  [AT.NEXT_FRAME]: (a, c) => apply_next_frame(a, c),
+  [AT.SET_PROP]: (a, c) => {
+    const { name, value, target = ActionTarget.Attacker } = a.data ?? {};
     if (!name) return;
-    (c.victim as any)[name] = a.data?.value;
+    for (const e of pick_action_targets(target, c.attacker, c.victim))
+      (e as any)[name] = value;
   },
   [AT.SET_VELOCITY]: (a, { attacker, victim }) => {
     const { target = ActionTarget.Attacker, x, y, z, facing = 0 } = a.data;
@@ -59,31 +59,23 @@ export const collision_action_handlers: IActionHandler = {
     }
   },
 
-  /*
-  NOTE: 
-    以下四项其实相当于 A_NEXT_FRAME V_NEXT_FRAME
+  [AT.BROKEN_DEFEND]: () => 0,
+  [AT.DEFEND]: () => 0,
 
-    但由于需要仅在击中防御中的对象时才能触发，此处留空
-    并在 handle_itr_normal_bdy_defend 特殊处理
-      -Gim
-  */
-  [AT.A_BROKEN_DEFEND]: () => 0, // 特殊对待，此处留空
-  [AT.A_DEFEND]: () => 0, // 特殊对待，此处留空
-  [AT.V_BROKEN_DEFEND]: () => 0, // 特殊对待，此处留空
-  [AT.V_DEFEND]: () => 0, // 特殊对待，此处留空
-
-  [AT.A_REBOUND_VX]: (a, { attacker }) => {
-    attacker.set_velocity(-attacker.vx);
+  [AT.REBOUND_VX]: (a, { attacker, victim }) => {
+    const { target = ActionTarget.Attacker } = a.data ?? {};
+    for (const e of pick_action_targets(target, attacker, victim))
+      e.set_velocity(-e.vx);
   },
-  [AT.V_REBOUND_VX]: (a, { victim }) => {
-    victim.set_velocity(-victim.vx);
+  [AT.TURN_FACE]: (a, { attacker, victim }) => {
+    const { target = ActionTarget.Attacker } = a.data ?? {};
+    for (const e of pick_action_targets(target, attacker, victim))
+      e.facing = turn_face(e.facing);
   },
-  [AT.V_TURN_FACE]: (a, { victim }) => {
-    victim.facing = turn_face(victim.facing);
-  },
-  [AT.V_TURN_TEAM]: (a, { victim, attacker }) => {
-    const team = a.data?.team;
-        set_team(victim, team ? team : attacker.team);
+  [AT.TURN_TEAM]: (a, { attacker, victim }) => {
+    const { target = ActionTarget.Attacker, team } = a.data ?? {};
+    for (const e of pick_action_targets(target, attacker, victim))
+      set_team(e, team ? team : attacker.team);
   },
   [AT.FUSION]: (a, c) => {
     const { data: { oid, act, time } } = a;
@@ -204,6 +196,24 @@ function pick_action_targets(
     if (e) ret.push(e);
   }
   return ret;
+}
+
+function apply_next_frame(
+  action: IAction_NextFrame | IAction_Defend | IAction_BrokenDefend,
+  { attacker, victim }: Collision
+) {
+  const items = Array.isArray(action.data) ? action.data : [action.data];
+  const groups = new Map<TActionTarget, INextFrame[]>();
+  for (const item of items) {
+    const target = item.target ?? ActionTarget.Attacker;
+    const frames = groups.get(target);
+    if (frames) frames.push(item);
+    else groups.set(target, [item]);
+  }
+  for (const [target, frames] of groups) {
+    for (const e of pick_action_targets(target, attacker, victim))
+      e.enter_frame(frames.length === 1 ? frames[0] : frames);
+  }
 }
 
 function apply_buff(

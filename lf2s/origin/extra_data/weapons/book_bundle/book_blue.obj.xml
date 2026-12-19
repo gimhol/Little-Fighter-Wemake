@@ -312,14 +312,14 @@
       <action type="BUFF" test="itr_kind==2|itr_kind==7">
         <data target="1" buff="MpHealing" duration="1080" hitflag="63"/>
       </action>
-      <action type="A_SET_PROP" test="itr_kind==2|itr_kind==7">
-        <data name="holding"/>
+      <action type="SET_PROP" test="itr_kind==2|itr_kind==7">
+        <data target="1" name="holding"/>
       </action>
-      <action type="V_SET_PROP" test="itr_kind==2|itr_kind==7">
-        <data name="bearer"/>
+      <action type="SET_PROP" test="itr_kind==2|itr_kind==7">
+        <data target="2" name="bearer"/>
       </action>
-      <action type="V_NEXT_FRAME" test="itr_kind==2|itr_kind==7">
-        <data id="65" blink_time="56"/>
+      <action type="NEXT_FRAME" test="itr_kind==2|itr_kind==7">
+        <data target="2" id="65" blink_time="56"/>
       </action>
     </bdy>
   </frame>

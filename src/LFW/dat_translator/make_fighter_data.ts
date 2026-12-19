@@ -1,5 +1,6 @@
 import { FacingFlag as FF, type IFrameInfo, SE, StateEnum, type TNextFrame, WeaponEnum as WT } from "../defines";
 import { ActionType } from "../defines/actions/ActionType";
+import { ActionTarget } from "../defines/actions/ActionTarget";
 import { BdyKind } from "../defines/BdyKind";
 import { EntityEnum } from "../defines/EntityEnum";
 import { EntityVal as EV } from "../defines/EntityVal";
@@ -164,8 +165,8 @@ export function make_fighter_data(ctx: IDatContext): IEntityData {
         if (frame.bdy?.length)
           for (const bdy of frame.bdy) {
             bdy.actions = ensure(bdy.actions,
-              { type: ActionType.V_BROKEN_DEFEND, data: { id: "112" } },
-              { type: ActionType.V_DEFEND, data: { id: "111" } }
+              { type: ActionType.BROKEN_DEFEND, data: { target: ActionTarget.Victim, id: "112" } },
+              { type: ActionType.DEFEND, data: { target: ActionTarget.Victim, id: "111" } }
             );
           }
         break;
@@ -397,10 +398,10 @@ export function make_fighter_data(ctx: IDatContext): IEntityData {
           for (const bdy of frame.bdy) {
             bdy.kind = BdyKind.Defend;
             bdy.kind_name = BdyKind[bdy.kind];
-            if (!bdy.actions?.find(v => v.type === ActionType.V_BROKEN_DEFEND)) {
+            if (!bdy.actions?.find(v => v.type === ActionType.BROKEN_DEFEND)) {
               bdy.actions = ensure(bdy.actions, {
-                type: ActionType.V_BROKEN_DEFEND,
-                data: { id: "112" }
+                type: ActionType.BROKEN_DEFEND,
+                data: { target: ActionTarget.Victim, id: "112" }
               })
             }
           }

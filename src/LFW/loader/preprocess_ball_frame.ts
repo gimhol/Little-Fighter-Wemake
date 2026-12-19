@@ -11,7 +11,7 @@ export function preprocess_ball_frame(ctx: IFrameInfoContext) {
       if (itr.kind === ItrKind.JohnShield) {
         if (frame.on_dead) {
           itr.actions = ensure(itr.actions, {
-            type: ActionType.A_NEXT_FRAME,
+            type: ActionType.NEXT_FRAME,
             test: new CondMaker<C_Val>()
               .add(C_Val.VictimType, "==", EntityEnum.Fighter)
               .done(),
@@ -26,7 +26,7 @@ export function preprocess_ball_frame(ctx: IFrameInfoContext) {
         itr.kind !== ItrKind.Block &&
         itr.kind !== ItrKind.Heal) {
         itr.actions = ensure(itr.actions, {
-          type: ActionType.A_SOUND,
+          type: ActionType.SOUND,
           data: { path: [hit_sound] }
         });
       }
@@ -57,7 +57,7 @@ export function preprocess_ball_frame(ctx: IFrameInfoContext) {
       case ItrKind.WeaponSwing:
         if (data.base.hit_sounds?.length)
           itr.actions = ensure(itr.actions, {
-            type: ActionType.A_SOUND,
+            type: ActionType.SOUND,
             data: { path: data.base.hit_sounds }
           });
         break;
