@@ -17,7 +17,7 @@ export function cook_cpoint(cpoint: ICpoint, frame: IFrameInfo): void {
   cpoint.throwvy = take_not_zero_num(cpoint, "throwvy");
   cpoint.throwvz = take_not_zero_num(cpoint, "throwvz");
   cpoint.throwinjury = take_not_zero_num(cpoint, "throwinjury");
-  cpoint.decrease = take_num(cpoint, 'decrease', n => -abs(n));
+  cpoint.decrease = take_num(cpoint, 'decrease');
 
   const cover = take_not_zero_num(cpoint, "cover");
   if (cover == 1 || cover == 11) cpoint.z = 1;
@@ -27,8 +27,10 @@ export function cook_cpoint(cpoint: ICpoint, frame: IFrameInfo): void {
   const vaction = take(cpoint, "vaction");
   const injury = take_num(cpoint, "injury");
   if (injury) cpoint.injury = abs(injury);
-  if (injury && injury > 0) cpoint.shaking = 2;
-  if (injury && injury > 0) cpoint.motionless = 2;
+  if (injury && injury > 0) {
+    cpoint.shaking = 6;
+    cpoint.motionless = 4;
+  }
 
   if (is_str(vaction) || is_num(vaction)) {
     cpoint.vaction = get_next_frame_by_raw_id(vaction, 'frame');

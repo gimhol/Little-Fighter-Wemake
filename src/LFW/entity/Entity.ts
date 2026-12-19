@@ -731,7 +731,7 @@ export class Entity {
   set_catch_time(value: number): this {
     const v = rf(value)
     if (this._catch_time == v) return this;
-    this._catch_time = clamp(v, 0, this.catch_time_max);
+    this._catch_time = v;
     return this;
   }
   find_auto_frame(): IFrameInfo {
@@ -1565,18 +1565,9 @@ export class Entity {
     }
     if (this.update_catching()) return;
     if (this.update_caught()) return;
-    const { result, keys } = this.ctrl.update();
+    const { result } = this.ctrl.update();
     if (result) {
-      const r = this.handle_next_frame_result(result);
-      if (r >= EnterFrameResult.Entered && keys != GK.a) {
-        /*
-        FIXME: 
-          此处为了Louis的抓人逻辑，简单粗暴的重置了抓人时间计算。
-          这大概不是合适的实现。
-            -Gim
-        */
-        this.set_catch_time(this.catch_time_max)
-      }
+      this.handle_next_frame_result(result);
     }
 
     if (!this.shaking && !this.motionless && !this.bearer && !this.catcher)
@@ -1886,11 +1877,6 @@ export class Entity {
     if (!cer) return false;
     /** "对齐颗粒度" */
     this.follow_catcher();
-    if (!cer._catch_time) {
-      this.catcher = null;
-      this.enter_frame(this.get_caught_end_frame());
-      return true;
-    }
 
     const frame_a = cer.frame;
     const { cpoint: cp_a } = frame_a;
@@ -1905,14 +1891,14 @@ export class Entity {
 
     if (cer.cpoint_dirty) {
       cer.cpoint_dirty = 0;
-      const { injury } = cp_a;
+      const { injury, shaking, motionless } = cp_a;
       if (injury) {
         const prev_hp = this.hp;
         this.hp -= injury;
         this.hp_r -= injury * (1 - this.dataset('hp_recoverability'))
-        summary_mgr.apply_damage(cer, injury, this, prev_hp);
+        if (shaking || motionless)
+          summary_mgr.apply_damage(cer, injury, this, prev_hp);
       }
-      const { shaking, motionless } = cp_a
       if (shaking) this.shaking = max(shaking, this.shaking);
       if (motionless) cer.motionless = max(motionless, cer.motionless);
     }
@@ -1940,11 +1926,6 @@ export class Entity {
   update_catching(): boolean {
     const { catching } = this;
     if (!catching) return false;
-    if (!this._catch_time) {
-      this.set_catching(null);
-      this.enter_frame(Defines.NEXT_FRAME_AUTO);
-      return true;
-    }
     const { cpoint: cpoint_a } = this.frame;
 
     if (!cpoint_a) {
@@ -1955,8 +1936,16 @@ export class Entity {
 
     const { throwvx, throwvy, throwvz, throwinjury = 0, decrease = 0 } = cpoint_a;
 
-    if (decrease)
-      this.add_catch_time(decrease * this._atom_time)
+    if (decrease) {
+      this.add_catch_time(-abs(decrease) * this._atom_time * 0.5);
+      if (decrease < 0 && this._catch_time < 0) {
+        this.set_catching(null);
+        this.enter_frame(Defines.NEXT_FRAME_AUTO);
+        catching.catcher = null;
+        catching.enter_frame(catching.get_caught_end_frame());
+        return true;
+      }
+    }
 
     if (throwinjury < -1) {
       this.enter_frame(Defines.NEXT_FRAME_GONE);
