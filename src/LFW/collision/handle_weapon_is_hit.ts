@@ -61,17 +61,15 @@ export function handle_weapon_is_hit(collision: Collision): void {
     victim.set_velocity(vx, vy, vz);
     victim.leave_ground();
   }
-  if (victim.base_type !== WT.Heavy) {
+  if (victim.base_type !== WT.Heavy || is_fly) {
     const nid = victim.lfw.mt.pick(victim.data.indexes?.in_the_skys);
     victim.enter_frame_by_id(nid);
   }
-
-
   if (h_on_h) {
     if (!collision.mutual) {
-          set_team(victim, attacker.team);
+      set_team(victim, attacker.team);
     }
   } else if (!victim.is_on_ground) {
-        set_team(victim, attacker.team);
+    set_team(victim, attacker.team);
   }
 }
