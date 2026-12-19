@@ -6,6 +6,7 @@ export interface IAction_TurnTeam extends IAction_Base {
   type: ActionType.TURN_TEAM;
   data?: {
     target?: TActionTarget;
+    source?: TActionTarget;
     team?: number;
   };
 }

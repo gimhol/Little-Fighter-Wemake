@@ -1,5 +1,6 @@
 import { cook_cpoint } from "../LFW/dat_translator/cook_cpoint";
-import { ActionTarget, ActionType, Defines, type ICpoint, type IFrameInfo } from "../LFW/defines";
+import { CondMaker } from "../LFW/dat_translator/CondMaker";
+import { ActionTarget, ActionType, Defines, EntityVal, type ICpoint, type IFrameInfo } from "../LFW/defines";
 
 function cook(raw: ICpoint): ICpoint {
   cook_cpoint(raw, {} as IFrameInfo);
@@ -42,8 +43,12 @@ describe("cook_cpoint", () => {
     const transform = cook({ kind: 1, throwinjury: -1 });
     expect(transform.throwinjury).toBeUndefined();
     expect(transform.actions).toEqual([{
-      type: ActionType.TRANSFORM_TO_CATCHING,
-      data: { target: ActionTarget.Attacker },
+      type: ActionType.TRANSFORM,
+      test: new CondMaker<EntityVal>()
+        .add(EntityVal.IsSurvialRankMode, "!=", 1)
+        .or(EntityVal.CatchingIsBoss, "!=", 1)
+        .done(),
+      data: { target: ActionTarget.Attacker, source: ActionTarget.Victim, release: 1 },
     }]);
   });
 

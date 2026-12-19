@@ -1,4 +1,4 @@
-import { EntityGroup, FrameBehavior as FB, OID, OpointKind, SpeedMode } from "../defines";
+import { ActionTarget, EntityGroup, FrameBehavior as FB, OID, OpointKind, SpeedMode } from "../defines";
 import { ActionType } from "../defines/actions/ActionType";
 import { HitFlag } from "../defines/HitFlag";
 import type { IEntityData } from "../defines/IEntityData";
@@ -144,7 +144,7 @@ export function make_ball_special(data: IEntityData) {
           itr.actions = ensure(itr.actions, {
             type: ActionType.VALUE_STEAL,
             data: {
-              target: 1,
+              target: ActionTarget.SourceEmitter,
               itr_hp_ratio: 0.2,
               itr_hp_r_ratio: 0.2,
             }

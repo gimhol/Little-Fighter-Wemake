@@ -9,5 +9,6 @@ export interface IAction_SetFacing extends IAction_Base {
     target?: TActionTarget;
     /** 朝向来源，见 {@link TSetVelocityFacing}；0 或不填则不修改 */
     facing?: TSetVelocityFacing;
+    facing_source?: TActionTarget;
   }
 }

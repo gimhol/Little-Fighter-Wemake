@@ -36,11 +36,11 @@ export function handle_itr_normal_bdy_defend(collision: Collision) {
     victim.world.spark3(collision, spark_fid, spark_oid);
     itr.actions?.forEach((action) => {
       if (action.type === AT.DEFEND)
-        collision_action_handlers[AT.NEXT_FRAME](action, collision);
+        collision_action_handlers[AT.DEFEND](action, collision);
     })
     bdy.actions?.forEach((action) => {
       if (action.type === AT.BROKEN_DEFEND)
-        collision_action_handlers[AT.NEXT_FRAME](action, collision);
+        collision_action_handlers[AT.BROKEN_DEFEND](action, collision);
     })
   } else {
     const spark_fid = itr.spark_fid ?? bdy.spark_fid ?? SparkEnum.DefendHit;
@@ -48,11 +48,11 @@ export function handle_itr_normal_bdy_defend(collision: Collision) {
     victim.world.spark3(collision, spark_fid, spark_oid);
     itr.actions?.forEach((action) => {
       if (action.type === AT.DEFEND)
-        collision_action_handlers[AT.NEXT_FRAME](action, collision);
+        collision_action_handlers[AT.DEFEND](action, collision);
     })
     bdy.actions?.forEach((action) => {
       if (action.type === AT.DEFEND)
-        collision_action_handlers[AT.NEXT_FRAME](action, collision);
+        collision_action_handlers[AT.DEFEND](action, collision);
     })
   }
 }

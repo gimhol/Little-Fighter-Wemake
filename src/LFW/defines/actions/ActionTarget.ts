@@ -13,6 +13,8 @@ export enum ActionTarget {
   Catcher = 1 << 3,
   Holding = 1 << 4,
   Catching = 1 << 5,
+  SourceEmitter = 1 << 6,
+  Emitter = 1 << 7,
 }
 
 export type TActionTarget = number;

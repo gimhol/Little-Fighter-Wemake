@@ -13,7 +13,7 @@ import type { IAction_SetVelocity } from "../defines/actions/IAction_SetVelocity
 import type { IAction_StealValue } from "../defines/actions/IAction_StealValue";
 import type { IAction_TurnFace } from "../defines/actions/IAction_TurnFace";
 import type { IAction_TurnTeam } from "../defines/actions/IAction_TurnTeam";
-import type { IAction_TransformToCatching } from "../defines/actions/IAction_TransformToCatching";
+import type { IAction_Transform } from "../defines/actions/IAction_Transform";
 
 
 type IActionPayloadBase = {
@@ -32,7 +32,7 @@ interface IActionPayload extends IActionPayloadBase {
   [ActionType.REBOUND_VX]: IAction_ReboundVX;
   [ActionType.TURN_FACE]: IAction_TurnFace;
   [ActionType.TURN_TEAM]: IAction_TurnTeam;
-  [ActionType.TRANSFORM_TO_CATCHING]: IAction_TransformToCatching;
+  [ActionType.TRANSFORM]: IAction_Transform;
   [ActionType.FUSION]: IAction_Fusion;
   [ActionType.BROADCAST]: IAction_Broadcast;
   [ActionType.VALUE_STEAL]: IAction_StealValue;

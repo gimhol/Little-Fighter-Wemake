@@ -16,5 +16,7 @@ export function pick_action_targets(
   if (target & ActionTarget.Catcher) add(victim?.catcher ?? attacker.catcher);
   if (target & ActionTarget.Holding) add(attacker.holding ?? victim?.holding);
   if (target & ActionTarget.Catching) add(attacker.catching ?? victim?.catching);
+  if (target & ActionTarget.SourceEmitter) add(attacker.src_emitter != null ? attacker.world.find_entity(attacker.src_emitter) : undefined);
+  if (target & ActionTarget.Emitter) add(attacker.emitter != null ? attacker.world.find_entity(attacker.emitter) : undefined);
   return ret;
 }

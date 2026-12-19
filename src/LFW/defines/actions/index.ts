@@ -17,7 +17,7 @@ export * from "./IAction_SetFacing";
 export * from "./IAction_Parallel";
 export * from "./IAction_Sound";
 export * from "./IAction_StealValue";
-export * from "./IAction_TransformToCatching";
+export * from "./IAction_Transform";
 export * from "./IAction_TurnFace";
 export * from "./IAction_TurnTeam";
 export * from "./TAction";

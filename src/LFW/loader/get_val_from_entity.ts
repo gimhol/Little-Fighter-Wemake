@@ -3,6 +3,7 @@ import { CheatEnum, is_survival_rank_mode, ItrKind, WeaponEnum } from "../define
 import { E_Val } from "../defines/EntityVal";
 import type { IValGetter, IValGetterGetter } from "../defines/IExpression";
 import type { Entity } from "../entity/Entity";
+import { is_boss } from "../entity/type_check";
 import { clamp, round } from "../utils/math";
 import { get_val_from_world } from "./get_val_from_world";
 
@@ -90,7 +91,8 @@ export const entity_val_getters: Record<E_Val, (e: Entity) => any> = {
   [E_Val.TransformListSize]: e => e.transforms?.length || 0,
   [E_Val.IsOnGround]: e => e.is_on_ground ? 1 : 0,
   [E_Val.TransformIndex]: e => e.transform_index,
-  [E_Val.IsSurvialRankMode]: e => is_survival_rank_mode(e.world.lfw.game_mode) ? 1 : 0
+  [E_Val.IsSurvialRankMode]: e => is_survival_rank_mode(e.world.lfw.game_mode) ? 1 : 0,
+  [E_Val.CatchingIsBoss]: e => e.catching && is_boss(e.catching) ? 1 : 0
 }
 export const entity_world_val_getters = new Map<string, undefined | IValGetter<Entity>>();
 

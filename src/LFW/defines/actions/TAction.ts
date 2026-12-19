@@ -14,7 +14,7 @@ import type { IAction_Sound } from "./IAction_Sound";
 import type { IAction_StealValue } from "./IAction_StealValue";
 import type { IAction_TurnFace } from "./IAction_TurnFace";
 import type { IAction_TurnTeam } from "./IAction_TurnTeam";
-import type { IAction_TransformToCatching } from "./IAction_TransformToCatching";
+import type { IAction_Transform } from "./IAction_Transform";
 import type { IAction_Error } from "./IAction_Error";
 
 /** 碰撞用 */
@@ -30,7 +30,7 @@ export type TAction =
   IAction_ReboundVX |
   IAction_TurnFace |
   IAction_TurnTeam |
-  IAction_TransformToCatching |
+  IAction_Transform |
   IAction_Fusion |
   IAction_Broadcast |
   IAction_StealValue |

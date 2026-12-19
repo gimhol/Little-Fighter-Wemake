@@ -9,6 +9,7 @@ import { read_nums } from "../ui/utils/read_nums";
 import { ensure, max, min } from "../utils";
 import { traversal } from "../utils/container_help/traversal";
 import type { IFrameInfoContext } from "./IEntityDataContext";
+import { get_val_getter_from_entity } from "./get_val_from_entity";
 import { preprocess_action } from "./preprocess_action";
 import { preprocess_ball_frame } from "./preprocess_ball_frame";
 import { preprocess_bdy } from "./preprocess_bdy";
@@ -249,7 +250,7 @@ export function preprocess_frame(ctx: IFrameInfoContext): IFrameInfo {
     })
   }
   if (frame.cpoint?.actions) {
-    frame.cpoint.actions = frame.cpoint.actions.map(n => preprocess_action(lfw, n, jobs));
+    frame.cpoint.actions = frame.cpoint.actions.map(n => preprocess_action(lfw, n, jobs, get_val_getter_from_entity));
   }
   switch (frame.state) {
     case StateEnum.Burning:

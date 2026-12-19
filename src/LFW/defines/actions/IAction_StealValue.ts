@@ -1,17 +1,11 @@
 import type { ActionType } from "./ActionType";
 import type { IAction_Base } from "./IAction_Base";
+import type { TActionTarget } from "./ActionTarget";
 
 export interface IAction_StealValue extends IAction_Base {
   type: ActionType.VALUE_STEAL;
   data: {
-    /**
-     对象
-        0 = 攻击者自己
-        1 = 攻击者的顶级发射者
-        2 = 攻击者的发射者
-        3 = 攻击者的持有者
-     */
-    target?: number;
+    target?: TActionTarget;
 
     /** 固定加血 */
     hp?: number;

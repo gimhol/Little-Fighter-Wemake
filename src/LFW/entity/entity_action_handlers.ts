@@ -1,22 +1,23 @@
 import type { IActionHandler } from "../base/IActionHandler";
-import { grant_buff } from "../buff/grant_buff";
-import { is_survival_rank_mode, type TFace } from "../defines";
 import { ActionTarget, type TActionTarget } from "../defines/actions/ActionTarget";
 import { ActionType as AT } from "../defines/actions/ActionType";
 import type { IAction_BrokenDefend } from "../defines/actions/IAction_BrokenDefend";
-import type { IAction_Buff } from "../defines/actions/IAction_Buff";
 import type { IAction_Defend } from "../defines/actions/IAction_Defend";
 import type { IAction_NextFrame } from "../defines/actions/IAction_NextFrame";
-import type { TSetVelocityFacing } from "../defines/actions/IAction_SetVelocity";
 import type { TAction } from "../defines/actions/TAction";
-import { HitFlag } from "../defines/HitFlag";
 import type { INextFrame } from "../defines/INextFrame";
 import { Ditto } from "../ditto/Instance";
+import {
+  apply_buff,
+  apply_fusion,
+  apply_transform,
+  apply_turn_team,
+  apply_value_steal,
+  resolve_action_facing,
+} from "./action_effect_helper";
 import { pick_action_targets } from "./action_target_helper";
 import type { Entity } from "./Entity";
-import { set_team } from "./entity_helper";
 import { turn_face } from "./face_helper";
-import { is_boss } from "./type_check";
 
 export const entity_action_handlers: IActionHandler<Entity> = {
   [AT.SOUND]: (a, entity) => {
@@ -31,8 +32,8 @@ export const entity_action_handlers: IActionHandler<Entity> = {
       (e as any)[name] = value;
   },
   [AT.SET_VELOCITY]: (a, entity) => {
-    const { target = ActionTarget.Attacker, x, y, z, facing = 0 } = a.data;
-    const dir = resolve_facing(facing, entity);
+    const { target = ActionTarget.Attacker, x, y, z, facing = 0, facing_source } = a.data;
+    const dir = resolve_action_facing(facing, facing_source, entity, entity.catching);
     if (!dir) return;
     const vx = x == null ? null : x * dir;
     const vz = z == null ? null : z * dir;
@@ -41,9 +42,9 @@ export const entity_action_handlers: IActionHandler<Entity> = {
     }
   },
   [AT.SET_FACING]: (a, entity) => {
-    const { target = ActionTarget.Attacker, facing = 0 } = a.data;
+    const { target = ActionTarget.Attacker, facing = 0, facing_source } = a.data;
     if (!facing) return;
-    const dir = resolve_facing(facing, entity);
+    const dir = resolve_action_facing(facing, facing_source, entity, entity.catching);
     if (!dir) return;
     for (const e of pick_action_targets(target, entity, entity.catching)) {
       e.facing = dir;
@@ -56,8 +57,8 @@ export const entity_action_handlers: IActionHandler<Entity> = {
       run_entity_action(child, entity);
     }
   },
-  [AT.BROKEN_DEFEND]: () => 0,
-  [AT.DEFEND]: () => 0,
+  [AT.BROKEN_DEFEND]: (a, entity) => apply_next_frame(a, entity),
+  [AT.DEFEND]: (a, entity) => apply_next_frame(a, entity),
   [AT.REBOUND_VX]: (a, entity) => {
     const { target = ActionTarget.Attacker } = a.data ?? {};
     for (const e of pick_action_targets(target, entity, entity.catching))
@@ -68,32 +69,18 @@ export const entity_action_handlers: IActionHandler<Entity> = {
     for (const e of pick_action_targets(target, entity, entity.catching))
       e.facing = turn_face(e.facing);
   },
-  [AT.TURN_TEAM]: (a, entity) => {
-    const { target = ActionTarget.Attacker, team } = a.data ?? {};
-    for (const e of pick_action_targets(target, entity, entity.catching))
-      set_team(e, team ? team : entity.team);
-  },
-  [AT.TRANSFORM_TO_CATCHING]: (a, entity) => {
-    const { target = ActionTarget.Attacker } = a.data ?? {};
-    let handled = false;
-    for (const e of pick_action_targets(target, entity, entity.catching)) {
-      const caught = e.catching;
-      if (!caught) continue;
-      if (is_survival_rank_mode(e.lfw.game_mode) && is_boss(caught)) continue;
-      e.transfrom_to_next(caught.data);
-      e.drop_catching();
-      caught.catcher = null;
-      caught.enter_frame(caught.get_caught_end_frame());
-      handled = true;
-    }
-    return handled;
-  },
-  [AT.FUSION]: () => 0,
+  [AT.TURN_TEAM]: (a, entity) =>
+    apply_turn_team(a, entity, entity.catching),
+  [AT.TRANSFORM]: (a, entity) =>
+    apply_transform(a, entity, entity.catching),
+  [AT.FUSION]: (a, entity) =>
+    apply_fusion(a, entity, entity.catching),
   [AT.BROADCAST]: (a, entity) => {
     entity.lfw.broadcast(a.data.msg);
   },
-  [AT.VALUE_STEAL]: () => 0,
-  [AT.BUFF]: (a, entity) => apply_buff(a, entity),
+  [AT.VALUE_STEAL]: (a, entity) =>
+    apply_value_steal(a, entity, entity.catching, 0, 0),
+  [AT.BUFF]: (a, entity) => apply_buff(a, entity, entity.catching),
   [AT.ERROR]: (a) => Ditto.alert(a.data.msg),
   [AT.NONE]: () => void 0
 };
@@ -112,20 +99,6 @@ export function run_entity_actions(actions: TAction[] | undefined, entity: Entit
     if (run_entity_action(action, entity)) handled = true;
   }
   return handled;
-}
-
-function resolve_facing(
-  facing: TSetVelocityFacing,
-  entity: Entity,
-): TFace | undefined {
-  if (facing === 1) return entity.facing as TFace;
-  if (facing === -1) return -entity.facing as TFace;
-  if (facing === 2) return entity.catching?.facing as TFace | undefined;
-  if (facing === -2) {
-    const f = entity.catching?.facing;
-    return f == null ? undefined : -f as TFace;
-  }
-  return 1;
 }
 
 function apply_next_frame(
@@ -148,24 +121,4 @@ function apply_next_frame(
     }
   }
   return handled;
-}
-
-function apply_buff(
-  action: IAction_Buff,
-  entity: Entity
-) {
-  const { data } = action;
-  if (!data) return;
-  const victim = entity.catching;
-  const { target = ActionTarget.Attacker, hitflag, duration = 0, buff = '' } = data;
-  for (const t of pick_action_targets(target, entity, victim)) {
-    const src = t === entity ? victim : entity;
-    if (!src) continue;
-    if (typeof hitflag == 'number') {
-      if (!(hitflag & t.data.type)) continue;
-      const ally_flag = src.is_ally(t) ? HitFlag.Ally : HitFlag.Enemy;
-      if (!(hitflag & ally_flag)) continue;
-    }
-    grant_buff(buff, src, t, duration);
-  }
 }

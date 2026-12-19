@@ -24,5 +24,6 @@ export interface IAction_SetVelocity extends IAction_Base {
     z?: number | null;
     /** 方向系数，见 {@link TSetVelocityFacing} */
     facing?: TSetVelocityFacing;
+    facing_source?: TActionTarget;
   }
 }

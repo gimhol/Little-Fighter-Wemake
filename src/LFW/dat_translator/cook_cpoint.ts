@@ -1,4 +1,4 @@
-import { ActionTarget, ActionType, CPointKind, Defines, type IFrameInfo, type TAction } from "../defines";
+import { ActionTarget, ActionType, CPointKind, Defines, EntityVal, type IFrameInfo, type TAction } from "../defines";
 import { FacingFlag } from "../defines/FacingFlag";
 import type { ICpoint } from "../defines/ICpoint";
 import { abs, ensure } from "../utils";
@@ -7,6 +7,7 @@ import { get_next_frame_by_raw_id } from "./get_the_next";
 import { take } from "./take";
 import { take_not_zero_num } from "./take_not_zero_num";
 import { take_num } from "./take_num";
+import { CondMaker } from "./CondMaker";
 
 export function cook_cpoint(cpoint: ICpoint, frame: IFrameInfo): void {
   void frame;
@@ -26,8 +27,12 @@ export function cook_cpoint(cpoint: ICpoint, frame: IFrameInfo): void {
       cpoint.actions = ensure(cpoint.actions, action);
     } else if (throwinjury === -1) {
       const action: TAction = {
-        type: ActionType.TRANSFORM_TO_CATCHING,
-        data: { target: ActionTarget.Attacker },
+        type: ActionType.TRANSFORM,
+        test: new CondMaker<EntityVal>()
+          .add(EntityVal.IsSurvialRankMode, "!=", 1)
+          .or(EntityVal.CatchingIsBoss, "!=", 1)
+          .done(),
+        data: { target: ActionTarget.Attacker, source: ActionTarget.Victim, release: 1 },
       };
       cpoint.actions = ensure(cpoint.actions, action);
     } else {

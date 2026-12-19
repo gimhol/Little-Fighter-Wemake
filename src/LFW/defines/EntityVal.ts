@@ -83,6 +83,7 @@ export enum EntityVal {
   IsOnGround = 'is_on_ground',
   TransformIndex = 'transform_index',
   IsSurvialRankMode = 'survial_rank_mode',
+  CatchingIsBoss = 'catching_is_boss',
 }
 
 export const EntityValDescriptions: Record<EntityVal, string> = {
@@ -125,7 +126,8 @@ export const EntityValDescriptions: Record<EntityVal, string> = {
   [EntityVal.TransformListSize]: "",
   [EntityVal.IsOnGround]: "",
   [EntityVal.TransformIndex]: "",
-  [EntityVal.IsSurvialRankMode]: ""
+  [EntityVal.IsSurvialRankMode]: "",
+  [EntityVal.CatchingIsBoss]: ""
 }
 
 export const E_Val = EntityVal

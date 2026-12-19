@@ -7,6 +7,7 @@ export interface IAction_Buff extends IAction_Base {
   type: ActionType.BUFF;
   data?: {
     target?: TActionTarget;
+    source?: TActionTarget;
     hitflag?: HitFlag;
     duration?: number;
     buff?: string;
