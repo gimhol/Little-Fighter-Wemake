@@ -4,7 +4,7 @@ import { grant_buff } from "../buff/grant_buff";
 import { UNSET_NUMBER, type TFace } from "../defines";
 import { ActionType as AT } from "../defines/actions/ActionType";
 import type { IAction_Buff } from "../defines/actions/IAction_Buff";
-import type { TAction } from "../defines/actions/TAction";
+import type { TCollisionAction } from "../defines/actions/TAction";
 import type { Collision } from "../collision/Collision";
 import { ActionTarget, type TActionTarget } from "../defines/actions/ActionTarget";
 import type { TSetVelocityFacing } from "../defines/actions/IAction_SetVelocity";
@@ -54,7 +54,7 @@ export const collision_action_handlers: IActionHandler = {
     for (const child of actions) {
       if (child.tester && child.tester.run(c) === false) continue;
       const handler = collision_action_handlers[child.type] as
-        ((action: TAction, collision: Collision) => unknown) | undefined;
+        ((action: TCollisionAction, collision: Collision) => unknown) | undefined;
       handler?.(child, c);
     }
   },
