@@ -1,7 +1,7 @@
 import type { TNextFrame } from "./INextFrame";
 import type { IQubePair } from "./IQubePair";
 import type { TAction } from "./actions/TAction";
-import { todo, fields, int, str } from "../fields";
+import { todo, fields, int, str, bool } from "../fields";
 
 export interface ICpoint {
   kind?: number;
@@ -12,6 +12,7 @@ export interface ICpoint {
   injury?: number;
   hurtable?: number;
   decrease?: number;
+  releasable?: boolean;
   throwvx?: number;
   throwvy?: number;
   throwvz?: number;
@@ -55,6 +56,7 @@ export const cpoint_info_fields = fields<ICpoint>({
     ],
   }),
   decrease: int("递减值"),
+  releasable: bool("可脱手", { nullable: true }),
   throwvx: int("投掷初速度X"),
   throwvy: int("投掷初速度Y"),
   throwvz: int("投掷初速度Z"),

@@ -18,6 +18,7 @@ export function xml_x_cpoint(xml: IXML, i: ICpoint | undefined, tag: string): IX
   ret.set_attr("injury", i.injury);
   ret.set_attr("hurtable", i.hurtable);
   ret.set_attr("decrease", i.decrease);
+  ret.set_attr("releasable", i.releasable);
   ret.set_arr_attr_soft("throwv", [i.throwvx, i.throwvy, i.throwvz]);
   ret.set_attr("throwinjury", i.throwinjury);
   ret.set_attr("fronthurtact", i.fronthurtact);
@@ -39,6 +40,7 @@ export function xml_2_cpoint(el: IXMLElement): ICpoint {
   ret.injury       /**/ = el.get_num("injury", ret.injury)
   ret.hurtable     /**/ = el.get_num("hurtable", ret.hurtable)
   ret.decrease     /**/ = el.get_num("decrease", ret.decrease)
+  ret.releasable   /**/ = el.get_bool("releasable", ret.releasable)
   ret.throwvx      /**/ = el.get_num("throwvx", throwv?.[0] ?? ret.throwvx);
   ret.throwvy      /**/ = el.get_num("throwvy", throwv?.[1] ?? ret.throwvy);
   ret.throwvz      /**/ = el.get_num("throwvz", throwv?.[2] ?? ret.throwvz);

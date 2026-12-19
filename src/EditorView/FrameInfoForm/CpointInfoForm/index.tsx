@@ -5,7 +5,7 @@ import { FieldsForm } from "../../FieldsRow";
 type Data = ICpoint;
 const BASE_FIELD_KEYS: FieldKeysRow<Data>[] = [
   ['kind', 'x', 'y', 'z'],
-  ['injury', 'decrease', 'shaking'],
+  ['injury', 'decrease', 'releasable', 'shaking'],
   ['throwvx', 'throwvy', 'throwvz', 'throwinjury'],
   ['fronthurtact', 'backhurtact'],
   ['hurtable'],

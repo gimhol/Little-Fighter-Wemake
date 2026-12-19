@@ -39,7 +39,11 @@ export function cook_cpoint(cpoint: ICpoint, frame: IFrameInfo): void {
       cpoint.throwinjury = throwinjury;
     }
   }
-  cpoint.decrease = take_num(cpoint, 'decrease');
+  const decrease = take_num(cpoint, "decrease");
+  if (decrease !== undefined) {
+    cpoint.decrease = abs(decrease);
+    if (decrease < 0) cpoint.releasable = true;
+  }
 
   const cover = take_not_zero_num(cpoint, "cover");
   if (cover == 1 || cover == 11) cpoint.z = 1;

@@ -8,16 +8,17 @@ function cook(raw: ICpoint): ICpoint {
 }
 
 describe("cook_cpoint", () => {
-  test("decrease 保留原符号", () => {
-    const cases: Array<[number, number]> = [
-      [7, 7],
-      [-7, -7],
-      [3, 3],
-      [10, 10],
-    ];
-    for (const [raw, expected] of cases) {
-      expect(cook({ kind: 1, decrease: raw }).decrease).toBe(expected);
-    }
+  test("decrease 生成时取绝对值，松手标记单独生成", () => {
+    const positive = cook({ kind: 1, decrease: 7 });
+    expect(positive.decrease).toBe(7);
+    expect(positive.releasable).toBeUndefined();
+
+    const negative = cook({ kind: 1, decrease: -7 });
+    expect(negative.decrease).toBe(7);
+    expect(negative.releasable).toBe(true);
+
+    expect(cook({ kind: 1, decrease: 3 }).decrease).toBe(3);
+    expect(cook({ kind: 1, decrease: 10 }).decrease).toBe(10);
   });
 
   test("正 injury 才写入硬直标记，负 injury 不写", () => {

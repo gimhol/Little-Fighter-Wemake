@@ -1935,11 +1935,11 @@ export class Entity {
       return true;
     }
 
-    const { throwvx, throwvy, throwvz, decrease = 0 } = cpoint_a;
+    const { throwvx, throwvy, throwvz, decrease = 0, releasable } = cpoint_a;
 
     if (decrease) {
-      this.add_catch_time(-abs(decrease) * this._atom_time * 0.5);
-      if (decrease < 0 && this._catch_time < 0) {
+      this.add_catch_time(-decrease * this._atom_time * 0.5);
+      if (releasable && this._catch_time < 0) {
         this.set_catching(null);
         this.enter_frame(Defines.NEXT_FRAME_AUTO);
         catching.catcher = null;
