@@ -1,12 +1,10 @@
-import { todo, fields, flt, int, str } from "../fields";
-import type { FacingFlag } from "./FacingFlag";
+import { fields, flt, int, str, todo } from "../fields";
 import type { TNextFrame } from "./INextFrame";
 import type { IOpointMulti } from "./IOpointMulti";
 import type { IQubePair } from "./IQubePair";
 import { OpointKind } from "./OpointKind";
 import { OpointMultiEnum } from "./OpointMultiEnum";
 import { OpointSpreading } from "./OpointSpreading";
-export type __KEEP_FacingFlag = FacingFlag;
 
 export interface IOpointInfo {
   /**
