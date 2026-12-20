@@ -86,7 +86,11 @@ export const collision_action_handlers: IActionHandler<Collision> = {
     apply_value_steal(a, c.attacker, c.victim, c.injury, c.real_injury),
   [AT.BUFF]: (a, c) => apply_buff(a, c.attacker, c.victim),
   [AT.ERROR]: (a) => Ditto.alert(a.data.msg),
-  [AT.NONE]: () => void 0
+  [AT.NONE]: () => void 0,
+  [AT.SPAWN]: (a, c) => {
+    const targets = pick_action_targets(a.data.target, c.attacker, c.victim);
+    for (const t of targets) t.apply_opoints(a.data.opints);
+  }
 };
 
 function apply_next_frame(
