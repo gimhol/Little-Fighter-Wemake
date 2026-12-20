@@ -69,20 +69,20 @@ export const entity_action_handlers: IActionHandler<Entity> = {
     for (const e of pick_action_targets(target, entity, entity.catching))
       e.facing = turn_face(e.facing);
   },
-  [AT.TURN_TEAM]: (a, entity) =>
-    apply_turn_team(a, entity, entity.catching),
-  [AT.TRANSFORM]: (a, entity) =>
-    apply_transform(a, entity, entity.catching),
-  [AT.FUSION]: (a, entity) =>
-    apply_fusion(a, entity, entity.catching),
+  [AT.TURN_TEAM]: (a, entity) => apply_turn_team(a, entity, entity.catching),
+  [AT.TRANSFORM]: (a, entity) => apply_transform(a, entity, entity.catching),
+  [AT.FUSION]: (a, entity) => apply_fusion(a, entity, entity.catching),
   [AT.BROADCAST]: (a, entity) => {
     entity.lfw.broadcast(a.data.msg);
   },
-  [AT.VALUE_STEAL]: (a, entity) =>
-    apply_value_steal(a, entity, entity.catching, 0, 0),
+  [AT.VALUE_STEAL]: (a, entity) => apply_value_steal(a, entity, entity.catching, 0, 0),
   [AT.BUFF]: (a, entity) => apply_buff(a, entity, entity.catching),
   [AT.ERROR]: (a) => Ditto.alert(a.data.msg),
-  [AT.NONE]: () => void 0
+  [AT.NONE]: () => void 0,
+  [AT.SPAWN]: (a, entity) => {
+    const targets = pick_action_targets(a.data.target, entity, entity.catching);
+    for (const t of targets) t.apply_opoints(a.data.opints);
+  }
 };
 
 export function run_entity_action(action: TAction, entity: Entity): unknown {

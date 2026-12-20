@@ -16,6 +16,7 @@ export enum ActionType {
   VALUE_STEAL = 'VALUE_STEAL',
   BUFF = 'BUFF',
   ERROR = 'ERROR',
+  SPAWN = 'SPAWN',
   NONE = 'NONE',
 }
 export const ActionTypeDescriptions: Record<ActionType, string> = {
@@ -36,5 +37,6 @@ export const ActionTypeDescriptions: Record<ActionType, string> = {
   [ActionType.VALUE_STEAL]: "",
   [ActionType.BUFF]: "",
   [ActionType.ERROR]: "",
+  [ActionType.SPAWN]: "",
   [ActionType.NONE]: "什么都不做，可以用于actions判定的提前返回",
 }

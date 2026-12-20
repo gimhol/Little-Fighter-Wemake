@@ -16,8 +16,8 @@ import type { IAction_TurnFace } from "./IAction_TurnFace";
 import type { IAction_TurnTeam } from "./IAction_TurnTeam";
 import type { IAction_Transform } from "./IAction_Transform";
 import type { IAction_Error } from "./IAction_Error";
+import type { IAction_Spawn } from "./IAction_Spawn";
 
-/** 碰撞用 */
 export type TAction =
   IAction_Sound |
   IAction_NextFrame |
@@ -36,4 +36,5 @@ export type TAction =
   IAction_StealValue |
   IAction_Buff |
   IAction_Error |
+  IAction_Spawn |
   IAction_None;
