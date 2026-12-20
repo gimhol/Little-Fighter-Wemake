@@ -101,6 +101,23 @@ describe("CollisionStore", () => {
     expect(store.get(a.uid)).toBeUndefined();
   });
 
+  test("被引用的碰撞在同攻击者替换后仍可按 uid 获取", () => {
+    const store = new CollisionStore({} as never);
+    const far = make(10, 20, 9);
+    const near = make(10, 21, 3);
+    store.add(far);
+    store.retain(far.uid);
+    store.add(near);
+
+    expect(store.get(near.uid)).toBe(near);
+    expect(store.get(far.uid)).toBe(far);
+    expect(store.first(10, 20)).toBeUndefined();
+
+    store.release(far.uid);
+    store.begin_step();
+    expect(store.get(far.uid)).toBeUndefined();
+  });
+
   test("reset 清空全部", () => {
     const store = new CollisionStore({} as never);
     const a = make(10, 20, 1);

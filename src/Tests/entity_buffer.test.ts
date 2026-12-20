@@ -9,6 +9,7 @@ import {
   EntityEnum,
   FrameId,
   ItrKind,
+  UNSET_NUMBER,
   terrain_info_new,
   type IEntityData,
   type IFrameInfo,
@@ -141,6 +142,8 @@ describe("Entity: 字节快照往返", () => {
     A.superpunchs.add(8);
     A.collision_ids.push(5);
     A.collided_ids.push(6);
+    A.latest_collided_attacker_id = 7;
+    A.latest_collided_team = 9;
     A.copies.push(c.id);
     A.emitters.push(c.id);
     A.fuse_bys.push(c);
@@ -227,6 +230,8 @@ describe("Entity: 字节快照往返", () => {
     expect(B.vrests).toEqual(A.vrests);
     expect(b.collision_ids).toEqual([5]);
     expect(b.collided_ids).toEqual([6]);
+    expect(B.latest_collided_attacker_id).toBe(7);
+    expect(B.latest_collided_team).toBe(9);
     expect(b.cpoint_dirty).toBe(1);
     expect(b.terrain).toBe(fx.terrain_info);
     expect(b.catching).toBe(c);
@@ -295,6 +300,27 @@ describe("Entity: 字节快照往返", () => {
     expect(fx.released.get(42)).toBe(1);
     expect(fx.released.get(5)).toBe(1);
     expect(fx.released.get(6)).toBe(1);
+  });
+
+  test("add_collided 记录最近一次碰撞的攻击方并在 tick 清空后保留", () => {
+    const fx = make_fixture();
+    const a = make_entity(fx.world, fx.data);
+    const A = a as any;
+
+    A.add_collided(42, 7, 5);
+    expect(A.latest_collided_attacker_id).toBe(7);
+    expect(A.latest_collided_team).toBe(5);
+    expect(fx.retained.get(42)).toBe(1);
+
+    A.clear_collision_lists();
+    expect(A.collided_ids).toEqual([]);
+    expect(A.latest_collided_attacker_id).toBe(7);
+    expect(A.latest_collided_team).toBe(5);
+    expect(fx.released.get(42)).toBe(1);
+
+    a.detach_for_rollback();
+    expect(A.latest_collided_attacker_id).toBe(0);
+    expect(A.latest_collided_team).toBe(UNSET_NUMBER);
   });
 
   test("reset 清空复用时遗留的缓存字段与计时器状态", () => {

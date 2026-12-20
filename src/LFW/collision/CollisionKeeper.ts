@@ -159,7 +159,7 @@ export class CollisionKeeper {
       })
     }
 
-    victim.add_collided(collision.uid);
+    victim.add_collided(collision.uid, collision.aid, collision.attacker.team);
     attacker.add_collision_hit(collision.uid);
     /*  
     FIXME: 

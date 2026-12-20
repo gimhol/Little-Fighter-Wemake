@@ -253,6 +253,25 @@ export class Entity {
    */
   readonly collided_ids: u32[] = [];
 
+  /**
+   * 最近一次被碰撞的攻击方ID
+   *
+   * - 不随update清空，会一直保留到下次被碰撞或实体重置
+   * - 只保留ID，不依赖 collision_store 中的碰撞对象存活
+   *
+   * @memberof Entity
+   */
+  latest_collided_attacker_id: u32 = 0;
+
+  /**
+   * 最近一次被碰撞的攻击方队伍
+   *
+   * - 攻击方实体已不存在时作为回退
+   *
+   * @memberof Entity
+   */
+  latest_collided_team: f64 = UNSET_NUMBER;
+
   public ground_y: f64 = 0;
   public prev_ground_y: f64 = 0;
   /** 是否在地面上 */
@@ -690,6 +709,7 @@ export class Entity {
     this._opoints.length = 0;
     this.cpoint_dirty = 0;
     this.clear_collision_lists();
+    this.clear_latest_collided();
     this._outline_color = UNSET_NUMBER;
     this._outline_alpha = 0.8;
     this._outline_width = 1;
@@ -939,11 +959,31 @@ export class Entity {
     const emitter_frame = emitter.frame;
     /* TODO: 要想办法尽量摆脱 State 判定，保持数据行为透明 - Gim*/
     if (emitter.state === StateEnum.Ball_Rebounding) {
-      const lastest = emitter.collided_ids[emitter.collided_ids.length - 1];
-      const attacker = emitter.world.collision_store.get(lastest)?.attacker ?? emitter;
-      this.emitters[0] = attacker.id;
-      this.emitters.length = 1;
-      set_team(this, attacker.team);
+      const latest_id = emitter.collided_ids[emitter.collided_ids.length - 1];
+      const last_collision = emitter.world.collision_store.get(latest_id);
+      const attacker =
+        emitter.world.find_entity(emitter.latest_collided_attacker_id) ??
+        last_collision?.attacker;
+      const attacker_id =
+        attacker?.id ||
+        emitter.latest_collided_attacker_id ||
+        last_collision?.aid ||
+        0;
+      if (attacker_id) {
+        this.emitters[0] = attacker_id;
+        this.emitters.length = 1;
+        set_team(
+          this,
+          attacker?.team ??
+          (emitter.latest_collided_team !== UNSET_NUMBER
+            ? emitter.latest_collided_team
+            : emitter.team)
+        );
+      } else {
+        this.emitters[0] = emitter.id;
+        this.emitters.length = 1;
+        set_team(this, emitter.team);
+      }
       this.facing = emitter.facing;
     } else {
       this.emitters.push(...emitter.emitters, emitter.id);
@@ -2061,6 +2101,7 @@ export class Entity {
     this.clear_v_rests();
     this._opoints.length = 0;
     this.clear_collision_lists();
+    this.clear_latest_collided();
     this.cpoint_dirty = 0;
     this.drink = null;
     this.frame = EMPTY_FRAME_INFO;
@@ -2510,9 +2551,16 @@ export class Entity {
     this.blockers.delete(a_id);
     this.superpunchs.delete(a_id);
   }
-  add_collided(uid: number) {
-    this.world.collision_store.retain(uid);
+  add_collided(uid: number, attacker_id: number = 0, team: number = UNSET_NUMBER) {
+    const store = this.world.collision_store;
+    store.retain(uid);
     this.collided_ids.push(uid);
+    const c = store.get(uid);
+    const aid = attacker_id || c?.aid || c?.attacker?.id || 0;
+    if (!aid) return;
+    this.latest_collided_attacker_id = aid;
+    const t = team !== UNSET_NUMBER ? team : c?.attacker?.team;
+    if (t !== undefined) this.latest_collided_team = t;
   }
   add_collision_hit(uid: number) {
     this.world.collision_store.retain(uid);
@@ -2524,6 +2572,10 @@ export class Entity {
     for (let i = 0; i < this.collided_ids.length; i++) store.release(this.collided_ids[i]);
     this.collision_ids.length = 0;
     this.collided_ids.length = 0;
+  }
+  private clear_latest_collided() {
+    this.latest_collided_attacker_id = 0;
+    this.latest_collided_team = UNSET_NUMBER;
   }
   private clear_v_rests() {
     const store = this.world.collision_store;
@@ -2671,6 +2723,8 @@ export class Entity {
 
     w.u32_arr(this.collision_ids);
     w.u32_arr(this.collided_ids);
+    w.u32(this.latest_collided_attacker_id);
+    w.f64(this.latest_collided_team);
     w.u32_set(this.blockers);
     w.u32_set(this.superpunchs);
     w.u8(this.cpoint_dirty);
@@ -2852,6 +2906,8 @@ export class Entity {
     }
     r.u32_arr(this.collision_ids);
     r.u32_arr(this.collided_ids);
+    this.latest_collided_attacker_id = r.u32();
+    this.latest_collided_team = r.f64();
     r.u32_set(this.blockers);
     r.u32_set(this.superpunchs);
 
@@ -2876,6 +2932,7 @@ export class Entity {
     this.callbacks.clear();
     this.buffs.clear();
     this.clear_collision_lists();
+    this.clear_latest_collided();
     this.clear_v_rests();
     return this;
   }

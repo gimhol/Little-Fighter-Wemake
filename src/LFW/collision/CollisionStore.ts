@@ -124,6 +124,8 @@ export class CollisionStore {
     const key = this._key_of(collision);
     if (this._by_key.get(key) === collision) this._by_key.delete(key);
     this._pair.delete(collision.aid, collision.vid);
+    // 仍被实体引用的碰撞对象需要保留在 _by_uid 中，等引用释放后再回收
+    if (this._refs.get(collision.uid)) return;
     if (this._by_uid.get(collision.uid) === collision) this._by_uid.delete(collision.uid);
     this._refs.delete(collision.uid);
     this.recycle_shell(collision);
