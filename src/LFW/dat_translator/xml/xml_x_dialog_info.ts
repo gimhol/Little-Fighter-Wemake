@@ -9,6 +9,7 @@ export function xml_2_dialog_info(el: IXMLElement): IDialogInfo {
   ret.type       /**/ = el.get_str("type", ret.type);
   ret.actor      /**/ = el.get_str("actor", ret.actor);
   ret.fighter    /**/ = el.get_str("fighter", ret.fighter);
+  ret.speaker    /**/ = el.get_str("speaker", ret.speaker);
   ret.pause      /**/ = el.get_bool("pause", ret.pause);
   ret.i18n       /**/ = el.get_str("i18n", ret.i18n);
   ret.close_by   /**/ = el.get_str("close_by", ret.close_by);
@@ -26,6 +27,7 @@ export function xml_x_dialog_info(xml: IXML, d: IDialogInfo | undefined | null, 
   el.set_attr("type", d.type);
   el.set_attr("actor", d.actor);
   el.set_attr("fighter", d.fighter);
+  el.set_attr("speaker", d.speaker);
   el.set_attr("pause", d.pause);
   el.set_attr("i18n", d.i18n);
   el.set_attr("close_by", d.close_by);

@@ -43,11 +43,7 @@ export class Dialogs extends UIComponent<IDialogsProps> {
     this.props.text?.set_text(dialog.i18n || '');
 
     const fighter = dialog.fighter ? this.lfw.datas.find_fighter(dialog.fighter) : void 0
-    if (fighter) {
-      this.props.talker?.set_text(fighter.base.name || '')
-    } else {
-      this.props.talker?.set_text('')
-    }
+    this.props.talker?.set_text(dialog.speaker ?? fighter?.base.name ?? '')
     if (fighter?.base.head) {
       this._head_loader.set_img(fighter.base.head).catch(e => Ditto.warn('' + e))
     } else {

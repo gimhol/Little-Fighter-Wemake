@@ -17,4 +17,20 @@ describe("story progress", () => {
     expect(progress.get_phase("room_a")).toBeUndefined();
     expect(progress.is_cutscene_seen("room_a", 0)).toBe(false);
   });
+
+  it("round-trips saves", () => {
+    const progress = new StoryProgress();
+    progress.set_phase("room_a", 2);
+    progress.mark_cutscene_seen("room_a", 0);
+    progress.mark_cutscene_seen("room_b", 1);
+    const data = progress.serialize();
+
+    const restored = new StoryProgress();
+    restored.deserialize(data);
+
+    expect(restored.get_phase("room_a")).toBe(2);
+    expect(restored.is_cutscene_seen("room_a", 0)).toBe(true);
+    expect(restored.is_cutscene_seen("room_b", 1)).toBe(true);
+    expect(restored.is_cutscene_seen("room_a", 1)).toBe(false);
+  });
 });

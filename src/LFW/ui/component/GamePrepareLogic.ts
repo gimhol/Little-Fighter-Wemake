@@ -176,6 +176,7 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
     }
   }
   override on_stop(): void {
+    if (this.game_mode === GameMode.Story) this.lfw.story_saves.cancel_new()
     this.lfw.change_stage('')
     this.lfw.change_bg('')
     this.lfw.callbacks.del(this._lf2_callbacks)
@@ -271,6 +272,7 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
       this.lfw.change_stage(survival_stage?.id ?? '50');
       this.node.layer?.push({ id: "stage_mode_page" });
     } else if (game_mode === GameMode.Story) {
+      this.lfw.story_saves.begin_new();
       this.lfw.change_stage(story_stage?.id ?? "");
       this.node.layer?.push({ id: "story_mode_page" });
     } else if (is_stage_mode) {

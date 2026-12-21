@@ -15,6 +15,8 @@ export interface IDialogInfo {
    */
   fighter?: string;
 
+  speaker?: string;
+
   /** 
    * 是否暂停游戏 
    */
@@ -69,6 +71,7 @@ export const dialog_info_fields = fields<Partial<IDialogInfo>>({
   type: str('位置', 'left 或 right', { options: [{ value: 'left', label: '左' }, { value: 'right', label: '右' }] }),
   actor: str('演员ID'),
   fighter: str('说话角色ID'),
+  speaker: str('说话人显示名'),
   pause: todo('暂停游戏'),
   i18n: str('对话文本'),
   close_by: str('关闭方式', '默认 press_a'),

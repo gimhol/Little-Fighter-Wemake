@@ -1,5 +1,7 @@
 import { todo, fields, str } from "../fields";
 import { make_schema } from "../utils/schema";
+import type { LGK } from "./GameKey";
+import type { IDialogInfo } from "./IDialogInfo";
 import type { IStagePhaseInfo } from "./IStagePhaseInfo";
 
 export type TStageExitSide = "left" | "right";
@@ -11,9 +13,34 @@ export interface IStageExitInfo {
   facing?: number;
 }
 
+export interface IStageEntryInfo {
+  to: string;
+  x: number;
+  range_x?: number;
+  z?: number;
+  range_z?: number;
+  key?: LGK;
+  spawn_x?: number;
+  spawn_z?: number;
+  facing?: number;
+}
+
 export interface IStageExits {
   left?: IStageExitInfo;
   right?: IStageExitInfo;
+  entries?: IStageEntryInfo[];
+}
+
+export interface IStageNpcInfo {
+  id: string;
+  name?: string;
+  x: number;
+  z?: number;
+  facing?: number;
+  range_x?: number;
+  range_z?: number;
+  key?: LGK;
+  dialogs?: IDialogInfo[];
 }
 
 /**
@@ -52,6 +79,7 @@ export interface IStageInfo {
   next?: string;
 
   exits?: IStageExits;
+  npcs?: IStageNpcInfo[];
 
   /**
    * 关卡结束判定
@@ -108,6 +136,7 @@ export const stage_info_fields = fields<IStageInfo>({
   chapter: str('所属章节'),
   next: str('下一关'),
   exits: todo('地图出口'),
+  npcs: todo('NPC列表', { array: true }),
   group: str('分组', { array: true }),
   cond_end: str('结束条件', '默认全部阶段结束'),
   act_of_goto_next: str('通过动作', '默认玩家跑到场景最右边'),
@@ -128,6 +157,7 @@ export const Schema_IStageInfo = make_schema<IStageInfo>({
     chapter: { type: 'string', nullable: true },
     next: { type: 'string', nullable: true },
     exits: { type: 'object', nullable: true },
+    npcs: { type: 'array', items: { type: 'object' }, nullable: true },
     cond_end: { type: 'string', nullable: true },
     act_of_goto_next: { type: 'string', nullable: true },
     is_starting: { type: 'boolean', nullable: true },

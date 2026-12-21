@@ -156,7 +156,35 @@ describe("story scene data", () => {
       exits: {
         left: { to: "room_0", x: 180, z: -90, facing: 1 },
         right: { to: "room_b", x: 200 },
+        entries: [
+          {
+            to: "gym",
+            x: 900,
+            range_x: 120,
+            z: -120,
+            range_z: 40,
+            key: "U",
+            spawn_x: 420,
+            spawn_z: -90,
+            facing: -1,
+          },
+        ],
       },
+      npcs: [
+        {
+          id: "sera",
+          name: "npc.traveler",
+          x: 1310,
+          z: -95,
+          facing: -1,
+          range_x: 90,
+          range_z: 70,
+          dialogs: [
+            { i18n: "npc.traveler.dialog_0", speaker: "npc.traveler" },
+            { i18n: "npc.traveler.dialog_1", fighter: "sera" },
+          ],
+        },
+      ],
     };
     const el = xml_x_stage_info(xml as never, stage, "stage") as unknown as FakeElement;
     const parsed = xml_2_stage_info(el.to_element());

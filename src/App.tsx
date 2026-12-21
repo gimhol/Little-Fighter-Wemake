@@ -768,7 +768,7 @@ function App() {
       settings.touchpad_type = TOUCH_PAD_TYPE_DEFAULT;
   };
 
-  useShortcut("Escape", overlay_open, () => lfw?.push_cmd(CMD.F4));
+  useShortcut("Escape", overlay_open, () => lfw?.push_cmd(lfw.ui?.id === "story_mode_page" ? CMD.F1 : CMD.F4));
   useShortcut("F8", overlay_open, () => lfw?.push_cmd(CMD.F8));
   useShortcut("F9", overlay_open, () => lfw?.push_cmd(CMD.F9));
   useShortcut("F10", overlay_open, () => lfw?.push_cmd(CMD.F10));

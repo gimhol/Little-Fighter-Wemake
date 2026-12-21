@@ -24,6 +24,7 @@ import { PlayerInfo } from "./PlayerInfo";
 import { Resources } from "./Resources";
 import { Settings } from './Settings';
 import { StoryProgress } from "./StoryProgress";
+import { StorySaveManager } from "./StorySaveManager";
 import * as UI from "./ui";
 import { regist_components } from './ui/component/_';
 import { array_del } from './utils/array/array_del';
@@ -352,6 +353,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   readonly zips = new ZipMgr();
   readonly datas: DatMgr;
   readonly story_progress = new StoryProgress();
+  readonly story_saves = new StorySaveManager(this);
   readonly resources: Resources;
   readonly sounds: I.ISounds;
   readonly images: I.IImageMgr;
@@ -821,7 +823,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     this.enter_stage(next_stage);
   }
 
-  goto_stage(stage_id: string, side: TStageExitSide, exit?: IStageExitInfo, initial_phase?: number): boolean {
+  goto_stage(stage_id: string, side?: TStageExitSide, exit?: IStageExitInfo, initial_phase?: number): boolean {
     const next_stage = this.datas.stages?.find((v) => v.id === stage_id);
     if (!next_stage) return false;
     this.enter_stage(next_stage, side, exit, initial_phase);
@@ -840,15 +842,16 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     const time = this.world.stage.time;
     this.change_stage(next_stage?.id || '', initial_phase);
     this.world.stage.time = time;
-    if (side) this.apply_stage_entry(side, exit);
+    if (side || exit) this.apply_stage_entry(side, exit);
     this.callbacks.call("on_enter_next_stage");
   }
 
-  protected apply_stage_entry(side: TStageExitSide, exit?: IStageExitInfo): void {
+  protected apply_stage_entry(side?: TStageExitSide, exit?: IStageExitInfo): void {
     const stage = this.world.stage;
     const margin = 80;
-    const x = exit?.x ?? (side === "right" ? stage.bg.left + margin : stage.bg.right - margin);
-    const facing = exit?.facing ?? (side === "right" ? 1 : -1);
+    const x = exit?.x
+      ?? (side === "right" ? stage.bg.left + margin : side === "left" ? stage.bg.right - margin : stage.bg.left + margin);
+    const facing = exit?.facing ?? (side === "right" ? 1 : side === "left" ? -1 : 1);
     for (const entity of this.world.puppets.values()) {
       if (!entity) continue;
       entity.set_position(x, null, exit?.z);
