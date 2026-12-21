@@ -55,10 +55,10 @@ export class EntityNameRender {
     const cam_y = camera.position.y + world.camera.center_y;
     const hw = (mesh.scale.x + 10) / 2;
     const min_x = cam_x + hw;
-    const max_x = min_x + (world.camera.w / world.transform.scale_x) - 2 * hw;
+    const max_x = min_x + (world.camera.w / (world.bg.zoom_x || 1)) - 2 * hw;
     const x = clamp(position.x, min_x, max_x);
     const z = position.z + 0.2;
-    const world_h = world.camera.h / (world.transform.scale_y ?? 1);
+    const world_h = world.camera.h / (world.bg.zoom_y || 1);
     const y = clamp(
       ground_y - z / 2 - mesh.scale.y,
       cam_y + 10,

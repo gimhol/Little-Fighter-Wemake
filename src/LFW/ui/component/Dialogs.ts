@@ -1,7 +1,6 @@
 import type { IDialogInfo } from "../../defines/IDialogInfo";
 import type { IPropsMeta } from "../../defines/ISchema";
 import { Ditto } from "../../ditto/Instance";
-import { Transform } from "../../Transform";
 import { UIImgLoader } from "../UIImgLoader";
 import { UINode } from "../UINode";
 import { StageDialogListener } from "./StageDialogListener";
@@ -21,8 +20,8 @@ export class Dialogs extends UIComponent<IDialogsProps> {
   }
   protected _listner = new StageDialogListener(this, (d) => this.set_dialog(d));
   protected _head_loader = new UIImgLoader(() => this.props.head_node)
-  protected _transform = new Transform()
-  protected _hiding = false
+  protected _scale = 0
+  protected _scale_target = 0
 
   override on_start(): void {
     super.on_start?.();
@@ -33,16 +32,14 @@ export class Dialogs extends UIComponent<IDialogsProps> {
     this._listner.stop();
   }
   hide_dialog() {
-    this._hiding = true;
-    this._transform.scale_to(0, 0, 1)
+    this._scale_target = 0
     this.props.text?.set_text('');
     this.props.talker?.set_text('');
     this._head_loader.set_img('').catch(e => Ditto.warn('' + e))
   }
   show_dialog(dialog: IDialogInfo) {
-    this._hiding = false;
     this.node.visible = true;
-    this._transform.scale_to(1, 1, 1)
+    this._scale_target = 1
     this.props.text?.set_text(dialog.i18n || '');
 
     const fighter = dialog.fighter ? this.lfw.datas.find_fighter(dialog.fighter) : void 0
@@ -58,16 +55,11 @@ export class Dialogs extends UIComponent<IDialogsProps> {
     }
   }
   override update(dt: number): void {
-    this._transform.update(dt);
-    if (this._hiding && this._transform.is_arrived()) {
-      this._hiding = false;
-      this.node.visible = false;
-    }
-    this.node.set_scale(
-      this._transform.scale_x,
-      this._transform.scale_y,
-      this._transform.scale_z,
-    )
+    const step = dt / 120;
+    if (this._scale < this._scale_target) this._scale = Math.min(this._scale_target, this._scale + step);
+    else if (this._scale > this._scale_target) this._scale = Math.max(this._scale_target, this._scale - step);
+    if (this._scale_target === 0 && this._scale === 0) this.node.visible = false;
+    this.node.set_scale(this._scale, this._scale, 1)
   }
   set_dialog(dialog: IDialogInfo | undefined) {
     if (dialog) {
@@ -75,6 +67,6 @@ export class Dialogs extends UIComponent<IDialogsProps> {
     } else {
       this.hide_dialog()
     }
-    this.world.transform.move_to(0, dialog ? 60 : 0, 0)
+    this.world.camera.set_view_offset(0, dialog ? 60 : 0, 0)
   }
 }

@@ -414,14 +414,22 @@ export class WorldRenderer implements IWorldRenderer {
     const ui_y = design_y + this.world.view_h + this.ui_offset.y;
     this.ui_bg_container.position.set(ui_x, ui_y, this.ui_offset.z)
     this.ui_fg_container.position.set(ui_x, ui_y, this.ui_offset.z)
-    const { settings: { entity_flags }, transform } = this.world;
-    const { x, y, z, scale_x, scale_y, scale_z } = transform
+    const { settings: { entity_flags }, camera: view_camera, bg } = this.world;
+    const scale_x = bg.zoom_x;
+    const scale_y = bg.zoom_y;
+    const scale_z = bg.zoom_z;
+    const view_x = view_camera.view_offset_x;
+    const view_y = view_camera.view_offset_y;
+    const view_z = view_camera.view_offset_z;
     this.world_node.position.set(
-      x + this.world_offset.x + this.cam_scroll_x * (1 - scale_x),
-      y + this.world_offset.y + this.camera.position.y * (1 - scale_y),
-      z + this.world_offset.z
+      view_x + this.world_offset.x + this.cam_scroll_x * (1 - scale_x),
+      view_y + this.world_offset.y + this.camera.position.y * (1 - scale_y),
+      view_z + this.world_offset.z
     );
     this.world_node.scale.set(scale_x, scale_y, scale_z);
+    this.bg_container.position.set(view_x, view_y, view_z);
+    this.fg_container.position.set(view_x, view_y, view_z);
+    this.bg_render.map_container.position.set(view_x, view_y, view_z);
     if (entity_flags != this.indicators)
       this.indicators = entity_flags;
     this.bg_render.render(dt);

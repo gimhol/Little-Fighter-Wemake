@@ -1,5 +1,5 @@
 import { UNSET_NUMBER } from './defines';
-import { abs, clamp, max, min, round, scene_center_y, sign } from './utils';
+import { abs, clamp, max, min, pow, round, scene_center_y, sign } from './utils';
 import type { ByteReader } from './utils/ByteReader';
 import type { ByteWriter } from './utils/ByteWriter';
 import type { World } from './World';
@@ -17,6 +17,12 @@ export class Camera {
   vx: number = 0;
   vy: number = 0;
   zoom: number = 1;
+  view_offset_x: number = 0;
+  view_offset_y: number = 0;
+  view_offset_z: number = 0;
+  view_target_x: number = 0;
+  view_target_y: number = 0;
+  view_target_z: number = 0;
 
   get w(): number { return this.world.view_w / this.zoom }
   get h(): number { return this.world.view_h / this.zoom }
@@ -45,10 +51,18 @@ export class Camera {
     this.jump_y(0);
     this.locked_x = this.locked_y = UNSET_NUMBER;
     this.dested_x = this.dested_y = UNSET_NUMBER;
+    this.view_offset_x = this.view_offset_y = this.view_offset_z = 0;
+    this.view_target_x = this.view_target_y = this.view_target_z = 0;
   }
   jump_x(x: number) {
     this.vx = 0;
     this.x = this.target_x = x;
+  }
+  set_view_offset(x: number = this.view_target_x, y: number = this.view_target_y, z: number = this.view_target_z): this {
+    this.view_target_x = x;
+    this.view_target_y = y;
+    this.view_target_z = z;
+    return this;
   }
   jump_y(y: number) {
     this.vy = 0;
@@ -69,6 +83,7 @@ export class Camera {
     this.locked_y = y;
   }
   update() {
+    this.update_view_offset();
     if (this.locked_x !== UNSET_NUMBER) {
       this.jump_x(this.locked_x);
       this.jump_y(this.locked_y);
@@ -153,6 +168,23 @@ export class Camera {
       else
         this.y = min(this.target_y, this.y + this.vy);
     } while (0);
+  }
+
+  protected update_view_offset(): void {
+    const dx = this.view_target_x - this.view_offset_x;
+    const dy = this.view_target_y - this.view_offset_y;
+    const dz = this.view_target_z - this.view_offset_z;
+    if (!dx && !dy && !dz) return;
+    if (abs(dx) + abs(dy) + abs(dz) < 0.01) {
+      this.view_offset_x = this.view_target_x;
+      this.view_offset_y = this.view_target_y;
+      this.view_offset_z = this.view_target_z;
+      return;
+    }
+    const k = 1 - pow(0.9, this.world.dataset.atom_time);
+    this.view_offset_x += dx * k;
+    this.view_offset_y += dy * k;
+    this.view_offset_z += dz * k;
   }
 
   write(w: ByteWriter): void {

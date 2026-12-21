@@ -133,8 +133,8 @@ export function useWorldView(lfw: LFW | undefined, options: IWorldViewOptions = 
     const r = world.renderer as WorldRenderer;
     const k = (r.camera as OrthographicCamera).zoom || 1;
     return {
-      w: world.view_w / (world.transform.scale_x || 1) / k,
-      h: world.view_h / (world.transform.scale_y || 1) / k,
+      w: world.view_w / (world.bg.zoom_x || 1) / k,
+      h: world.view_h / (world.bg.zoom_y || 1) / k,
     };
   }, [lfw]);
 
@@ -161,8 +161,8 @@ export function useWorldView(lfw: LFW | undefined, options: IWorldViewOptions = 
     const sw = world.view_w;
     const sh = world.view_h;
     lock_camera(
-      x - sw / 2 / (world.transform.scale_x || 1),
-      y - sh / 2 / (world.transform.scale_y || 1),
+      x - sw / 2 / (world.bg.zoom_x || 1),
+      y - sh / 2 / (world.bg.zoom_y || 1),
     );
   }, [lfw, lock_camera]);
 
@@ -183,8 +183,8 @@ export function useWorldView(lfw: LFW | undefined, options: IWorldViewOptions = 
       e.currentTarget,
       world.view_w,
       world.view_h,
-      world.transform.scale_x || 1,
-      world.transform.scale_y || 1,
+      world.bg.zoom_x || 1,
+      world.bg.zoom_y || 1,
       (r.camera as OrthographicCamera).zoom || 1,
       opts.current.fit ?? "contain",
     );

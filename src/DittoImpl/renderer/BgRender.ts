@@ -26,11 +26,13 @@ export class BgRender {
   protected layers: IBgLayerView[] = [];
   readonly map_layers: IBgLayerView[] = [];
   readonly map_scene = new T.Scene();
+  readonly map_container = new T.Object3D();
   protected quaternion = new T.Quaternion();
 
   constructor(world_renderer: WorldRenderer) {
     this.world = world_renderer.world;
     this.world_renderer = world_renderer;
+    this.map_scene.add(this.map_container);
   }
 
   set_bg(bg: Background | null): void {
@@ -73,7 +75,7 @@ export class BgRender {
     this.bg_model_node.name = "Background(Model World):" + base.name;
     this.map_model_node = new T.Object3D();
     this.map_model_node.name = "Background(Map Model World):" + base.name;
-    this.map_scene.add(this.map_root_node, this.map_cam_node, this.map_model_node);
+    this.map_container.add(this.map_root_node, this.map_cam_node, this.map_model_node);
     this.world_renderer.bg_container.add(this.bg_model_node);
 
     let content_l = Infinity;
@@ -184,6 +186,7 @@ export class BgRender {
     const cam_y = this.world_renderer.camera.position.y;
     const zoom_x = this.world.bg?.zoom_x ?? 1;
     const zoom_y = this.world.bg?.zoom_y ?? 1;
+    const zoom_z = this.world.bg?.zoom_z ?? 1;
     const { root_node, fg_root_node, layers, cam_node, fg_cam_node, map_root_node, map_cam_node } = this;
     const { bg } = this.world
     if (this.bg !== bg) this.set_bg(bg)
@@ -215,16 +218,13 @@ export class BgRender {
       map_cam_node.setRotationFromQuaternion(this.quaternion);
       map_cam_node.position.x = cam_x;
     }
-    // 3D 模型层与实体同处游戏世界坐标：镜像 WorldRenderer 里 world_node 的变换。
-    // 2D 图层沿用上面的“背景坐标系”（为兼容旧数据保留），模型层不受视差影响。
-    const { x, y, z, scale_x, scale_y, scale_z } = this.world.transform;
     const { world_offset } = this.world_renderer;
-    const model_x = x + world_offset.x + scroll_x * (1 - scale_x);
-    const model_y = y + world_offset.y + cam_y * (1 - scale_y);
-    const model_z = z + world_offset.z;
-    this.update_model_node(this.bg_model_node, model_x, model_y, model_z, scale_x, scale_y, scale_z);
-    this.update_model_node(this.fg_model_node, model_x, model_y, model_z, scale_x, scale_y, scale_z);
-    this.update_model_node(this.map_model_node, model_x, model_y, model_z, scale_x, scale_y, scale_z);
+    const model_x = world_offset.x + scroll_x * (1 - zoom_x);
+    const model_y = world_offset.y + cam_y * (1 - zoom_y);
+    const model_z = world_offset.z;
+    this.update_model_node(this.bg_model_node, model_x, model_y, model_z, zoom_x, zoom_y, zoom_z);
+    this.update_model_node(this.fg_model_node, model_x, model_y, model_z, zoom_x, zoom_y, zoom_z);
+    this.update_model_node(this.map_model_node, model_x, model_y, model_z, zoom_x, zoom_y, zoom_z);
     for (const layer of layers) layer.render(dt);
   }
 

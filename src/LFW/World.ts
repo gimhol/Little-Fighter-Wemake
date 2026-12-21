@@ -48,7 +48,6 @@ import { Stage } from "./stage/Stage";
 import { read_ice_piece_randomings, write_ice_piece_randomings } from './state/spawn_ice_piece';
 import { TeamSituation } from './TeamSituation';
 import { TerrainWorld } from "./terrain/TerrainWorld";
-import { Transform } from "./Transform";
 import { pixel_scale } from "./ui/px_unit";
 import { round_float } from './utils';
 import type { ByteReader } from './utils/ByteReader';
@@ -110,7 +109,6 @@ export class World {
   protected _dp_scale_x: number = 1;
   protected _dp_scale_y: number = 1;
 
-  readonly transform: Transform = new Transform()
   readonly entity_map = new Map<number, Entity>();
   readonly entities: Entity[] = [];
   readonly ghosts: Entity[] = [];
@@ -120,6 +118,7 @@ export class World {
    * 值: 角色
    */
   readonly puppets = new Map<string, Entity>();
+
   readonly puppet_teams = new Set<number>();
   readonly val_bags = new ValBagStore();
   readonly collision_store: CollisionStore
@@ -157,11 +156,6 @@ export class World {
     const o = this._bg;
     this._bg = v;
     this._terrain_world = new TerrainWorld(this._bg.data.terrain);
-    this.transform.set_scale(
-      this._bg.zoom_x,
-      this._bg.zoom_y,
-      this._bg.zoom_z
-    )
     o.dispose();
   }
   get stage() {
@@ -269,7 +263,6 @@ export class World {
       this.settings.screen_h = screen.screen_h;
     }
     this._bg = new Background(this, Defines.VOID_BG);
-    this.transform.set_scale(this._bg.zoom_x, this._bg.zoom_y, this._bg.zoom_z)
     this._stage = new Stage(this, Defines.VOID_STAGE);
     this.camera = new Camera(this);
     this.renderer = new Ditto.WorldRender(this);
@@ -746,7 +739,6 @@ export class World {
   protected _step() {
     this._entities_map.clear();
     if (!this.replaying) {
-      this.transform.update();
       // this.handle_keys();
       this.update_ui();
     } else {
