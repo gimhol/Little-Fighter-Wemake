@@ -1,6 +1,21 @@
 import { todo, fields, str } from "../fields";
 import { make_schema } from "../utils/schema";
 import type { IStagePhaseInfo } from "./IStagePhaseInfo";
+
+export type TStageExitSide = "left" | "right";
+
+export interface IStageExitInfo {
+  to: string;
+  x?: number;
+  z?: number;
+  facing?: number;
+}
+
+export interface IStageExits {
+  left?: IStageExitInfo;
+  right?: IStageExitInfo;
+}
+
 /**
  * 关卡信息
  */
@@ -35,6 +50,8 @@ export interface IStageInfo {
    * 下一关卡ID
    */
   next?: string;
+
+  exits?: IStageExits;
 
   /**
    * 关卡结束判定
@@ -90,6 +107,7 @@ export const stage_info_fields = fields<IStageInfo>({
   name: str('名称'),
   chapter: str('所属章节'),
   next: str('下一关'),
+  exits: todo('地图出口'),
   group: str('分组', { array: true }),
   cond_end: str('结束条件', '默认全部阶段结束'),
   act_of_goto_next: str('通过动作', '默认玩家跑到场景最右边'),
@@ -109,6 +127,7 @@ export const Schema_IStageInfo = make_schema<IStageInfo>({
     phases: { type: 'array', items: { type: 'object' } },
     chapter: { type: 'string', nullable: true },
     next: { type: 'string', nullable: true },
+    exits: { type: 'object', nullable: true },
     cond_end: { type: 'string', nullable: true },
     act_of_goto_next: { type: 'string', nullable: true },
     is_starting: { type: 'boolean', nullable: true },

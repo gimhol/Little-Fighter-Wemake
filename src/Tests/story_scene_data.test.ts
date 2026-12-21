@@ -2,6 +2,8 @@ import fs from "fs";
 import path from "path";
 import JSON5 from "json5";
 import { xml_2_stage_phase_info, xml_x_stage_phase_info } from "../LFW/dat_translator/xml/xml_x_stage_phase_info";
+import { xml_2_stage_info, xml_x_stage_info } from "../LFW/dat_translator/xml/xml_x_stage_info";
+import type { IStageInfo } from "../LFW/defines/IStageInfo";
 import type { IStagePhaseInfo } from "../LFW/defines/IStagePhaseInfo";
 import type { IStoryInfo } from "../LFW/defines/IStoryInfo";
 import type { IXMLElement } from "../LFW/ditto/xml/IXMLElement";
@@ -96,6 +98,7 @@ describe("story scene data", () => {
 
   it("round-trips the cutscene through stage-phase XML", () => {
     const phase: IStagePhaseInfo = {
+      bg: "bg_3",
       control_disabled: 1,
       cutscene: {
         next_phase: 1,
@@ -136,11 +139,27 @@ describe("story scene data", () => {
             ],
           },
           { type: "frame", actor: "hero", frame: "default" },
+          { type: "bg", bg: "bg_4" },
         ],
       },
     };
     const el = xml_x_stage_phase_info(xml as never, phase, "phase") as unknown as FakeElement;
     const parsed = xml_2_stage_phase_info(el.to_element());
+    expect(parsed.bg).toBe("bg_3");
     expect(parsed.cutscene).toEqual(phase.cutscene);
+  });
+
+  it("round-trips map exits through stage XML", () => {
+    const stage: IStageInfo = {
+      id: "room_a",
+      bg: "bg_2",
+      exits: {
+        left: { to: "room_0", x: 180, z: -90, facing: 1 },
+        right: { to: "room_b", x: 200 },
+      },
+    };
+    const el = xml_x_stage_info(xml as never, stage, "stage") as unknown as FakeElement;
+    const parsed = xml_2_stage_info(el.to_element());
+    expect(parsed.exits).toEqual(stage.exits);
   });
 });

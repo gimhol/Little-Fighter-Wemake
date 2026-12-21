@@ -10,6 +10,7 @@ export * from "./Keys";
 export * from "./LFW";
 export * from "./PlayerInfo";
 export * from "./Settings";
+export * from "./StoryProgress";
 export * from "./World";
 export * from "./WorldDataset";
 export * from "./cases_instances";

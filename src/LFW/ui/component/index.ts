@@ -10,6 +10,8 @@ export * from "./UIProps";
 export * from "./rank_time";
 export * from "./DemoModeLogic";
 export * from "./StageModeLogic";
+export * from "./StoryMapLogic";
+export * from "./StoryMapTitleShow";
 export * from "./StorySceneLogic";
 export * from "./VsModeLogic";
 export * from "./Alignment";

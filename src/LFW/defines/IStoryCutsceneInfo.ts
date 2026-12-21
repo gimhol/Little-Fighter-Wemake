@@ -68,6 +68,11 @@ export interface IStoryCutsceneDialog {
   dialogs: IDialogInfo[];
 }
 
+export interface IStoryCutsceneBg {
+  type: "bg";
+  bg: string;
+}
+
 export type IStoryCutsceneStep =
   | IStoryCutsceneWait
   | IStoryCutsceneHide
@@ -75,7 +80,8 @@ export type IStoryCutsceneStep =
   | IStoryCutsceneMove
   | IStoryCutsceneCamera
   | IStoryCutsceneFrame
-  | IStoryCutsceneDialog;
+  | IStoryCutsceneDialog
+  | IStoryCutsceneBg;
 
 export interface IStoryCutsceneInfo {
   next_phase?: number;

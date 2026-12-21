@@ -5,7 +5,7 @@ import { Graves } from "./base/Graves";
 import { BotController } from './bot/BotController';
 import { regist_buffs } from './buff/_';
 import { LocalController } from './controller/LocalController';
-import type { GameMode, IDataInfo } from './defines';
+import type { GameMode, IDataInfo, IStageExitInfo, IStageInfo, TStageExitSide } from './defines';
 import * as D from "./defines";
 import { CMD, CMD_NAMES } from "./defines/CMD";
 import { AGK } from './defines/GameKey';
@@ -23,6 +23,7 @@ import type { ICookedUIInfo } from './loader/ui/ICookedUIInfo';
 import { PlayerInfo } from "./PlayerInfo";
 import { Resources } from "./Resources";
 import { Settings } from './Settings';
+import { StoryProgress } from "./StoryProgress";
 import * as UI from "./ui";
 import { regist_components } from './ui/component/_';
 import { array_del } from './utils/array/array_del';
@@ -350,6 +351,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   readonly uis = new Helper.UIHelper(this)
   readonly zips = new ZipMgr();
   readonly datas: DatMgr;
+  readonly story_progress = new StoryProgress();
   readonly resources: Resources;
   readonly sounds: I.ISounds;
   readonly images: I.IImageMgr;
@@ -798,8 +800,8 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     this.world.change_bg(bg);
   }
 
-  change_stage(stage: string): void {
-    this.world.change_stage(stage);
+  change_stage(stage: string, phase?: number): void {
+    this.world.change_stage(stage, phase);
   }
 
   goto_next_stage() {
@@ -816,6 +818,17 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       this.sounds.play_with_load(D.Defines.Sounds.StagePass);
       this.callbacks.call("on_stage_pass");
     }
+    this.enter_stage(next_stage);
+  }
+
+  goto_stage(stage_id: string, side: TStageExitSide, exit?: IStageExitInfo, initial_phase?: number): boolean {
+    const next_stage = this.datas.stages?.find((v) => v.id === stage_id);
+    if (!next_stage) return false;
+    this.enter_stage(next_stage, side, exit, initial_phase);
+    return true;
+  }
+
+  protected enter_stage(next_stage: IStageInfo | undefined, side?: TStageExitSide, exit?: IStageExitInfo, initial_phase?: number): void {
     if (next_stage?.is_starting) {
       for (const e of this.world.entities) {
         if (is_fighter(e) && this.players.has(e.ctrl.player_id)) continue;
@@ -825,9 +838,27 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
         e.release();
     }
     const time = this.world.stage.time;
-    this.change_stage(next_stage?.id || '');
+    this.change_stage(next_stage?.id || '', initial_phase);
     this.world.stage.time = time;
+    if (side) this.apply_stage_entry(side, exit);
     this.callbacks.call("on_enter_next_stage");
+  }
+
+  protected apply_stage_entry(side: TStageExitSide, exit?: IStageExitInfo): void {
+    const stage = this.world.stage;
+    const margin = 80;
+    const x = exit?.x ?? (side === "right" ? stage.bg.left + margin : stage.bg.right - margin);
+    const facing = exit?.facing ?? (side === "right" ? 1 : -1);
+    for (const entity of this.world.puppets.values()) {
+      if (!entity) continue;
+      entity.set_position(x, null, exit?.z);
+      if (facing === 1 || facing === -1) entity.facing = facing;
+    }
+    const camera = this.world.camera;
+    const cameraWidth = camera.world_w;
+    const minX = stage.cam_l;
+    const maxX = Math.max(minX, stage.cam_r - cameraWidth);
+    camera.jump_x(Math.min(maxX, Math.max(minX, x - cameraWidth / 2)));
   }
 
   t(name: string, ...args: string[]): string {

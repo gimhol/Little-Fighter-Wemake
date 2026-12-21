@@ -24,6 +24,7 @@ export class Stage {
   readonly lfw: LFW;
   readonly data: Readonly<IStageInfo>;
   readonly next_stage?: IStageInfo;
+  initial_phase: number = 0;
   team: number;
   readonly callbacks = new Callbacks<IStageCallbacks>();
   private _disposers: (() => void)[] = [];
@@ -113,6 +114,41 @@ export class Stage {
     return this.world.bg = bg;
   }
 
+  switch_bg(bg_id: string | undefined): Background | undefined {
+    if (!bg_id) return;
+    const data = this.lfw.datas.find_background(bg_id);
+    if (!data) {
+      Ditto.warn(Stage.TAG + "::switch_bg", `bg not found, id: ${bg_id}`);
+      return;
+    }
+    return this.change_bg(data);
+  }
+
+  refresh_phase_bounds(): void {
+    const phase = this.phase;
+    if (!phase) return;
+    this.player_l = phase.player_l ?? 0;
+    this.cam_l = phase.camera_l ?? 0;
+    this.enemy_l = phase.enemy_l ?? -1200;
+    this.drink_l = phase.drink_l ?? -1200;
+    this.player_r = phase.player_r ?? phase.bound ?? this.bg.right;
+    this.cam_r = phase.camera_r ?? phase.bound ?? this.bg.right;
+    this.enemy_r = phase.enemy_r ?? ((phase.bound ?? this.bg.right) + 1200);
+    this.drink_r = phase.drink_r ?? (this.bg.right + 1200);
+  }
+
+  restore_phase_objects_before(phase_idx: number): void {
+    const phases = this.data.phases ?? [];
+    for (let i = 0; i < phase_idx && i < phases.length; i++) {
+      const phase = phases[i];
+      for (const object of phase.objects ?? []) {
+        const probe = new Item(this, phase, object);
+        if (probe.is_fighter) continue;
+        this.spawn(phase, object, this.ce);
+      }
+    }
+  }
+
   constructor(world: World, data: Readonly<IStageInfo>) {
     this.world = world;
     this.lfw = world.lfw
@@ -196,6 +232,7 @@ export class Stage {
     this.phase_end_tester.reset(phase?.__end_testers ?? [])
 
     const prev = this.phase
+    if (phase?.bg) this.switch_bg(phase.bg);
     if (!this.world.replaying)
       this.callbacks.call("on_phase_changed", this, this._phase = phase, prev);
     else
@@ -254,14 +291,7 @@ export class Stage {
       this.world.camera.jump_x(phase.cam_jump_to_x);
     }
 
-    this.player_l = phase.player_l ?? 0
-    this.cam_l = phase.camera_l ?? 0
-    this.enemy_l = phase.enemy_l ?? -1200
-    this.drink_l = phase.drink_l ?? -1200
-    this.player_r = phase.player_r ?? phase.bound ?? this.bg.right
-    this.cam_r = phase.camera_r ?? phase.bound ?? this.bg.right
-    this.enemy_r = phase.enemy_r ?? ((phase.bound ?? this.bg.right) + 1200)
-    this.drink_r = phase.drink_r ?? (this.bg.right + 1200)
+    this.refresh_phase_bounds()
 
     const player_x = is_num(phase.player_jump_to_x) ? phase.player_jump_to_x : void 0;
     const player_z = is_num(phase.player_jump_to_z) ? phase.player_jump_to_z : void 0;
@@ -448,6 +478,7 @@ export class Stage {
     return this.dialog_end_tester.flow(this)
   }
   check_phase_end(): boolean {
+    if (this._is_stage_finish) return false;
     const ret = this.is_phase_end()
     if (!ret) return ret
     this.enter_phase(this.phase_idx + 1);

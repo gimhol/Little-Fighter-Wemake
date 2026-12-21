@@ -202,6 +202,7 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
       Ditto.warn(`[${GamePrepareLogic.TAG}::start_game] story data missing, start canceled`);
       return;
     }
+    if (game_mode === GameMode.Story) this.lfw.story_progress.clear();
     if (survival_stage) {
       const bdt = this.lfw.datas.backgrounds.find(v => v.id === survival_stage.bg)
       this.lfw.change_bg(bdt?.id ?? '')

@@ -211,6 +211,9 @@ export class StorySceneLogic extends UIComponent {
       if (centerX === undefined) return;
       camera.lock(centerX - camera.world_w / 2, camera.y);
       this._camera_locked = true;
+    } else if (step.type === "bg") {
+      const stage = this.world.stage;
+      if (stage.switch_bg(step.bg)) stage.refresh_phase_bounds();
     }
   }
 
@@ -334,6 +337,9 @@ export class StorySceneLogic extends UIComponent {
     const stageId = this._stageId;
     const phaseIdx = this._phaseIdx;
     const key = this._key;
+    if (stage.id === stageId && stage.phase_idx === phaseIdx) {
+      this.lfw.story_progress.mark_cutscene_seen(this._stageId, this._phaseIdx);
+    }
     this._restoreActors();
     this._reset();
     this._key = key;
@@ -353,6 +359,7 @@ export class StorySceneLogic extends UIComponent {
     const key = `${stage.id}:${stage.phase_idx}`;
     if (this._key === key) return;
     this._key = key;
+    if (this.lfw.story_progress.is_cutscene_seen(stage.id, stage.phase_idx)) return;
     this._begin(phase);
   }
 

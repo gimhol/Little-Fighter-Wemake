@@ -121,6 +121,7 @@ export function xml_2_cutscene_info(el: IXMLElement): IStoryCutsceneInfo {
 export function xml_x_stage_phase_info(xml: IXML, p: IStagePhaseInfo, tag: string): IXMLElement {
   const el = xml.create(tag);
   el.set_attr("title", p.title);
+  el.set_attr("bg", p.bg);
   el.set_attr("desc", p.desc);
   el.set_attr("bound", p.bound);
   el.set_attr("player_l", p.player_l);
@@ -161,6 +162,7 @@ export function xml_x_stage_phase_info(xml: IXML, p: IStagePhaseInfo, tag: strin
 export function xml_2_stage_phase_info(el: IXMLElement): IStagePhaseInfo {
   const ret = stage_phase_info_new();
   ret.title    /**/ = el.get_str("title", ret.title);
+  ret.bg       /**/ = el.get_str("bg", ret.bg);
   ret.desc     /**/ = el.get_str("desc", ret.desc);
   ret.music    /**/ = el.get_str("music", ret.music);
   ret.bound    /**/ = el.get_num("bound", ret.bound);

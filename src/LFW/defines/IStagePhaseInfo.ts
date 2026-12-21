@@ -35,6 +35,7 @@ export const sound_play_info_fields = fields<ISoundPlayInfo>({
  */
 export interface IStagePhaseInfo {
   title?: string;
+  bg?: string;
   /** @deprecated */
   bound?: number;
   /** 玩家左边界 */
@@ -133,6 +134,7 @@ export function stage_phase_info_new(): IStagePhaseInfo {
 
 export const stage_phase_info_fields = fields<Partial<IStagePhaseInfo>>({
   title: str('标题'),
+  bg: str('背景'),
   bound: int('边界(旧)', '已弃用'),
   player_l: int('玩家左边界'),
   player_r: int('玩家右边界'),

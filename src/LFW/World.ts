@@ -167,7 +167,8 @@ export class World {
     this._stage = v;
     this.callbacks.call("on_stage_change", v, o);
     o.dispose();
-    v.enter_phase(0);
+    if (v.initial_phase > 0) v.restore_phase_objects_before(v.initial_phase);
+    v.enter_phase(v.initial_phase);
     for (const e of this.entities) {
       const { ctrl } = e;
       if (!is_bot_ctrl(ctrl)) continue;
@@ -707,10 +708,12 @@ export class World {
     this.stage = stage
   }
 
-  change_stage(stage_id: string | undefined) {
+  change_stage(stage_id: string | undefined, initial_phase?: number) {
     const stage_data = this.lfw.datas.stages.find((v) => v.id === stage_id) || Defines.VOID_STAGE;
     if (stage_data == this.stage.data) return;
-    this.stage = new Stage(this, stage_data);
+    const stage = new Stage(this, stage_data);
+    stage.initial_phase = initial_phase ?? 0;
+    this.stage = stage;
   }
   get stage_limit() {
     return this.stage.id !== Defines.VOID_STAGE.id && !this.lfw.is_cheat(CheatEnum.HERO_FT)

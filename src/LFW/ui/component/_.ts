@@ -80,6 +80,8 @@ export const regist_components = () => {
     _.Sounds,
     _.StageModeLogic,
     _.StageSwitcher,
+    _.StoryMapLogic,
+    _.StoryMapTitleShow,
     _.StorySceneLogic,
     _.StageTitleShow,
     _.StageTitleText,

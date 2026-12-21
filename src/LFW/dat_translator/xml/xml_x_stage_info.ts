@@ -1,4 +1,4 @@
-import { stage_info_fields, stage_info_new, type IStageInfo } from "../../defines/IStageInfo";
+import { stage_info_fields, stage_info_new, type IStageExitInfo, type IStageExits, type IStageInfo } from "../../defines/IStageInfo";
 import type { IXML } from "../../ditto";
 import type { IXMLElement } from "../../ditto/xml/IXMLElement";
 import { reorder_fields } from "../../fields";
@@ -12,6 +12,7 @@ export function xml_2_stage_info(el: IXMLElement): IStageInfo {
   ret.id               /**/ = el.get_str("id", ret.id)
   ret.name             /**/ = el.get_str("name", ret.name)
   ret.bg               /**/ = el.get_str("bg", ret.bg)
+  ret.exits            /**/ = xml_2_stage_exits(el)
   ret.phases           /**/ = xml_2_non_empty(el, "phase", xml_2_stage_phase_info) ?? []
   ret.chapter          /**/ = el.get_str("chapter", ret.chapter)
   ret.next             /**/ = el.get_str("next", ret.next)
@@ -39,8 +40,34 @@ export function xml_x_stage_info(xml: IXML, s: IStageInfo, tag: string): IXMLEle
   el.set_attr("starting_name", s.starting_name);
   el.set_attr("title", s.title);
   el.set_attr("group", s.group);
+  for (const side of ["left", "right"] as const) {
+    const exit = s.exits?.[side];
+    if (!exit) continue;
+    const node = xml.create("exit");
+    node.set_attr("side", side);
+    node.set_attr("to", exit.to);
+    node.set_attr("x", exit.x);
+    node.set_attr("z", exit.z);
+    node.set_attr("facing", exit.facing);
+    el.insert(node);
+  }
   xml_x_non_empty(xml, s.phases, 'phase', xml_x_stage_phase_info, el);
   return el;
+}
+
+function xml_2_stage_exits(el: IXMLElement): IStageExits | undefined {
+  const exits: IStageExits = {};
+  for (const node of el.children_by_tag("exit")) {
+    const side = node.get_str("side");
+    const to = node.get_str("to");
+    if ((side !== "left" && side !== "right") || !to) continue;
+    const exit: IStageExitInfo = { to };
+    exit.x /**/ = node.get_num("x");
+    exit.z /**/ = node.get_num("z");
+    exit.facing /**/ = node.get_num("facing");
+    exits[side] = exit;
+  }
+  return Object.keys(exits).length ? exits : undefined;
 }
 
 export function xml_to_stage_info_list(el: IXMLElement): IStageInfo[] {
