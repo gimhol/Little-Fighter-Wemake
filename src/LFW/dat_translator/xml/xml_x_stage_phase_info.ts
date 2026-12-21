@@ -1,4 +1,5 @@
 import { sound_play_info_new, stage_phase_info_fields, stage_phase_info_new, type ISoundPlayInfo, type IStagePhaseInfo } from "../../defines/IStagePhaseInfo";
+import type { IStoryCutsceneActor, IStoryCutsceneInfo, IStoryCutsceneStep } from "../../defines/IStoryCutsceneInfo";
 import type { IXML, IXMLElement } from "../../ditto/xml";
 import { reorder_fields } from "../../fields";
 import { delete_undefined } from "./delete_undefined";
@@ -29,6 +30,84 @@ export function xml_2_sound_play_info(el: IXMLElement): ISoundPlayInfo {
   return ret;
 }
 
+
+const CUTSCENE_NUMBER_FIELDS = new Set([
+  "index",
+  "duration",
+  "timeout",
+  "x",
+  "y",
+  "z",
+  "height",
+  "speed",
+  "facing",
+  "motionless",
+  "invulnerable",
+  "name_visible",
+  "velocity_x",
+  "velocity_y",
+  "velocity_z",
+  "center_x",
+]);
+
+const CUTSCENE_BOOLEAN_FIELDS = new Set(["visible", "unlock"]);
+
+export function xml_x_cutscene_info(xml: IXML, c: IStoryCutsceneInfo, tag: string = "cutscene"): IXMLElement {
+  const el = xml.create(tag);
+  el.set_attr("next_phase", c.next_phase);
+  el.set_attr("cinematic", c.cinematic);
+  for (const [name, actor] of Object.entries(c.actors ?? {})) {
+    const node = xml.create("actor");
+    node.set_attr("name", name);
+    node.set_attr("type", actor.type);
+    node.set_attr("id", actor.id);
+    node.set_attr("index", actor.index);
+    el.insert(node);
+  }
+  for (const step of c.steps ?? []) {
+    const node = xml.create("step");
+    for (const [key, value] of Object.entries(step)) {
+      if (value === undefined || value === null || typeof value === "object") continue;
+      node.set_attr(key, value as string | number | boolean);
+    }
+    el.insert(node);
+  }
+  return el;
+}
+
+export function xml_2_cutscene_info(el: IXMLElement): IStoryCutsceneInfo {
+  const ret: IStoryCutsceneInfo = {};
+  ret.next_phase = el.get_num("next_phase", ret.next_phase);
+  const cinematic = el.get_str("cinematic");
+  if (cinematic !== undefined) ret.cinematic = cinematic === "true" || cinematic === "1";
+  const actors: Record<string, IStoryCutsceneActor> = {};
+  for (const node of el.children_by_tag("actor")) {
+    const name = node.get_str("name");
+    const type = node.get_str("type");
+    if (!name || !type) continue;
+    const actor: IStoryCutsceneActor = { type: type as IStoryCutsceneActor["type"] };
+    const id = node.get_str("id");
+    const index = node.get_num("index");
+    if (id !== undefined) actor.id = id;
+    if (index !== undefined) actor.index = index;
+    actors[name] = actor;
+  }
+  if (Object.keys(actors).length) ret.actors = actors;
+  const steps: IStoryCutsceneStep[] = [];
+  for (const node of el.children_by_tag("step")) {
+    const raw: Record<string, unknown> = {};
+    for (const { name, value } of node.attrs) {
+      if (name === "type") raw[name] = value;
+      else if (CUTSCENE_NUMBER_FIELDS.has(name)) raw[name] = Number(value);
+      else if (CUTSCENE_BOOLEAN_FIELDS.has(name)) raw[name] = value === "true" || value === "1";
+      else raw[name] = value;
+    }
+    if (typeof raw.type === "string") steps.push(raw as unknown as IStoryCutsceneStep);
+  }
+  if (steps.length) ret.steps = steps;
+  delete_undefined(ret);
+  return ret;
+}
 
 export function xml_x_stage_phase_info(xml: IXML, p: IStagePhaseInfo, tag: string): IXMLElement {
   const el = xml.create(tag);
@@ -66,6 +145,7 @@ export function xml_x_stage_phase_info(xml: IXML, p: IStagePhaseInfo, tag: strin
   xml_x_non_empty(xml, p.sounds, "sound", xml_x_sound_play_info, el)
   xml_x_non_empty(xml, p.objects, "object", xml_x_stage_object_info, el);
   xml_x_non_empty(xml, p.dialogs, "dialog", xml_x_dialog_info, el);
+  if (p.cutscene) el.insert(xml_x_cutscene_info(xml, p.cutscene));
   return el;
 }
 
@@ -107,6 +187,8 @@ export function xml_2_stage_phase_info(el: IXMLElement): IStagePhaseInfo {
   xml_2_non_empty(el, "sound", xml_2_sound_play_info);
   xml_2_non_empty(el, "object", xml_2_stage_object_info);
   xml_2_non_empty(el, "dialog", xml_2_dialog_info);
+  const cutscene = el.children_by_tag("cutscene")[0];
+  if (cutscene) ret.cutscene = xml_2_cutscene_info(cutscene);
 
   delete_undefined(ret);
   reorder_fields(ret, stage_phase_info_fields);

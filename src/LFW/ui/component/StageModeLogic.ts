@@ -166,8 +166,12 @@ export class StageModeLogic extends UIComponent {
           this.fsm.state_time > 1000
         ) {
           if (this.world.stage.is_chapter_finish) {
-            this.lfw.goto_next_stage();
-            this.fsm.use(ModeState.Running)
+            if (this.world.stage.data.next) {
+              this.lfw.goto_next_stage();
+              this.fsm.use(ModeState.Running)
+            } else {
+              this.node.pop_page({ min_pages: 1 })
+            }
           } else {
             this.node.pop_page({ min_pages: 1 })
           }

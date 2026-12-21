@@ -57,6 +57,7 @@ const LIST_KINDS: IListKind[] = [
   { name: 'bots', get: (l) => l.datas.bots },
   { name: 'moves', get: (l) => l.datas.moves },
   { name: 'stages', get: (l) => l.datas.stages },
+  { name: 'stories', get: (l) => l.datas.stories },
   { name: 'bg', get: (l) => l.datas.backgrounds },
   { name: 'backgrounds', get: (l) => l.datas.backgrounds, alias: true },
   { name: 'directors', get: (l) => l.datas.directors },

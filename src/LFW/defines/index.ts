@@ -75,6 +75,7 @@ export * from "./ISettings";
 export * from "./IStageInfo";
 export * from "./IStageObjectInfo";
 export * from "./IStagePhaseInfo";
+export * from "./IStoryCutsceneInfo";
 export * from "./IStoryInfo";
 export * from "./IStyle";
 export * from "./ITerrainInfo";

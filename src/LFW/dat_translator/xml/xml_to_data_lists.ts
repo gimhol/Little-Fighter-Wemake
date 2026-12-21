@@ -11,6 +11,7 @@ export function xml_2_data_lists(el: IXMLElement): IDataLists {
     stages: el.children_by_tag("stages").map(xml_2_dat_index),
     bots: el.children_by_tag("bot").map(xml_2_dat_index),
     moves: el.children_by_tag("moves").map(xml_2_dat_index),
+    stories: el.children_by_tag("story").map(xml_2_dat_index),
     directors: el.children_by_tag("directors").map(xml_2_director_index),
   };
 }

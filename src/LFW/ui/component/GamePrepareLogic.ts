@@ -17,6 +17,7 @@ export interface IGamePrepareLogicProps {
 }
 const GAME_MODE_VS = "vs_mode"
 const GAME_MODE_STAGE = "stage_mode"
+const GAME_MODE_STORY = "story_mode"
 const GAME_MODE_SURVIVAL = "survival"
 /** 未选角色时的背景大头像 */
 const DEFAULT_BG_FACE = 'sprite/MENU_BACK0.png'
@@ -44,12 +45,25 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
 
   get player_count(): number { return this.props.players ?? 1 }
 
+  protected get story_stage() {
+    for (const story of this.lfw.datas.stories) {
+      for (const chapter of story.chapters ?? []) {
+        const stages = chapter.stages ?? [];
+        const stage = stages.find(v => v.is_starting) ?? stages[0];
+        if (stage) return stage;
+      }
+    }
+    return undefined;
+  }
+
   get game_mode(): GameMode {
     switch (this.props.game_mode) {
       case GAME_MODE_SURVIVAL:
         return this.player_count >= 2 ? GameMode.SurvivalRank2P : GameMode.SurvivalRank1P
       case GAME_MODE_STAGE:
         return GameMode.Stage
+      case GAME_MODE_STORY:
+        return GameMode.Story
       case GAME_MODE_VS:
         return GameMode.Vs
       default:
@@ -80,6 +94,14 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
       background_row?.set_visible(false).set_disabled(true);
       if (char_menu_logic) char_menu_logic.teams = [TeamEnum.Team_1]
       if (char_menu_logic) char_menu_logic.min_player = 1;
+    } else if (this.game_mode === GameMode.Story) {
+      stage_row?.set_visible(false).set_disabled(true);
+      background_row?.set_visible(false).set_disabled(true);
+      if (char_menu_logic) char_menu_logic.teams = [TeamEnum.Team_1]
+      if (char_menu_logic) {
+        char_menu_logic.min_player = 1;
+        char_menu_logic.max_player = 1;
+      }
     } else {
       background_row?.set_visible(true).set_disabled(false);
       stage_row?.set_visible(false).set_disabled(true);
@@ -175,16 +197,23 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
       ? (this.lfw.datas.stages.find(v => v.chapter === 'survival' && v.is_starting)
         ?? this.lfw.datas.stages.find(v => v.id === '50'))
       : undefined
+    const story_stage = game_mode === GameMode.Story ? this.story_stage : undefined
+    if (game_mode === GameMode.Story && !story_stage) {
+      Ditto.warn(`[${GamePrepareLogic.TAG}::start_game] story data missing, start canceled`);
+      return;
+    }
     if (survival_stage) {
       const bdt = this.lfw.datas.backgrounds.find(v => v.id === survival_stage.bg)
       this.lfw.change_bg(bdt?.id ?? '')
+    } else if (story_stage) {
+      this.lfw.change_bg(story_stage.bg ?? "");
     } else if (stage_switcher?.node.visible && !stage_switcher.node.disabled)
       this.lfw.change_bg(stage_switcher.stage.bg ?? "");
     else if (bg_switcher?.node.visible && !bg_switcher.node.disabled)
       this.lfw.change_bg(bg_switcher.background.id);
 
     const { far, near, left, right } = this.lfw.world.bg;
-    const is_stage_mode = game_mode === GameMode.Stage || is_survival_rank
+    const is_stage_mode = game_mode === GameMode.Stage || game_mode === GameMode.Story || is_survival_rank
     const is_vs_mode = game_mode === GameMode.Vs
 
     this.lfw.game_mode = game_mode
@@ -240,6 +269,9 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
     if (is_survival_rank) {
       this.lfw.change_stage(survival_stage?.id ?? '50');
       this.node.layer?.push({ id: "stage_mode_page" });
+    } else if (game_mode === GameMode.Story) {
+      this.lfw.change_stage(story_stage?.id ?? "");
+      this.node.layer?.push({ id: "story_mode_page" });
     } else if (is_stage_mode) {
       if (stage_switcher)
         this.lfw.change_stage(stage_switcher.stage.id ?? "");

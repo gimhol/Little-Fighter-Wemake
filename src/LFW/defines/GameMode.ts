@@ -2,6 +2,7 @@
 export enum GameMode {
   Vs = 'vs',
   Stage = 'stage',
+  Story = 'story',
   SurvivalRank1P = 'survival_rank_1p',
   SurvivalRank2P = 'survival_rank_2p',
 }

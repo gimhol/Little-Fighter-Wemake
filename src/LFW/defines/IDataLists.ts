@@ -7,6 +7,7 @@ export interface IDataLists {
   stages: IDatIndex[];
   bots: IDatIndex[];
   moves?: IDatIndex[];
+  stories?: IDatIndex[];
 
   directors?: IDirectorIndex[];
 }
@@ -17,5 +18,6 @@ export interface ITempDataLists {
   stages: ITempDatIndex[];
   bots: ITempDatIndex[];
   moves?: ITempDatIndex[];
+  stories?: ITempDatIndex[];
   directors?: IDirectorIndex[];
 }

@@ -45,6 +45,7 @@ export function xml_from_data_lists(xml: IXML, lists: IDataLists): IXMLElement {
     ["stages", lists.stages],
     ["bot", lists.bots],
     ["moves", lists.moves],
+    ["story", lists.stories],
     ["directors", lists.directors],
   ];
 

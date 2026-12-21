@@ -12,6 +12,7 @@ export enum DatTypeEnum {
   Background  /* */ = "bg",
   Stage       /* */ = "stage",
   Bot         /* */ = "bot",
+  Story       /* */ = "story",
 }
 export const dat_type_enum_list = [
   DatTypeEnum.Invalid,
@@ -25,6 +26,7 @@ export const dat_type_enum_list = [
   DatTypeEnum.Background,
   DatTypeEnum.Stage,
   DatTypeEnum.Bot,
+  DatTypeEnum.Story,
 ]
 export const dat_type_enum_list_labels: Record<DatTypeEnum, string> = {
   [DatTypeEnum.Invalid]: "",
@@ -38,6 +40,7 @@ export const dat_type_enum_list_labels: Record<DatTypeEnum, string> = {
   [DatTypeEnum.Background]: "",
   [DatTypeEnum.Stage]: "",
   [DatTypeEnum.Bot]: "",
+  [DatTypeEnum.Story]: "",
 }
 export const dat_type_enum_list_descriptions: Record<DatTypeEnum, string> = {
   [DatTypeEnum.Invalid]: "",
@@ -51,6 +54,7 @@ export const dat_type_enum_list_descriptions: Record<DatTypeEnum, string> = {
   [DatTypeEnum.Background]: "",
   [DatTypeEnum.Stage]: "",
   [DatTypeEnum.Bot]: "",
+  [DatTypeEnum.Story]: "",
 }
 export const suffix_map: Record<DatTypeEnum, '' | 'bg' | 'stage' | 'obj' | 'bot'> = {
   [DatTypeEnum.Invalid]: "obj",
@@ -63,7 +67,8 @@ export const suffix_map: Record<DatTypeEnum, '' | 'bg' | 'stage' | 'obj' | 'bot'
   [DatTypeEnum.WeaponD]: "obj",
   [DatTypeEnum.Background]: "bg",
   [DatTypeEnum.Stage]: "stage",
-  [DatTypeEnum.Bot]: "bot"
+  [DatTypeEnum.Bot]: "bot",
+  [DatTypeEnum.Story]: "stage"
 }
 export interface IDatIndex {
   id: string;

@@ -4,6 +4,7 @@ import type { Difficulty } from "./Difficulty";
 import type { IDialogInfo } from "./IDialogInfo";
 import type { IExpression } from "./IExpression";
 import type { IStageObjectInfo } from "./IStageObjectInfo";
+import type { IStoryCutsceneInfo } from "./IStoryCutsceneInfo";
 
 export interface ISoundPlayInfo {
   path: string;
@@ -114,6 +115,7 @@ export interface IStagePhaseInfo {
   sounds?: ISoundPlayInfo[]
   objects?: IStageObjectInfo[];
   dialogs?: IDialogInfo[];
+  cutscene?: IStoryCutsceneInfo;
 
   /**
    * 结束测试器
@@ -158,6 +160,7 @@ export const stage_phase_info_fields = fields<Partial<IStagePhaseInfo>>({
   on_start: str('开始时动作', { array: true }),
   on_end: str('结束时动作', { array: true }),
   dialogs: todo('对话框', { array: true }),
+  cutscene: todo('过场脚本'),
   hide_stats: int('隐藏状态栏'),
   world_pause: int('世界暂停'),
   control_disabled: int('禁用控制'),

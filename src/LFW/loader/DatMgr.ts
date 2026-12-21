@@ -10,6 +10,7 @@ import { xml_2_data_lists } from "../dat_translator/xml/xml_to_data_lists";
 import { xml_2_bg_data, xml_x_bg_data } from "../dat_translator/xml/xml_x_bg_data";
 import { xml_2_entity_data, xml_x_entity_data } from "../dat_translator/xml/xml_x_entity_data";
 import { xml_to_stage_info_list } from "../dat_translator/xml/xml_x_stage_info";
+import { xml_to_story_info_list } from "../dat_translator/xml/xml_x_story_info";
 import { xml_to_directors } from "../dat_translator/xml/xml_x_director";
 import {
   entity_data_uid,
@@ -20,6 +21,7 @@ import {
   type IEntityData,
   type IMoveListData,
   type IStageInfo,
+  type IStoryInfo,
 } from "../defines";
 import { EntityEnum } from "../defines/EntityEnum";
 import { Defines } from "../defines/defines";
@@ -35,11 +37,13 @@ import { format_reason } from "../utils/format_reason";
 import { is_str } from "../utils/type_check";
 import type { IEntityDataContext } from "./IEntityDataContext";
 import { check_stage_info } from "./check_stage_info";
+import { check_story_info } from "./check_story_info";
 import { make_director_group } from "./normalize_directors";
 import { preprocess_bg_data } from "./preprocess_bg_data";
 import { preprocess_bot_data } from "./preprocess_bot_data";
 import { preprocess_entity_data } from "./preprocess_entity_data";
 import { preprocess_stage } from "./preprocess_stage";
+import { preprocess_story } from "./preprocess_story";
 
 type Data = IEntityData | IBgData;
 
@@ -76,6 +80,7 @@ class Inner {
   data_map = new Map<string, IEntityData>();
   alias_map = new Map<string, IEntityData>();
   stages: IStageInfo[] = [Defines.VOID_STAGE];
+  stories: IStoryInfo[] = [];
   bot_map = new Map<string, IBotData>();
   moves_map = new Map<string, IMoveListData>();
   directors: IDirectorGroupData[] = [];
@@ -196,7 +201,7 @@ class Inner {
   }
   private async solve_index_files(index_files: string[]): Promise<IDataLists> {
     this.check_cancelled();
-    const data: IDataLists = { objects: [], backgrounds: [], stages: [], bots: [], moves: [], directors: [] }
+    const data: IDataLists = { objects: [], backgrounds: [], stages: [], bots: [], moves: [], stories: [], directors: [] }
     for (const file of index_files) {
       this.check_cancelled();
 
@@ -214,12 +219,13 @@ class Inner {
         continue;
       }
       this.check_cancelled();
-      const { objects = [], backgrounds = [], stages = [], bots = [], moves = [], directors = [] } = partial;
+      const { objects = [], backgrounds = [], stages = [], bots = [], moves = [], stories = [], directors = [] } = partial;
       data.objects.push(...objects)
       data.backgrounds.push(...backgrounds)
       data.stages.push(...stages)
       data.bots.push(...bots)
       data.moves!.push(...moves)
+      data.stories!.push(...stories)
       data.directors!.push(...directors)
     }
     return data;
@@ -229,6 +235,7 @@ class Inner {
     if (this.cancelled) throw new Error("cancelled");
     const total = data.bots.length
       + (data.moves?.length ?? 0)
+      + (data.stories?.length ?? 0)
       + (data.directors?.length ?? 0)
       + data.objects.length
       + data.backgrounds.length
@@ -323,6 +330,34 @@ class Inner {
       if (this.cancelled) throw new Error("cancelled");
       for (const stage of stage_datas) {
         stages.push(preprocess_stage(stage))
+      }
+    }
+
+    for (const story_file of data.stories ?? []) {
+      loaded++;
+      if (story_file.skipped) continue;
+      report(story_file.file);
+      try {
+        const raw = story_file.file.endsWith(".xml")
+          ? xml_to_story_info_list((await this.lfw.resources.import_xml(story_file.file, true)).data)
+          : await this.lfw.resources.import_json<IStoryInfo | IStoryInfo[]>(story_file.file, true).then(r => r.data);
+        const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+        if (!list.length) {
+          Ditto.warn(`FAILED TO LOAD STORY: ${story_file.file}`);
+          continue;
+        }
+        for (const story of list) {
+          preprocess_story(story);
+          check_story_info(story);
+          this.stories.push(story);
+          for (const chapter of story.chapters ?? []) {
+            for (const stage of chapter.stages ?? []) {
+              if (stage) stages.push(stage);
+            }
+          }
+        }
+      } catch (e) {
+        Ditto.warn(`FAILED TO LOAD STORY: ${story_file.file}`, e);
       }
     }
 
@@ -421,6 +456,9 @@ export class DatMgr {
   }
   get stages(): IStageInfo[] {
     return this._inner.stages;
+  }
+  get stories(): IStoryInfo[] {
+    return this._inner.stories;
   }
   get directors(): IDirectorGroupData[] {
     return this._inner.directors;
