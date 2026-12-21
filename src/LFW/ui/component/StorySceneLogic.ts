@@ -215,7 +215,7 @@ export class StorySceneLogic extends UIComponent {
   }
 
   protected _is_timed(step: IStoryCutsceneStep): boolean {
-    return step.type === "wait" || step.type === "move";
+    return step.type === "wait" || step.type === "move" || step.type === "dialog";
   }
 
   protected _start_timed(step: IStoryCutsceneStep): void {
@@ -228,6 +228,15 @@ export class StorySceneLogic extends UIComponent {
       this._waitGrounded = step.until_grounded
         ? [...(this._actors.get(step.until_grounded) ?? [])]
         : [];
+      return;
+    }
+    if (step.type === "dialog") {
+      const lines = (step.dialogs ?? []).map((line) => {
+        if (!line.actor) return line;
+        const entity = (this._actors.get(line.actor) ?? [])[0];
+        return entity ? { ...line, fighter: entity.data.id } : line;
+      });
+      if (lines.length) this.world.stage.push_dialogs(lines);
       return;
     }
     if (step.type !== "move") return;
@@ -253,6 +262,9 @@ export class StorySceneLogic extends UIComponent {
       return this._waitGrounded.every((entity) => entity.is_on_ground)
         || this._step_time >= step.duration + (step.timeout ?? DEFAULT_GROUND_WAIT_TIMEOUT);
     }
+    if (step.type === "dialog") {
+      return this.world.stage.dialog_cleared();
+    }
     if (step.type === "move") {
       const ratio = this._moveDuration > 0
         ? clamp(this._step_time / this._moveDuration, 0, 1)
@@ -270,6 +282,10 @@ export class StorySceneLogic extends UIComponent {
   }
 
   protected _complete_timed(step: IStoryCutsceneStep): void {
+    if (step.type === "dialog") {
+      this.world.stage.clear_dialogs();
+      return;
+    }
     if (step.type !== "move") return;
     for (const move of this._moveActors) {
       move.entity.set_position(move.x1, move.y1, move.z1);

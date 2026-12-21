@@ -7,6 +7,7 @@ import { delete_undefined } from "./delete_undefined";
 export function xml_2_dialog_info(el: IXMLElement): IDialogInfo {
   const ret = dialog_info_new();
   ret.type       /**/ = el.get_str("type", ret.type);
+  ret.actor      /**/ = el.get_str("actor", ret.actor);
   ret.fighter    /**/ = el.get_str("fighter", ret.fighter);
   ret.pause      /**/ = el.get_bool("pause", ret.pause);
   ret.i18n       /**/ = el.get_str("i18n", ret.i18n);
@@ -23,6 +24,7 @@ export function xml_x_dialog_info(xml: IXML, d: IDialogInfo | undefined | null, 
   if (!d) return void 0;
   const el = xml.create(tag);
   el.set_attr("type", d.type);
+  el.set_attr("actor", d.actor);
   el.set_attr("fighter", d.fighter);
   el.set_attr("pause", d.pause);
   el.set_attr("i18n", d.i18n);

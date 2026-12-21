@@ -34,6 +34,10 @@ class FakeElement {
     const raw = this.attr(name);
     return raw == null || raw === "" ? or : Number(raw);
   }
+  get_bool(name: string, or?: boolean): boolean | undefined {
+    const raw = this.attr(name);
+    return raw == null ? or : raw === "true" || raw === "1";
+  }
   get_str_arr(name: string, or?: string[]): string[] | undefined {
     const raw = this.attr(name);
     return raw == null ? or : raw.split(",");
@@ -78,9 +82,12 @@ describe("story scene data", () => {
     expect(cutscene?.actors?.hero).toEqual({ type: "player" });
     const move = cutscene?.steps?.find((step) => step.type === "move");
     const place = cutscene?.steps?.find((step) => step.type === "place");
+    const dialog = cutscene?.steps?.find((step) => step.type === "dialog");
     expect(phases[0]?.objects?.[0]?.x).toBeLessThan(-150);
     expect(move?.x).toBeGreaterThan(300);
     expect(place?.x).toBeGreaterThan(move?.x ?? 0);
+    expect(dialog?.dialogs.length).toBeGreaterThanOrEqual(2);
+    expect(dialog?.dialogs.some((line) => line.actor === "hero")).toBe(true);
     const enemies = phases[1]?.objects ?? [];
     expect(enemies.length).toBeGreaterThanOrEqual(2);
     expect(enemies.some(v => v.id?.[0] === "30" && v.x! < 440)).toBe(true);
@@ -113,6 +120,21 @@ describe("story scene data", () => {
             visible: true,
           },
           { type: "wait", duration: 800, until_grounded: "hero", timeout: 800 },
+          {
+            type: "dialog",
+            dialogs: [
+              {
+                actor: "hero",
+                i18n: "story.chapter_1_scene_1.dialog_0",
+                end_test: ["press_attack==1||cur_dialog_time>150"],
+              },
+              {
+                fighter: "30",
+                i18n: "story.chapter_1_scene_1.dialog_1",
+                end_test: ["press_attack==1||cur_dialog_time>150"],
+              },
+            ],
+          },
           { type: "frame", actor: "hero", frame: "default" },
         ],
       },

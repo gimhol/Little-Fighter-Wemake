@@ -8,6 +8,8 @@ export interface IDialogInfo {
    */
   type?: string;
 
+  actor?: string;
+
   /** 
    * 说话的角色ID
    */
@@ -65,6 +67,7 @@ export const DialogCloseByDescriptions: Record<DialogCloseBy, string> = {
 
 export const dialog_info_fields = fields<Partial<IDialogInfo>>({
   type: str('位置', 'left 或 right', { options: [{ value: 'left', label: '左' }, { value: 'right', label: '右' }] }),
+  actor: str('演员ID'),
   fighter: str('说话角色ID'),
   pause: todo('暂停游戏'),
   i18n: str('对话文本'),

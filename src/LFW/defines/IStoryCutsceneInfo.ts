@@ -1,3 +1,5 @@
+import type { IDialogInfo } from "./IDialogInfo";
+
 export type TStoryCutsceneActorType = "object" | "objects" | "player" | "players";
 
 export interface IStoryCutsceneActor {
@@ -61,13 +63,19 @@ export interface IStoryCutsceneFrame {
   frame: string;
 }
 
+export interface IStoryCutsceneDialog {
+  type: "dialog";
+  dialogs: IDialogInfo[];
+}
+
 export type IStoryCutsceneStep =
   | IStoryCutsceneWait
   | IStoryCutsceneHide
   | IStoryCutscenePlace
   | IStoryCutsceneMove
   | IStoryCutsceneCamera
-  | IStoryCutsceneFrame;
+  | IStoryCutsceneFrame
+  | IStoryCutsceneDialog;
 
 export interface IStoryCutsceneInfo {
   next_phase?: number;

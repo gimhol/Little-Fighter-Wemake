@@ -70,6 +70,12 @@ export function xml_x_cutscene_info(xml: IXML, c: IStoryCutsceneInfo, tag: strin
       if (value === undefined || value === null || typeof value === "object") continue;
       node.set_attr(key, value as string | number | boolean);
     }
+    if (step.type === "dialog") {
+      for (const dialog of step.dialogs) {
+        const dialogNode = xml_x_dialog_info(xml, dialog, "dialog");
+        if (dialogNode) node.insert(dialogNode);
+      }
+    }
     el.insert(node);
   }
   return el;
@@ -101,6 +107,9 @@ export function xml_2_cutscene_info(el: IXMLElement): IStoryCutsceneInfo {
       else if (CUTSCENE_NUMBER_FIELDS.has(name)) raw[name] = Number(value);
       else if (CUTSCENE_BOOLEAN_FIELDS.has(name)) raw[name] = value === "true" || value === "1";
       else raw[name] = value;
+    }
+    if (raw.type === "dialog") {
+      raw.dialogs = node.children_by_tag("dialog").map(xml_2_dialog_info);
     }
     if (typeof raw.type === "string") steps.push(raw as unknown as IStoryCutsceneStep);
   }
