@@ -7,6 +7,11 @@ import type { Stage } from "../../stage/Stage";
 import type { UINode } from "../UINode";
 import { UIComponent } from "./UIComponent";
 
+const TALK_REQUEST_TICKS = 12;
+const TALK_REQUEST_MARGIN_X = 32;
+const TALK_REQUEST_MARGIN_Z = 24;
+const TALK_RECENT_TICKS = 5;
+
 interface INpcRuntime {
   info: IStageNpcInfo;
   entity: Entity;
@@ -27,6 +32,9 @@ export class StoryNpcLogic extends UIComponent {
   private _stage?: Stage;
   private _npcs: INpcRuntime[] = [];
   private _talk?: ITalkState;
+  private _talk_request?: { entity: Entity; at: number };
+  private _recent_prompt_target?: INpcRuntime;
+  private _recent_prompt_at = -Infinity;
   private _prompt?: UINode | null;
   private _prompt_target?: INpcRuntime;
 
@@ -41,16 +49,34 @@ export class StoryNpcLogic extends UIComponent {
       this.finish_talk();
       this._stage = stage;
       this._npcs = [];
+      this._prompt_target = undefined;
+      this._talk_request = undefined;
+      this._recent_prompt_target = undefined;
+      this._recent_prompt_at = -Infinity;
       if (stage.id) this.spawn_npcs(stage);
     }
     this.update_prompt();
+    if (this._prompt_target) {
+      this._recent_prompt_target = this._prompt_target;
+      this._recent_prompt_at = this.world.lifetime;
+    }
     if (this._talk) {
       this.update_talk();
       return;
     }
-    if (!stage.id || this.world.paused || this.world.replaying) return;
-    if (stage.world_pause || stage.dialog || stage.control_disabled) return;
-    this.try_talk();
+    if (!stage.id || this.world.paused || this.world.replaying) {
+      this._talk_request = undefined;
+      return;
+    }
+    if (stage.world_pause || stage.dialog || stage.control_disabled) {
+      this._talk_request = undefined;
+      return;
+    }
+    const recent_target = this.world.lifetime - this._recent_prompt_at <= TALK_RECENT_TICKS
+      ? this._recent_prompt_target
+      : undefined;
+    this.try_talk(recent_target);
+    this.update_talk_request();
   }
 
   override on_stop(): void {
@@ -99,18 +125,19 @@ export class StoryNpcLogic extends UIComponent {
     }
   }
 
-  protected in_range(npc: INpcRuntime, entity: Entity): boolean {
-    const range_x = npc.info.range_x ?? 80;
-    const range_z = npc.info.range_z ?? 60;
+  protected in_range(npc: INpcRuntime, entity: Entity, margin_x = 0, margin_z = 0): boolean {
+    const range_x = (npc.info.range_x ?? 80) + margin_x;
+    const range_z = (npc.info.range_z ?? 60) + margin_z;
     return Math.abs(entity.x - npc.entity.x) <= range_x
       && Math.abs(entity.z - npc.entity.z) <= range_z;
   }
 
-  protected find_nearest_npc(entity: Entity): INpcRuntime | undefined {
+  protected find_nearest_npc(entity: Entity, margin_x = 0, margin_z = 0): INpcRuntime | undefined {
     let found: INpcRuntime | undefined;
     let best = Infinity;
     for (const npc of this._npcs) {
-      if (!this.in_range(npc, entity)) continue;
+      if (!npc.info.dialogs?.length) continue;
+      if (!this.in_range(npc, entity, margin_x, margin_z)) continue;
       const distance = Math.abs(entity.x - npc.entity.x) + Math.abs(entity.z - npc.entity.z);
       if (distance >= best) continue;
       best = distance;
@@ -147,18 +174,56 @@ export class StoryNpcLogic extends UIComponent {
     this._prompt.set_visible(true);
   }
 
-  protected try_talk(): void {
+  protected try_talk(previous_target?: INpcRuntime): void {
     for (const entity of this.world.puppets.values()) {
       if (!this.player_can_talk(entity)) continue;
       const npc = this.find_nearest_npc(entity);
-      if (!npc) continue;
-      const lines = this.build_lines(npc);
-      if (!lines.length) continue;
-      const key = npc.info.key ?? GK.a;
-      if (!entity.ctrl.is_start(key)) continue;
-      this.start_talk(npc, lines, entity);
+      if (npc) {
+        const key = npc.info.key ?? GK.a;
+        if (entity.ctrl.is_start(key)) {
+          const lines = this.build_lines(npc);
+          if (lines.length) {
+            this.start_talk(npc, lines, entity);
+            return;
+          }
+        }
+      }
+      if (previous_target && previous_target !== npc && this._npcs.includes(previous_target)) {
+        const key = previous_target.info.key ?? GK.a;
+        if (entity.ctrl.is_start(key)) {
+          const lines = this.build_lines(previous_target);
+          if (lines.length) {
+            this.start_talk(previous_target, lines, entity);
+            return;
+          }
+        }
+      }
+      const candidate = this.find_nearest_npc(entity, TALK_REQUEST_MARGIN_X, TALK_REQUEST_MARGIN_Z);
+      if (candidate && entity.ctrl.is_start(candidate.info.key ?? GK.a)) {
+        this._talk_request = { entity, at: this.world.lifetime };
+        return;
+      }
+    }
+  }
+
+  protected update_talk_request(): void {
+    const request = this._talk_request;
+    if (!request) return;
+    if (
+      this.world.lifetime - request.at > TALK_REQUEST_TICKS
+      || !this.player_can_talk(request.entity)
+    ) {
+      this._talk_request = undefined;
       return;
     }
+    const npc = this.find_nearest_npc(request.entity);
+    if (!npc) return;
+    const lines = this.build_lines(npc);
+    if (!lines.length) {
+      this._talk_request = undefined;
+      return;
+    }
+    this.start_talk(npc, lines, request.entity);
   }
 
   protected build_lines(npc: INpcRuntime): IDialogInfo[] {
@@ -185,6 +250,9 @@ export class StoryNpcLogic extends UIComponent {
     }
     this._prompt?.set_visible(false);
     this._prompt_target = undefined;
+    this._talk_request = undefined;
+    this._recent_prompt_target = undefined;
+    this._recent_prompt_at = -Infinity;
     const dx = npc.entity.x - entity.x;
     if (dx) entity.facing = dx > 0 ? 1 : -1;
     entity.vx = 0;
@@ -229,6 +297,9 @@ export class StoryNpcLogic extends UIComponent {
   }
 
   protected finish_talk(): void {
+    this._talk_request = undefined;
+    this._recent_prompt_target = undefined;
+    this._recent_prompt_at = -Infinity;
     const talk = this._talk;
     if (!talk) return;
     this._talk = undefined;
