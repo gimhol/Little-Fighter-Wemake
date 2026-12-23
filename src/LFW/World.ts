@@ -210,10 +210,11 @@ export class World {
 
   /** 尺寸变化时重算渲染缩放 */
   update_scales(w?: number, h?: number): this {
-    this._px_scale_x = pixel_scale(w ?? this.renderer?.w ?? 0, this.lfw.settings.screen_w);
-    this._px_scale_y = pixel_scale(h ?? this.renderer?.h ?? 0, this.lfw.settings.screen_h);
-    this._dp_scale_x = pixel_scale(this.renderer?.real_w ?? 0, this.lfw.settings.screen_w);
-    this._dp_scale_y = pixel_scale(this.renderer?.real_h ?? 0, this.lfw.settings.screen_h);
+    const { screen_w, screen_h } = this.lfw.settings;
+    this._px_scale_x = pixel_scale(w ?? this.renderer?.w ?? 0, screen_w);
+    this._px_scale_y = pixel_scale(h ?? this.renderer?.h ?? 0, screen_h);
+    this._dp_scale_x = pixel_scale(this.renderer?.real_w ?? 0, screen_w);
+    this._dp_scale_y = pixel_scale(this.renderer?.real_h ?? 0, screen_h);
     return this;
   }
 
