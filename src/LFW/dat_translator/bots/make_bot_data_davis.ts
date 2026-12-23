@@ -1,4 +1,4 @@
-import { BotVal, Defines, GameKey, O_ID, StateEnum } from "../../defines";
+import { BotVal, GameKey, O_ID, StateEnum } from "../../defines";
 import { range } from "../../utils";
 import { bot_ball_continuation } from "./bot_ball_continuation";
 import { bot_chasing_action } from "./bot_chasing_action";
@@ -6,8 +6,8 @@ import { bot_uppercut_dua } from "./bot_uppercut_dua";
 import { bot_uppercut_dva } from "./bot_uppercut_dva";
 import { BotMaker } from "./BotMaker";
 import {
-  DESIRE_RATIO_X_4,
   DESIRE_RATIO_X_5,
+  DESIRE_RATIO_X_12,
   DESIRE_X_1,
   DESIRE_X_2,
   DESIRE_X_3,
@@ -29,8 +29,8 @@ export function make_bot_data_davis(): BotMaker {
       ball_open_back: [{ x: 1, z: 0, min_x: -10000, max_x: -50 }],
     })
     .set_actions(
-      // ABORT AI PRESSING ANY.
-      { action_id: 'dont_stop_run_attack', keys: [], desire: Defines.MAX_AI_DESIRE },
+      // 跑攻中不按 A：87 帧按 A 会跳到 89，跳过 88 帧的 itr
+      { action_id: 'dont_stop_run_attack', wait: true },
 
       // d>a：按够连几发分档
       {
@@ -94,7 +94,7 @@ export function make_bot_data_davis(): BotMaker {
       bot_ball_continuation("d>a+a", 0.4152, 50),
 
       // d^a
-      bot_uppercut_dua(225, DESIRE_RATIO_X_4, bot_uppercut_dua.MIN_X, bot_uppercut_dua.MAX_X),
+      bot_uppercut_dua(225, DESIRE_RATIO_X_12, bot_uppercut_dua.MIN_X, bot_uppercut_dua.MAX_X),
 
       // dva
       bot_uppercut_dva(75, DESIRE_RATIO_X_5, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X),
@@ -133,7 +133,7 @@ export function make_bot_data_davis(): BotMaker {
     ).set_states(
       [StateEnum.Catching],
       ["d^a", "dva"]
-    ).set_frames(['87'], ['dont_stop_run_attack']).set_frames(
+    ).set_frames(range(85, 89), ['dont_stop_run_attack']).set_frames(
       [
         ...frames.standings,
         ...frames.walkings,

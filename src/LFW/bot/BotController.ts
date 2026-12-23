@@ -1215,8 +1215,14 @@ export class BotController extends BaseController {
     this.collect_bot_actions(where, bot.actions, bot.frames?.[me.frame.id])
     this.collect_bot_actions(where, bot.actions, bot.states?.[me.state])
     if (!this._bot_actions.length) return false
-    me.lfw.mt.mark = where
-    const action = me.lfw.mt.pick(this._bot_actions)
+    const wait = this._bot_actions.find((a) => a.wait);
+    let action: IBotAction | undefined;
+    if (wait) {
+      action = wait;
+    } else {
+      me.lfw.mt.mark = where
+      action = me.lfw.mt.pick(this._bot_actions)
+    }
     if (!action) return false;
 
     const { frame, keys } = action;
@@ -1277,6 +1283,7 @@ export class BotController extends BaseController {
   }
 
   protected is_bot_action_pass(where: string, action: IBotAction): boolean {
+    if (action.wait) return true;
     const { desire: _desire, desire_step = 0, desire_base = 0, keys, frame } = action;
     if (!keys?.length && !frame) return false;
     const action_desire = this.action_desire(`act#${where}#${action.action_id}`);

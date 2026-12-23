@@ -67,4 +67,7 @@ export interface IBotAction {
   keys?: ('F' | 'B' | LGK)[];
 
   frame?: string;
+
+  /** 本帧不按键，并优先于同帧的其他动作 */
+  wait?: boolean;
 }
