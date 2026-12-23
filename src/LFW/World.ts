@@ -23,7 +23,6 @@ import {
   WT,
   type IBdyInfo, type IBgData, type IBounding,
   type IFrameInfo, type IItrInfo,
-  type ISettings,
   type ITerrainInfo,
   type IVector3Like
 } from "./defines";
@@ -177,22 +176,22 @@ export class World {
   on_dataset_change(k: string, curr: any, prev: any) {
     this.callbacks.call('on_dataset_change', k as any, curr, prev, this)
   };
-  on_settings_change(k: keyof ISettings, curr: ISettings[typeof k], prev: ISettings[typeof k]) {
-    if (k === 'render_w' || k === 'render_h') {
-      this.renderer.set_render_resolution?.(this.lfw.settings.render_w, this.lfw.settings.render_h);
-      const viewport = Defines.resolution_viewport(this.lfw.settings.render_w, this.lfw.settings.render_h);
-      if (viewport) this.lfw.set_view_size(viewport.w, viewport.h);
-      this.update_scales();
-    } else if (k === 'screen_w' || k === 'screen_h') {
-      this.update_scales();
-      this.renderer.set_view_size?.(this.lfw.settings.screen_w, this.lfw.settings.screen_h);
-    } else if (k === 'sync_render')
-      this.start_render();
-    this.callbacks.call('on_settings_change', k, curr, prev, this)
-  };
+
   get max_render_w(): number { return this.renderer.max_w ?? 0 }
   get max_render_h(): number { return this.renderer.max_h ?? 0 }
 
+  set_render_size(w: number, h: number): this {
+    this.world.renderer.set_render_resolution?.(w, h);
+    const viewport = D.Defines.resolution_viewport(w, h);
+    if (viewport) this.set_view_size(viewport.w, viewport.h);
+    this.world.update_scales();
+    return this;
+  }
+  set_screen_size(w: number, h: number): this {
+    this.world.update_scales();
+    this.world.renderer.set_view_size(w, h);
+    return this;
+  }
   apply_render_resolution(w: number, h: number): this {
     const max_w = this.max_render_w;
     const max_h = this.max_render_h;
@@ -249,7 +248,6 @@ export class World {
     this.renderer = new Ditto.WorldRender(this);
     this.update_scales();
     this.dataset.on_dataset_change = this.on_dataset_change.bind(this)
-    this.lfw.settings.on_settings_change = this.on_settings_change.bind(this)
   }
   team_come(_team: number, x: number, y: number, z: number) {
     for (const e of this.entities) {

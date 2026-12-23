@@ -5,7 +5,7 @@ import { Graves } from "./base/Graves";
 import { BotController } from './bot/BotController';
 import { regist_buffs } from './buff/_';
 import { LocalController } from './controller/LocalController';
-import type { GameMode, IDataInfo, IStageExitInfo, IStageInfo, TStageExitSide } from './defines';
+import type { GameMode, IDataInfo, ISettings, IStageExitInfo, IStageInfo, TStageExitSide } from './defines';
 import * as D from "./defines";
 import { CMD, CMD_NAMES } from "./defines/CMD";
 import { AGK } from './defines/GameKey';
@@ -421,7 +421,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     })
     this.world = new World(this, options);
     this.pointings.set_screen_size(this.settings.screen_w, this.settings.screen_h);
-    this.world.callbacks.add({
+    this.callbacks.add({
       on_settings_change: (k) => {
         if (k === 'screen_w' || k === 'screen_h') {
           this.pointings.set_screen_size(this.settings.screen_w, this.settings.screen_h);
@@ -450,6 +450,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       }
     })
     this.update_zip_names()
+    this.settings.on_settings_change = this.on_settings_change.bind(this)
   }
 
   ui_from_scene(sx: number, sy: number): { x: number; y: number } {
@@ -459,6 +460,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       y: (1 - sy) / 2 * screen_h,
     };
   }
+
   scene_from_ui(x: number, y: number): { x: number; y: number } {
     const { screen_w, screen_h } = this.settings;
     return {
@@ -466,11 +468,23 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       y: screen_h > 0 ? 1 - (y / screen_h) * 2 : 0,
     };
   }
+
   set_view_size(w: number, h: number): this {
     this.settings.screen_w = w;
     this.settings.screen_h = h;
     return this;
   }
+
+  on_settings_change(k: keyof ISettings, curr: ISettings[typeof k], prev: ISettings[typeof k]) {
+    if (k === 'render_w' || k === 'render_h') {
+      this.world.set_render_size(this.settings.render_w, this.settings.render_h);
+    } else if (k === 'screen_w' || k === 'screen_h') {
+      this.world.set_screen_size(this.settings.screen_w, this.settings.screen_h);
+    } else if (k === 'sync_render') {
+      this.world.start_render();
+    }
+    this.callbacks.call('on_settings_change', k, curr, prev, this)
+  };
 
   random_entity_info(e: Entity) {
     const { left: l, right: r, near: n, far: f } = this.world;

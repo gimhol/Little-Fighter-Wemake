@@ -1,14 +1,14 @@
 import classNames from "classnames";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Ditto, type LFW } from "./LFW";
+import { type LFW } from "./LFW";
 import type { PlayerInfo } from "./LFW/PlayerInfo";
 import { CtrlDevice } from "./LFW/defines/CtrlDevice";
 import { GameKey } from "./LFW/defines/GameKey";
 import { SyncRenderEnum } from "./LFW/defines/SyncRenderEnum";
 import { Defines } from "./LFW/defines/defines";
 import { NICKNAME_MAX_LENGTH } from "./LFW/ditto/networking/nickname";
-import { useNickname } from "./pages/network/nickname_store";
 import csses from "./NetSettings.module.scss";
+import { useNickname } from "./pages/network/nickname_store";
 
 const PLAYER_IDS = ["1", "2", "3", "4"];
 const TOUCHPAD_MODE_ITEMS = [
@@ -154,8 +154,9 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
       on_bgm_muted_changed: bump,
       on_sound_muted_changed: bump,
     };
-    const world_handler = { on_dataset_change: bump, on_settings_change: bump };
+    const world_handler = { on_dataset_change: bump, };
     const lfw_handler = {
+      on_settings_change: bump,
       on_lang_changed: bump,
       on_broadcast: (msg: string) => {
         if (msg === "stats_visible:1") set_stats_visible(true);
@@ -249,8 +250,6 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
   const resolution_index = Math.max(0, resolution_presets.findIndex(
     (v) => v.w === lfw.settings.render_w && v.h === lfw.settings.render_h,
   ));
-  const conn = Ditto.Networking;
-  const owner = !conn.room || conn.room.owner?.id === conn.client?.id;
 
   const step_lang = (dir: -1 | 1) =>
     lfw.set_lang(LANG_CODES[(lang_index + dir + LANG_CODES.length) % LANG_CODES.length]);

@@ -428,16 +428,17 @@ function App() {
     on_pause_change: (v) => _set_paused(v),
     on_dataset_change: (key, value) => {
       set_world_dataset(d => { d[key] = value })
-    },
-    on_settings_change: (key, value, _prev, world) => {
+    }
+  })
+  useCallbacks(lfw?.callbacks, {
+    on_settings_change: (key, value, _prev, lfw) => {
       if (key === 'screen_w' || key === 'screen_h') {
-        if (!aspect_override) set_viewport({ w: world.lfw.settings.screen_w, h: world.lfw.settings.screen_h });
+        if (!aspect_override) set_viewport({ w: lfw.settings.screen_w, h: lfw.settings.screen_h });
       }
       if (aspect_override && (key === 'render_w' || key === 'render_h')) return;
       set_world_settings(d => { d[key] = value })
     },
   })
-
   useCallbacks(lfw?.sounds.callbacks, {
     on_muted_changed: v => set_app_state(d => { d.muted = v }),
     on_bgm_muted_changed: v => set_app_state(d => { d.bgm_muted = v }),

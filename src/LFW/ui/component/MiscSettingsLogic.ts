@@ -1,8 +1,7 @@
-import { SyncRenderEnum } from "../../defines/SyncRenderEnum";
 import { Defines } from "../../defines/defines";
+import { SyncRenderEnum } from "../../defines/SyncRenderEnum";
 import type { ISoundsCallback } from "../../ditto/sounds/ISoundsCallback";
 import type { ILFWCallback } from "../../ILFWCallback";
-import type { IWorldCallbacks } from "../../IWorldCallbacks";
 import { round_float } from "../../utils/math/round_float";
 import { ArrowSwitcher } from "./Slider/ArrowSwitcher";
 import { SliderHandle } from "./Slider/SliderHandle";
@@ -47,15 +46,13 @@ export class MiscSettingsLogic extends UIComponent {
     on_bgm_muted_changed: (muted) => this.bgm_toggle?.set_value(muted ? 0 : 1),
     on_sound_muted_changed: (muted) => this.sfx_toggle?.set_value(muted ? 0 : 1),
   }
-  cbs2: IWorldCallbacks = {
+  cbs3: ILFWCallback = {
     on_settings_change: (key, value) => {
       if (key === 'sync_render') this.render_rate?.set_value(render_rate_options.indexOf(value as SyncRenderEnum))
       else if (key === 'render_w' || key === 'render_h') this.sync_render_resolution();
       else if (key === 'touchpad_type') this.sync_touchpad_mode();
       else if (key === 'touchpad_player') this.sync_touchpad_player();
     },
-  }
-  cbs3: ILFWCallback = {
     on_broadcast: (message) => {
       if (message === "stats_visible:1") this.stats_visible?.set_value(1);
       else if (message === "stats_visible:0") this.stats_visible?.set_value(0);
@@ -63,7 +60,6 @@ export class MiscSettingsLogic extends UIComponent {
   }
   override on_start(): void {
     this.lfw.sounds.callbacks.add(this.cbs)
-    this.lfw.world.callbacks.add(this.cbs2)
     this.lfw.callbacks.add(this.cbs3)
     this.render_resolution?.set_items(this.resolution_presets().map(v => v.label));
     this.main_volume?.on_value_changed((_, s) => {
@@ -196,7 +192,6 @@ export class MiscSettingsLogic extends UIComponent {
   }
   override on_stop(): void {
     this.lfw.sounds.callbacks.del(this.cbs)
-    this.lfw.world.callbacks.del(this.cbs2)
     this.lfw.callbacks.del(this.cbs3)
   }
 }
