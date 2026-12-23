@@ -56,6 +56,13 @@ export class EntityCounts {
     return this._bucket_at(round(x / this._section))?.total ?? 0;
   }
 
+  /** 区段内某队的优势程度，取整到 [-100, 100]：100 全是己方，0 均势，-100 全是其他人 */
+  advantage(x: number, team: number): number {
+    const bucket = this._bucket_at(round(x / this._section));
+    if (!bucket || bucket.total === 0) return 0;
+    return round((((bucket.teams.get(team) ?? 0) * 2 - bucket.total) / bucket.total) * 100);
+  }
+
   write(w: ByteWriter): void {
     w.u32(this._buckets.size);
     for (const [section, bucket] of this._buckets) {

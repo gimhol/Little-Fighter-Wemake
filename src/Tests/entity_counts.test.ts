@@ -89,4 +89,20 @@ describe("EntityCounts", () => {
     expect(restored.total(999)).toBe(0);
     expect(restored.count(0, 0)).toBe(2);
   });
+
+  test("advantage 返回 [-100, 100] 的整数优势程度", () => {
+    const counts = new EntityCounts(100);
+    counts.add(0, 1);
+    counts.add(0, 1);
+    counts.add(0, 2);
+
+    expect(counts.advantage(0, 1)).toBe(33);
+    expect(counts.advantage(0, 2)).toBe(-33);
+    expect(counts.advantage(0, 3)).toBe(-100);
+    expect(counts.advantage(999, 1)).toBe(0);
+
+    counts.clear();
+    counts.add(0, 1);
+    expect(counts.advantage(0, 1)).toBe(100);
+  });
 });
