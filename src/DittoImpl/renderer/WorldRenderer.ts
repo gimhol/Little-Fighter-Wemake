@@ -69,9 +69,9 @@ export class WorldRenderer implements IWorldRenderer {
   protected _real_w = 0;
   protected _real_h = 0;
   /** 画布实际显示宽（缓存值，随 on_win_resize 更新） */
-  get real_w(): number { return this._real_w || this.w; }
+  get display_w(): number { return this._real_w || this.w; }
   /** 画布实际显示高（缓存值） */
-  get real_h(): number { return this._real_h || this.h; }
+  get display_h(): number { return this._real_h || this.h; }
   protected _max_w = 0;
   protected _max_h = 0;
   get max_w(): number { return this._max_w; }

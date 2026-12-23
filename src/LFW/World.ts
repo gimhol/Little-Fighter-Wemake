@@ -192,17 +192,6 @@ export class World {
     this.renderer.set_view_size?.(w, h);
     return this;
   }
-  apply_render_resolution(w: number, h: number): this {
-    const max_w = this.max_render_w;
-    const max_h = this.max_render_h;
-    if (max_w > 0 && max_h > 0 && w > 0 && h > 0 && (w > max_w || h > max_h)) {
-      w = 0;
-      h = 0;
-    }
-    this.lfw.settings.render_w = w;
-    this.lfw.settings.render_h = h;
-    return this;
-  }
   get px_scale_x(): number { return this._px_scale_x }
   get px_scale_y(): number { return this._px_scale_y }
   get dp_scale_x(): number { return this._dp_scale_x }
@@ -213,8 +202,8 @@ export class World {
     const { screen_w, screen_h } = this.lfw.settings;
     this._px_scale_x = pixel_scale(w ?? this.renderer?.w ?? 0, screen_w);
     this._px_scale_y = pixel_scale(h ?? this.renderer?.h ?? 0, screen_h);
-    this._dp_scale_x = pixel_scale(this.renderer?.real_w ?? 0, screen_w);
-    this._dp_scale_y = pixel_scale(this.renderer?.real_h ?? 0, screen_h);
+    this._dp_scale_x = pixel_scale(this.renderer?.display_w ?? 0, screen_w);
+    this._dp_scale_y = pixel_scale(this.renderer?.display_h ?? 0, screen_h);
     return this;
   }
 

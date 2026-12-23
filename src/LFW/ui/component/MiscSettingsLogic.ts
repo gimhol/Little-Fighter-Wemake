@@ -141,7 +141,7 @@ export class MiscSettingsLogic extends UIComponent {
     this.render_resolution?.on_value_changed((v) => {
       const presets = this.resolution_presets();
       const preset = presets[v] ?? presets[0];
-      this.world.apply_render_resolution(preset.w, preset.h);
+      this.lfw.set_render_size(preset.w, preset.h);
       this.lfw.layers?.resize_follow_screen();
       this.node.search_node('settings_frame')?.invalidate_flex();
       this.lfw.sounds.play_preset('ok')

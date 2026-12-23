@@ -59,7 +59,7 @@ function step_render_resolution(lfw: LFW, current: number, dir: -1 | 1) {
     lfw.world.max_render_h,
   );
   const next = list[(current + dir + list.length) % list.length];
-  lfw.world.apply_render_resolution(next.w, next.h);
+  lfw.set_render_size(next.w, next.h);
 }
 
 function toggle_team_outline(lfw: LFW) {

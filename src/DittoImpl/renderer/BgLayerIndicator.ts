@@ -68,10 +68,10 @@ export class BgLayerIndicator {
       transparent: true,
       depthWrite: false,
     });
-    const { real_w, real_h } = this.layer_render.bg_render.world_renderer;
-    this._res_w = real_w;
-    this._res_h = real_h;
-    apply_debug_line_resolution(mat, real_w, real_h);
+    const { display_w, display_h } = this.layer_render.bg_render.world_renderer;
+    this._res_w = display_w;
+    this._res_h = display_h;
+    apply_debug_line_resolution(mat, display_w, display_h);
     const outline = new T.Line2(geo, mat);
     outline.name = `BgLayerIndicatorOutline:${name}`;
     outline.renderOrder = 100;
@@ -101,7 +101,7 @@ export class BgLayerIndicator {
   update(): void {
     const pos_label = this.pos_label;
     if (!this.visible || !pos_label) return;
-    const { real_w, real_h } = this.layer_render.bg_render.world_renderer;
+    const { display_w: real_w, display_h: real_h } = this.layer_render.bg_render.world_renderer;
     if ((this._res_w !== real_w || this._res_h !== real_h) && this.outline) {
       this._res_w = real_w;
       this._res_h = real_h;

@@ -471,7 +471,17 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     this.settings.screen_h = h;
     return this;
   }
-
+  set_render_size(w: number, h: number): this {
+    const max_w = this.world.max_render_w;
+    const max_h = this.world.max_render_h;
+    if (max_w > 0 && max_h > 0 && w > 0 && h > 0 && (w > max_w || h > max_h)) {
+      w = 0;
+      h = 0;
+    }
+    this.settings.render_w = w;
+    this.settings.render_h = h;
+    return this;
+  }
   on_settings_change(k: keyof ISettings, curr: ISettings[typeof k], prev: ISettings[typeof k]) {
     if (k === 'render_w' || k === 'render_h') {
       this.world.set_render_size(this.settings.render_w, this.settings.render_h);
