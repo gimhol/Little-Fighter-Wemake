@@ -22,6 +22,11 @@ export enum BotVal {
   Advantage2 = "advantage2",
   /** 当前单个区段的优势程度 [-100,100] */
   Advantage1 = "advantage1",
+  /** 当前区段+面朝方向相邻区段的优势程度 [-100,100] */
+  AdvantageFront = "advantage_front",
+  F1 = "f1",
+  F2 = "f2",
+  F3 = "f3",
 }
 export const BotValDescriptions: Record<BotVal, string> = {
   [BotVal.Desire]: "",
@@ -39,4 +44,8 @@ export const BotValDescriptions: Record<BotVal, string> = {
   [BotVal.Advantage]: "",
   [BotVal.Advantage2]: "",
   [BotVal.Advantage1]: "",
+  [BotVal.AdvantageFront]: "",
+  [BotVal.F1]: "",
+  [BotVal.F2]: "",
+  [BotVal.F3]: "",
 }

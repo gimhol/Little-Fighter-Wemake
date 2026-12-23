@@ -138,4 +138,32 @@ describe("EntityCounts", () => {
     // x=140 在当前区段中心(100)右侧，即使目标(130)在自身左边，也应选右邻区段
     expect(counts.advantage2(140, 1, 130)).toBe(100);
   });
+
+  test("advantage_front 合并当前区段与面朝方向相邻区段", () => {
+    const counts = new EntityCounts(100);
+    counts.add(0, 1); // 0
+    counts.add(10, 2); // 0
+    counts.add(110, 1); // 1
+    counts.add(-110, 2); // -1
+    counts.add(210, 1); // 2
+
+    expect(counts.advantage_front(0, 1, 1)).toBe(33);
+    expect(counts.advantage_front(0, 1, -1)).toBe(-33);
+    expect(counts.advantage_front(0, 2, 1)).toBe(-33);
+    expect(counts.advantage_front(9999, 1, 1)).toBe(0);
+  });
+
+  test("f1 / f2 / f3 分别统计当前区段加前方 1 / 2 / 3 段", () => {
+    const counts = new EntityCounts(100);
+    counts.add(0, 1); // 0
+    counts.add(10, 2); // 0
+    counts.add(110, 1); // 1
+    counts.add(210, 2); // 2
+    counts.add(310, 1); // 3
+
+    expect(counts.f1(0, 1, 1)).toBe(33);
+    expect(counts.f2(0, 1, 1)).toBe(0);
+    expect(counts.f3(0, 1, 1)).toBe(20);
+    expect(counts.advantage_front(0, 1, 1)).toBe(counts.f1(0, 1, 1));
+  });
 });

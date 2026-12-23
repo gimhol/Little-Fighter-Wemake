@@ -20,11 +20,27 @@ export function make_bot_data_henry(): BotMaker {
     })
     .set_actions(
       // d>a
-      bot_ball_dfa(150, void 0, 120, 800),
-      bot_ball_dba(150, void 0, 120, 800),
+      bot_ball_dfa(150, void 0, 120, 800)((action) => {
+        action.gain = -20;
+        action.span = "f2";
+        return action;
+      }),
+      bot_ball_dba(150, void 0, 120, 800)((action) => {
+        action.gain = -20;
+        action.span = "f2";
+        return action;
+      }),
       // d>j
-      bot_ball_dfj(200, void 0, 120, 1000, 0.3),
-      bot_ball_dbj(200, void 0, 120, 1000, 0.3),
+      bot_ball_dfj(200, void 0, 120, 1000, 0.3)((action) => {
+        action.gain = -20;
+        action.span = "f2";
+        return action;
+      }),
+      bot_ball_dbj(200, void 0, 120, 1000, 0.3)((action) => {
+        action.gain = -20;
+        action.span = "f2";
+        return action;
+      }),
       // dja_1
       bot_ball_dfj(150, void 0, 120, 300)((a) => {
         a.action_id = 'dja_1'

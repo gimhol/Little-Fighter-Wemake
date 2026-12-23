@@ -16,15 +16,27 @@ export function make_bot_data_monk(): BotMaker {
     })
     .set_actions(
       // d>a
-      bot_ball_dfa(100, void 0, 0, 400),
-      bot_ball_dba(100, void 0, 0, 400),
+      bot_ball_dfa(100, void 0, 0, 400)((action) => {
+        action.gain = -20;
+        action.span = "f2";
+        return action;
+      }),
+      bot_ball_dba(100, void 0, 0, 400)((action) => {
+        action.gain = -20;
+        action.span = "f2";
+        return action;
+      }),
       // d>a+d>a
       bot_ball_dfa(100, 0.5, 0, 400)(a => {
         a.keys = [GK.Defend, 'F', GK.Attack]
+        a.gain = -20;
+        a.span = "f2";
         return a
       }),
       bot_ball_dba(100, 0.5, 0, 400)(a => {
         a.keys = [GK.Defend, 'F', GK.Attack]
+        a.gain = -20;
+        a.span = "f2";
         return a
       }),
     ).set_frames(

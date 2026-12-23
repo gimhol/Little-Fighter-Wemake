@@ -94,6 +94,40 @@ export class EntityCounts {
     return round(((mine * 2 - total) / total) * 100);
   }
 
+  /** 当前区段 + 面朝方向相邻区段的优势程度，facing 为正向右、为负向左 */
+  advantage_front(x: number, team: number, facing: number): number {
+    return this.f1(x, team, facing);
+  }
+
+  private _forward(x: number, team: number, facing: number, span: number): number {
+    const center = round(x / this._section);
+    const direction = facing >= 0 ? 1 : -1;
+    let total = 0;
+    let mine = 0;
+    for (let i = 0; i <= span; i++) {
+      const section = center + direction * i;
+      const bucket = this._buckets.get(section);
+      if (!bucket) continue;
+      total += bucket.total;
+      mine += bucket.teams.get(team) ?? 0;
+    }
+    if (total === 0) return 0;
+    return round(((mine * 2 - total) / total) * 100);
+  }
+
+  /** 当前区段 + 前方 1 段 */
+  f1(x: number, team: number, facing: number): number {
+    return this._forward(x, team, facing, 1);
+  }
+  /** 当前区段 + 前方 1~2 段 */
+  f2(x: number, team: number, facing: number): number {
+    return this._forward(x, team, facing, 2);
+  }
+  /** 当前区段 + 前方 1~3 段 */
+  f3(x: number, team: number, facing: number): number {
+    return this._forward(x, team, facing, 3);
+  }
+
   write(w: ByteWriter): void {
     w.u32(this._buckets.size);
     for (const [section, bucket] of this._buckets) {

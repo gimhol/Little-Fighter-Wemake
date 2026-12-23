@@ -35,11 +35,15 @@ export function make_bot_data_mark(): BotMaker {
       bot_ball_dfj(50, 1 / 180, 20, 200, 0.1)((a, c) => {
         foreach(a.eray, r => r.max_d = 1600)
         a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
+        a.gain = -20;
+        a.span = "f2";
         return a
       }),
       bot_ball_dbj(50, 1 / 180, 20, 200, 0.1)((a, c) => {
         foreach(a.eray, r => r.max_d = 1600)
         a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
+        a.gain = -20;
+        a.span = "f2";
         return a
       }),
 

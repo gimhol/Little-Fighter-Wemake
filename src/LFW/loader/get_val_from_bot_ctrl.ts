@@ -41,6 +41,10 @@ export const bot_val_getters: Record<BotVal, (e: BotController) => any> = {
   [BotVal.Advantage]: e => e.advantage,
   [BotVal.Advantage2]: e => e.advantage2,
   [BotVal.Advantage1]: e => e.advantage1,
+  [BotVal.AdvantageFront]: e => e.advantage_front,
+  [BotVal.F1]: e => e.f1,
+  [BotVal.F2]: e => e.f2,
+  [BotVal.F3]: e => e.f3,
 }
 export const bot_entity_val_getters = new Map<string, IValGetter<BotController>>();
 

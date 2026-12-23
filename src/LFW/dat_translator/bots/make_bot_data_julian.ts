@@ -29,8 +29,16 @@ export function make_bot_data_julian(): BotMaker {
       bot_chasing_action('d>a+a', ['a'], 25, 0.15),
 
       // super-ball
-      bot_ball_dfj(125, void 0),
-      bot_ball_dbj(125, void 0),
+      bot_ball_dfj(125, void 0)(action => {
+        action.gain = -20;
+        action.span = "f2";
+        return action;
+      }),
+      bot_ball_dbj(125, void 0)(action => {
+        action.gain = -20;
+        action.span = "f2";
+        return action;
+      }),
 
       // explosion
       bot_explosion_duj(100, DESIRE_RATIO_X_3, -120, 120, 100)(action => {

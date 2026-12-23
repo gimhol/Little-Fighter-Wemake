@@ -175,6 +175,18 @@ export class BotController extends BaseController {
     if (!target) return this.advantage;
     return this.world.fighter_counts.advantage2(this.entity.x, this.team, target.x);
   }
+  get advantage_front(): number {
+    return this.f1;
+  }
+  get f1(): number {
+    return this.world.fighter_counts.f1(this.entity.x, this.team, this.entity.facing);
+  }
+  get f2(): number {
+    return this.world.fighter_counts.f2(this.entity.x, this.team, this.entity.facing);
+  }
+  get f3(): number {
+    return this.world.fighter_counts.f3(this.entity.x, this.team, this.entity.facing);
+  }
   get en(): Entity | undefined { return this.chasings.get() }
   get av(): Entity | undefined { return this.avoidings.get() }
   get bot_state(): BSE { return this.fsm.state?.key || BSE.Idle }
@@ -1322,11 +1334,12 @@ export class BotController extends BaseController {
     let desire = _desire != void 0 ? _desire :
       (desire_base + desire_step * (this.difficulty - 1))
     if (gain) {
-      const advantage = span === 1
-        ? this.advantage1
-        : span === 2
-          ? this.advantage2
-          : this.advantage;
+      const advantage = span === "front" || span === "f1" ? this.f1
+        : span === "f2" ? this.f2
+          : span === "f3" ? this.f3
+            : span === 1 ? this.advantage1
+              : span === 2 ? this.advantage2
+                : this.advantage;
       desire = clamp(desire + advantage * gain, 0, D.MAX_AI_DESIRE);
     }
     if (!desire || action_desire > desire) return false;
