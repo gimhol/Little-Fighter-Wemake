@@ -1,0 +1,88 @@
+name: Deploy demo to lf.gim.ink
+
+# 推送 main 或手动触发：从源码构建网页版，把 dist 发布到 oss:demo/
+# （https://lf.gim.ink/demo/）。只更新在线 demo 的固定目录，
+# 不改 <version>/ 与 latest.json；正式发版仍走 build.yml + publish.yml。
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      ELECTRON_MIRROR: https://github.com/electron/electron/releases/download/
+      ELECTRON_BUILDER_BINARIES_MIRROR: https://github.com/electron-userland/electron-builder-binaries/releases/download/
+
+    steps:
+      - name: Checkout (with LFS)
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tool/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Windows runner 没预装 ffmpeg / imagemagick（数据转换与包内转换器都要用）
+      - name: Install ffmpeg & imagemagick
+        run: |
+          choco install ffmpeg imagemagick -y --no-progress
+          $has_ff = [bool](Get-Command ffmpeg -ErrorAction SilentlyContinue)
+          $has_magick = [bool](Get-Command magick -ErrorAction SilentlyContinue)
+          if (-not $has_ff) {
+            $f = Get-ChildItem "C:\ProgramData\chocolatey\lib\ffmpeg" -Recurse -Filter ffmpeg.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($f) { "FFMPEG_PATH=$($f.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append; $has_ff = $true }
+          }
+          if (-not $has_magick) {
+            $m = Get-ChildItem "C:\Program Files\ImageMagick-*\magick.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($m) { "MAGICK_PATH=$($m.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append; $has_magick = $true }
+          }
+          if (-not ($has_ff -and $has_magick)) { throw "ffmpeg / magick 未就绪" }
+          Write-Host "ffmpeg / magick OK"
+
+      - name: Build tool
+        run: npm run build:tool
+
+      # 数据包在仓库里是 gitignore 的，CI 检出后必须现场重建
+      - name: Build game data
+        run: |
+          npm run build:data
+          npm run build:prel
+          npm run zip
+
+      - name: Build app
+        run: npm run build
+
+      - name: Write deploy credentials
+        shell: bash
+        env:
+          DEPLOYER_PRIVATE_JSON5: ${{ secrets.DEPLOYER_PRIVATE_JSON5 }}
+        run: |
+          if [ -z "$DEPLOYER_PRIVATE_JSON5" ]; then
+            echo "::error::缺少仓库 secret DEPLOYER_PRIVATE_JSON5（内容 = deployer.private.json5 的全文）"
+            exit 1
+          fi
+          printf '%s\n' "$DEPLOYER_PRIVATE_JSON5" > deployer.private.json5
+
+      - name: Publish demo to lf.gim.ink/demo
+        run: npm run deploy:demo
