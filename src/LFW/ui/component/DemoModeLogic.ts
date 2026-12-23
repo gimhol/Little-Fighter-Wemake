@@ -1,5 +1,5 @@
 import { FSM } from "../../base/FSM";
-import { Defines, EntityGroup, GameKey, OID, type IEntityData } from "../../defines";
+import { Defines, Difficulty, EntityGroup, GameKey, OID, type IEntityData } from "../../defines";
 import { FacingFlag } from "../../defines/FacingFlag";
 import { TE } from "../../defines/TeamEnum";
 import type { IPropsMeta } from "../../defines/ISchema";
@@ -68,6 +68,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
 
   protected _staring?: Entity | undefined;
   protected _free?: boolean
+  protected _prev_difficulty?: Difficulty;
   protected readonly _coms: PlayerInfo[] = [];
   protected static readonly _restart_delay_ms = 5000;
   protected static _situations: Randoming<DemoSituation> | null = null
@@ -233,6 +234,8 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
     this.props.focus_text_node?.set_visible(false)
     let stage: IStageInfo | undefined
     if (this.is_stage_mode) {
+      this._prev_difficulty ??= this.world.dataset.difficulty;
+      this.world.dataset.difficulty = Difficulty.Normal;
       stage = DemoModeLogic.get_stages(this.lfw).get()
       this.lfw.change_bg(stage?.bg ?? '?');
     } else {
@@ -331,6 +334,10 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
   clearup() {
     this.lfw.world.stage.callbacks.del(this.stage_callbacks)
     this.lfw.world.callbacks.del(this.world_callbacks);
+    if (this._prev_difficulty !== void 0) {
+      this.world.dataset.difficulty = this._prev_difficulty;
+      this._prev_difficulty = void 0;
+    }
     for (const p of this._coms) this.lfw.players.delete(p.id);
     this._coms.length = 0;
     this.world.clear();

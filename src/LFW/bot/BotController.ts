@@ -633,6 +633,7 @@ export class BotController extends BaseController {
 
   should_space(e: Entity, sticky: boolean = false): boolean {
     const { me } = this;
+    if (this.difficulty === Difficulty.Normal) return false;
     if (!me.mounted || !e.mounted) return false;
     if (me.hp <= 0 || e.hp <= 0) return false;
     if (e == me.holding || e == me.catching) return false;
@@ -1104,6 +1105,11 @@ export class BotController extends BaseController {
 
   override update() {
     if (this.disabled) return this.result.clear();
+    if (this._should_skip_easy_update()) {
+      const ret = super.update();
+      this.clear_single_clicks();
+      return ret;
+    }
     if (this.lfw.mt.debugging)
       this._case(`bot_update_${this.me.id}_${this.me.name}`)
     this.check_bot();
@@ -1161,6 +1167,13 @@ export class BotController extends BaseController {
       if (nf) ret.fire2(nf, this.time, '', 'bot')
     }
     return ret;
+  }
+
+  /** Easy 难度每三帧只响应两帧；dummy 是脚本控制，不参与节流 */
+  private _should_skip_easy_update(): boolean {
+    return this.difficulty === Difficulty.Easy &&
+      !this.dummy &&
+      this.time % 3 === 0;
   }
 
   /**
