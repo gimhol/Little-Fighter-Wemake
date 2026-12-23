@@ -818,18 +818,16 @@ export class World {
     this.ground_weapon_counts.clear();
 
     this.fighter_counts.clear();
-    for (let i = 0; i < len; i++) {
-      const a = entities[i];
-      if (a.frame.id !== FID.Gone && is_fighter(a) && a.hp > 0) {
-        this.fighter_counts.add(a.x, a.team);
-      }
-    }
 
     for (let i = 0; i < len; i++) {
       const a = entities[i];
       if (a.frame.id === FID.Gone) continue;
+
       if (is_weapon(a) && a.is_on_ground) {
         this.ground_weapon_counts.add(a.x);
+      }
+      if (is_fighter(a) && a.hp > 0) {
+        this.fighter_counts.add(a.x, a.team);
       }
       const { ctrl, lifetime } = a
       const lookingup = 0 == (lifetime % LOOKUP_UPDATE_INTERVAL);
