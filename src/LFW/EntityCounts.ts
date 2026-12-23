@@ -63,6 +63,37 @@ export class EntityCounts {
     return round((((bucket.teams.get(team) ?? 0) * 2 - bucket.total) / bucket.total) * 100);
   }
 
+  /** 左、中、右三个区段合并后的优势程度，范围 [-100, 100] */
+  advantage3(x: number, team: number): number {
+    const center = round(x / this._section);
+    let total = 0;
+    let mine = 0;
+    for (let section = center - 1; section <= center + 1; section++) {
+      const bucket = this._buckets.get(section);
+      if (!bucket) continue;
+      total += bucket.total;
+      mine += bucket.teams.get(team) ?? 0;
+    }
+    if (total === 0) return 0;
+    return round(((mine * 2 - total) / total) * 100);
+  }
+
+  /** 当前区段 + 距离目标更近的相邻区段 的优势程度 */
+  advantage2(x: number, team: number, target_x: number): number {
+    const center = round(x / this._section);
+    const direction = target_x >= center * this._section ? 1 : -1;
+    let total = 0;
+    let mine = 0;
+    for (const section of [center, center + direction]) {
+      const bucket = this._buckets.get(section);
+      if (!bucket) continue;
+      total += bucket.total;
+      mine += bucket.teams.get(team) ?? 0;
+    }
+    if (total === 0) return 0;
+    return round(((mine * 2 - total) / total) * 100);
+  }
+
   write(w: ByteWriter): void {
     w.u32(this._buckets.size);
     for (const [section, bucket] of this._buckets) {

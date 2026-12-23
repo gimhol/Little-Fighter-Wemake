@@ -16,7 +16,11 @@ export function make_bot_data_jan(): BotMaker {
     })
     .set_actions(
       // d^a
-      bot_explosion_dua(150, void 0, 50, 400, 160000),
+      bot_explosion_dua(150, void 0, 50, 400, 160000)((action) => {
+        action.gain = -20;
+        action.span = 1;
+        return action;
+      }),
 
       // d^j
       bot_explosion_duj(200, DESIRE_RATIO_X_3)((a, c) => {

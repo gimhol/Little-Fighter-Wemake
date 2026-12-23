@@ -21,6 +21,15 @@ export interface IBotAction {
   desire_step?: number;
 
   /**
+   * 按当前区段优劣势修正欲望：desire += advantage * gain
+   * advantage 范围 [-100, 100]，最终 desire 限制在 [0, 10000]
+   */
+  gain?: number;
+
+  /** gain 使用的优势区间：1=当前区段，2=当前+更近相邻，3=左中右，默认 3 */
+  span?: 1 | 2 | 3;
+
+  /**
    * 针对敌人的XZ射线检测
    *
    * 需要符合其中之一时，该Action才可能触发

@@ -344,7 +344,7 @@ export class BotState_Chasing extends BotState_Base {
     const z_ok = between(rz, c.dataset.j_atk_min_z, c.dataset.j_atk_max_z);
     const y_ok = between(ry, c.dataset.j_atk_min_y, c.dataset.j_atk_max_y);
     if (x_ok && z_ok && y_ok) {
-      c.click(GK.a)
+      if (!c.has_frame_actions()) c.click(GK.a)
       return;
     }
 
@@ -354,5 +354,4 @@ export class BotState_Chasing extends BotState_Base {
 
   }
 }
-
 

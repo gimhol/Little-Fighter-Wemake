@@ -46,6 +46,8 @@ export function make_bot_data_freeze(): BotMaker {
           .and(BotVal.EnemyState, '!=', StateEnum.Frozen)
           .and(BotVal.EnemyState, '!=', StateEnum.Falling)
           .done();
+        a.gain = -20;
+        a.span = 1;
         return a;
       }),
       bot_ball_dbj(150, void 0, 50, 300)((a, c) => {
@@ -57,6 +59,8 @@ export function make_bot_data_freeze(): BotMaker {
           .and(BotVal.EnemyState, '!=', StateEnum.Frozen)
           .and(BotVal.EnemyState, '!=', StateEnum.Falling)
           .done();
+        a.gain = -20;
+        a.span = 1;
         return a;
       }),
 
@@ -70,7 +74,11 @@ export function make_bot_data_freeze(): BotMaker {
       }),
 
       // d^j
-      bot_explosion_duj(300, DESIRE_RATIO_X_3, -110, 150, 1600),
+      bot_explosion_duj(300, DESIRE_RATIO_X_3, -110, 150, 1600)((action) => {
+        action.gain = -20;
+        action.span = 1;
+        return action;
+      }),
 
     ).set_frames(
       [

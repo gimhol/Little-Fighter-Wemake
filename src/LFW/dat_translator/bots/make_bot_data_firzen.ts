@@ -9,6 +9,8 @@ import { BotMaker } from "./BotMaker";
 import { DESIRE_RATIO_X_3 } from "./constants";
 import { frames } from "./frames";
 
+/** 三区间劣势时提高 D^J 欲望（advantage 为负时，负 gain 会让欲望增大） */
+const D_UJ_GAIN = -20;
 
 export function make_bot_data_firzen(): BotMaker {
   return new BotMaker(OID.Firzen)
@@ -29,11 +31,15 @@ export function make_bot_data_firzen(): BotMaker {
       bot_ball_dbj(50, void 0),
 
       // d^j
-      bot_explosion_duj(250, DESIRE_RATIO_X_3, -500, 500, 500),
+      bot_explosion_duj(250, DESIRE_RATIO_X_3, -500, 500, 500)((action) => {
+        action.gain = D_UJ_GAIN;
+        return action;
+      }),
 
       // d^j x 2
       bot_explosion_duj(250, DESIRE_RATIO_X_3, -250, 250, 250)((c) => {
         c.action_id = 'd^j_2'
+        c.gain = D_UJ_GAIN;
         return c;
       }),
 
@@ -41,10 +47,18 @@ export function make_bot_data_firzen(): BotMaker {
       bot_ball_cancelling('cancel_d>j'),
 
       // disaster
-      bot_explosion_dua(100, DESIRE_RATIO_X_3, -700, 700, 500),
+      bot_explosion_dua(100, DESIRE_RATIO_X_3, -700, 700, 500)((action) => {
+        action.gain = -20;
+        action.span = 1;
+        return action;
+      }),
 
       // disaster + ...a
-      bot_chasing_action('d^a+a', ['a'], void 0, DESIRE_RATIO_X_3),
+      bot_chasing_action('d^a+a', ['a'], void 0, DESIRE_RATIO_X_3)((action) => {
+        action.gain = -20;
+        action.span = 1;
+        return action;
+      }),
     ).set_frames(
       ["270", "271", "272", "273"],
       ['cancel_d>j']

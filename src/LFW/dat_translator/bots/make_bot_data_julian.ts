@@ -33,7 +33,11 @@ export function make_bot_data_julian(): BotMaker {
       bot_ball_dbj(125, void 0),
 
       // explosion
-      bot_explosion_duj(100, DESIRE_RATIO_X_3, -120, 120, 100),
+      bot_explosion_duj(100, DESIRE_RATIO_X_3, -120, 120, 100)(action => {
+        action.gain = -20;
+        action.span = 2;
+        return action;
+      }),
 
       // uppercut
       bot_uppercut_dua(0, void 0), {

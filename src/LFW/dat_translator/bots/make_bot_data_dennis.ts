@@ -140,6 +140,8 @@ export function make_bot_data_dennis(): BotMaker {
       {
         action_id: 'dva',
         desire: DESIRE_X_5,
+        gain: -20,
+        span: 1,
         eray: [{ x: 1, z: 0, min_x: -10, max_x: 120, max_d: 900 }],
         expression: mp_ge_75,
         keys: [GK.d, GK.D, GK.a],
@@ -196,6 +198,8 @@ export function make_bot_data_dennis(): BotMaker {
       {
         action_id: 'run_atk+dva',
         desire: DESIRE_D_2,
+        gain: -20,
+        span: 1,
         eray: [{ x: 1, z: 0, min_x: -10, max_x: 120, max_d: 900 }],
         expression: mp_ge_75,
         keys: [GK.d, GK.D, GK.a],
@@ -234,6 +238,8 @@ export function make_bot_data_dennis(): BotMaker {
       {
         action_id: 'catching_dva',
         desire: DESIRE_X_1,
+        gain: -20,
+        span: 1,
         expression: mp_ge_75,
         keys: [GK.d, GK.D, GK.a],
       },

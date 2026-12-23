@@ -52,7 +52,11 @@ export function make_bot_data_henry(): BotMaker {
         return a;
       }),
       // d^j
-      bot_explosion_duj(350, void 0, -250, 250, 90000)
+      bot_explosion_duj(350, void 0, -250, 250, 90000)((action) => {
+        action.gain = -20;
+        action.span = 1;
+        return action;
+      })
     ).set_frames(
       [
         ...frames.standings,

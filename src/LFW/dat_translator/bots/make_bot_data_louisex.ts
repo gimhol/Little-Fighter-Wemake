@@ -1,10 +1,11 @@
-import { OID } from "../../defines";
+import { GK, OID } from "../../defines";
 import { range } from "../../utils";
 import { bot_ball_continuation } from "./bot_ball_continuation";
 import { bot_ball_dba } from "./bot_ball_dba";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_uppercut_dva } from "./bot_uppercut_dva";
 import { BotMaker } from "./BotMaker";
+import { DESIRE_X_3 } from "./constants";
 import { frames } from "./frames";
 
 export function make_bot_data_louisex(): BotMaker {
@@ -26,6 +27,16 @@ export function make_bot_data_louisex(): BotMaker {
       bot_ball_continuation(`d>a+a`, 0.5, 100),
       // d^j
       bot_uppercut_dva(0, void 0, -10, 120),
+      // jump attack
+      {
+        action_id: 'jump_atk',
+        desire: DESIRE_X_3,
+        gain: -20,
+        span: 2,
+        eray: [{ x: 1, z: 0, min_x: 0, max_x: 90, min_z: 0, max_z: 60, max_d: 3600 }],
+        expression: 'enemy_diff_y>=-260&&enemy_diff_y<=260',
+        keys: [GK.a],
+      },
     ).set_frames(
       [
         ...frames.standings,
@@ -38,6 +49,9 @@ export function make_bot_data_louisex(): BotMaker {
     ).set_frames(
       range(260, 269),
       ['d>a+a']
+    ).set_frames(
+      ['212'],
+      ['jump_atk']
     );
 }
 

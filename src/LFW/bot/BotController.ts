@@ -164,6 +164,17 @@ export class BotController extends BaseController {
   get facing() { return this.entity.facing }
   get team(): number { return this.entity.team }
   get me(): Entity { return this.entity }
+  get advantage(): number {
+    return this.world.fighter_counts.advantage3(this.entity.x, this.team);
+  }
+  get advantage1(): number {
+    return this.world.fighter_counts.advantage(this.entity.x, this.team);
+  }
+  get advantage2(): number {
+    const target = this.chasings.get();
+    if (!target) return this.advantage;
+    return this.world.fighter_counts.advantage2(this.entity.x, this.team, target.x);
+  }
   get en(): Entity | undefined { return this.chasings.get() }
   get av(): Entity | undefined { return this.avoidings.get() }
   get bot_state(): BSE { return this.fsm.state?.key || BSE.Idle }
@@ -1298,13 +1309,26 @@ export class BotController extends BaseController {
     return pass;
   }
 
+  /** 当前帧是否已由 bot data 配置了动作 */
+  has_frame_actions(): boolean {
+    return !!this._bot?.frames?.[this.entity.frame.id]?.length;
+  }
+
   protected is_bot_action_pass(where: string, action: IBotAction): boolean {
     if (action.wait) return true;
-    const { desire: _desire, desire_step = 0, desire_base = 0, keys, frame } = action;
+    const { desire: _desire, desire_step = 0, desire_base = 0, gain, span, keys, frame } = action;
     if (!keys?.length && !frame) return false;
     const action_desire = this.action_desire(`act#${where}#${action.action_id}`);
-    const desire = _desire != void 0 ? _desire :
+    let desire = _desire != void 0 ? _desire :
       (desire_base + desire_step * (this.difficulty - 1))
+    if (gain) {
+      const advantage = span === 1
+        ? this.advantage1
+        : span === 2
+          ? this.advantage2
+          : this.advantage;
+      desire = clamp(desire + advantage * gain, 0, D.MAX_AI_DESIRE);
+    }
     if (!desire || action_desire > desire) return false;
     const { bot_state } = this;
     if (action.status?.some(v => v === bot_state) === false)

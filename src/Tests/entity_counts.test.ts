@@ -105,4 +105,37 @@ describe("EntityCounts", () => {
     counts.add(0, 1);
     expect(counts.advantage(0, 1)).toBe(100);
   });
+
+  test("advantage3 合并左中右三个区段计算优势程度", () => {
+    const counts = new EntityCounts(100);
+    counts.add(-100, 1); // -1
+    counts.add(0, 1); // 0
+    counts.add(110, 1); // 1
+    counts.add(-120, 2); // -1
+    counts.add(250, 2); // 3，不在左中右范围
+
+    expect(counts.advantage3(0, 1)).toBe(50);
+    expect(counts.advantage3(0, 2)).toBe(-50);
+    expect(counts.advantage3(250, 1)).toBe(-100);
+    expect(counts.advantage3(9999, 1)).toBe(0);
+
+    counts.clear();
+    expect(counts.advantage3(0, 1)).toBe(0);
+  });
+
+  test("advantage2 合并当前区段与离目标更近的相邻区段", () => {
+    const counts = new EntityCounts(100);
+    counts.add(0, 1); // 0
+    counts.add(10, 2); // 0
+    counts.add(110, 1); // 1
+    counts.add(-110, 2); // -1
+    counts.add(210, 1); // 2，不应计入二区间
+
+    expect(counts.advantage2(0, 1, 250)).toBe(33);
+    expect(counts.advantage2(0, 1, -250)).toBe(-33);
+    expect(counts.advantage2(0, 2, 250)).toBe(-33);
+    expect(counts.advantage2(9999, 1, 10000)).toBe(0);
+    // x=140 在当前区段中心(100)右侧，即使目标(130)在自身左边，也应选右邻区段
+    expect(counts.advantage2(140, 1, 130)).toBe(100);
+  });
 });

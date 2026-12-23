@@ -27,7 +27,10 @@ export function make_bot_data_jack(): BotMaker {
       bot_ball_continuation("d>a+d>a", 0.1121, 40, GK.d, 'F', GK.a),
 
       // d^a
-      bot_uppercut_dua(225, 1 / 15, bot_uppercut_dua.MIN_X, bot_uppercut_dua.MAX_X),
+      Object.assign(
+        bot_uppercut_dua(225, 1 / 15, bot_uppercut_dua.MIN_X, bot_uppercut_dua.MAX_X),
+        { gain: -20, span: 1 as const },
+      ),
     ).set_states(
       [StateEnum.Rowing, StateEnum.Catching],
       ["d^a"]

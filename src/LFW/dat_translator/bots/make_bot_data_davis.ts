@@ -97,7 +97,11 @@ export function make_bot_data_davis(): BotMaker {
       bot_uppercut_dua(225, DESIRE_RATIO_X_12, bot_uppercut_dua.MIN_X, bot_uppercut_dua.MAX_X),
 
       // dva
-      bot_uppercut_dva(75, DESIRE_RATIO_X_5, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X),
+      bot_uppercut_dva(75, DESIRE_RATIO_X_5, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X)((action) => {
+        action.gain = -20;
+        action.span = 1;
+        return action;
+      }),
 
       // dva+j
       bot_uppercut_dva(

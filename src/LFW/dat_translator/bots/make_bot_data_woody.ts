@@ -1,4 +1,4 @@
-import { BotVal, OID, StateEnum } from "../../defines";
+import { BotVal, EntityVal, OID, StateEnum } from "../../defines";
 import { bot_ball_dba } from "./bot_ball_dba";
 import { bot_ball_dbj } from "./bot_ball_dbj";
 import { bot_ball_dfa } from "./bot_ball_dfa";
@@ -44,6 +44,8 @@ export function make_bot_data_woody(): BotMaker {
           { ...ray, z: -0.2 }
         )
         a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
+        a.gain = -20;
+        a.span = 1;
         return a;
       }),
       bot_ball_dbj(200, DESIRE_RATIO_X_3, 50, 200)((a, c) => {
@@ -53,6 +55,8 @@ export function make_bot_data_woody(): BotMaker {
           { ...ray, z: -0.2 }
         )
         a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
+        a.gain = -20;
+        a.span = 1;
         return a;
       }),
 
@@ -65,6 +69,8 @@ export function make_bot_data_woody(): BotMaker {
           { ...ray, z: -0.2 }
         )
         a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
+        a.gain = -20;
+        a.span = 1;
         return a;
       }),
       bot_ball_dbj(200, DESIRE_RATIO_X_4, 50, 200)((a, c) => {
@@ -75,6 +81,8 @@ export function make_bot_data_woody(): BotMaker {
           { ...ray, z: -0.2 }
         )
         a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
+        a.gain = -20;
+        a.span = 1;
         return a;
       }),
 
@@ -83,7 +91,17 @@ export function make_bot_data_woody(): BotMaker {
 
       // d^j
       bot_chasing_skill_action('d^j', void 0, 50, 0.0033)((a, c) => {
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
+        a.expression = c
+          .and(BotVal.EnemyOutOfRange, '!=', 1)
+          .and(EntityVal.MP, '>=', 250)
+          .done()
+        return a;
+      }),
+      bot_chasing_skill_action('d^j', 'd^j_low', 50, 0.001)((a, c) => {
+        a.expression = c
+          .and(BotVal.EnemyOutOfRange, '!=', 1)
+          .and(EntityVal.MP, '<', 250)
+          .done()
         return a;
       }),
 
@@ -104,10 +122,10 @@ export function make_bot_data_woody(): BotMaker {
         ...frames.standings,
         ...frames.walkings
       ],
-      ['d>a', 'd^a', 'dva', 'd>j', 'd^j', 'dvj', 'd>a_back', 'd>j_back']
+      ['d>a', 'd^a', 'dva', 'd>j', 'd^j', 'd^j_low', 'dvj', 'd>a_back', 'd>j_back']
     ).set_states(
       [StateEnum.Jump],
-      ['d^j', 'dvj']
+      ['d^j', 'd^j_low', 'dvj']
     ).set_frames(
       [...frames.rowings],
       ['dva']

@@ -161,7 +161,11 @@ export function make_bot_data_firen(): BotMaker {
       }),
 
       // d^j
-      bot_explosion_duj(300, 1 / 60, -110, 110, 900),
+      bot_explosion_duj(300, 1 / 60, -110, 110, 900)((action) => {
+        action.gain = -20;
+        action.span = 1;
+        return action;
+      }),
 
     ).set_frames(
       [
