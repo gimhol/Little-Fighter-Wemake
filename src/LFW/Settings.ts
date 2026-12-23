@@ -16,9 +16,9 @@ export class Settings implements ISettings {
   render_h: number = Defines.DEFAULT_RENDER_RESOLUTION.h;
   screen_w: number = Defines.MODERN_SCREEN_WIDTH;
   screen_h: number = Defines.MODERN_SCREEN_HEIGHT;
-  outline_enabled: number = 1;
-  bot_name_visible: number = 1;
-  reserve_visible: number = 1;
+  outline_enabled: i8 = 1;
+  bot_name_visible: i8 = 1;
+  reserve_visible: i8 = 1;
   entity_flags: number = 0;
   bg_flags: number = 0;
   touchpad_player: string = '';

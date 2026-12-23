@@ -50,9 +50,9 @@ import { AFTER_BLINK_GONE, AFTER_BLINK_NONE, AFTER_BLINK_RESPAWN, FRAME_EMPTY, F
 import type { IEntityCallbacks } from "./IEntityCallbacks";
 import { summary_mgr } from "./SummaryMgr";
 import { calc_v } from "./calc_v";
+import { run_entity_actions } from "./entity_action_handlers";
 import { as_key_role, auto_key_role, set_team } from "./entity_helper";
 import { turn_face } from "./face_helper";
-import { run_entity_actions } from "./entity_action_handlers";
 import { is_ball_ctrl, is_fighter, is_human_ctrl } from "./type_check";
 export interface IEntityRenderer {
   render(dt: number, dfactor: number): void;
@@ -75,7 +75,7 @@ export class Entity {
   public _outline_color: f64 = UNSET_NUMBER;
   public _outline_alpha: f64 = 0.8;
   public _outline_width: f64 = 1;
-  public _outline_enabled: f64 = UNSET_NUMBER;
+  public _outline_enabled: i8 = -1;
   public _mix_color: u32 = 0;
   public _mix_strength: f64 = 0;
   public _greyscale: f64 = 0;
@@ -291,8 +291,8 @@ export class Entity {
   set outline_alpha(v: f64) { this._outline_alpha = v; this._render_effect_time++; }
   get outline_width(): f64 { return this._outline_width; }
   set outline_width(v: f64) { this._outline_width = v; this._render_effect_time++; }
-  get outline_enabled(): f64 { return this._outline_enabled !== UNSET_NUMBER ? this._outline_enabled : this.lfw.settings.outline_enabled; }
-  set outline_enabled(v: f64) { this._outline_enabled = v; this._render_effect_time++; }
+  get outline_enabled(): i8 { return this._outline_enabled; }
+  set outline_enabled(v: i8) { this._outline_enabled = v; this._render_effect_time++; }
   get mix_color(): u32 { return this._mix_color; }
   set mix_color(v: u32) { this._mix_color = v; this._render_effect_time++; }
   get mix_strength(): f64 { return this._mix_strength; }
@@ -713,7 +713,7 @@ export class Entity {
     this._outline_color = UNSET_NUMBER;
     this._outline_alpha = 0.8;
     this._outline_width = 1;
-    this._outline_enabled = UNSET_NUMBER;
+    this._outline_enabled = -1;
     this._mix_color = 0;
     this._mix_strength = 0;
     this._greyscale = 0;
@@ -2676,7 +2676,7 @@ export class Entity {
     w.f64(this._outline_color);
     w.f64(this._outline_alpha);
     w.f64(this._outline_width);
-    w.f64(this._outline_enabled);
+    w.i8(this._outline_enabled);
     w.f64(this._mix_color);
     w.f64(this._mix_strength);
     w.f64(this._greyscale);
@@ -2815,7 +2815,7 @@ export class Entity {
     this._outline_color = r.f64();
     this._outline_alpha = r.f64();
     this._outline_width = r.f64();
-    this._outline_enabled = r.f64();
+    this._outline_enabled = r.i8();
     this._mix_color = r.f64();
     this._mix_strength = r.f64();
     this._greyscale = r.f64();
