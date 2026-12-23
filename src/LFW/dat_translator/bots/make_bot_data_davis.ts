@@ -1,13 +1,18 @@
 import { BotVal, Defines, GameKey, O_ID, StateEnum } from "../../defines";
 import { range } from "../../utils";
 import { bot_ball_continuation } from "./bot_ball_continuation";
-import { bot_ball_dba } from "./bot_ball_dba";
-import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_chasing_action } from "./bot_chasing_action";
 import { bot_uppercut_dua } from "./bot_uppercut_dua";
 import { bot_uppercut_dva } from "./bot_uppercut_dva";
 import { BotMaker } from "./BotMaker";
-import { DESIRE_RATIO_X_4 } from "./constants";
+import {
+  DESIRE_RATIO_X_4,
+  DESIRE_RATIO_X_5,
+  DESIRE_X_1,
+  DESIRE_X_2,
+  DESIRE_X_3,
+  DESIRE_X_4,
+} from "./constants";
 import { frames } from "./frames";
 
 export function make_bot_data_davis(): BotMaker {
@@ -19,13 +24,71 @@ export function make_bot_data_davis(): BotMaker {
       d_atk_min_x: 90,
       d_atk_max_x: 194,
     })
+    .set_erays({
+      ball_open: [{ x: 1, z: 0, min_x: 50 }],
+      ball_open_back: [{ x: 1, z: 0, min_x: -10000, max_x: -50 }],
+    })
     .set_actions(
       // ABORT AI PRESSING ANY.
       { action_id: 'dont_stop_run_attack', keys: [], desire: Defines.MAX_AI_DESIRE },
 
-      // d>a
-      bot_ball_dfa(50, void 0, 50),
-      bot_ball_dba(50, void 0, 50),
+      // d>a：按够连几发分档
+      {
+        action_id: 'd>a_low',
+        desire: DESIRE_X_1,
+        eray_id: 'ball_open',
+        expression: 'mp>=50&&mp<90',
+        keys: [GameKey.d, 'F', GameKey.a],
+      },
+      {
+        action_id: 'd>a',
+        desire: DESIRE_X_2,
+        eray_id: 'ball_open',
+        expression: 'mp>=90&&mp<130',
+        keys: [GameKey.d, 'F', GameKey.a],
+      },
+      {
+        action_id: 'd>a_high',
+        desire: DESIRE_X_3,
+        eray_id: 'ball_open',
+        expression: 'mp>=130&&mp<170',
+        keys: [GameKey.d, 'F', GameKey.a],
+      },
+      {
+        action_id: 'd>a_max',
+        desire: DESIRE_X_4,
+        eray_id: 'ball_open',
+        expression: 'mp>=170',
+        keys: [GameKey.d, 'F', GameKey.a],
+      },
+      {
+        action_id: 'd>a_back_low',
+        desire: DESIRE_X_1,
+        eray_id: 'ball_open_back',
+        expression: 'mp>=50&&mp<90',
+        keys: [GameKey.d, 'B', GameKey.a],
+      },
+      {
+        action_id: 'd>a_back',
+        desire: DESIRE_X_2,
+        eray_id: 'ball_open_back',
+        expression: 'mp>=90&&mp<130',
+        keys: [GameKey.d, 'B', GameKey.a],
+      },
+      {
+        action_id: 'd>a_back_high',
+        desire: DESIRE_X_3,
+        eray_id: 'ball_open_back',
+        expression: 'mp>=130&&mp<170',
+        keys: [GameKey.d, 'B', GameKey.a],
+      },
+      {
+        action_id: 'd>a_back_max',
+        desire: DESIRE_X_4,
+        eray_id: 'ball_open_back',
+        expression: 'mp>=170',
+        keys: [GameKey.d, 'B', GameKey.a],
+      },
 
       // d>a+a
       bot_ball_continuation("d>a+a", 0.4152, 50),
@@ -34,7 +97,7 @@ export function make_bot_data_davis(): BotMaker {
       bot_uppercut_dua(225, DESIRE_RATIO_X_4, bot_uppercut_dua.MIN_X, bot_uppercut_dua.MAX_X),
 
       // dva
-      bot_uppercut_dva(75, DESIRE_RATIO_X_4, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X),
+      bot_uppercut_dva(75, DESIRE_RATIO_X_5, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X),
 
       // dva+j
       bot_uppercut_dva(
@@ -76,7 +139,11 @@ export function make_bot_data_davis(): BotMaker {
         ...frames.walkings,
         ...frames.runnings
       ],
-      ["d^a", "d^j", "d>a", "dva", 'd>a_back']
+      [
+        "d^a", "d^j", "dva",
+        'd>a_low', 'd>a', 'd>a_high', 'd>a_max',
+        'd>a_back_low', 'd>a_back', 'd>a_back_high', 'd>a_back_max',
+      ]
     ).set_frames(
       frames.punchs,
       ["dva", "d^a"]
