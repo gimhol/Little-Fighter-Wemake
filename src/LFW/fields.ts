@@ -350,10 +350,98 @@ export function as_array<T>(v: T | T[] | null | undefined): T[] {
   return Array.isArray(v) ? v : [v];
 }
 
+function _cook_object(
+  source: Record<PropertyKey, unknown>,
+  map: ReadonlyMap<PropertyKey, IField<any>>,
+  target: object,
+  path: string,
+  errors: string[],
+  warnings: string[],
+): void {
+  for (const [key, field] of map) {
+    if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
+    const value = source[key];
+    if (value === undefined) continue;
+    (target as any)[key] = _cook_value(value, field, `${path}.${String(key)}`, errors, warnings);
+  }
+}
+
+function _cook_value(
+  value: unknown,
+  field: IField<any>,
+  path: string,
+  errors: string[],
+  warnings: string[],
+): unknown {
+  if (value === null || value === undefined) {
+    _validate_value(value, field, path, errors, warnings);
+    return value;
+  }
+
+  const isArray = Array.isArray(value);
+  if (isArray && (field.array === true || field.array === 'auto')) {
+    const item_field = { ...field, array: false, nullable: false } as IField<any>;
+    const ret = new Array<unknown>(value.length);
+    for (let i = 0; i < value.length; i++) {
+      ret[i] = _cook_value(value[i], item_field, `${path}[${i}]`, errors, warnings);
+    }
+    return ret;
+  }
+  if (field.array === true) {
+    _validate_value(value, field, path, errors, warnings);
+    return value;
+  }
+
+  switch (field.type) {
+    case 'object':
+    case 'obj': {
+      if (typeof value !== 'object' || isArray) {
+        _validate_value(value, field, path, errors, warnings);
+        return value;
+      }
+      const obj_field = field as IObjField<any, any>;
+      const ret = obj_field.init();
+      _cook_object(value as Record<PropertyKey, unknown>, obj_field.fields, ret, path, errors, warnings);
+      return ret;
+    }
+    case 'map': {
+      if (typeof value !== 'object' || isArray) {
+        _validate_value(value, field, path, errors, warnings);
+        return value;
+      }
+      const map_field = field as IMapField<any, any>;
+      const ret: Record<string, unknown> = {};
+      for (const key of Object.keys(value)) {
+        Object.defineProperty(ret, key, {
+          value: _cook_value((value as Record<string, unknown>)[key], map_field.value as IField<any>, `${path}.${key}`, errors, warnings),
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
+      }
+      return ret;
+    }
+    default:
+      // 基础类型 / todo：按字段定义校验后原样拷贝
+      _validate_value(value, field, path, errors, warnings);
+      return value;
+  }
+}
+
 export function cook_object<T extends object>(fields: Map<keyof T, IField<T>>, source: unknown, init: () => T): T {
   if (!source || typeof source !== 'object' || Array.isArray(source))
     throw new Error('cook_object failed!');
   const ret = init();
-
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  _cook_object(
+    source as Record<PropertyKey, unknown>,
+    fields as ReadonlyMap<PropertyKey, IField<any>>,
+    ret,
+    'root',
+    errors,
+    warnings,
+  );
+  if (errors.length) throw new Error(`cook_object failed:\n${errors.join('\n')}`);
   return ret;
 }
