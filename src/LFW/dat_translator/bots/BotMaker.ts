@@ -40,6 +40,10 @@ export class BotMaker {
     }
     return this;
   }
+  set_erays(erays: NonNullable<IBotData['erays']>): this {
+    this.bot.erays = { ...this.bot.erays, ...erays };
+    return this;
+  }
   set_frames(frame_ids: (string | number)[], action_ids: string[]): this {
     const { frames } = this
     frames['' + frame_ids] = action_ids;

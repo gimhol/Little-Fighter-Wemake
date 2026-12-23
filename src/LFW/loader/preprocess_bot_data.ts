@@ -7,6 +7,11 @@ import { get_val_from_bot_ctrl } from "./get_val_from_bot_ctrl";
 export function preprocess_bot_data(data: IBotData): IBotData {
   traversal(data.actions, (_, a) => {
     if (!a) return;
+    if (a.eray_id) {
+      const eray = data.erays?.[a.eray_id];
+      if (!eray) throw new Error(`[preprocess_bot_data] eray not found: ${a.eray_id}`);
+      a.eray = eray;
+    }
     if (a.expression) a.judger = new Expression(a.expression, get_val_from_bot_ctrl);
   });
   traversal(data.frames, (k, v, o) => {

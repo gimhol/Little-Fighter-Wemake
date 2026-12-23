@@ -1,5 +1,6 @@
 import type { IBotAction } from "./IBotAction";
 import type { IBotDataSet } from "./IBotDataSet";
+import type { IBotRay } from "./IBotRay";
 import type { IFrameInfo } from "./IFrameInfo";
 import type { StateEnum } from "./StateEnum";
 
@@ -29,6 +30,11 @@ export interface IBotData {
   actions: { [x in string]?: IBotAction }
 
   /**
+   * 可复用的射线组
+   */
+  erays?: { [x in string]?: IBotRay[] }
+
+  /**
    * BOT“帧状态”-“动作列表”表
    * 
    * 当bot的帧状态符合时，将对“动作列表”中的动作进行判定与触发
@@ -53,4 +59,3 @@ export interface IBotData {
 
   dataset?: IBotDataSet;
 }
-

@@ -28,6 +28,11 @@ export interface IBotAction {
   eray?: IBotRay[];
 
   /**
+   * 引用 BotData.erays 中注册的射线组，加载时解析为 eray
+   */
+  eray_id?: string;
+
+  /**
    * 判定式
    *
    * 判定成立时，该Action才可能触发

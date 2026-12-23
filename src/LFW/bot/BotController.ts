@@ -17,7 +17,7 @@ import {
   StateEnum,
   UNSET_NUMBER,
   WT,
-  type IBotAction, type IBotData,
+  type IBotAction, type IBotData, type IBotRay,
   type LGK,
   type TFace
 } from "../defines";
@@ -1191,6 +1191,7 @@ export class BotController extends BaseController {
   }
 
   protected _bot_actions: IBotAction[] = [];
+  private _ray_cache = new WeakMap<IBotRay[], boolean>();
   protected _bot_single_keys: LGK[] = [];
   protected _bot_double_keys: LGK[] = [];
   protected _bot_seen_keys = new Set<LGK>();
@@ -1210,6 +1211,7 @@ export class BotController extends BaseController {
     const { bot } = me.data.base
     if (!bot) return false;
     this._bot_actions.length = 0;
+    this._ray_cache = new WeakMap();
     this.collect_bot_actions(where, bot.actions, bot.frames?.[me.frame.id])
     this.collect_bot_actions(where, bot.actions, bot.states?.[me.state])
     if (!this._bot_actions.length) return false
@@ -1260,12 +1262,18 @@ export class BotController extends BaseController {
     if (!target) return eray.every((r) => !!r.reverse);
     if (target.invulnerable || target.invisible || target.blinking > 0)
       return eray.every((r) => !!r.reverse);
-    for (let i = 0; i < eray.length; i++) {
-      if (is_ray_hit(this.entity, target, eray[i])) {
-        return true;
+    let pass = this._ray_cache.get(eray);
+    if (pass === void 0) {
+      pass = false;
+      for (let i = 0; i < eray.length; i++) {
+        if (is_ray_hit(this.entity, target, eray[i])) {
+          pass = true;
+          break;
+        }
       }
+      this._ray_cache.set(eray, pass);
     }
-    return false;
+    return pass;
   }
 
   protected is_bot_action_pass(where: string, action: IBotAction): boolean {
@@ -1408,6 +1416,7 @@ export class BotController extends BaseController {
 
   override read(r: ByteReader): void {
     super.read(r);
+    this._ray_cache = new WeakMap();
     this.fsm.read(r);
     this.behavior = r.str() as BotBehavior;
     this.goingto_x = r.f64();
