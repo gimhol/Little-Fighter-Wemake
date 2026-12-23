@@ -1,8 +1,10 @@
+import type { BaseController } from "../controller";
 import type { Entity } from "./Entity";
 /** 
  * @deprecated 回调带来了管理混乱，我该再想想。- Gim
  */
 export interface IEntityCallbacks<E extends Entity = Entity> {
+  on_ctrl_changed?(v: BaseController, prev: BaseController, e: Entity): void;
 
   /**
    * 队伍变化

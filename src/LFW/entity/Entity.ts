@@ -516,6 +516,7 @@ export class Entity {
     if (this._ctrl === v) return;
     const prev = this._ctrl
     this._ctrl = v;
+    this.callbacks.call('on_ctrl_changed', v, prev, this)
     this.lfw.factory.release_ctrl(prev);
   }
 
