@@ -180,8 +180,8 @@ export class WorldRenderer implements IWorldRenderer {
   protected resolve_render_size(): { w: number; h: number } {
     const qw = Math.max(0, Math.round(this._render_w || 0));
     const qh = Math.max(0, Math.round(this._render_h || 0));
-    const sw = Math.max(1, this.world.view_w);
-    const sh = Math.max(1, this.world.view_h);
+    const sw = Math.max(1, this.lfw.settings.screen_w);
+    const sh = Math.max(1, this.lfw.settings.screen_h);
     if (qw > 0 && qh > 0) {
       // 分辨率只决定像素密度：画布跟随父 div、视口跟随 div 宽高比，
       // 所以这里按视口比例取「不超过所选分辨率」的最大尺寸，避免画面被拉伸
@@ -195,8 +195,8 @@ export class WorldRenderer implements IWorldRenderer {
   }
 
   protected resolve_auto_render_size(): { w: number; h: number } {
-    const sw = this.world.view_w;
-    const sh = this.world.view_h;
+    const sw = this.lfw.settings.screen_w;
+    const sh = this.lfw.settings.screen_h;
     const rect = this._renderer?.domElement.getBoundingClientRect();
     const dpr = typeof window === "undefined" ? 1 : (window.devicePixelRatio || 1);
     const w = rect?.width ?? 0;
@@ -214,7 +214,7 @@ export class WorldRenderer implements IWorldRenderer {
     const h = Math.round(rect.height) || parseInt(styles.height)
     if (w > 0) this._real_w = w;
     if (h > 0) this._real_h = h;
-    const view_w = Math.max(1, this.world.view_w)
+    const view_w = Math.max(1, this.lfw.settings.screen_w)
     const scale = w / view_w
     this._css_renderer.setSize(w / scale, h / scale)
     this._css_renderer.domElement.style.top = styles.top;
