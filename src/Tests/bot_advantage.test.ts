@@ -13,6 +13,7 @@ import { make_bot_data_woody } from "@/LFW/dat_translator/bots/make_bot_data_woo
 import { make_bot_data_jack } from "@/LFW/dat_translator/bots/make_bot_data_jack";
 import { make_bot_data_mark } from "@/LFW/dat_translator/bots/make_bot_data_mark";
 import { make_bot_data_monk } from "@/LFW/dat_translator/bots/make_bot_data_monk";
+import { make_bot_data_bat } from "@/LFW/dat_translator/bots/make_bot_data_bat";
 import { get_val_from_bot_ctrl } from "@/LFW/loader/get_val_from_bot_ctrl";
 import { preprocess_bot_data } from "@/LFW/loader/preprocess_bot_data";
 
@@ -214,5 +215,13 @@ test("指定技能在 f2 劣势时提高欲望", () => {
       expect(bot.actions[id]?.gain).toBeLessThan(0);
       expect(bot.actions[id]?.span).toBe("f2");
     }
+  }
+});
+
+test("Bat 的 d>j 在 f1 劣势时大幅提高欲望", () => {
+  const bot = preprocess_bot_data(make_bot_data_bat().bot);
+  for (const id of ["d>j", "d>j_back"]) {
+    expect(bot.actions[id]?.gain).toBe(-60);
+    expect(bot.actions[id]?.span).toBe("f1");
   }
 });
