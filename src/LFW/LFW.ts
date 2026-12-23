@@ -489,11 +489,9 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       const { render_w: w, render_h: h } = this.settings;
       const viewport = D.Defines.resolution_viewport(w, h);
       if (viewport) this.set_view_size(viewport.w, viewport.h);
-      this.world.renderer.update_render_resolution?.();
     } else if (k === 'screen_w' || k === 'screen_h') {
       const { screen_w, screen_h } = this.settings;
       this.viewport.set_logical_size(screen_w, screen_h);
-      this.world.renderer.update_view_size?.();
       this.layers?.resize_follow_screen();
     } else if (k === 'sync_render') {
       this.world.start_render();

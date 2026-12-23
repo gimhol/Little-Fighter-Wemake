@@ -5,6 +5,4 @@ export interface IWorldRenderer {
   del_entity(entity: Entity): void;
   render(dt: number): void;
   dispose(): void;
-  update_render_resolution?(): void;
-  update_view_size?(): void;
 }

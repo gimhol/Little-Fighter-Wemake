@@ -99,7 +99,7 @@ export class WorldRenderer implements IWorldRenderer {
   private _vw: number = 0;
   private _vh: number = 0;
   /** 同步 viewport.logical 到相机/光标/CSS 覆盖层；尺寸没变时直接返回 */
-  update_view_size(): void {
+  protected update_view_size(): void {
     const { logical_w, logical_h } = this.lfw.viewport
     const vw = Math.max(1, Math.round(logical_w || 0));
     const vh = Math.max(1, Math.round(logical_h || 0));
@@ -156,7 +156,7 @@ export class WorldRenderer implements IWorldRenderer {
   }
 
   /** 按当前 settings.render_w/h、viewport.logical 与实际画布尺寸刷新渲染缓冲区 */
-  update_render_resolution(): void {
+  protected update_render_resolution(): void {
     const { w, h } = this.resolve_render_size();
     const { render_w, render_h } = this.lfw.viewport;
     if (w === render_w && h === render_h) return;
@@ -357,6 +357,9 @@ export class WorldRenderer implements IWorldRenderer {
     if (info) info.reset();
     this.render_batches = 0;
     this.tu = this.world.TU;
+    // settings/viewport 是状态源；这里按需同步，外部无需主动通知渲染器
+    this.update_view_size();
+    this.update_render_resolution();
     const { logical_w, logical_h } = this.lfw.viewport;
     this.apply_camera_views(
       Math.max(1, Math.round(logical_w || 0)),
