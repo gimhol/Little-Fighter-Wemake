@@ -171,17 +171,6 @@ export class World {
     this.callbacks.call('on_dataset_change', k as any, curr, prev, this)
   };
 
-  set_render_size(w: number, h: number): this {
-    this.renderer.set_render_resolution?.(w, h);
-    const viewport = Defines.resolution_viewport(w, h);
-    if (viewport) this.renderer.set_view_size?.(viewport.w, viewport.h);
-    return this;
-  }
-  set_screen_size(w: number, h: number): this {
-    this.lfw.viewport.set_logical_size(w, h);
-    this.renderer.set_view_size?.(w, h);
-    return this;
-  }
 
   get player_l() { return this.stage.player_l; }
   get player_r() { return this.stage.player_r; }

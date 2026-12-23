@@ -428,13 +428,6 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       this.settings.screen_h,
     );
     this.world = new World(this);
-    this.callbacks.add({
-      on_settings_change: (k) => {
-        if (k === 'screen_w' || k === 'screen_h') {
-          this.layers?.resize_follow_screen();
-        }
-      },
-    });
     this.world.start_update();
     this.world.start_render();
     LFW.instances.push(this)
@@ -493,9 +486,15 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   }
   on_settings_change(k: keyof ISettings, curr: ISettings[typeof k], prev: ISettings[typeof k]) {
     if (k === 'render_w' || k === 'render_h') {
-      this.world.set_render_size(this.settings.render_w, this.settings.render_h);
+      const { render_w: w, render_h: h } = this.settings;
+      const viewport = D.Defines.resolution_viewport(w, h);
+      if (viewport) this.set_view_size(viewport.w, viewport.h);
+      this.world.renderer.update_render_resolution?.();
     } else if (k === 'screen_w' || k === 'screen_h') {
-      this.world.set_screen_size(this.settings.screen_w, this.settings.screen_h);
+      const { screen_w, screen_h } = this.settings;
+      this.viewport.set_logical_size(screen_w, screen_h);
+      this.world.renderer.update_view_size?.();
+      this.layers?.resize_follow_screen();
     } else if (k === 'sync_render') {
       this.world.start_render();
     }
