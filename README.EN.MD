@@ -4,7 +4,13 @@
 
 [Play Release Version](https://lf.gim.ink/latest) | [Play Preview Version](https://gimhol.github.io/Little-Fighter-Wemake/) | [Others](https://lf.gim.ink/)
 
-**For some special reasons, I can't always push to GitHub smoothly😅. Please refer to the following link for the updated source code: [https://git.gim.ink/gimholg/Little-Fighter-Wemake](https://git.gim.ink/gimholg/Little-Fighter-Wemake)**
+**For some special reasons, I can't always push to GitHub smoothly😅**
+
+![shit.png](./docs/image/shit.png)
+
+MMP — my machine has low specs and has been hammered several times. If you're going to hammer something, hammer this GitHub repository instead; I'm no longer making my personal repository address public.
+
+---
 
 Think this project is pretty good? Consider starring it!
 

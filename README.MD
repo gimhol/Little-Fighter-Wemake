@@ -4,7 +4,13 @@
 
 [玩正式版](https://lf.gim.ink/latest) | [玩预览版](https://gimhol.github.io/Little-Fighter-Wemake/) | [其他？](https://lf.gim.ink/)
 
-**由于某些特殊原因，有时我不能顺利的推至github😅，更新的源码请见：[https://git.gim.ink/gimholg/Little-Fighter-Wemake](https://git.gim.ink/gimholg/Little-Fighter-Wemake)**
+**由于某些特殊原因，有时我不能顺利的推至github😅**
+
+![shit.png](./docs/image/shit.png)
+
+MMP，机器配置低，被撸爆好几次了，要撸请撸github的这个仓库，不再公开个人仓库地址。
+
+---
 
 觉得这个项目还不错？Star 支持一下吧.
 
