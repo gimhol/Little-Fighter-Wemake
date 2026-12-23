@@ -8,21 +8,21 @@ export interface IWorldRenderer {
   set_render_resolution?(w: number, h: number): void;
   set_view_size?(w: number, h: number): void;
   
-  /** 渲染物理像素宽，dom中即canvas.width */
+  /** 渲染宽（渲染像素），dom中即canvas.width */
   readonly w?: number;
 
-  /** 渲染物理像素高，dom中即canvas.height*/
+  /** 渲染高（渲染像素），dom中即canvas.height*/
   readonly h?: number;
 
-  /** 逻辑像素宽，dom中即 渲染物理像素宽÷window.devicePixelRatio */
+  /** 画布显示宽，dom中即 canvas.getBoundingClientRect().width */
   readonly display_w?: number;
 
-  /** 逻辑像素高，dom中即 渲染物理像素高÷window.devicePixelRatio*/
+  /** 画布显示高，dom中即 canvas.getBoundingClientRect().height*/
   readonly display_h?: number;
 
-  /** 设备物理最大像素宽*/
+  /** 最大宽（设备像素）dom中即 screen.width × devicePixelRatio*/
   readonly max_w?: number;
 
-  /** 设备物理最大像素高*/
+  /** 最大高（设备像素）dom中即 screen.height × devicePixelRatio*/
   readonly max_h?: number;
 }
