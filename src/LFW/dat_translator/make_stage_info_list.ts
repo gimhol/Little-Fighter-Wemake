@@ -25,6 +25,7 @@ export function make_stage_info_list(full_str: string): IStageInfo[] {
     stage_str = r1.remains
     for (const phase_str of r1.blocks) {
       const phase_info = stage_phase_info_new();
+      const explicit_x: boolean[] = [];
       for (let line of phase_str.trim().split("\n")) {
         line = line.trim();
         if (!line) continue;
@@ -44,21 +45,36 @@ export function make_stage_info_list(full_str: string): IStageInfo[] {
         } else if (line.startsWith("id")) {
           const object: IStageObjectInfo = {
             id: [],
-            x: phase_info.bound,
           };
+          let has_explicit_x = false;
           if (line.indexOf("<soldier>") >= 0) object.is_soldier = true;
           if (line.indexOf("<boss>") >= 0) object.is_boss = true;
           for (const [key, value] of match_colon_value(line)) {
             if (key === "id") object.id = [value];
             else if (key === "act") object.act = value;
+            else if (key === "x") {
+              has_explicit_x = true;
+              const x = to_num(value);
+              if (x === -1000) delete object.x;
+              else if (x !== void 0) object.x = x;
+            }
             else (object as any)[key] = to_num(value) ?? (object as any)[key];
-            object.facing = (object.x && object.x < 0) ? 1 : -1;
           }
           if (object.is_soldier && !object.times)
             object.times = 50;
           phase_info.objects ??= []
+          explicit_x.push(has_explicit_x);
           phase_info.objects?.push(object);
         }
+      }
+      for (let i = 0; i < (phase_info.objects?.length ?? 0); i++) {
+        if (explicit_x[i]) continue;
+        const x = phase_info.bound === void 0 ? 500 : phase_info.bound + 80;
+        phase_info.objects![i]!.x = x;
+      }
+      for (const object of phase_info.objects ?? []) {
+        if (object.x === void 0) continue;
+        object.facing = object.x < 0 ? 1 : -1;
       }
       stage_info.phases.push(phase_info);
     }

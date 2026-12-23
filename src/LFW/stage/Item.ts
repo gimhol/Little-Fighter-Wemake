@@ -122,13 +122,20 @@ export class Item {
     const { difficulty } = this.world.dataset;
     const {
       act, facing,
-      x = this.lfw.mt.float() < 0.5 ? enemy_l : enemy_r, y, z, reserve,
+      x: info_x, y, z, reserve,
       hp_map,
       hp,
       mp_map,
       mp = mp_map?.[difficulty],
       outline_color,
     } = this.info;
+    let x = info_x;
+    let side_facing: -1 | 1 | undefined;
+    if (x === void 0) {
+      const from_left = this.lfw.mt.float() < 0.5;
+      x = from_left ? enemy_l : enemy_r;
+      side_facing = from_left ? 1 : -1;
+    }
     if (this.times) this.times--;
     set_team(e, this.stage.team);
     if (outline_color != null) e.outline_color = outline_color;
@@ -141,7 +148,7 @@ export class Item {
     e.reserve = reserve ?? 0;
     this.lfw.mt.mark = `stage_item_spawn`
 
-    const { range_x = 200, range_y = 0, range_z = 0 } = this.info;
+    const { range_x = 100, range_y = 0, range_z = 0 } = this.info;
 
     const min_x = x
     const max_x = x + range_x
@@ -182,6 +189,7 @@ export class Item {
     e.attach();
 
     if (facing == 1 || facing == -1) e.facing = facing;
+    else if (side_facing !== void 0) e.facing = side_facing;
     if (is_str(act)) e.enter_frame_by_id(act);
     else if (is_fighter(e)) e.enter_frame_by_id("running_0")
     else e.enter_frame(Defines.NEXT_FRAME_AUTO);
