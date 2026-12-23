@@ -409,7 +409,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     this.images = new I.Ditto.ImageMgr(this);
     this.keyboard = new I.Ditto.Keyboard(this);
     this.keyboard.callback.add(this);
-    this.pointings = new I.Ditto.Pointings();
+    this.pointings = new I.Ditto.Pointings(this);
     I.Ditto.Cache.forget(LFW.DATA_TYPE, LFW.DATA_VERSION).catch(e => {
       I.Ditto.warn(e)
     })
@@ -428,11 +428,9 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       this.settings.screen_h,
     );
     this.world = new World(this);
-    this.pointings.set_screen_size(this.settings.screen_w, this.settings.screen_h);
     this.callbacks.add({
       on_settings_change: (k) => {
         if (k === 'screen_w' || k === 'screen_h') {
-          this.pointings.set_screen_size(this.settings.screen_w, this.settings.screen_h);
           this.layers?.resize_follow_screen();
         }
       },

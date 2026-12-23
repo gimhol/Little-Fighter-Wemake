@@ -1,23 +1,19 @@
 import { Callbacks } from "../LFW/base/Callbacks";
 import type { NoEmitCallbacks } from "../LFW/base/NoEmitCallbacks";
-import { Defines } from "../LFW/defines/defines";
 import type { IPointings, IPointingsCallback } from "../LFW/ditto";
+import type { LFW } from "../LFW";
 import { __PointingEvent } from "./__PointingEvent";
 
 export class __Pointings implements IPointings {
   protected _callbacks = new Callbacks<IPointingsCallback>();
   protected _ele?: HTMLElement;
-  protected _screen_w: number = Defines.MODERN_SCREEN_WIDTH;
-  protected _screen_h: number = Defines.MODERN_SCREEN_HEIGHT;
   enabled: boolean = true;
 
-  set_screen_size(w: number, h: number): void {
-    if (!(w > 0) || !(h > 0)) return;
-    this._screen_w = w;
-    this._screen_h = h;
-  }
+  constructor(protected readonly lfw: LFW) { }
+
   protected _event(e: PointerEvent | MouseEvent | WheelEvent): __PointingEvent {
-    return new __PointingEvent(this._ele, e, this._screen_w, this._screen_h);
+    const { logical_w, logical_h } = this.lfw.viewport;
+    return new __PointingEvent(this._ele, e, logical_w, logical_h);
   }
 
   get callback(): NoEmitCallbacks<IPointingsCallback> {
