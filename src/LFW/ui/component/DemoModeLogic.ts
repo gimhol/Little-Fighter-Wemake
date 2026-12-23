@@ -9,6 +9,7 @@ import { StageActions } from "../../defines/StageActions";
 import { StageGroup } from "../../defines/StageGroup";
 import type { Entity } from "../../entity";
 import { as_key_role, set_team } from "../../entity/entity_helper";
+import { is_bot_ctrl } from "../../entity/type_check";
 import { Randoming } from "../../helper/Randoming";
 import type { IWorldCallbacks } from "../../IWorldCallbacks";
 import type { LFW } from "../../LFW";
@@ -289,6 +290,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       this._coms.push(player);
       const fighter = this.lfw.factory.create_entity_with_bot(player.id, this.world, fighter_data);
       if (!fighter) continue;
+      if (is_bot_ctrl(fighter.ctrl)) fighter.ctrl.set_difficulty(Difficulty.Crazy);
       set_team(fighter, team ?? this.lfw.new_team);
       this.lfw.mt.mark = 'demo_startup_fighter_facing'
       fighter.facing = is_stage_mode ?

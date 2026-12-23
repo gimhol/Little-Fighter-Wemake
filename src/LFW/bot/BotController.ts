@@ -158,6 +158,9 @@ export class BotController extends BaseController {
   refresh_difficulty(): void {
     this._difficulty = this.calc_difficulty();
   }
+  set_difficulty(difficulty: Difficulty): void {
+    this._difficulty = difficulty;
+  }
   get facing() { return this.entity.facing }
   get team(): number { return this.entity.team }
   get me(): Entity { return this.entity }
