@@ -200,9 +200,6 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   protected readonly _singletons = new Map<UI.UIComponentCls, UI.UIComponent>();
   protected _host_node?: UI.UINode;
 
-  /** @deprecated 使用 `layers` */
-  get ui_stacks(): UI.UILayers { return this.layers }
-
   get host_node(): UI.UINode {
     if (this._host_node) return this._host_node;
     const node = new UI.UINode(this);
