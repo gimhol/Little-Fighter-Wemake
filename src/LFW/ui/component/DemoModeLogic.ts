@@ -202,6 +202,14 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       }
     }
   }
+  protected stop_gogogo(): void {
+    this.props.gogogo?.stop();
+    this.props.gogogo?.node.set_visible(false);
+    this.props.gogogo?.node.set_opacity(0);
+    this.props.gogogo_loop?.stop();
+    this.props.gogogo_loop?.node.set_visible(false);
+    this.props.gogogo_loop?.node.set_opacity(0);
+  }
   protected stage_callbacks: IStageCallbacks = {
     on_phase_changed: (
       stage: Stage,
@@ -210,14 +218,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
     ) => {
       this.debug('on_phase_changed', stage, curr, prev)
       if (stage.is_chapter_finish) return;
-      if (!prev) {
-        this.props.gogogo?.stop();
-        this.props.gogogo?.node.set_visible(false)
-        this.props.gogogo?.node.set_opacity(0)
-        this.props.gogogo_loop?.stop();
-        this.props.gogogo_loop?.node.set_visible(false)
-        this.props.gogogo_loop?.node.set_opacity(0)
-      }
+      if (!prev) this.stop_gogogo();
       const { on_end } = prev || {};
       const { on_start } = curr || {};
       if (on_end?.length) this.handle_stage_actions(on_end)
@@ -229,6 +230,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
     }
   }
   startup() {
+    this.stop_gogogo();
     for (const p of this._coms) this.lfw.players.delete(p.id);
     this._coms.length = 0;
     this.fsm.use(ModeState.Running)
@@ -334,6 +336,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
 
   }
   clearup() {
+    this.stop_gogogo();
     this.lfw.world.stage.callbacks.del(this.stage_callbacks)
     this.lfw.world.callbacks.del(this.world_callbacks);
     if (this._prev_difficulty !== void 0) {
@@ -360,12 +363,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       if (!this.is_stage_mode) return;
       prev.callbacks.del(this.stage_callbacks)
       stage.callbacks.add(this.stage_callbacks);
-      this.props.gogogo?.stop();
-      this.props.gogogo?.node.set_visible(false)
-      this.props.gogogo?.node.set_opacity(0)
-      this.props.gogogo_loop?.stop();
-      this.props.gogogo_loop?.node.set_visible(false)
-      this.props.gogogo_loop?.node.set_opacity(0)
+      this.stop_gogogo();
       if (this.props.jalousie) this.props.jalousie.open = true;
     }
   }
