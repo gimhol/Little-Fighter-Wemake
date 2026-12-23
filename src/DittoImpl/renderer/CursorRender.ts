@@ -82,11 +82,11 @@ export class CursorRender {
   protected _last_time = 0;
   protected _had_content = false;
   constructor(protected renderer: WorldRenderer) {
-    const { view_w, view_h } = renderer.world;
+    const { screen_w, screen_h } = renderer.lfw.settings;
     const camera = this._camera;
     camera.left = 0;
-    camera.right = view_w;
-    camera.top = view_h;
+    camera.right = screen_w;
+    camera.top = screen_h;
     camera.bottom = 0;
     camera.near = 0.1;
     camera.far = 1000000;
@@ -271,10 +271,10 @@ export class CursorRender {
     if (!overlay) return;
     if (!any && !this._had_content) return;
     this._had_content = any;
-    const { ui_offset, world } = this.renderer;
+    const { ui_offset, lfw } = this.renderer;
     this.container.position.set(
       ui_offset.x,
-      world.view_h + ui_offset.y,
+      lfw.settings.screen_h + ui_offset.y,
       ui_offset.z
     );
     overlay.render(this._scene, this._camera);

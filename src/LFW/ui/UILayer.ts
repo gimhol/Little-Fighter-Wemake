@@ -168,8 +168,8 @@ export class UILayer {
     ret.z = ret.z + this._index;
     if (ret.follow_screen) {
       ret.resize(
-        max(1, round(this.lfw.view_w)),
-        max(1, round(this.lfw.view_h))
+        max(1, round(this.lfw.settings.screen_w)),
+        max(1, round(this.lfw.settings.screen_h))
       );
       ret.move_to(0, 0, ret.z);
     }
@@ -368,8 +368,8 @@ export class UILayers {
   }
   resize_follow_screen(): void {
     const { lfw } = this;
-    const w = Math.max(1, Math.round(lfw.view_w));
-    const h = Math.max(1, Math.round(lfw.view_h));
+    const w = Math.max(1, Math.round(lfw.settings.screen_w));
+    const h = Math.max(1, Math.round(lfw.settings.screen_h));
     const x = 0;
     const y = 0;
     for (const layer of this._all) {

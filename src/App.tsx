@@ -431,7 +431,7 @@ function App() {
     },
     on_settings_change: (key, value, _prev, world) => {
       if (key === 'screen_w' || key === 'screen_h') {
-        if (!aspect_override) set_viewport({ w: world.view_w, h: world.view_h });
+        if (!aspect_override) set_viewport({ w: world.lfw.settings.screen_w, h: world.lfw.settings.screen_h });
       }
       if (aspect_override && (key === 'render_w' || key === 'render_h')) return;
       set_world_settings(d => { d[key] = value })
@@ -526,10 +526,10 @@ function App() {
       {
         const { render_w, render_h } = lfw.settings;
         if (!(render_w > 0 && render_h > 0)) {
-          lfw.world.set_view_size(desired_viewport.w, desired_viewport.h);
+          lfw.set_view_size(desired_viewport.w, desired_viewport.h);
         }
       }
-      set_viewport({ w: lfw.world.view_w, h: lfw.world.view_h });
+      set_viewport({ w: lfw.settings.screen_w, h: lfw.settings.screen_h });
       _set_bg_id(lfw.world.stage.bg.id);
       // 尚未绑定玩家时，首次触摸自动绑定 1P 并开启默认按钮式触控板
       const on_touchstart = () => {
@@ -696,7 +696,7 @@ function App() {
       const next = Defines.viewport_from_aspect(w / h);
       if (next.w === viewport.w && next.h === viewport.h) return;
       if (lfw) {
-        lfw.world.set_view_size(next.w, next.h);
+        lfw.set_view_size(next.w, next.h);
       } else {
         set_world_settings(d => {
           d.screen_w = next.w;

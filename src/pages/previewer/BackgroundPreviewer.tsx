@@ -159,8 +159,8 @@ export function BackgroundPreviewer() {
     if (!lfw) return;
     const data = lfw.datas.find_object("30") ?? lfw.datas.fighters[0];
     if (!data) return;
-    const sw = lfw.world.view_w;
-    const sh = lfw.world.view_h;
+    const sw = lfw.settings.screen_w;
+    const sh = lfw.settings.screen_h;
     const stage = lfw.world.stage;
     const zx = lfw.world.bg.zoom_x || 1;
     const zy = lfw.world.bg.zoom_y || 1;

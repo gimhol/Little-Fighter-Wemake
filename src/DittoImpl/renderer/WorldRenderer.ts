@@ -3,7 +3,7 @@ import type { IWorldRenderer } from "@/LFW/ditto/render/IWorldRenderer";
 import type { Entity } from "@/LFW/entity";
 import type { LFW } from "@/LFW/LFW";
 import type { World } from "@/LFW/World";
-import type { Camera} from "../_t";
+import type { Camera } from "../_t";
 import { AmbientLight, CSS2DRenderer, DirectionalLight, Object3D, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "../_t";
 import { BgRender } from "./BgRender";
 import { CursorRender } from "./CursorRender";
@@ -233,15 +233,15 @@ export class WorldRenderer implements IWorldRenderer {
     if (!world.lfw) debugger;
 
     this.world = world;
-    this.lfw = world.lfw;
+    const lfw = this.lfw = world.lfw;
     this.update_max_size();
-    const w = world.view_w;
-    const h = world.view_h;
+    const w = lfw.settings.screen_w;
+    const h = lfw.settings.screen_h;
 
     this.bg_render = new BgRender(this);
     this.bg_flags = new TerrainIndicator(this);
-    this._render_w = world.settings.render_w;
-    this._render_h = world.settings.render_h;
+    this._render_w = lfw.settings.render_w;
+    this._render_h = lfw.settings.render_h;
     {
       const { w: rw, h: rh } = this.resolve_render_size();
       this.set_renderer_size(rw, rh);
@@ -373,8 +373,8 @@ export class WorldRenderer implements IWorldRenderer {
     this.render_batches = 0;
     this.tu = this.world.TU;
     this.apply_camera_views(
-      Math.max(1, Math.round(this.world.view_w || 0)),
-      Math.max(1, Math.round(this.world.view_h || 0)),
+      Math.max(1, Math.round(this.lfw.settings.screen_w || 0)),
+      Math.max(1, Math.round(this.lfw.settings.screen_h || 0)),
     );
     const utime = this.world.lifetime
     if (this.world.FPS <= this.world.dataset.UPS) {
@@ -411,10 +411,10 @@ export class WorldRenderer implements IWorldRenderer {
     this.ui_bg_camera.position.set(design_x, design_y, design_z);
     this.ui_fg_camera.position.set(design_x, design_y, design_z);
     const ui_x = design_x + this.ui_offset.x;
-    const ui_y = design_y + this.world.view_h + this.ui_offset.y;
+    const ui_y = design_y + this.lfw.settings.screen_h + this.ui_offset.y;
     this.ui_bg_container.position.set(ui_x, ui_y, this.ui_offset.z)
     this.ui_fg_container.position.set(ui_x, ui_y, this.ui_offset.z)
-    const { settings: { entity_flags }, camera: view_camera, bg } = this.world;
+    const { lfw: { settings: { entity_flags } }, camera: view_camera, bg } = this.world;
     const scale_x = bg.zoom_x;
     const scale_y = bg.zoom_y;
     const scale_z = bg.zoom_z;
@@ -433,7 +433,7 @@ export class WorldRenderer implements IWorldRenderer {
     if (entity_flags != this.indicators)
       this.indicators = entity_flags;
     this.bg_render.render(dt);
-    const { bg_flags } = this.settings;
+    const { bg_flags } = this.lfw.settings;
     this.bg_flags.set_visible(!!(bg_flags & BG_INDICATINGS.terrain));
     this.bg_flags.render();
     this.bg_render.set_indicator_visible(!!(bg_flags & BG_INDICATINGS.layer));
