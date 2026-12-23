@@ -288,21 +288,7 @@ export namespace Defines {
     [Difficulty.Difficult]: "difficult",
     [Difficulty.Crazy]: "crazy",
   };
-  export interface ITeamInfo {
-    i18n: string;
-    txt_color: string;
-    txt_outline_color: string;
-    outline_color?: number;
-  }
 
-  export interface ITeamInfoMap {
-    [TeamEnum.Independent]: ITeamInfo;
-    [TeamEnum.Team_1]: ITeamInfo;
-    [TeamEnum.Team_2]: ITeamInfo;
-    [TeamEnum.Team_3]: ITeamInfo;
-    [TeamEnum.Team_4]: ITeamInfo;
-    [x: string | number]: ITeamInfo | undefined;
-  }
   export const Teams = [
     Defines.TeamEnum.Independent,
     Defines.TeamEnum.Team_1,
@@ -310,61 +296,6 @@ export namespace Defines {
     Defines.TeamEnum.Team_3,
     Defines.TeamEnum.Team_4,
   ];
-  export const TeamInfoMap: ITeamInfoMap = {
-    [TeamEnum.Independent]: {
-      i18n: "Independent",
-      txt_color: "#ffffff",
-      txt_outline_color: "#000000",
-    },
-    [TeamEnum.Team_1]: {
-      i18n: "Team_1",
-      txt_color: "#4f9bff",
-      txt_outline_color: "#001e46",
-      outline_color: 0x4f9bff,
-    },
-    [TeamEnum.Team_2]: {
-      i18n: "Team_2",
-      txt_color: "#ff4f4f",
-      txt_outline_color: "#460000",
-      outline_color: 0xff4f4f,
-    },
-    [TeamEnum.Team_3]: {
-      i18n: "Team_3",
-      txt_color: "#3cad0f",
-      txt_outline_color: "#154103",
-      outline_color: 0x3cad0f,
-    },
-    [TeamEnum.Team_4]: {
-      i18n: "Team_4",
-      txt_color: "#ffd34c",
-      txt_outline_color: "#573100",
-      outline_color: 0xffd34c,
-    },
-    [TeamEnum.Team_5]: {
-      i18n: "Team_5",
-      txt_color: "#ff00bf",
-      txt_outline_color: "#2b0020",
-      outline_color: 0xff5cd6,
-    },
-    [TeamEnum.Team_6]: {
-      i18n: "Team_6",
-      txt_color: "#00ffff",
-      txt_outline_color: "#003131",
-      outline_color: 0x00ffff,
-    },
-    [TeamEnum.Team_7]: {
-      i18n: "Team_7",
-      txt_color: "#000000",
-      txt_outline_color: "#ff0000",
-      outline_color: 0x300000,
-    },
-    [TeamEnum.Team_8]: {
-      i18n: "Team_8",
-      txt_color: "#000000",
-      txt_outline_color: "#ffffff",
-      outline_color: 0xffffff,
-    },
-  };
 
   export enum BuiltIn_Imgs {
     RFACE = "!sprite/RFACE@4x.png",

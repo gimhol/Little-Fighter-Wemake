@@ -1,7 +1,7 @@
-import { get_team_outline_color } from "@/LFW/base/get_team_shadow_color";
-import { get_team_text_color } from "@/LFW/base/get_team_text_color";
+
 import { Buff_Healing } from "@/LFW/buff/Buff_Healing";
 import { Buff_MpHealing } from "@/LFW/buff/Buff_MpHealing";
+import { get_team_info } from "@/LFW/defines/TeamEnum";
 import { is_fighter, type Entity } from "@/LFW/entity";
 import { round } from "@/LFW/utils";
 import * as T from "../_t";
@@ -159,9 +159,10 @@ export class EntityStatRender {
     mesh.set_text(lfw, `x${reserve}`)
     mesh.visible = true;
     if (mesh.userData.team != team) {
+      const tinfo = get_team_info(team);
       mesh.userData.team = team;
-      mesh.fillStyle = get_team_text_color(team);
-      mesh.strokeStyle = get_team_outline_color(team);
+      mesh.fillStyle = tinfo.txt_color;
+      mesh.strokeStyle = tinfo.txt_outline_color;
     }
   }
 

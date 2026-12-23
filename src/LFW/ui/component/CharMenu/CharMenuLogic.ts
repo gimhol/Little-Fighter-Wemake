@@ -2,7 +2,7 @@ import type { IPropsMeta } from "../../..";
 import type { ILFWCallback } from "../../../ILFWCallback";
 import { PlayerInfo } from "../../../PlayerInfo";
 import { FSM } from "../../../base/FSM";
-import { CheatEnum, EntityGroup as EG, type IEntityData, TeamEnum } from "../../../defines";
+import { CheatEnum, EntityGroup as EG, type IEntityData, TeamEnum, TeamInfoMap } from "../../../defines";
 import { Defines } from "../../../defines/defines";
 import { Randoming } from "../../../helper";
 import { between, max, min } from "../../../utils/math";
@@ -233,7 +233,7 @@ export class CharMenuLogic extends UIComponent<ICharMenuLogicProps> {
       }
       if (team_name) {
         if (state.step >= SlotStep.TeamSel) {
-          const team_info = Defines.TeamInfoMap[state.team]
+          const team_info = TeamInfoMap[state.team]
           const team_txt = this.lfw.t(team_info?.i18n ?? String(state.team))
           team_name.join(team_txt, is_com, state.step > SlotStep.TeamSel)
         } else {
