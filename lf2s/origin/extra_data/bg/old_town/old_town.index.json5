@@ -1,9 +1,0 @@
-{
-  backgrounds: [
-    {
-      id: "old_town",
-      type: "bg",
-      file: "bg/old_town/old_town.bg.json5",
-    },
-  ],
-}
