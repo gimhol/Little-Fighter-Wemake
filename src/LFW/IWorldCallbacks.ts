@@ -5,8 +5,6 @@ import type { Stage } from "./stage/Stage";
 import type { World } from "./World";
 
 export interface IWorldCallbacks {
-  on_disposed?(): void;
-
   /**
    * 场景被修改
    *

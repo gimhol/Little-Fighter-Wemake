@@ -366,17 +366,9 @@ export class Entity {
       return ctrl.player.name;
     return this.data.base.name ?? ''
   }
+  set name(v: string | null) { this._name = v; }
 
-  set name(v: string | null) {
-    if (v === this.name) return;
-    const o = this._name;
-    this._name = v;
-    this.callbacks.call("on_name_changed", this, v || '', o);
-  }
-
-  get mp(): f64 {
-    return this._mp;
-  }
+  get mp(): f64 { return this._mp; }
   set mp(v: f64) {
     const o = this._mp;
     v = max(0, v)
@@ -385,7 +377,6 @@ export class Entity {
     this._mp = v
     if (v < o) summary_mgr.get_entity(this.id).mp_usage += o - v;
     if (v < o && !is_independent(this.team)) summary_mgr.get_team(this.team).mp_usage += o - v;
-    this.callbacks.call("on_mp_changed", this, v, o);
     if (o > 0 && v <= 0) {
       const nf = this.frame.on_exhaustion ?? this.data.on_exhaustion;
       if (nf) this.enter_frame(nf);
@@ -410,8 +401,6 @@ export class Entity {
     this._hp = v;
     if (v < o) summary_mgr.get_entity(this.id).hp_lost += o - v;
     if (v < o && !is_independent(this.team)) summary_mgr.get_team(this.team).hp_lost += o - v;
-
-    this.callbacks.call("on_hp_changed", this, v, o);
     if (o > 0 && v <= 0) {
       this.callbacks.call("on_dead", this);
       this._state?.on_dead?.(this);
@@ -527,8 +516,7 @@ export class Entity {
     if (this._ctrl === v) return;
     const prev = this._ctrl
     this._ctrl = v;
-    this.callbacks.call('on_ctrl_changed', v, prev, this)
-    if (prev) this.lfw.factory.release_ctrl(prev);
+    this.lfw.factory.release_ctrl(prev);
   }
 
   get spawn_time(): f64 { return this._spawn_time }
@@ -2118,7 +2106,6 @@ export class Entity {
     this.clean_catching()
 
     this.mounted = 0;
-    this.callbacks.call("on_disposed", this);
     this.callbacks.clear()
     this.dispose();
     this.world.del_entity(this);
@@ -2491,8 +2478,7 @@ export class Entity {
     }
     const prev = this.data;
     this.data = data;
-    this.reset_armor()
-    this.callbacks.call("on_data_changed", this.data, prev, this)
+    this.reset_armor();
     if (prev !== data && !this.world.restoring) this.world.callbacks.call("on_entity_changed", this, prev);
   }
 

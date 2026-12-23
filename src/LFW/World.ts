@@ -1308,7 +1308,6 @@ export class World {
   }
 
   dispose() {
-    this.callbacks.call("on_disposed");
     this.stop_update();
     this.stop_render();
     this.del_entities(Array.from(this.entities));
