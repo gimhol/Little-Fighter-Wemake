@@ -17,6 +17,18 @@
       type: "4",
       file: "data/spark.obj.json5",
     },
+    {
+      id: "story_van",
+      type: "4",
+      file: "data/story_van.obj.json5",
+    },
+  ],
+  stories: [
+    {
+      id: "main_story",
+      type: "story",
+      file: "data/main.story.json5",
+    },
   ],
   // 原创「平替」地图（背景在 bg/<id>/<id>.index.json5 里各自登记）
   stages: [

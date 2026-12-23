@@ -1,0 +1,46 @@
+{
+  type: "background",
+  id: "old_school",
+  base: {
+    name: "Old School",
+    shadow: "bg/old_school/s.png",
+    shadowsize: [37, 9],
+    left: 0,
+    right: 2400,
+    far: -370,
+    near: -90,
+    group: ["hidden"],
+  },
+  layers: [
+    {
+      width: 794,
+      height: 450,
+      file: "bg/old_school/sky.png",
+      x: 0,
+      y: 450,
+      z: -20,
+      absolute: 1,
+    },
+    {
+      width: 2400,
+      file: "bg/old_school/far.png",
+      x: 0,
+      y: 450,
+      z: -12,
+    },
+    {
+      width: 2400,
+      file: "bg/old_school/mid.png",
+      x: 0,
+      y: 400,
+      z: -6,
+    },
+    {
+      width: 2400,
+      file: "bg/old_school/ground.png",
+      x: 0,
+      y: 250,
+      z: -2,
+    },
+  ],
+}

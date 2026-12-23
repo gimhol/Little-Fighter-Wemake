@@ -1,0 +1,66 @@
+<node id="story_save_slots_page" name="页面：故事存档选择">
+  <component cls="ReachableGroup" args="story_save_slots,ud"/>
+  <component cls="StorySaveSlotsLogic"/>
+  <node template="builtin_data/launch/bg.ui.json" alignment="left:left; right:right; top:top; bottom:bottom"/>
+  <node color="rgba(0,0,0,0.3)" alignment="left:left; right:right; top:top; bottom:bottom"/>
+  <node id="story_save_slots_panel" center="0.5,0.5" pos="397,225" flex="display:flex; direction:column; align:center; gap:8; padding:18,36,16,36; fit:true">
+    <img path="!sprite/frame@4x.png">
+      <nine_patch f_w="72" f_h="72" l_w="28" t_h="28" r_w="28" b_h="28"/>
+    </img>
+    <node id="story_save_slots_title" center="0.5,0.5" outlineColor="#1A2557" outlineWidth="2" outlineAlpha="1" i18n="story.save.load_title">
+      <style fill_style="#FFD24A" font="bold 24px Arial"/>
+    </node>
+    <node id="story_save_slots_hint" center="0.5,0.5" size="640,16" i18n="story.save.load_hint">
+      <style fill_style="#AFC2FF" font="12px Arial"/>
+    </node>
+    <node id="story_save_slot_0" size="640,22" center="0.5,0.5">
+      <values>
+        <string name="text"></string>
+        <style name="style_normal" font="bold 14px Arial" fill_style="#C8D5FF"/>
+        <style name="style_hover" font="bold 14px Arial" fill_style="white" underline_color="white" underline_width="1.5"/>
+      </values>
+      <component cls="LabelButton"/>
+      <component cls="Reachable" args="story_save_slots"/>
+      <actions click="broadcast(story_save_slot_0),sound(ok)"/>
+    </node>
+    <node id="story_save_slot_1" size="640,22" center="0.5,0.5">
+      <values>
+        <string name="text"></string>
+        <style name="style_normal" font="bold 14px Arial" fill_style="#C8D5FF"/>
+        <style name="style_hover" font="bold 14px Arial" fill_style="white" underline_color="white" underline_width="1.5"/>
+      </values>
+      <component cls="LabelButton"/>
+      <component cls="Reachable" args="story_save_slots"/>
+      <actions click="broadcast(story_save_slot_1),sound(ok)"/>
+    </node>
+    <node id="story_save_slot_2" size="640,22" center="0.5,0.5">
+      <values>
+        <string name="text"></string>
+        <style name="style_normal" font="bold 14px Arial" fill_style="#C8D5FF"/>
+        <style name="style_hover" font="bold 14px Arial" fill_style="white" underline_color="white" underline_width="1.5"/>
+      </values>
+      <component cls="LabelButton"/>
+      <component cls="Reachable" args="story_save_slots"/>
+      <actions click="broadcast(story_save_slot_2),sound(ok)"/>
+    </node>
+    <node id="story_save_slot_3" size="640,22" center="0.5,0.5">
+      <values>
+        <string name="text"></string>
+        <style name="style_normal" font="bold 14px Arial" fill_style="#C8D5FF"/>
+        <style name="style_hover" font="bold 14px Arial" fill_style="white" underline_color="white" underline_width="1.5"/>
+      </values>
+      <component cls="LabelButton"/>
+      <component cls="Reachable" args="story_save_slots"/>
+      <actions click="broadcast(story_save_slot_3),sound(ok)"/>
+    </node>
+    <node id="btn_story_save_slots_back" size="140,22" template="builtin_data/launch/main_text_button.ui.json">
+      <values>
+        <string name="text">story.save.back</string>
+        <style name="style_normal" font="bold 14px Arial" fill_style="#9FB3FF"/>
+        <style name="style_hover" font="bold 14px Arial" fill_style="white" underline_color="white" underline_width="2"/>
+      </values>
+      <component cls="Reachable" args="story_save_slots"/>
+      <actions click="pop_page(),sound(cancel)"/>
+    </node>
+  </node>
+</node>

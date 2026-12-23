@@ -1,0 +1,9 @@
+{
+  backgrounds: [
+    {
+      id: "old_school_hall",
+      type: "bg",
+      file: "bg/old_school_hall/old_school_hall.bg.json5",
+    },
+  ],
+}

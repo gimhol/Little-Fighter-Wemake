@@ -161,6 +161,24 @@
               }
             },
             {
+              "id": "btn_story_mode",
+              "center": "0.5, 0.5",
+              "size": "200,22",
+              "template": "builtin_data/launch/main_text_button.ui.json",
+              "values": {
+                "text": "main_page.story_mode"
+              },
+              "component": [
+                "Reachable(main)"
+              ],
+              "actions": {
+                "click": [
+                  "push_page(story_save_menu_page)",
+                  "sound(ok)"
+                ]
+              }
+            },
+            {
               "id": "btn_stage_mode",
               "center": "0.5, 0.5",
               "size": "200,22",

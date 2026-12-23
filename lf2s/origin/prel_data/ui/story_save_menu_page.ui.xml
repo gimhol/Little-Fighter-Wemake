@@ -1,0 +1,53 @@
+<node id="story_save_menu_page" name="页面：故事存档菜单">
+  <component cls="ReachableGroup" args="story_save_menu,ud"/>
+  <component cls="StorySaveMenuLogic"/>
+  <node template="builtin_data/launch/bg.ui.json" alignment="left:left; right:right; top:top; bottom:bottom"/>
+  <node color="rgba(0,0,0,0.3)" alignment="left:left; right:right; top:top; bottom:bottom"/>
+  <node id="story_save_menu_panel" center="0.5,0.5" pos="397,225" flex="display:flex; direction:column; align:center; gap:8; padding:18,32,14,32; fit:true">
+    <img path="!sprite/frame@4x.png">
+      <nine_patch f_w="72" f_h="72" l_w="28" t_h="28" r_w="28" b_h="28"/>
+    </img>
+    <node id="story_save_menu_title" center="0.5,0.5" outlineColor="#1A2557" outlineWidth="2" outlineAlpha="1" i18n="story.save.title">
+      <style fill_style="#FFD24A" font="bold 26px Arial"/>
+    </node>
+    <node id="btn_story_save_new" size="300,26" template="builtin_data/launch/main_text_button.ui.json">
+      <values>
+        <string name="text">story.save.new_game</string>
+        <style name="style_normal" font="bold 18px Arial" fill_style="#C8D5FF"/>
+        <style name="style_hover" font="bold 18px Arial" fill_style="white" underline_color="white" underline_width="2"/>
+      </values>
+      <component cls="Reachable" args="story_save_menu"/>
+      <actions click="broadcast(story_save_new),sound(ok)"/>
+    </node>
+    <node id="btn_story_save_continue" size="300,26" template="builtin_data/launch/main_text_button.ui.json" disabled="true">
+      <values>
+        <string name="text">story.save.continue</string>
+        <style name="style_normal" font="bold 18px Arial" fill_style="#C8D5FF"/>
+        <style name="style_hover" font="bold 18px Arial" fill_style="white" underline_color="white" underline_width="2"/>
+      </values>
+      <component cls="Reachable" args="story_save_menu"/>
+      <actions click="broadcast(story_save_continue),sound(ok)"/>
+    </node>
+    <node id="btn_story_save_select" size="300,26" template="builtin_data/launch/main_text_button.ui.json">
+      <values>
+        <string name="text">story.save.select</string>
+        <style name="style_normal" font="bold 18px Arial" fill_style="#C8D5FF"/>
+        <style name="style_hover" font="bold 18px Arial" fill_style="white" underline_color="white" underline_width="2"/>
+      </values>
+      <component cls="Reachable" args="story_save_menu"/>
+      <actions click="broadcast(story_save_load),sound(ok)"/>
+    </node>
+    <node id="story_save_latest" size="340,16" center="0.5,0.5" i18n="story.save.no_save">
+      <style fill_style="#AFC2FF" font="11px Arial"/>
+    </node>
+    <node id="btn_story_save_back" size="140,22" template="builtin_data/launch/main_text_button.ui.json">
+      <values>
+        <string name="text">story.save.back</string>
+        <style name="style_normal" font="bold 14px Arial" fill_style="#9FB3FF"/>
+        <style name="style_hover" font="bold 14px Arial" fill_style="white" underline_color="white" underline_width="2"/>
+      </values>
+      <component cls="Reachable" args="story_save_menu"/>
+      <actions click="pop_page(),sound(cancel)"/>
+    </node>
+  </node>
+</node>

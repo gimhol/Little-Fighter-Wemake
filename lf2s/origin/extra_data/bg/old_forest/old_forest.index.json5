@@ -1,0 +1,9 @@
+{
+  backgrounds: [
+    {
+      id: "old_forest",
+      type: "bg",
+      file: "bg/old_forest/old_forest.bg.json5",
+    },
+  ],
+}
