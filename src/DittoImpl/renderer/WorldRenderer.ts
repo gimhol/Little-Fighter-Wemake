@@ -66,14 +66,12 @@ export class WorldRenderer implements IWorldRenderer {
   protected ui_fg_scene = new Scene();
   w: number = 0;
   h: number = 0;
-  protected _real_w = 0;
-  protected _real_h = 0;
-  /** 画布实际显示宽（缓存值，随 on_win_resize 更新） */
-  get display_w(): number { return this._real_w || this.w; }
-  /** 画布实际显示高（缓存值） */
-  get display_h(): number { return this._real_h || this.h; }
+  protected _display_w = 0;
+  protected _display_h = 0;
   protected _max_w = 0;
   protected _max_h = 0;
+  get display_w(): number { return this._display_w }
+  get display_h(): number { return this._display_h }
   get max_w(): number { return this._max_w; }
   get max_h(): number { return this._max_h; }
   protected update_max_size(): void {
@@ -212,8 +210,8 @@ export class WorldRenderer implements IWorldRenderer {
     const rect = this._renderer.domElement.getBoundingClientRect()
     const w = Math.round(rect.width) || parseInt(styles.width)
     const h = Math.round(rect.height) || parseInt(styles.height)
-    if (w > 0) this._real_w = w;
-    if (h > 0) this._real_h = h;
+    if (w > 0) this._display_w = w;
+    if (h > 0) this._display_h = h;
     const view_w = Math.max(1, this.lfw.settings.screen_w)
     const scale = w / view_w
     this._css_renderer.setSize(w / scale, h / scale)

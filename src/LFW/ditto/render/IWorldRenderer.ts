@@ -1,5 +1,10 @@
 import type { Entity } from "../../entity/Entity";
-
+/*
+FIXME:
+  ui布局反过来访问了IWorldRenderer的尺寸…… 
+  直觉出发，这似乎不太对，但目前没想好。
+    -Gim 
+*/
 export interface IWorldRenderer {
   add_entity(entity: Entity): void;
   del_entity(entity: Entity): void;
