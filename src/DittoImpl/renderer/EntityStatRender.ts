@@ -179,7 +179,7 @@ export class EntityStatRender {
     const _is_fighter = is_fighter(this.entity)
     this.bars_node.visible = !!stat_bar && _is_fighter && !invisible && hp > 0;
     const { lifetime } = this.entity;
-    const reserve_hidden = this.entity.world.settings.reserve_visible === 0;
+    const reserve_hidden = this.entity.settings.reserve_visible === 0;
     if (lifetime !== this._last_sync_lifetime || reserve_hidden !== this._last_reserve_hidden) {
       this._last_sync_lifetime = lifetime;
       this._last_reserve_hidden = reserve_hidden;

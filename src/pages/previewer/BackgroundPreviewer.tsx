@@ -75,7 +75,7 @@ export function BackgroundPreviewer() {
 
   useEffect(() => {
     if (!lfw) return;
-    lfw.world.settings.bg_flags = bg_flags;
+    lfw.settings.bg_flags = bg_flags;
   }, [lfw, bg_flags]);
 
   useEffect(() => {

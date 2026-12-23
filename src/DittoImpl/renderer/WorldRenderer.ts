@@ -433,7 +433,7 @@ export class WorldRenderer implements IWorldRenderer {
     if (entity_flags != this.indicators)
       this.indicators = entity_flags;
     this.bg_render.render(dt);
-    const { bg_flags } = this.world.settings;
+    const { bg_flags } = this.settings;
     this.bg_flags.set_visible(!!(bg_flags & BG_INDICATINGS.terrain));
     this.bg_flags.render();
     this.bg_render.set_indicator_visible(!!(bg_flags & BG_INDICATINGS.layer));
