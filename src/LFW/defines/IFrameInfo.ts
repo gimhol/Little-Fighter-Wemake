@@ -1,25 +1,25 @@
-import { todo, bool, fields, flt, int, map, obj, str } from "../fields";
+import { bool, fields, flt, int, map, obj, str, todo } from "../fields";
 import { make_schema } from "../utils/schema";
 import type { FacingFlag } from "./FacingFlag";
 import { ALL_FACING_FLAG, FACING_FLAG_DESC_MAP, FACING_FLAG_LABEL_MAP } from "./FacingFlag";
 import type { FrameBehavior } from "./FrameBehavior";
 import { ALL_FRAME_BEHAVIOR, FRAME_BEHAVIOR_DESC_MAP, FRAME_BEHAVIOR_LABEL_MAP } from "./FrameBehavior";
-import { bdy_info_fields, type IBdyInfo } from "./IBdyInfo";
-import { bpoint_info_fields, type IBpointInfo } from "./IBpointInfo";
-import { chase_info_fields, type IChaseInfo } from "./IChaseInfo";
-import { cpoint_info_fields, type ICpoint } from "./ICpoint";
-import { frame_model_fields, Schema_IFrameModel, type IFrameModel } from "./IFrameModel";
-import { frame_pic_fields, Schema_IFramePic, type IFramePic } from "./IFramePic";
+import { bdy_info_fields, bdy_info_new, type IBdyInfo } from "./IBdyInfo";
+import { bpoint_info_fields, bpoint_info_new, type IBpointInfo } from "./IBpointInfo";
+import { chase_info_fields, chase_info_new, type IChaseInfo } from "./IChaseInfo";
+import { cpoint_info_fields, cpoint_new, type ICpoint } from "./ICpoint";
+import { frame_model_fields, frame_model_new, Schema_IFrameModel, type IFrameModel } from "./IFrameModel";
+import { frame_pic_fields, frame_pic_new, Schema_IFramePic, type IFramePic } from "./IFramePic";
 import type { IHitKeyMap } from "./IHitKeyMap";
-import { hit_key_map_fields } from "./IHitKeyMap";
-import type { IItrInfo } from "./IItrInfo";
+import { obj_hit_key_map } from "./IHitKeyMap";
+import { itr_info_new, type IItrInfo } from "./IItrInfo";
 import type { TNextFrame } from "./INextFrame";
-import { next_frame_fields } from "./INextFrame";
-import { opoint_info_fields, type IOpointInfo } from "./IOpointInfo";
+import { obj_next_frame } from "./INextFrame";
+import { opoint_info_fields, opoint_info_new, type IOpointInfo } from "./IOpointInfo";
 import type { IQubePair } from "./IQubePair";
 import type { IVelocityInfo } from "./IVelocityInfo";
 import { Schema_IWorldDataset_Partial, world_dataset_fields, type IWorldDataset } from "./IWorldDataset";
-import { wpoint_info_fields, type IWpointInfo } from "./IWpointInfo";
+import { wpoint_info_fields, wpoint_info_new, type IWpointInfo } from "./IWpointInfo";
 import type { StateEnum } from "./StateEnum";
 
 /**
@@ -344,34 +344,34 @@ export const frame_info_fields = fields<IFrameInfo>({
   id: str("帧ID", { nullable: false, maxLength: 32 }),
   name: str("帧名", { nullable: false, maxLength: 32 }),
   ref: str("预制信息ID", { nullable: true }),
-  pic: obj('pic', { nullable: true, fields: frame_pic_fields }),
-  pics: obj('pics', { nullable: true, array: true, fields: frame_pic_fields }),
-  model: obj('model', { nullable: true, fields: frame_model_fields }),
+  pic: obj('pic', { nullable: true, fields: frame_pic_fields, init: frame_pic_new }),
+  pics: obj('pics', { nullable: true, array: true, fields: frame_pic_fields, init: frame_pic_new }),
+  model: obj('model', { nullable: true, fields: frame_model_fields, init: frame_model_new }),
   hp: int('hp', { nullable: true }),
   mp: int('mp', { nullable: true }),
   state: int("状态", { nullable: false }),
   state_name: str("状态名", { nullable: true }),
   wait: int("等待帧数", { nullable: false, min: 0 }),
-  next: obj('next', { nullable: true, array: 'auto', fields: next_frame_fields }),
+  next: obj_next_frame('next', { nullable: true, array: 'auto' }),
   centerx: int("中心X", { nullable: false }),
   centery: int("中心Y", { nullable: false }),
   width: int("宽度", { nullable: false, min: 1 }),
   height: int("高度", { nullable: false, min: 1 }),
   sound: str("进入音效", { nullable: true, array: 'auto' }),
-  hold: obj('hold', { nullable: true, fields: hit_key_map_fields }),
-  hit: obj('hit', { nullable: true, fields: hit_key_map_fields }),
-  key_down: obj('key_down', { nullable: true, fields: hit_key_map_fields }),
-  key_up: obj('key_up', { nullable: true, fields: hit_key_map_fields }),
+  hold: obj_hit_key_map('hold', { nullable: true }),
+  hit: obj_hit_key_map('hit', { nullable: true }),
+  key_down: obj_hit_key_map('key_down', { nullable: true }),
+  key_up: obj_hit_key_map('key_up', { nullable: true }),
   seqs: map('seqs', '按键序列 → 下一帧', {
     nullable: true,
-    value: obj('', { array: 'auto', fields: next_frame_fields }),
+    value: obj_next_frame('', {}),
   }),
-  bdy: obj("bdy", { nullable: true, array: true, fields: bdy_info_fields }),
-  itr: obj("bdy", { nullable: true, array: true, fields: bdy_info_fields }),
-  wpoint: obj("wpoint", { nullable: true, fields: wpoint_info_fields }),
-  bpoint: obj("bpoint", { nullable: true, fields: bpoint_info_fields }),
-  opoint: obj("opoint", { nullable: true, array: true, fields: opoint_info_fields }),
-  cpoint: obj("cpoint", { nullable: true, fields: cpoint_info_fields }),
+  bdy: obj("bdy", { nullable: true, array: true, fields: bdy_info_fields, init: bdy_info_new }),
+  itr: obj("bdy", { nullable: true, array: true, fields: bdy_info_fields, init: itr_info_new }),
+  wpoint: obj("wpoint", { nullable: true, fields: wpoint_info_fields, init: wpoint_info_new }),
+  bpoint: obj("bpoint", { nullable: true, fields: bpoint_info_fields, init: bpoint_info_new }),
+  opoint: obj("opoint", { nullable: true, array: true, fields: opoint_info_fields, init: opoint_info_new }),
+  cpoint: obj("cpoint", { nullable: true, fields: cpoint_info_fields, init: cpoint_new }),
   invisible: int("隐身帧数", { nullable: true }),
   invulnerable: int("无敌帧数", { nullable: true }),
   blinking: int("闪烁帧数", { nullable: true }),
@@ -384,12 +384,12 @@ export const frame_info_fields = fields<IFrameInfo>({
     ],
   }),
   jump_flag: int("起跳标志", "下一帧将拥有向上的跳越速度，仅用于跳越", { nullable: true }),
-  on_dead: obj('死亡跳转', { nullable: true, array: 'auto', fields: next_frame_fields }),
-  on_exhaustion: obj('体力耗尽跳转', { nullable: true, array: 'auto', fields: next_frame_fields }),
-  on_sudden_death: obj('意外死亡跳转', { nullable: true, array: 'auto', fields: next_frame_fields }),
-  on_landing: obj('落地跳转', { nullable: true, array: 'auto', fields: next_frame_fields }),
-  on_caught_end: obj('被抓结束跳转', { nullable: true, array: 'auto', fields: next_frame_fields }),
-  on_leave_ground: obj('离地跳转', { nullable: true, array: 'auto', fields: next_frame_fields }),
+  on_dead: obj_next_frame('死亡跳转', { nullable: true, array: 'auto' }),
+  on_exhaustion: obj_next_frame('体力耗尽跳转', { nullable: true, array: 'auto' }),
+  on_sudden_death: obj_next_frame('意外死亡跳转', { nullable: true, array: 'auto' }),
+  on_landing: obj_next_frame('落地跳转', { nullable: true, array: 'auto' }),
+  on_caught_end: obj_next_frame('被抓结束跳转', { nullable: true, array: 'auto' }),
+  on_leave_ground: obj_next_frame('离地跳转', { nullable: true, array: 'auto' }),
   behavior: int("行为标志", {
     nullable: true,
     options: ALL_FRAME_BEHAVIOR.map(v => ({
@@ -398,7 +398,7 @@ export const frame_info_fields = fields<IFrameInfo>({
       desc: FRAME_BEHAVIOR_DESC_MAP[v],
     })),
   }),
-  chase: obj("chase", { nullable: true, fields: chase_info_fields }),
+  chase: obj("chase", { nullable: true, fields: chase_info_fields, init: chase_info_new }),
   gravity_enabled: bool('gravity_enabled', { nullable: true }),
   broadcasts: str('broadcasts', { nullable: true, array: true }),
   facing: int("朝向标志", {
@@ -431,11 +431,11 @@ export const frame_info_fields = fields<IFrameInfo>({
   ctrl_x: int("控制模式X", { nullable: true }),
   ctrl_y: int("控制模式Y", { nullable: true }),
   ctrl_z: int("控制模式Z", { nullable: true }),
-  on_restrict: obj('受限跳转', { nullable: true, array: 'auto', fields: next_frame_fields }),
-  on_x_restrict: obj('X受限跳转', { nullable: true, array: 'auto', fields: next_frame_fields }),
-  on_y_restrict: obj('Y受限跳转', { nullable: true, array: 'auto', fields: next_frame_fields }),
-  on_z_restrict: obj('Z受限跳转', { nullable: true, array: 'auto', fields: next_frame_fields }),
-  dataset: obj('dataset', { nullable: true, fields: world_dataset_fields }),
+  on_restrict: obj_next_frame('受限跳转', { nullable: true, array: 'auto' }),
+  on_x_restrict: obj_next_frame('X受限跳转', { nullable: true, array: 'auto' }),
+  on_y_restrict: obj_next_frame('Y受限跳转', { nullable: true, array: 'auto' }),
+  on_z_restrict: obj_next_frame('Z受限跳转', { nullable: true, array: 'auto' }),
+  dataset: obj('dataset', { nullable: true, fields: world_dataset_fields, init: () => ({} as IWorldDataset) }),
 
   // 内部/渲染用字段
   __seq_map: todo,

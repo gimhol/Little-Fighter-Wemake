@@ -33,6 +33,9 @@ export interface IChaseInfo {
   overshoot?: IChaseOvershoot;
 }
 
+export function chase_over_shoot_new(): IChaseOvershoot {
+  return {}
+}
 export function chase_info_new(): IChaseInfo {
   return {
     flag: 0,
@@ -75,5 +78,6 @@ export const chase_info_fields = fields<IChaseInfo>({
     nullable: true,
     desc: "各轴超过该距离才反向；单个数字表示三轴同值，缺省轴视为 0",
     fields: overshoot_fields,
+    init: chase_over_shoot_new
   }),
 });

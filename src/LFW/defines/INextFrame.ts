@@ -1,7 +1,7 @@
+import { fields, fields_map_2_fields_obj, int, obj_custom_func, str, todo } from "../fields";
 import type { FacingFlag } from "./FacingFlag";
 import type { IExpression } from "./IExpression";
 import type { IVelocityInfo } from "./IVelocityInfo";
-import { todo, fields, fields_map_2_fields_obj, int, str } from "../fields";
 import { velocity_info_fields } from "./IVelocityInfo";
 export interface INextFrame extends IVelocityInfo {
   id?: string | string[];
@@ -132,3 +132,5 @@ export const next_frame_fields = fields<INextFrame>({
   __gen_facing: todo,
   ...fields_map_2_fields_obj(velocity_info_fields),
 });
+
+export const obj_next_frame = obj_custom_func(next_frame_fields, next_frame_new)

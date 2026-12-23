@@ -49,7 +49,8 @@ export interface IBoolField<T extends object> extends IBaseField<T, boolean> {
 }
 export interface IObjField<T extends object, D extends object = object> extends IBaseField<T> {
   type: 'object' | 'obj',
-  fields: Map<keyof D, IField<D>>
+  fields: Map<keyof D, IField<D>>,
+  init: () => D;
 }
 export interface IMapField<T extends object, D extends object = object> extends IBaseField<T> {
   type: 'map';
@@ -62,12 +63,13 @@ export interface IAnyField<T extends object> extends IBaseField<T> {
 export type IField<T extends object> = IAnyField<T> | IStrField<T> | IIntField<T> | IFltField<T> | IBoolField<T> | IObjField<T> | IMapField<T>
 export type FieldType = IField<object>['type'];
 
-type IRet<T extends object> = Omit<IField<T>, 'key' | 'order'>
-type IArg<T extends object> = string | Omit<IField<T>, 'key' | 'type' | 'order'>
+export type IFieldRet<T extends object> = Omit<IField<T>, 'key' | 'order'>
+export type IFieldArg<T extends object> = string | Omit<IField<T>, 'key' | 'type' | 'order'>
 const { assign } = Object
 
-function w<T extends object>(type: IField<T>['type'], ...args: IArg<T>[]): IRet<T> {
-  const ret: IRet<T> = { type }
+
+export function field<T extends object>(type: IField<T>['type'], ...args: IFieldArg<T>[]): IFieldRet<T> {
+  const ret: IFieldRet<T> = { type }
   let s: number = 0;
   for (let i = 0; i < args.length; i++) {
     const v = args[i];
@@ -81,13 +83,24 @@ function w<T extends object>(type: IField<T>['type'], ...args: IArg<T>[]): IRet<
   }
   return ret
 }
-export const str = assign(<T extends object>(...p: (string | Omit<IStrField<T>, 'key' | 'type'>)[]): IRet<T> => w('string', ...p), w('string'))
-export const flt = assign(<T extends object>(...p: (string | Omit<IFltField<T>, 'key' | 'type'>)[]): IRet<T> => w('float', ...p), w('float'))
-export const int = assign(<T extends object>(...p: (string | Omit<IIntField<T>, 'key' | 'type'>)[]): IRet<T> => w('int', ...p), w('int'))
-export const bool = assign(<T extends object>(...p: (string | Omit<IBoolField<T>, 'key' | 'type'>)[]): IRet<T> => w('boolean', ...p), w('boolean'))
-export const obj = assign(<T extends object, D extends object>(...p: (string | Omit<IObjField<T, D>, 'key' | 'type'>)[]): IRet<T> => w('object', ...p), w('object'))
-export const map = assign(<T extends object, D extends object>(...p: (string | Omit<IMapField<T, D>, 'key' | 'type'>)[]): IRet<T> => w('map', ...p), w('map'))
-export const todo = assign(<T extends object>(...p: (string | Omit<IField<T>, 'key' | 'type'>)[]): IRet<T> => w('', ...p), w(''))
+export const str = assign(<T extends object>(...p: (string | Omit<IStrField<T>, 'key' | 'type'>)[]): IFieldRet<T> => field('string', ...p), field('string'))
+export const flt = assign(<T extends object>(...p: (string | Omit<IFltField<T>, 'key' | 'type'>)[]): IFieldRet<T> => field('float', ...p), field('float'))
+export const int = assign(<T extends object>(...p: (string | Omit<IIntField<T>, 'key' | 'type'>)[]): IFieldRet<T> => field('int', ...p), field('int'))
+export const bool = assign(<T extends object>(...p: (string | Omit<IBoolField<T>, 'key' | 'type'>)[]): IFieldRet<T> => field('boolean', ...p), field('boolean'))
+export const obj = assign(<T extends object, D extends object>(...p: (string | Omit<IObjField<T, D>, 'key' | 'type'>)[]): IFieldRet<T> => field('object', ...p), field('object'))
+export const map = assign(<T extends object, D extends object>(...p: (string | Omit<IMapField<T, D>, 'key' | 'type'>)[]): IFieldRet<T> => field('map', ...p), field('map'))
+export const todo = assign(<T extends object>(...p: (string | Omit<IField<T>, 'key' | 'type'>)[]): IFieldRet<T> => field('', ...p), field(''))
+
+export function obj_custom_func<D extends object>(fields: Map<keyof D, IField<D>>, init: () => D) {
+  const ret = function obj_next_frame<T extends object>(name: string, how: Omit<IObjField<T, D>, 'key' | 'type' | 'fields' | 'init'> = {}): IFieldRet<T> {
+    const _how: Omit<IObjField<T, D>, 'key' | 'type'> = {
+      ...how, fields, init,
+    }
+    return field('object', name, _how)
+  }
+  return ret;
+}
+
 
 /**
  * 将字段定义对象转换为字段信息 Map
@@ -107,7 +120,7 @@ export const todo = assign(<T extends object>(...p: (string | Omit<IField<T>, 'k
  * @returns 字段名 → 字段信息的 Map
  */
 export function fields<T extends object>(
-  source: Required<{ [K in keyof T]: IRet<T> }>,
+  source: Required<{ [K in keyof T]: IFieldRet<T> }>,
 ): Map<keyof T, IField<T>> {
   const ret = new Map<keyof T, IField<T>>();
   let order = 0;
@@ -120,7 +133,7 @@ export function fields<T extends object>(
 }
 
 /** stupid? - Gim */
-export function fields_map_2_fields_obj<T extends object>(map: Map<keyof T, IField<T>>): Required<{ [K in keyof T]: IRet<T> }> {
+export function fields_map_2_fields_obj<T extends object>(map: Map<keyof T, IField<T>>): Required<{ [K in keyof T]: IFieldRet<T> }> {
   const obj: any = {}
   for (const [k, v] of map) {
     obj[k] = v;
@@ -175,7 +188,8 @@ function _validate_value<T extends object>(
   if (isArray && (array === true || array === 'auto')) {
     let ok = true;
     for (let i = 0; i < value.length; i++) {
-      if (!_validate_value(value[i], { ...field, array: false } as IField<T>, `${path}[${i}]`, errors, warnings))
+      // nullable 仅作用于字段本身，数组元素不允许为 null/undefined
+      if (!_validate_value(value[i], { ...field, array: false, nullable: false } as IField<T>, `${path}[${i}]`, errors, warnings))
         ok = false;
     }
     return ok;
@@ -334,4 +348,12 @@ export function validate_fields<T extends object>(
 export function as_array<T>(v: T | T[] | null | undefined): T[] {
   if (v == null) return [];
   return Array.isArray(v) ? v : [v];
+}
+
+export function cook_object<T extends object>(fields: Map<keyof T, IField<T>>, source: unknown, init: () => T): T {
+  if (!source || typeof source !== 'object' || Array.isArray(source))
+    throw new Error('cook_object failed!');
+  const ret = init();
+
+  return ret;
 }
