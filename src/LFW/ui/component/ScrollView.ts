@@ -463,19 +463,19 @@ export class ScrollView extends UIComponent<IScrollViewProps, IScrollViewCallbac
   }
 
   protected pointer_axis_px(e: IPointingEvent): number {
-    const p = this.world.ui_from_scene(e.scene_x, e.scene_y);
+    const p = this.world.lfw.ui_from_scene(e.scene_x, e.scene_y);
     return this.is_col ? p.y : p.x;
   }
   protected pointer_in_view(e: IPointingEvent): boolean {
     const g = this.node.geo;
-    const p = this.world.ui_from_scene(e.scene_x, e.scene_y);
+    const p = this.world.lfw.ui_from_scene(e.scene_x, e.scene_y);
     if (this.is_col) return p.y >= g.top && p.y <= g.bottom;
     return p.x >= g.left && p.x <= g.right;
   }
   /** 指针是否落在某节点矩形内（双向判定，便于命中轨道） */
   protected pointer_in_node(e: IPointingEvent, n: UINode): boolean {
     const g = n.geo;
-    const p = this.world.ui_from_scene(e.scene_x, e.scene_y);
+    const p = this.world.lfw.ui_from_scene(e.scene_x, e.scene_y);
     return p.x >= g.left && p.x <= g.right && p.y >= g.top && p.y <= g.bottom;
   }
 

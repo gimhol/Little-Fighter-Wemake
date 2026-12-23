@@ -1,4 +1,5 @@
-import { Defines, UNSET_NUMBER } from "../defines/defines";
+import { TeamInfoMap } from "../defines";
+import { UNSET_NUMBER } from "../defines/defines";
 import { EG } from "../defines/EntityGroup";
 import type { IBounding } from "../defines/IBounding";
 import { cross_bounding } from "../utils/cross_bounding";
@@ -39,5 +40,5 @@ export function spark_point(r0: IBounding, r1: IBounding, mt: IRangeGetter): rea
 
 export function set_team(e: Entity, team: number): void {
   e.team = team;
-  e.outline_color = Defines.TeamInfoMap[team]?.outline_color ?? UNSET_NUMBER
+  e.outline_color = TeamInfoMap[team]?.outline_color ?? UNSET_NUMBER
 }

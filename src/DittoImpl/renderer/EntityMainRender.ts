@@ -1,11 +1,11 @@
-import type { IEntityData, IFrameInfo, IFramePic, IPictureInfo, TFace , LFW, World } from "@/LFW";
+import type { IEntityData, IFrameInfo, IFramePic, IPictureInfo, LFW, TFace, World } from "@/LFW";
 import { abs, Buff_Electroshock, clamp, cos, Entity, floor, max, sin, UNSET_NUMBER } from "@/LFW";
 import type { IFrameModel, IFrameModelPose } from "@/LFW/defines/IFrameModel";
 import type { IModelInfo } from "@/LFW/defines/IModelInfo";
 import { Ditto } from "@/LFW/ditto";
 import { SkinnedMesh } from "three";
 import { clone as clone_skeleton } from "three/addons/utils/SkeletonUtils.js";
-import type { AnimationAction, AnimationClip, Bone , BufferGeometry, MeshBasicMaterial} from "../_t";
+import type { AnimationAction, AnimationClip, Bone, BufferGeometry, MeshBasicMaterial } from "../_t";
 import { AnimationMixer, BackSide, Color, Euler, LoopOnce, LoopRepeat, Mesh, Object3D, Quaternion, ShaderMaterial, Vector3 } from "../_t";
 import type { ImageMgr } from "../ImageMgr/ImageMgr";
 import type { RImageInfo } from "../RImageInfo";
@@ -139,7 +139,7 @@ export class EntityMainRender {
   protected img_pending = new Set<string>();
   protected pinned_keys: string[] = [];
   protected render_effect_time = -1;
-  protected outline_enabled: number | null = -1;
+  protected outline_enabled: i8 = -1;
   protected variant: number = -1;
 
   constructor(owner: EntityRenderer) {
@@ -714,10 +714,12 @@ export class EntityMainRender {
 
   private update_model_outline(): void {
     const hulls = this.model_hulls
-    if (!hulls.length) return
+    if (!hulls.length) return;
     const { ghosted, outline_color, outline_alpha, outline_width, outline_enabled } = this.entity
-    const show = !ghosted && outline_color !== UNSET_NUMBER && !!outline_alpha && !!outline_enabled
-    const key = `${show}:${outline_color}:${outline_alpha}:${outline_width}:${outline_enabled}:${this.model_sx}`
+    const __outline_enabled = this.lfw.settings.outline_enabled == 1 && outline_enabled !== 0;
+
+    const show = !ghosted && outline_color !== UNSET_NUMBER && !!outline_alpha && !!__outline_enabled
+    const key = `${show}:${outline_color}:${outline_alpha}:${outline_width}:${__outline_enabled}:${this.model_sx}`
     if (key === this.model_outline_key) return
     this.model_outline_key = key
     const width_world = show ? outline_width + 1 : 0

@@ -31,7 +31,8 @@ interface IStubScale {
 
 function make_lfw(scale: IStubScale = { x: 2, y: 4 }, dp: IStubScale = { x: 1, y: 1 }) {
   return {
-    world: {
+    settings: { screen_w: 800, screen_h: 450 },
+    viewport: {
       get px_scale_x() { return scale.x; },
       get px_scale_y() { return scale.y; },
       get dp_scale_x() { return dp.x; },
@@ -109,7 +110,7 @@ describe("px 数据解析", () => {
   });
 
   test("根节点 px 的尺寸取画布，不按数据 size 缩放", async () => {
-    const lfw = { world: { view_w: 800, view_h: 450 } } as any;
+    const lfw = { settings: { screen_w: 800, screen_h: 450 } } as any;
     const info = await cook_ui_info(lfw, { id: "page", px: true, size: "100,100" });
     expect(info.size).toEqual([800, 450, 0]);
     expect(info.size_declared).toBe(false);
@@ -125,7 +126,7 @@ describe("px 数据解析", () => {
   });
 
   test("cook 保留布尔值", async () => {
-    const lfw = { world: { view_w: 800, view_h: 450 } } as any;
+    const lfw = { settings: { screen_w: 800, screen_h: 450 } } as any;
     const info = await cook_ui_info(lfw, { id: "x", px: true, size: "100,50" });
     expect(info.px).toBe(true);
     const dp_on = await cook_ui_info(lfw, { id: "w", dp: true, size: "100,50" });

@@ -1,6 +1,6 @@
 import { Buff_Healing } from "../../buff/Buff_Healing";
 import { Buff_MpHealing } from "../../buff/Buff_MpHealing";
-import { Defines, T_E, type IPropsMeta } from "../../defines";
+import { T_E, TeamInfoMap, type IPropsMeta } from "../../defines";
 import type { Entity } from "../../entity";
 import { is_human_ctrl } from "../../entity/type_check";
 import { clamp } from "../../utils/math/clamp";
@@ -143,7 +143,7 @@ export class FighterStatBar extends UIComponent<IFighterStatBarProps> {
     const { name_txt } = this.props;
     if (!name_txt) return;
     const team = this.entity?.team ?? 0;
-    const { txt_color, txt_outline_color } = Defines.TeamInfoMap[team] || Defines.TeamInfoMap[T_E.Independent]
+    const { txt_color, txt_outline_color } = TeamInfoMap[team] || TeamInfoMap[T_E.Independent]
     if (name_txt.outlineColor === txt_outline_color && name_txt.style.fill_style === txt_color) return;
     name_txt.outlineColor = txt_outline_color;
     name_txt.style.fill_style = txt_color;

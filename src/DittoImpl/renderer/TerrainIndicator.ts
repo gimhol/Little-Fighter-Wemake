@@ -28,8 +28,8 @@ export class TerrainIndicator {
 
   private _line_material(color: number, linewidth: number): T.LineMaterial {
     const mat = make_debug_line_material({ color, linewidth });
-    const w = this.world_renderer.real_w;
-    const h = this.world_renderer.real_h;
+    const w = this.world_renderer.lfw.viewport.display_w;
+    const h = this.world_renderer.lfw.viewport.display_h;
     this._res_w = w;
     this._res_h = h;
     apply_debug_line_resolution(mat, w, h);
@@ -37,8 +37,8 @@ export class TerrainIndicator {
   }
 
   private _sync_resolution(): void {
-    const w = this.world_renderer.real_w;
-    const h = this.world_renderer.real_h;
+    const w = this.world_renderer.lfw.viewport.display_w;
+    const h = this.world_renderer.lfw.viewport.display_h;
     if (this._res_w === w && this._res_h === h) return;
     this._res_w = w;
     this._res_h = h;

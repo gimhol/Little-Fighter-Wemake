@@ -1,4 +1,56 @@
 import { Defines } from "../LFW/defines/defines";
+import { Viewport } from "../LFW/Viewport";
+
+describe("Viewport", () => {
+  test("未测到画布尺寸时缩放按 1:1", () => {
+    const viewport = new Viewport().set_logical_size(800, 450);
+    expect(viewport.px_scale_x).toBe(1);
+    expect(viewport.dp_scale_x).toBe(1);
+  });
+
+  test("渲染像素与显示像素分别决定 px / dp 缩放", () => {
+    const viewport = new Viewport()
+      .set_logical_size(800, 450)
+      .set_render_size(1600, 900)
+      .set_display_size(1000, 600);
+    expect(viewport.px_scale_x).toBe(2);
+    expect(viewport.px_scale_y).toBe(2);
+    expect(viewport.dp_scale_x).toBe(1.25);
+    expect(viewport.dp_scale_y).toBeCloseTo(600 / 450);
+  });
+
+  test("尺寸变化后缩放立即反映，不依赖手动刷新", () => {
+    const viewport = new Viewport()
+      .set_logical_size(800, 450)
+      .set_render_size(1600, 900)
+      .set_display_size(1000, 600);
+
+    viewport.set_display_size(1200, 900);
+    expect(viewport.dp_scale_x).toBe(1.5);
+    expect(viewport.px_scale_x).toBe(2);
+
+    viewport.set_render_size(2400, 1350);
+    expect(viewport.px_scale_x).toBe(3);
+    expect(viewport.px_scale_y).toBe(3);
+
+    viewport.set_logical_size(600, 300);
+    expect(viewport.px_scale_x).toBe(4);
+    expect(viewport.dp_scale_x).toBe(2);
+  });
+
+  test("显示尺寸为 0 时不覆盖上一次有效值", () => {
+    const viewport = new Viewport().set_logical_size(800, 450).set_display_size(1000, 600);
+    viewport.set_display_size(0, 0);
+    expect(viewport.display_w).toBe(1000);
+    expect(viewport.display_h).toBe(600);
+  });
+
+  test("max_* 取非负整数", () => {
+    const viewport = new Viewport().set_max_size(1920.4, -5);
+    expect(viewport.max_w).toBe(1920);
+    expect(viewport.max_h).toBe(0);
+  });
+});
 
 describe("viewport_from_aspect", () => {
   test("16:9 不裁安全区，只向右扩一点", () => {

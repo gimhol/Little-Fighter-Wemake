@@ -11,6 +11,7 @@ export * from "./LFW";
 export * from "./PlayerInfo";
 export * from "./Settings";
 export * from "./StoryProgress";
+export * from "./Viewport";
 export * from "./World";
 export * from "./WorldDataset";
 export * from "./cases_instances";

@@ -1,8 +1,8 @@
 import { todo, fields, flt, int, obj, str } from "../fields";
-import type { IVec3Scale } from "./IModelInfo";
+import { vec3_new as vec3_new, type IVec3 } from "./IModelInfo";
 import { make_schema } from "../utils/schema";
 
-const vec3_fields = fields<IVec3Scale>({
+const vec3_fields = fields<IVec3>({
   x: flt("X"),
   y: flt("Y"),
   z: flt("Z"),
@@ -11,7 +11,7 @@ const vec3_fields = fields<IVec3Scale>({
 export interface IBgLayerInfo {
   /** 预留的 */
   id?: string;
-  
+
   /** 预留的 */
   name?: string;
 
@@ -108,10 +108,10 @@ export interface IBgLayerInfo {
    *
    * 单位与图层坐标一致；glTF 常用米制单位，地图使用像素，通常需要显式缩放。
    */
-  scale?: IVec3Scale;
+  scale?: IVec3;
 
   /** 模型旋转（欧拉角，弧度，缺省 0；three.js 默认 XYZ 顺序） */
-  rotation?: IVec3Scale;
+  rotation?: IVec3;
 
   /**
    * 要播放的 glTF 动画片段名。
@@ -166,8 +166,8 @@ export const bg_layer_info_fields = fields<IBgLayerInfo>({
   offsetAnimX: flt("UV动画X"),
   offsetAnimY: flt("UV动画Y"),
   model: str("模型"),
-  scale: obj("模型缩放", { nullable: true, fields: vec3_fields }),
-  rotation: obj("模型旋转(弧度)", { nullable: true, fields: vec3_fields }),
+  scale: obj("模型缩放", { nullable: true, fields: vec3_fields, init: vec3_new }),
+  rotation: obj("模型旋转(弧度)", { nullable: true, fields: vec3_fields, init: vec3_new }),
   anim: str("模型动画片段"),
   anim_loop: int("模型动画循环"),
   anim_speed: flt("模型动画速度"),

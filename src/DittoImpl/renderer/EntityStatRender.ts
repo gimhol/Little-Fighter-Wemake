@@ -1,7 +1,7 @@
-import { get_team_outline_color } from "@/LFW/base/get_team_shadow_color";
-import { get_team_text_color } from "@/LFW/base/get_team_text_color";
+
 import { Buff_Healing } from "@/LFW/buff/Buff_Healing";
 import { Buff_MpHealing } from "@/LFW/buff/Buff_MpHealing";
+import { get_team_info } from "@/LFW/defines/TeamEnum";
 import { is_fighter, type Entity } from "@/LFW/entity";
 import { round } from "@/LFW/utils";
 import * as T from "../_t";
@@ -141,8 +141,8 @@ export class EntityStatRender {
   }
 
   private update_reverse_text(e: Entity) {
-    const { reserve, world } = e;
-    if (!reserve || world.settings.reserve_visible === 0) {
+    const { reserve, lfw } = e;
+    if (!reserve || lfw.settings.reserve_visible === 0) {
       this._reserve_mesh?.removeFromParent()
       this._reserve_mesh = null;
       return;
@@ -154,14 +154,15 @@ export class EntityStatRender {
       }
       return;
     }
-    const { lfw, team } = e;
+    const { team } = e;
     const mesh = this.reserve_mesh;
     mesh.set_text(lfw, `x${reserve}`)
     mesh.visible = true;
     if (mesh.userData.team != team) {
+      const tinfo = get_team_info(team);
       mesh.userData.team = team;
-      mesh.fillStyle = get_team_text_color(team);
-      mesh.strokeStyle = get_team_outline_color(team);
+      mesh.fillStyle = tinfo.txt_color;
+      mesh.strokeStyle = tinfo.txt_outline_color;
     }
   }
 
@@ -174,18 +175,19 @@ export class EntityStatRender {
   }
 
   render() {
-    const { invisible, hp, stat_bar } = this.entity;
-    const _is_fighter = is_fighter(this.entity)
+    const { entity } = this;
+    const { invisible, hp, stat_bar } = entity;
+    const _is_fighter = is_fighter(entity)
     this.bars_node.visible = !!stat_bar && _is_fighter && !invisible && hp > 0;
-    const { lifetime } = this.entity;
-    const reserve_hidden = this.entity.world.settings.reserve_visible === 0;
+    const { lifetime, lfw } = entity;
+    const reserve_hidden = lfw.settings.reserve_visible === 0;
     if (lifetime !== this._last_sync_lifetime || reserve_hidden !== this._last_reserve_hidden) {
       this._last_sync_lifetime = lifetime;
       this._last_reserve_hidden = reserve_hidden;
-      this.sync_bars(this.entity);
-      this.update_reverse_text(this.entity);
-      if (this.entity.marks.has(Buff_Healing.KIND)) {
-        const heading = (this.entity.lifetime % 8) < 4;
+      this.sync_bars(entity);
+      this.update_reverse_text(entity);
+      if (entity.marks.has(Buff_Healing.KIND)) {
+        const heading = (entity.lifetime % 8) < 4;
         if (this._heading != heading) {
           this.hp_bar.color = heading ? "rgb(255, 130, 130)" : "rgb(255,0,0)"
           this._heading = heading
@@ -194,8 +196,8 @@ export class EntityStatRender {
         this.hp_bar.color = "rgb(255,0,0)";
         this._heading = false;
       }
-      if (this.entity.marks.has(Buff_MpHealing.KIND)) {
-        const heading = (this.entity.lifetime % 8) < 4;
+      if (entity.marks.has(Buff_MpHealing.KIND)) {
+        const heading = (entity.lifetime % 8) < 4;
         if (this._heading_mp != heading) {
           this.mp_bar.color = heading ? "rgb(130, 130, 255)" : "rgb(0,0,255)"
           this._heading_mp = heading
@@ -205,7 +207,7 @@ export class EntityStatRender {
         this._heading_mp = false;
       }
     }
-    this.update_reverse_text_position(this.entity)
+    this.update_reverse_text_position(entity)
     this.update_bars_position();
   }
 

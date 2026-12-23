@@ -77,11 +77,11 @@ export class UIInputHandle implements IUIInputHandle {
   }
 
   protected pos_arg(e: IPointingEvent): string {
-    const { x, y } = this.lfw.world.ui_from_scene(e.scene_x, e.scene_y);
+    const { x, y } = this.lfw.ui_from_scene(e.scene_x, e.scene_y);
     return `--pos=${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
   }
   protected update_local_cursor(e: IPointingEvent, hidden: boolean | undefined, down?: boolean) {
-    const { x, y } = this.lfw.world.ui_from_scene(e.scene_x, e.scene_y);
+    const { x, y } = this.lfw.ui_from_scene(e.scene_x, e.scene_y);
     set_local_cursor(this.lfw.world, x, y, hidden, down);
   }
   protected push_pointer(cmd: CMD, e: IPointingEvent) {

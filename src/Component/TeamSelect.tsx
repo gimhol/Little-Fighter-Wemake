@@ -1,3 +1,4 @@
+import { TeamInfoMap } from "@/LFW/defines/TeamEnum";
 import { Defines } from "../LFW/defines/defines";
 import Select, { type ISelectProps } from "./Select";
 export interface TeamSelectProps extends Omit<ISelectProps<Defines.TeamEnum, Defines.TeamEnum>, 'parse'> { }
@@ -6,7 +7,7 @@ export default function TeamSelect(props: TeamSelectProps) {
     <Select
       {...props}
       options={Defines.Teams}
-      parse={(i) => [i, Defines.TeamInfoMap[i]!.i18n]}
+      parse={(i) => [i, TeamInfoMap[i]!.i18n]}
     />
   );
 }

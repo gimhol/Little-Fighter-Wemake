@@ -36,7 +36,8 @@ function make_lfw(): any {
       measure_text: (text: string) => ({ text, w: Math.max(1, text.length * 8), h: 16, scale: 1 }),
     },
     factory: { create_components: () => [] },
-    world: { view_w: 794, view_h: 450, px_scale_x: 1, px_scale_y: 1 },
+    settings: { screen_w: 794, screen_h: 450 },
+    viewport: { px_scale_x: 1, px_scale_y: 1, dp_scale_x: 1, dp_scale_y: 1 },
   };
 }
 
@@ -186,8 +187,8 @@ describe("max_w / max_h 数据解析", () => {
 
   test("px 模式：上限按渲染缩放换算", () => {
     const lfw = make_lfw();
-    lfw.world.px_scale_x = 2;
-    lfw.world.px_scale_y = 2;
+    lfw.viewport.px_scale_x = 2;
+    lfw.viewport.px_scale_y = 2;
     const node = new UINode(lfw);
     node.set_px_lengths({ size: [400, 200], max: [200, 200] });
     expect([node.w, node.h]).toEqual([100, 100]);

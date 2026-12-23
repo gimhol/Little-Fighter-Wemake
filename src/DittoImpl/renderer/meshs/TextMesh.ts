@@ -272,8 +272,8 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
    * 高分辨率或大窗口下会低于屏幕像素密度，贴图被放大 → 文字发虚。
    */
   protected _supersample(): number {
-    const world = this._lfw?.world;
-    const r = world ? Math.max(world.px_scale_x, world.px_scale_y) : 0;
+    const viewport = this._lfw?.viewport;
+    const r = viewport ? Math.max(viewport.px_scale_x, viewport.px_scale_y) : 0;
     if (!(r > 0)) return DEFAULT_SUPERSAMPLE;
     return Math.min(MAX_SUPERSAMPLE, Math.max(1, Math.ceil(r)));
   }

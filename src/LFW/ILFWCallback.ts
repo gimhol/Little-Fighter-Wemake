@@ -4,6 +4,7 @@ import type { PlayerInfo } from "./PlayerInfo";
 import type { UIComponent } from "./ui/component/UIComponent";
 import type { ICookedUIInfo } from "./loader/ui/ICookedUIInfo";
 import type { UINode } from "./ui/UINode";
+import type { ISettings } from './defines/ISettings';
 
 export interface ILFWCallback {
   on_ui_changed?(
@@ -45,4 +46,11 @@ export interface ILFWCallback {
 
   controller_detected?(p: PlayerInfo): void;
   keyboard_detected?(p: PlayerInfo): void;
+
+  on_settings_change?<T extends keyof ISettings>(
+    key: T,
+    value: ISettings[T],
+    prev: ISettings[T],
+    lfw: LFW
+  ): void;
 }

@@ -55,7 +55,7 @@ export interface IDittoPack {
   };
   Sounds: new (lfw: LFW) => ISounds;
   Keyboard: new (lfw: LFW, ...args: unknown[]) => IKeyboard;
-  Pointings: new (...args: unknown[]) => IPointings;
+  Pointings: new (lfw: LFW) => IPointings;
   FullScreen: new (...args: unknown[]) => IFullScreen;
   Importer: IImporter;
   Cache: ICache;

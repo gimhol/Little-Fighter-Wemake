@@ -143,7 +143,7 @@ export class SliderHandle extends UIComponent<ISliderHandleProps, ISliderHandleC
     if (!container) return;
     const { geo } = container;
     const { cross } = this.node;
-    const point = this.world.ui_from_scene(e.scene_x, e.scene_y);
+    const point = this.world.lfw.ui_from_scene(e.scene_x, e.scene_y);
 
     if (this.direction == 'row') {
       const fx = point.x

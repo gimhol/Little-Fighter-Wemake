@@ -1,13 +1,13 @@
 import { bg_layer_info_fields, bg_layer_info_new, type IBgLayerInfo } from "../../defines";
-import type { IVec3Scale } from "../../defines/IModelInfo";
+import type { IVec3 } from "../../defines/IModelInfo";
 import type { IXML, IXMLElement } from "../../ditto";
 import { reorder_fields } from "../../fields";
 import { delete_undefined } from "./delete_undefined";
 
-function read_vec3(el: IXMLElement, name: string): IVec3Scale | undefined {
+function read_vec3(el: IXMLElement, name: string): IVec3 | undefined {
   const values = el.nums_attr_soft(name);
   if (!values?.some((v) => v != null)) return void 0;
-  const ret: IVec3Scale = {};
+  const ret: IVec3 = {};
   if (values[0] != null) ret.x = values[0];
   if (values[1] != null) ret.y = values[1];
   if (values[2] != null) ret.z = values[2];

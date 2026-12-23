@@ -18,3 +18,10 @@ type u16 = number;
 type u32 = number;
 /** 实际就是number，只是拿来看的 */
 type f64 = number;
+
+/** 实际就是number，只是拿来看的 */
+type i8 = number;
+/** 实际就是number，只是拿来看的 */
+type i16 = number;
+/** 实际就是number，只是拿来看的 */
+type i32 = number;

@@ -1,5 +1,6 @@
 import { bool, fields, flt, obj, str } from "../fields";
 import { make_schema } from "../utils/schema/make_schema";
+import { vec3_new } from "./IModelInfo";
 
 /**
  * 帧的 3D 模型视觉
@@ -25,6 +26,7 @@ export interface IFrameModelPose {
   /** 每个骨骼的 scale，展平为 x,y,z 序列 */
   scl?: number[];
 }
+export function frame_model_pose_new(): IFrameModelPose { return {} }
 export interface IFrameModel {
   /** base.models 里的模型 ID */
   id: string;
@@ -91,7 +93,7 @@ const vec3_rotation_fields = fields<{ x?: number; y?: number; z?: number }>({
 });
 export const frame_model_fields = fields<IFrameModel>({
   id: str('模型ID'),
-  pose: obj('姿态', { nullable: true, fields: frame_model_pose_fields }),
+  pose: obj('姿态', { nullable: true, fields: frame_model_pose_fields, init: frame_model_pose_new }),
   anim: str('动画片段', { nullable: true }),
   seek: flt('片段定位(秒)', { nullable: true }),
   seek_end: flt('片段定位终点(秒)', { nullable: true }),
@@ -100,9 +102,9 @@ export const frame_model_fields = fields<IFrameModel>({
   time_scale: flt('速度倍率', { nullable: true }),
   reverse: bool('倒放', { nullable: true }),
   rad: flt('Z轴旋转(弧度)', { nullable: true }),
-  rotation: obj('旋转(弧度 x,y,z)', { nullable: true, fields: vec3_rotation_fields }),
-  scale: obj('缩放', { nullable: true, fields: vec3_scale_fields }),
-  offset: obj('偏移', { nullable: true, fields: vec3_offset_fields }),
+  rotation: obj('旋转(弧度 x,y,z)', { nullable: true, fields: vec3_rotation_fields, init: vec3_new }),
+  scale: obj('缩放', { nullable: true, fields: vec3_scale_fields, init: vec3_new }),
+  offset: obj('偏移', { nullable: true, fields: vec3_offset_fields, init: vec3_new }),
 });
 
 export const Schema_IFrameModel = make_schema<IFrameModel>({

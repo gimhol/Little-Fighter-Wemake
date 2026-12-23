@@ -24,8 +24,8 @@ export class Camera {
   view_target_y: number = 0;
   view_target_z: number = 0;
 
-  get w(): number { return this.world.view_w / this.zoom }
-  get h(): number { return this.world.view_h / this.zoom }
+  get w(): number { return this.world.lfw.settings.screen_w / this.zoom }
+  get h(): number { return this.world.lfw.settings.screen_h / this.zoom }
   get world_w(): number { return this.w / (this.world.bg?.zoom_x || 1) }
   get world_h(): number { return this.h / (this.world.bg?.zoom_y || 1) }
   get center_y(): number { return scene_center_y(this.world_h, this.world.bg?.height ?? 0) }

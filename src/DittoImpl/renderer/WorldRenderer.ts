@@ -3,7 +3,7 @@ import type { IWorldRenderer } from "@/LFW/ditto/render/IWorldRenderer";
 import type { Entity } from "@/LFW/entity";
 import type { LFW } from "@/LFW/LFW";
 import type { World } from "@/LFW/World";
-import type { Camera} from "../_t";
+import type { Camera } from "../_t";
 import { AmbientLight, CSS2DRenderer, DirectionalLight, Object3D, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "../_t";
 import { BgRender } from "./BgRender";
 import { CursorRender } from "./CursorRender";
@@ -64,25 +64,13 @@ export class WorldRenderer implements IWorldRenderer {
   protected fg_scene = new Scene();
   protected ui_bg_scene = new Scene();
   protected ui_fg_scene = new Scene();
-  w: number = 0;
-  h: number = 0;
-  protected _real_w = 0;
-  protected _real_h = 0;
-  /** 画布实际显示宽（缓存值，随 on_win_resize 更新） */
-  get real_w(): number { return this._real_w || this.w; }
-  /** 画布实际显示高（缓存值） */
-  get real_h(): number { return this._real_h || this.h; }
-  protected _max_w = 0;
-  protected _max_h = 0;
-  get max_w(): number { return this._max_w; }
-  get max_h(): number { return this._max_h; }
   protected update_max_size(): void {
     const dpr = window.devicePixelRatio || 1;
-    this._max_w = Math.round((window.screen?.width ?? window.innerWidth) * dpr);
-    this._max_h = Math.round((window.screen?.height ?? window.innerHeight) * dpr);
+    this.lfw.viewport.set_max_size(
+      Math.round((window.screen?.width ?? window.innerWidth) * dpr),
+      Math.round((window.screen?.height ?? window.innerHeight) * dpr),
+    );
   }
-  protected _render_w: number = 0;
-  protected _render_h: number = 0;
   protected _view_w = 0;
   protected _view_h = 0;
   protected _cam_w = 0;
@@ -103,25 +91,22 @@ export class WorldRenderer implements IWorldRenderer {
   cam_scroll_x = 0;
 
   set_renderer_size(w: number, h: number): this {
-    this.w = w;
-    this.h = h;
+    this.lfw.viewport.set_render_size(w, h);
     this._renderer?.setSize(w, h, false);
-    this.world.update_scales(w, h);
     return this;
   }
 
-  set_render_resolution(w: number, h: number): void {
-    const rw = Math.max(0, Math.round(w || 0));
-    const rh = Math.max(0, Math.round(h || 0));
-    if (rw === this._render_w && rh === this._render_h) return;
-    this._render_w = rw;
-    this._render_h = rh;
-    this.apply_render_resolution();
-  }
-
-  set_view_size(w: number, h: number): void {
-    const vw = Math.max(1, Math.round(w || 0));
-    const vh = Math.max(1, Math.round(h || 0));
+  private _vw: number = 0;
+  private _vh: number = 0;
+  /** 同步 viewport.logical 到相机/光标/CSS 覆盖层；尺寸没变时直接返回 */
+  protected update_view_size(): void {
+    const { logical_w, logical_h } = this.lfw.viewport
+    const vw = Math.max(1, Math.round(logical_w || 0));
+    const vh = Math.max(1, Math.round(logical_h || 0));
+    if (this._vw == vw && this._vh == vh)
+      return;
+    this._vw = vw;
+    this._vh = vh;
     this.apply_camera_views(vw, vh, true);
     this.cursor_render?.set_view_size(vw, vh);
     this.on_win_resize();
@@ -170,18 +155,20 @@ export class WorldRenderer implements IWorldRenderer {
     }
   }
 
-  protected apply_render_resolution(): void {
+  /** 按当前 settings.render_w/h、viewport.logical 与实际画布尺寸刷新渲染缓冲区 */
+  protected update_render_resolution(): void {
     const { w, h } = this.resolve_render_size();
-    if (w === this.w && h === this.h) return;
+    const { render_w, render_h } = this.lfw.viewport;
+    if (w === render_w && h === render_h) return;
     this.set_renderer_size(w, h);
     this.cursor_render?.resize_render_target(w, h);
   }
 
   protected resolve_render_size(): { w: number; h: number } {
-    const qw = Math.max(0, Math.round(this._render_w || 0));
-    const qh = Math.max(0, Math.round(this._render_h || 0));
-    const sw = Math.max(1, this.world.view_w);
-    const sh = Math.max(1, this.world.view_h);
+    const qw = Math.max(0, Math.round(this.lfw.settings.render_w || 0));
+    const qh = Math.max(0, Math.round(this.lfw.settings.render_h || 0));
+    const sw = Math.max(1, this.lfw.viewport.logical_w);
+    const sh = Math.max(1, this.lfw.viewport.logical_h);
     if (qw > 0 && qh > 0) {
       // 分辨率只决定像素密度：画布跟随父 div、视口跟随 div 宽高比，
       // 所以这里按视口比例取「不超过所选分辨率」的最大尺寸，避免画面被拉伸
@@ -195,8 +182,8 @@ export class WorldRenderer implements IWorldRenderer {
   }
 
   protected resolve_auto_render_size(): { w: number; h: number } {
-    const sw = this.world.view_w;
-    const sh = this.world.view_h;
+    const sw = this.lfw.viewport.logical_w;
+    const sh = this.lfw.viewport.logical_h;
     const rect = this._renderer?.domElement.getBoundingClientRect();
     const dpr = typeof window === "undefined" ? 1 : (window.devicePixelRatio || 1);
     const w = rect?.width ?? 0;
@@ -212,9 +199,8 @@ export class WorldRenderer implements IWorldRenderer {
     const rect = this._renderer.domElement.getBoundingClientRect()
     const w = Math.round(rect.width) || parseInt(styles.width)
     const h = Math.round(rect.height) || parseInt(styles.height)
-    if (w > 0) this._real_w = w;
-    if (h > 0) this._real_h = h;
-    const view_w = Math.max(1, this.world.view_w)
+    this.lfw.viewport.set_display_size(w, h);
+    const view_w = Math.max(1, this.lfw.viewport.logical_w)
     const scale = w / view_w
     this._css_renderer.setSize(w / scale, h / scale)
     this._css_renderer.domElement.style.top = styles.top;
@@ -225,23 +211,20 @@ export class WorldRenderer implements IWorldRenderer {
     this._css_renderer.domElement.style.transform = `scale(${scale})`
     this._css_renderer.domElement.style.transformOrigin = `0px 0px`
     this.cursor_render.sync_overlay()
-    this.apply_render_resolution()
-    this.world.update_scales()
+    this.update_render_resolution()
   }
   constructor(world: World) {
     if (!world) debugger;
     if (!world.lfw) debugger;
 
     this.world = world;
-    this.lfw = world.lfw;
+    const lfw = this.lfw = world.lfw;
     this.update_max_size();
-    const w = world.view_w;
-    const h = world.view_h;
+    const w = lfw.viewport.logical_w;
+    const h = lfw.viewport.logical_h;
 
     this.bg_render = new BgRender(this);
     this.bg_flags = new TerrainIndicator(this);
-    this._render_w = world.settings.render_w;
-    this._render_h = world.settings.render_h;
     {
       const { w: rw, h: rh } = this.resolve_render_size();
       this.set_renderer_size(rw, rh);
@@ -296,6 +279,8 @@ export class WorldRenderer implements IWorldRenderer {
     this.add_bg_lights(this.bg_render.map_scene);
 
     window.addEventListener('resize', this.on_win_resize)
+    // 初始化相机/光标状态的缓存；在挂载画布前 on_win_resize 会自行提前返回
+    this.update_view_size()
   }
 
   /** 给背景类场景补一套与主场景一致的光照；2D 图层的无光照材质不受影响 */
@@ -372,9 +357,13 @@ export class WorldRenderer implements IWorldRenderer {
     if (info) info.reset();
     this.render_batches = 0;
     this.tu = this.world.TU;
+    // settings/viewport 是状态源；这里按需同步，外部无需主动通知渲染器
+    this.update_view_size();
+    this.update_render_resolution();
+    const { logical_w, logical_h } = this.lfw.viewport;
     this.apply_camera_views(
-      Math.max(1, Math.round(this.world.view_w || 0)),
-      Math.max(1, Math.round(this.world.view_h || 0)),
+      Math.max(1, Math.round(logical_w || 0)),
+      Math.max(1, Math.round(logical_h || 0)),
     );
     const utime = this.world.lifetime
     if (this.world.FPS <= this.world.dataset.UPS) {
@@ -411,10 +400,10 @@ export class WorldRenderer implements IWorldRenderer {
     this.ui_bg_camera.position.set(design_x, design_y, design_z);
     this.ui_fg_camera.position.set(design_x, design_y, design_z);
     const ui_x = design_x + this.ui_offset.x;
-    const ui_y = design_y + this.world.view_h + this.ui_offset.y;
+    const ui_y = design_y + this.lfw.viewport.logical_h + this.ui_offset.y;
     this.ui_bg_container.position.set(ui_x, ui_y, this.ui_offset.z)
     this.ui_fg_container.position.set(ui_x, ui_y, this.ui_offset.z)
-    const { settings: { entity_flags }, camera: view_camera, bg } = this.world;
+    const { lfw: { settings: { entity_flags } }, camera: view_camera, bg } = this.world;
     const scale_x = bg.zoom_x;
     const scale_y = bg.zoom_y;
     const scale_z = bg.zoom_z;
@@ -433,7 +422,7 @@ export class WorldRenderer implements IWorldRenderer {
     if (entity_flags != this.indicators)
       this.indicators = entity_flags;
     this.bg_render.render(dt);
-    const { bg_flags } = this.world.settings;
+    const { bg_flags } = this.lfw.settings;
     this.bg_flags.set_visible(!!(bg_flags & BG_INDICATINGS.terrain));
     this.bg_flags.render();
     this.bg_render.set_indicator_visible(!!(bg_flags & BG_INDICATINGS.layer));
@@ -698,7 +687,7 @@ export class WorldRenderer implements IWorldRenderer {
     }
     this._renderer = void 0;
     if (canvas) {
-      const { w, h } = this;
+      const { render_w: w, render_h: h } = this.lfw.viewport;
       this._canvas_ob.observe(canvas, { attributes: true, attributeFilter: ['style'] })
       if (typeof ResizeObserver !== 'undefined' && !this._canvas_resize_ob) {
         this._canvas_resize_ob = new ResizeObserver(() => this.on_win_resize());

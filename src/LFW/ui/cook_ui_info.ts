@@ -4,6 +4,7 @@ import { Ditto } from "../ditto";
 import { ImportError } from "../ditto/importer/ImportError";
 import { Factory } from "../Factory";
 import type { LFW } from "../LFW";
+import type { ICookedUIInfo } from "../loader/ui/ICookedUIInfo";
 import { floor } from '../utils/math/base';
 import { is_num_arr } from '../utils/type_check/is_num';
 import { is_str } from '../utils/type_check/is_str';
@@ -11,7 +12,6 @@ import type { Unsafe } from "../utils/type_check/Unsafe";
 import { parse_alignment } from "./alignment";
 import { normalize_flex_style } from "./flex_style";
 import type { IComponentInfo } from "./IComponentInfo";
-import type { ICookedUIInfo } from "../loader/ui/ICookedUIInfo";
 import type { IUIAction } from "./IUIAction";
 import type { INinePatch, IUIImgInfo } from "./IUIImgInfo.dat";
 import type { IUIInfo, TComponentInfo } from "./IUIInfo.dat";
@@ -312,15 +312,15 @@ export async function cook_ui_info(
     ret.size = [w, h, 0]
     ret.size_from_img = true;
   } else if (!parent) {
-    const { view_w, view_h } = lfw.world;
-    ret.size = [view_w || Defines.SAFE_SCREEN_WIDTH, view_h || Defines.SAFE_SCREEN_HEIGHT, 0]
+    const { screen_w, screen_h } = lfw.settings;
+    ret.size = [screen_w || Defines.SAFE_SCREEN_WIDTH, screen_h || Defines.SAFE_SCREEN_HEIGHT, 0]
     ret.follow_screen = !(ret.flex?.display === 'flex' && (ret.flex.fit_w || ret.flex.fit_h))
     if (ret.follow_screen) ret.pos = [0, 0, ret.pos[2]]
   }
   // 根节点开 px 时，尺寸始终取画布（逻辑视口），不按数据里的 size 换算
   if (!parent && (ret.px || ret.dp)) {
-    const { view_w, view_h } = lfw.world;
-    ret.size = [view_w || Defines.SAFE_SCREEN_WIDTH, view_h || Defines.SAFE_SCREEN_HEIGHT, 0]
+    const { screen_w, screen_h } = lfw.settings;
+    ret.size = [screen_w || Defines.SAFE_SCREEN_WIDTH, screen_h || Defines.SAFE_SCREEN_HEIGHT, 0]
     ret.size_declared = false;
     ret.size_from_img = false;
     ret.follow_screen = !(ret.flex?.display === 'flex' && (ret.flex.fit_w || ret.flex.fit_h))

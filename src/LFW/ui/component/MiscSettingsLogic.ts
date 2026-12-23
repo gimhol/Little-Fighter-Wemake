@@ -1,8 +1,7 @@
-import { SyncRenderEnum } from "../../defines/SyncRenderEnum";
 import { Defines } from "../../defines/defines";
+import { SyncRenderEnum } from "../../defines/SyncRenderEnum";
 import type { ISoundsCallback } from "../../ditto/sounds/ISoundsCallback";
 import type { ILFWCallback } from "../../ILFWCallback";
-import type { IWorldCallbacks } from "../../IWorldCallbacks";
 import { round_float } from "../../utils/math/round_float";
 import { ArrowSwitcher } from "./Slider/ArrowSwitcher";
 import { SliderHandle } from "./Slider/SliderHandle";
@@ -47,15 +46,13 @@ export class MiscSettingsLogic extends UIComponent {
     on_bgm_muted_changed: (muted) => this.bgm_toggle?.set_value(muted ? 0 : 1),
     on_sound_muted_changed: (muted) => this.sfx_toggle?.set_value(muted ? 0 : 1),
   }
-  cbs2: IWorldCallbacks = {
+  cbs3: ILFWCallback = {
     on_settings_change: (key, value) => {
       if (key === 'sync_render') this.render_rate?.set_value(render_rate_options.indexOf(value as SyncRenderEnum))
       else if (key === 'render_w' || key === 'render_h') this.sync_render_resolution();
       else if (key === 'touchpad_type') this.sync_touchpad_mode();
       else if (key === 'touchpad_player') this.sync_touchpad_player();
     },
-  }
-  cbs3: ILFWCallback = {
     on_broadcast: (message) => {
       if (message === "stats_visible:1") this.stats_visible?.set_value(1);
       else if (message === "stats_visible:0") this.stats_visible?.set_value(0);
@@ -63,7 +60,6 @@ export class MiscSettingsLogic extends UIComponent {
   }
   override on_start(): void {
     this.lfw.sounds.callbacks.add(this.cbs)
-    this.lfw.world.callbacks.add(this.cbs2)
     this.lfw.callbacks.add(this.cbs3)
     this.render_resolution?.set_items(this.resolution_presets().map(v => v.label));
     this.main_volume?.on_value_changed((_, s) => {
@@ -87,11 +83,11 @@ export class MiscSettingsLogic extends UIComponent {
       this.lfw.sounds.play_preset('cancel')
     })
     this.team_outline?.on_value_changed((v) => {
-      this.world.settings.outline_enabled = v;
+      this.lfw.settings.outline_enabled = v;
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
     this.render_rate?.on_value_changed((v) => {
-      this.world.settings.sync_render = render_rate_options[v];
+      this.lfw.settings.sync_render = render_rate_options[v];
       this.lfw.sounds.play_preset('ok')
     })
     const ups_arr = [30, 60]
@@ -116,36 +112,36 @@ export class MiscSettingsLogic extends UIComponent {
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
     this.bot_name_visible?.on_value_changed((v) => {
-      this.world.settings.bot_name_visible = v;
+      this.lfw.settings.bot_name_visible = v;
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
     this.reserve_visible?.on_value_changed((v) => {
-      this.world.settings.reserve_visible = v;
+      this.lfw.settings.reserve_visible = v;
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
     this.touchpad_mode?.on_value_changed((v) => {
       const mode = touchpad_mode_values[v] ?? 0;
-      this.world.settings.touchpad_type = mode;
+      this.lfw.settings.touchpad_type = mode;
       if (
         mode &&
-        (!this.world.settings.touchpad_player ||
-          !this.lfw.players.has(this.world.settings.touchpad_player))
+        (!this.lfw.settings.touchpad_player ||
+          !this.lfw.players.has(this.lfw.settings.touchpad_player))
       ) {
         const first = this.lfw.players.keys().next().value;
-        if (first) this.world.settings.touchpad_player = first;
+        if (first) this.lfw.settings.touchpad_player = first;
       }
       this.lfw.sounds.play_preset(mode ? 'ok' : 'cancel')
     })
     this.touchpad_player?.on_value_changed((v) => {
       const id = touchpad_player_ids[v];
       if (!id) return;
-      this.world.settings.touchpad_player = id;
+      this.lfw.settings.touchpad_player = id;
       this.lfw.sounds.play_preset('ok')
     })
     this.render_resolution?.on_value_changed((v) => {
       const presets = this.resolution_presets();
       const preset = presets[v] ?? presets[0];
-      this.world.apply_render_resolution(preset.w, preset.h);
+      this.lfw.set_render_size(preset.w, preset.h);
       this.lfw.layers?.resize_follow_screen();
       this.node.search_node('settings_frame')?.invalidate_flex();
       this.lfw.sounds.play_preset('ok')
@@ -159,10 +155,10 @@ export class MiscSettingsLogic extends UIComponent {
     this.bgm_volume?.set_factor(this.lfw.sounds.bgm_volume())
     this.sfx_volume?.set_factor(this.lfw.sounds.sound_volume())
     this.sfx_toggle?.set_value(this.lfw.sounds.sound_muted() ? 0 : 1)
-    this.team_outline?.set_factor(this.world.settings.outline_enabled)
-    this.bot_name_visible?.set_value(this.world.settings.bot_name_visible)
-    this.reserve_visible?.set_value(this.world.settings.reserve_visible)
-    this.render_rate?.set_value(render_rate_options.indexOf(this.world.settings.sync_render));
+    this.team_outline?.set_factor(this.lfw.settings.outline_enabled)
+    this.bot_name_visible?.set_value(this.lfw.settings.bot_name_visible)
+    this.reserve_visible?.set_value(this.lfw.settings.reserve_visible)
+    this.render_rate?.set_value(render_rate_options.indexOf(this.lfw.settings.sync_render));
     const ups_arr = [30, 60]
     const ups_idx = ups_arr.indexOf(this.world.dataset.UPS)
     this.ups?.set_value(ups_idx < 0 ? 1 : ups_idx);
@@ -175,28 +171,27 @@ export class MiscSettingsLogic extends UIComponent {
 
   protected resolution_presets() {
     return Defines.render_resolution_presets_within(
-      this.world.max_render_w,
-      this.world.max_render_h,
+      this.lfw.viewport.max_w,
+      this.lfw.viewport.max_h,
     );
   }
 
   protected sync_render_resolution(): void {
-    const { render_w, render_h } = this.world.settings;
+    const { render_w, render_h } = this.lfw.settings;
     const idx = this.resolution_presets()
       .findIndex(v => v.w === render_w && v.h === render_h);
     this.render_resolution?.set_value(idx < 0 ? 0 : idx);
   }
   protected sync_touchpad_mode(): void {
-    const idx = touchpad_mode_values.indexOf(this.world.settings.touchpad_type);
+    const idx = touchpad_mode_values.indexOf(this.lfw.settings.touchpad_type);
     this.touchpad_mode?.set_value(idx < 0 ? 0 : idx);
   }
   protected sync_touchpad_player(): void {
-    const idx = touchpad_player_ids.indexOf(this.world.settings.touchpad_player);
+    const idx = touchpad_player_ids.indexOf(this.lfw.settings.touchpad_player);
     this.touchpad_player?.set_value(idx < 0 ? 0 : idx);
   }
   override on_stop(): void {
     this.lfw.sounds.callbacks.del(this.cbs)
-    this.lfw.world.callbacks.del(this.cbs2)
     this.lfw.callbacks.del(this.cbs3)
   }
 }

@@ -64,18 +64,26 @@ export function frame_indexes_new(): IFrameIndexes {
   return {};
 }
 
-/** 面向朝向的成对帧ID字段（{1: 朝下, -1: 朝上}） */
 const frame_id_pair_fields = fields<IPairByFace<string>>({
-  [1]: str('朝下(1)', { nullable: true }),
-  [-1]: str('朝上(-1)', { nullable: true }),
+  [1]: str('朝右(1)', { nullable: true }),
+  [-1]: str('朝左(-1)', { nullable: true }),
 });
-
-/** 面向朝向的成对帧ID数组字段（{1: 朝下, -1: 朝上}） */
+function frame_id_pair_new(): IPairByFace<string> {
+  return {
+    [1]: '',
+    [-1]: '',
+  }
+}
 const frame_id_list_pair_fields = fields<IPairByFace<string[]>>({
-  [1]: str('朝下(1)', { nullable: true, array: true }),
-  [-1]: str('朝上(-1)', { nullable: true, array: true }),
+  [1]: str('朝右(1)', { nullable: true, array: true }),
+  [-1]: str('朝左(-1)', { nullable: true, array: true }),
 });
-
+function frame_id_list_pair_new(): IPairByFace<string[]> {
+  return {
+    [1]: [],
+    [-1]: [],
+  }
+}
 export const frame_indexes_fields = fields<IFrameIndexes>({
   default: str('默认动作', { nullable: true }),
   heavy_obj_walk: str('举重步行首帧', { nullable: true }),
@@ -85,12 +93,12 @@ export const frame_indexes_fields = fields<IFrameIndexes>({
   in_the_skys: str('空中帧', { nullable: true, array: true }),
   throwings: str('投掷帧', { nullable: true, array: true }),
   on_hands: str('手持帧', { nullable: true, array: true }),
-  falling: obj('摔落帧', { nullable: true, fields: frame_id_list_pair_fields }),
-  bouncing: obj('弹跳帧', { nullable: true, fields: frame_id_list_pair_fields }),
-  critical_hit: obj('会心一击帧', { nullable: true, fields: frame_id_list_pair_fields }),
-  injured: obj('受伤帧', { nullable: true, fields: frame_id_pair_fields }),
-  grand_injured: obj('重伤帧', { nullable: true, fields: frame_id_list_pair_fields }),
-  lying: obj('倒地帧', { nullable: true, fields: frame_id_pair_fields }),
+  falling: obj('摔落帧', { nullable: true, fields: frame_id_list_pair_fields, init: frame_id_list_pair_new }),
+  bouncing: obj('弹跳帧', { nullable: true, fields: frame_id_list_pair_fields, init: frame_id_list_pair_new }),
+  critical_hit: obj('会心一击帧', { nullable: true, fields: frame_id_list_pair_fields, init: frame_id_list_pair_new }),
+  injured: obj('受伤帧', { nullable: true, fields: frame_id_pair_fields, init: frame_id_pair_new }),
+  grand_injured: obj('重伤帧', { nullable: true, fields: frame_id_list_pair_fields, init: frame_id_list_pair_new }),
+  lying: obj('倒地帧', { nullable: true, fields: frame_id_pair_fields, init: frame_id_pair_new }),
   fire: str('火焰帧', { nullable: true, array: true }),
   ice: str('冰冻帧', { nullable: true }),
   on_ground: str('落地帧', { nullable: true }),

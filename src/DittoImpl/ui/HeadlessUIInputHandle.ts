@@ -76,28 +76,28 @@ export class HeadlessUIInputHandle implements IUIInputHandle {
   }
 
   protected pos_arg(e: IPointingEvent): string {
-    const { x, y } = this.lfw.world.ui_from_scene(e.scene_x, e.scene_y);
+    const { x, y } = this.lfw.ui_from_scene(e.scene_x, e.scene_y);
     return `--pos=${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
   }
 
   protected update_local_cursor(e: IPointingEvent, hidden: boolean | undefined, down?: boolean): void {
-    const { x, y } = this.lfw.world.ui_from_scene(e.scene_x, e.scene_y);
+    const { x, y } = this.lfw.ui_from_scene(e.scene_x, e.scene_y);
     set_local_cursor(this.lfw.world, x, y, hidden, down);
   }
 
   /** scene(NDC -1~1) → UI 坐标（左上为原点，y 向下），与 pos_arg 同一套换算 */
   protected to_ui(e: IPointingEvent): { x: number; y: number } {
-    return this.lfw.world.ui_from_scene(e.scene_x, e.scene_y);
+    return this.lfw.ui_from_scene(e.scene_x, e.scene_y);
   }
 
   /** UI 坐标 → 世界坐标（ui_bg/ui_fg 容器的位置） */
   protected to_world(node: UINode, x: number, y: number): { x: number; y: number; z: number } {
     const off = this.world_renderer.ui_offset;
     const cam = this.world_renderer.ui_bg_camera.position;
-    const { world } = this.lfw;
+    const { lfw } = this;
     return {
       x: cam.x + off.x + x,
-      y: cam.y + world.view_h + off.y - y,
+      y: cam.y + lfw.settings.screen_h + off.y - y,
       z: off.z + node.global_pos.z,
     };
   }

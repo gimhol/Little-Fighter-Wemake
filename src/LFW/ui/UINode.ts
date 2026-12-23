@@ -467,9 +467,9 @@ export class UINode implements IDebugging {
   }
 
   protected length_scale(axis: "x" | "y", unit: TLengthUnit = this.length_unit): number {
-    const world = this.lfw.world;
-    if (unit === "dp") return axis === "x" ? world.dp_scale_x : world.dp_scale_y;
-    return axis === "x" ? world.px_scale_x : world.px_scale_y;
+    const viewport = this.lfw.viewport;
+    if (unit === "dp") return axis === "x" ? viewport.dp_scale_x : viewport.dp_scale_y;
+    return axis === "x" ? viewport.px_scale_x : viewport.px_scale_y;
   }
 
   set_px_lengths(v: IPxLengths | undefined): this {
@@ -988,10 +988,11 @@ export class UINode implements IDebugging {
 
   update(dt: number) {
     if (this._root === this) {
-      const sx = this.lfw.world.px_scale_x;
-      const sy = this.lfw.world.px_scale_y;
-      const dx = this.lfw.world.dp_scale_x;
-      const dy = this.lfw.world.dp_scale_y;
+      const { viewport } = this.lfw;
+      const sx = viewport.px_scale_x;
+      const sy = viewport.px_scale_y;
+      const dx = viewport.dp_scale_x;
+      const dy = viewport.dp_scale_y;
       if (
         this._root_scale?.[0] !== sx ||
         this._root_scale?.[1] !== sy ||

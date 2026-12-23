@@ -1,5 +1,5 @@
-import { get_team_text_color } from "../../base/get_team_text_color";
-import { TeamEnum } from "../../defines/TeamEnum";
+
+import { get_team_info, TE, TeamInfoMap } from "../../defines/TeamEnum";
 import type { Stage } from "../../stage";
 import { floor, max } from '../../utils/math/base';
 import { UIComponent } from "./UIComponent";
@@ -32,7 +32,7 @@ export class TeamSituationText extends UIComponent {
   }
   set_team(team: number) {
     this._team = team;
-    this._team_color = get_team_text_color(team, get_team_text_color(TeamEnum.Team_2))
+    this._team_color = get_team_info(team, TeamInfoMap[TE.Team_2]).txt_color
     this.rr();
   }
   on_stage_change(curr: Stage) {

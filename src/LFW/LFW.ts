@@ -5,7 +5,7 @@ import { Graves } from "./base/Graves";
 import { BotController } from './bot/BotController';
 import { regist_buffs } from './buff/_';
 import { LocalController } from './controller/LocalController';
-import type { GameMode, IDataInfo, IStageExitInfo, IStageInfo, TStageExitSide } from './defines';
+import type { GameMode, IDataInfo, ISettings, IStageExitInfo, IStageInfo, TStageExitSide } from './defines';
 import * as D from "./defines";
 import { CMD, CMD_NAMES } from "./defines/CMD";
 import { AGK } from './defines/GameKey';
@@ -34,6 +34,7 @@ import { loop_offset } from './utils/container_help/loop_offset';
 import { MersenneTwister } from './utils/math/MersenneTwister';
 import { is_str } from './utils/type_check/is_str';
 import { encodeUTF8 } from './utils/utf8';
+import { Viewport } from "./Viewport";
 import { World } from "./World";
 import { ZipMgr, type ILoadedZip } from "./ZipMgr";
 
@@ -146,7 +147,9 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     throw e;
   }
 
-  readonly settings: Settings = new Settings()
+  readonly settings: Settings = new Settings();
+  /** 视口尺寸与 UI 单位换算（不依赖渲染器，随窗口/画布尺寸更新） */
+  readonly viewport: Viewport = new Viewport();
 
   get lang(): string { return this.i18n.lang }
   set lang(v: string) { this.set_lang(v) }
@@ -199,9 +202,6 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
 
   protected readonly _singletons = new Map<UI.UIComponentCls, UI.UIComponent>();
   protected _host_node?: UI.UINode;
-
-  /** @deprecated 使用 `layers` */
-  get ui_stacks(): UI.UILayers { return this.layers }
 
   get host_node(): UI.UINode {
     if (this._host_node) return this._host_node;
@@ -409,7 +409,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     this.images = new I.Ditto.ImageMgr(this);
     this.keyboard = new I.Ditto.Keyboard(this);
     this.keyboard.callback.add(this);
-    this.pointings = new I.Ditto.Pointings();
+    this.pointings = new I.Ditto.Pointings(this);
     I.Ditto.Cache.forget(LFW.DATA_TYPE, LFW.DATA_VERSION).catch(e => {
       I.Ditto.warn(e)
     })
@@ -419,16 +419,15 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     I.Ditto.Zip.forget_stored(LFW.DATA_TYPE, LFW.DATA_VERSION).catch(e => {
       I.Ditto.warn(e)
     })
-    this.world = new World(this, options);
-    this.pointings.set_screen_size(this.world.view_w, this.world.view_h);
-    this.world.callbacks.add({
-      on_settings_change: (k) => {
-        if (k === 'screen_w' || k === 'screen_h') {
-          this.pointings.set_screen_size(this.world.view_w, this.world.view_h);
-          this.layers?.resize_follow_screen();
-        }
-      },
-    });
+    if (options?.screen_w && options?.screen_h) {
+      this.settings.screen_w = options.screen_w;
+      this.settings.screen_h = options.screen_h;
+    }
+    this.viewport.set_logical_size(
+      this.settings.screen_w,
+      this.settings.screen_h,
+    );
+    this.world = new World(this);
     this.world.start_update();
     this.world.start_render();
     LFW.instances.push(this)
@@ -450,7 +449,55 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
       }
     })
     this.update_zip_names()
+    this.settings.on_settings_change = this.on_settings_change.bind(this)
   }
+
+  ui_from_scene(sx: number, sy: number): { x: number; y: number } {
+    const { screen_w, screen_h } = this.settings;
+    return {
+      x: (sx + 1) / 2 * screen_w,
+      y: (1 - sy) / 2 * screen_h,
+    };
+  }
+
+  scene_from_ui(x: number, y: number): { x: number; y: number } {
+    const { screen_w, screen_h } = this.settings;
+    return {
+      x: screen_w > 0 ? (x / screen_w) * 2 - 1 : 0,
+      y: screen_h > 0 ? 1 - (y / screen_h) * 2 : 0,
+    };
+  }
+
+  set_view_size(w: number, h: number): this {
+    this.settings.screen_w = w;
+    this.settings.screen_h = h;
+    return this;
+  }
+  set_render_size(w: number, h: number): this {
+    const max_w = this.viewport.max_w;
+    const max_h = this.viewport.max_h;
+    if (max_w > 0 && max_h > 0 && w > 0 && h > 0 && (w > max_w || h > max_h)) {
+      w = 0;
+      h = 0;
+    }
+    this.settings.render_w = w;
+    this.settings.render_h = h;
+    return this;
+  }
+  on_settings_change(k: keyof ISettings, curr: ISettings[typeof k], prev: ISettings[typeof k]) {
+    if (k === 'render_w' || k === 'render_h') {
+      const { render_w: w, render_h: h } = this.settings;
+      const viewport = D.Defines.resolution_viewport(w, h);
+      if (viewport) this.set_view_size(viewport.w, viewport.h);
+    } else if (k === 'screen_w' || k === 'screen_h') {
+      const { screen_w, screen_h } = this.settings;
+      this.viewport.set_logical_size(screen_w, screen_h);
+      this.layers?.resize_follow_screen();
+    } else if (k === 'sync_render') {
+      this.world.start_render();
+    }
+    this.callbacks.call('on_settings_change', k, curr, prev, this)
+  };
 
   random_entity_info(e: Entity) {
     const { left: l, right: r, near: n, far: f } = this.world;

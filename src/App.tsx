@@ -298,12 +298,12 @@ function App() {
 
   useEffect(() => {
     if (!lfw) return;
-    lfw.world.settings.entity_flags = entity_flags;
+    lfw.settings.entity_flags = entity_flags;
   }, [entity_flags]);
 
   useEffect(() => {
     if (!lfw) return;
-    lfw.world.settings.bg_flags = bg_flags;
+    lfw.settings.bg_flags = bg_flags;
   }, [bg_flags]);
 
   useEffect(() => {
@@ -428,16 +428,17 @@ function App() {
     on_pause_change: (v) => _set_paused(v),
     on_dataset_change: (key, value) => {
       set_world_dataset(d => { d[key] = value })
-    },
-    on_settings_change: (key, value, _prev, world) => {
+    }
+  })
+  useCallbacks(lfw?.callbacks, {
+    on_settings_change: (key, value, _prev, lfw) => {
       if (key === 'screen_w' || key === 'screen_h') {
-        if (!aspect_override) set_viewport({ w: world.view_w, h: world.view_h });
+        if (!aspect_override) set_viewport({ w: lfw.settings.screen_w, h: lfw.settings.screen_h });
       }
       if (aspect_override && (key === 'render_w' || key === 'render_h')) return;
       set_world_settings(d => { d[key] = value })
     },
   })
-
   useCallbacks(lfw?.sounds.callbacks, {
     on_muted_changed: v => set_app_state(d => { d.muted = v }),
     on_bgm_muted_changed: v => set_app_state(d => { d.bgm_muted = v }),
@@ -494,46 +495,46 @@ function App() {
       lfw.sounds.set_sound_muted(app_state.sound_muted);
       lfw.sounds.set_sound_volume(app_state.sound_volume);
       Object.assign(lfw.world.dataset, world_dataset);
-      Object.assign(lfw.world.settings, world_settings);
+      Object.assign(lfw.settings, world_settings);
       lfw.world.camera.zoom = app_state.camera_zoom;
       // 超出屏幕上限的固定分辨率退回自动
       {
-        const max_w = lfw.world.max_render_w;
-        const max_h = lfw.world.max_render_h;
-        const { render_w, render_h } = lfw.world.settings;
+        const max_w = lfw.viewport.max_w;
+        const max_h = lfw.viewport.max_h;
+        const { render_w, render_h } = lfw.settings;
         if (max_w > 0 && max_h > 0 && render_w > 0 && render_h > 0 &&
           (render_w > max_w || render_h > max_h)) {
-          lfw.world.settings.render_w = 0;
-          lfw.world.settings.render_h = 0;
+          lfw.settings.render_w = 0;
+          lfw.settings.render_h = 0;
         }
       }
       if (aspect_override) {
-        const { render_w, render_h } = lfw.world.settings;
+        const { render_w, render_h } = lfw.settings;
         const view_aspect = desired_viewport.w / desired_viewport.h;
         if (render_w > 0 && render_h > 0 &&
           Math.abs(render_w / render_h - view_aspect) / view_aspect > 0.01) {
-          lfw.world.settings.render_w = 0;
-          lfw.world.settings.render_h = 0;
+          lfw.settings.render_w = 0;
+          lfw.settings.render_h = 0;
         }
       }
       // 上面可能把分辨率退回自动，同步给 React 侧（fill_window 依赖它）
       set_world_settings(d => {
-        d.render_w = lfw.world.settings.render_w;
-        d.render_h = lfw.world.settings.render_h;
+        d.render_w = lfw.settings.render_w;
+        d.render_h = lfw.settings.render_h;
       });
       // 自动分辨率：视口取存档/安全区，之后由父 div 宽高比接管；
       // 固定分辨率：视口已由 on_settings_change 按所选分辨率的比例设置
       {
-        const { render_w, render_h } = lfw.world.settings;
+        const { render_w, render_h } = lfw.settings;
         if (!(render_w > 0 && render_h > 0)) {
-          lfw.world.set_view_size(desired_viewport.w, desired_viewport.h);
+          lfw.set_view_size(desired_viewport.w, desired_viewport.h);
         }
       }
-      set_viewport({ w: lfw.world.view_w, h: lfw.world.view_h });
+      set_viewport({ w: lfw.settings.screen_w, h: lfw.settings.screen_h });
       _set_bg_id(lfw.world.stage.bg.id);
       // 尚未绑定玩家时，首次触摸自动绑定 1P 并开启默认按钮式触控板
       const on_touchstart = () => {
-        const settings = lfw.world.settings;
+        const settings = lfw.settings;
         if (settings.touchpad_player && lfw.players.has(settings.touchpad_player)) return;
         const first = lfw.players.keys().next().value;
         if (!first) return;
@@ -696,7 +697,7 @@ function App() {
       const next = Defines.viewport_from_aspect(w / h);
       if (next.w === viewport.w && next.h === viewport.h) return;
       if (lfw) {
-        lfw.world.set_view_size(next.w, next.h);
+        lfw.set_view_size(next.w, next.h);
       } else {
         set_world_settings(d => {
           d.screen_w = next.w;
@@ -743,7 +744,7 @@ function App() {
       });
       return;
     }
-    const settings = lfw.world.settings;
+    const settings = lfw.settings;
     settings.touchpad_type = type;
     if (
       type !== TOUCH_PAD_TYPE_OFF &&
@@ -762,7 +763,7 @@ function App() {
       });
       return;
     }
-    const settings = lfw.world.settings;
+    const settings = lfw.settings;
     settings.touchpad_player = id;
     if (settings.touchpad_type === TOUCH_PAD_TYPE_OFF)
       settings.touchpad_type = TOUCH_PAD_TYPE_DEFAULT;
