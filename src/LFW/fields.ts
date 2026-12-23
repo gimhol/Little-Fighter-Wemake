@@ -350,7 +350,7 @@ export function as_array<T>(v: T | T[] | null | undefined): T[] {
   return Array.isArray(v) ? v : [v];
 }
 
-function _cook_object(
+function _read_object(
   source: Record<PropertyKey, unknown>,
   map: ReadonlyMap<PropertyKey, IField<any>>,
   target: object,
@@ -362,11 +362,11 @@ function _cook_object(
     if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
     const value = source[key];
     if (value === undefined) continue;
-    (target as any)[key] = _cook_value(value, field, `${path}.${String(key)}`, errors, warnings);
+    (target as any)[key] = _read_value(value, field, `${path}.${String(key)}`, errors, warnings);
   }
 }
 
-function _cook_value(
+function _read_value(
   value: unknown,
   field: IField<any>,
   path: string,
@@ -383,7 +383,7 @@ function _cook_value(
     const item_field = { ...field, array: false, nullable: false } as IField<any>;
     const ret = new Array<unknown>(value.length);
     for (let i = 0; i < value.length; i++) {
-      ret[i] = _cook_value(value[i], item_field, `${path}[${i}]`, errors, warnings);
+      ret[i] = _read_value(value[i], item_field, `${path}[${i}]`, errors, warnings);
     }
     return ret;
   }
@@ -401,7 +401,7 @@ function _cook_value(
       }
       const obj_field = field as IObjField<any, any>;
       const ret = obj_field.init();
-      _cook_object(value as Record<PropertyKey, unknown>, obj_field.fields, ret, path, errors, warnings);
+      _read_object(value as Record<PropertyKey, unknown>, obj_field.fields, ret, path, errors, warnings);
       return ret;
     }
     case 'map': {
@@ -413,7 +413,7 @@ function _cook_value(
       const ret: Record<string, unknown> = {};
       for (const key of Object.keys(value)) {
         Object.defineProperty(ret, key, {
-          value: _cook_value((value as Record<string, unknown>)[key], map_field.value as IField<any>, `${path}.${key}`, errors, warnings),
+          value: _read_value((value as Record<string, unknown>)[key], map_field.value as IField<any>, `${path}.${key}`, errors, warnings),
           enumerable: true,
           configurable: true,
           writable: true,
@@ -428,13 +428,13 @@ function _cook_value(
   }
 }
 
-export function cook_object<T extends object>(fields: Map<keyof T, IField<T>>, source: unknown, init: () => T): T {
+export function read_object<T extends object>(fields: Map<keyof T, IField<T>>, source: unknown, init: () => T): T {
   if (!source || typeof source !== 'object' || Array.isArray(source))
     throw new Error('cook_object failed!');
   const ret = init();
   const errors: string[] = [];
   const warnings: string[] = [];
-  _cook_object(
+  _read_object(
     source as Record<PropertyKey, unknown>,
     fields as ReadonlyMap<PropertyKey, IField<any>>,
     ret,
