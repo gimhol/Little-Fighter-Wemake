@@ -103,18 +103,18 @@ export class FrameIndicators {
   }
 
   private _apply_material_resolution(mat: T.LineMaterial): void {
-    const r = this._entity.world.renderer;
-    const w = r?.display_w ?? r?.w ?? 0;
-    const h = r?.display_h ?? r?.h ?? 0;
+    const viewport = this._entity.world.lfw.viewport;
+    const w = viewport.display_w;
+    const h = viewport.display_h;
     this._res_w = w;
     this._res_h = h;
     apply_debug_line_resolution(mat, w, h);
   }
 
   private _sync_resolution(): void {
-    const r = this._entity.world.renderer;
-    const w = r?.display_w ?? r?.w ?? 0;
-    const h = r?.display_h ?? r?.h ?? 0;
+    const viewport = this._entity.world.lfw.viewport;
+    const w = viewport.display_w;
+    const h = viewport.display_h;
     if (!(w > 0) || !(h > 0)) return;
     if (this._res_w === w && this._res_h === h) return;
     this._res_w = w;

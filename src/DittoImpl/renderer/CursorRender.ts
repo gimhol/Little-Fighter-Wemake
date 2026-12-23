@@ -149,7 +149,7 @@ export class CursorRender {
     this.sync_scale(view);
   }
   protected sync_scale(view: ICursorView): void {
-    const { px_scale_x: sx, px_scale_y: sy } = this.renderer.world;
+    const { px_scale_x: sx, px_scale_y: sy } = this.renderer.lfw.viewport;
     view.sprite.scale.set(view.w / (sx || 1), view.h / (sy || 1), 1);
   }
   protected sync_scales(): void {
@@ -174,7 +174,7 @@ export class CursorRender {
       this._renderer = void 0;
     }
     if (!host || !host.parentElement) return;
-    const { w, h } = this.renderer;
+    const { render_w: w, render_h: h } = this.renderer.lfw.viewport;
     if (!w || !h) return;
     const canvas = this._canvas = document.createElement("canvas");
     canvas.className = csses.cursor_overlay;

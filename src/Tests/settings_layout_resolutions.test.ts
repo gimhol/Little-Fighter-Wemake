@@ -109,7 +109,8 @@ function make_lfw(): any {
       pin: () => { },
     },
     factory: { create_components: () => [] },
-    world: { view_w: 794, view_h: 450, px_scale_x: 1, px_scale_y: 1, dp_scale_x: 1, dp_scale_y: 1 },
+    settings: { screen_w: 794, screen_h: 450 },
+    viewport: { px_scale_x: 1, px_scale_y: 1, dp_scale_x: 1, dp_scale_y: 1 },
   };
 }
 
@@ -124,10 +125,10 @@ function find(node: UINode, id: string): UINode | undefined {
 
 async function build(view_w: number, view_h: number, sx: number, sy: number): Promise<UINode> {
   const lfw = make_lfw();
-  lfw.world.view_w = view_w;
-  lfw.world.view_h = view_h;
-  lfw.world.px_scale_x = sx;
-  lfw.world.px_scale_y = sy;
+  lfw.settings.screen_w = view_w;
+  lfw.settings.screen_h = view_h;
+  lfw.viewport.px_scale_x = sx;
+  lfw.viewport.px_scale_y = sy;
   const raw = ui_info(join(ROOT, 'lf2s/origin/prel_data/ui/settings_page.ui.xml'));
   const info = await cook_ui_info(lfw, raw);
   const root = UINodeBuilder.create(lfw, info);
@@ -163,9 +164,9 @@ function cases(): ICase[] {
 
 test('视口尺寸变化后重新布局', async () => {
   const root = await build(886, 450, 1, 1);
-  const lfw = (root as unknown as { lfw: { world: Record<string, number> } }).lfw;
-  lfw.world.view_w = 794;
-  lfw.world.view_h = 596;
+  const lfw = (root as unknown as { lfw: { settings: Record<string, number> } }).lfw;
+  lfw.settings.screen_w = 794;
+  lfw.settings.screen_h = 596;
   root.resize(794, 596);
   for (let i = 0; i < 12; i++) root.update(16);
 

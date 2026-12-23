@@ -64,20 +64,12 @@ export class WorldRenderer implements IWorldRenderer {
   protected fg_scene = new Scene();
   protected ui_bg_scene = new Scene();
   protected ui_fg_scene = new Scene();
-  w: number = 0;
-  h: number = 0;
-  protected _display_w = 0;
-  protected _display_h = 0;
-  protected _max_w = 0;
-  protected _max_h = 0;
-  get display_w(): number { return this._display_w }
-  get display_h(): number { return this._display_h }
-  get max_w(): number { return this._max_w; }
-  get max_h(): number { return this._max_h; }
   protected update_max_size(): void {
     const dpr = window.devicePixelRatio || 1;
-    this._max_w = Math.round((window.screen?.width ?? window.innerWidth) * dpr);
-    this._max_h = Math.round((window.screen?.height ?? window.innerHeight) * dpr);
+    this.lfw.viewport.set_max_size(
+      Math.round((window.screen?.width ?? window.innerWidth) * dpr),
+      Math.round((window.screen?.height ?? window.innerHeight) * dpr),
+    );
   }
   protected _render_w: number = 0;
   protected _render_h: number = 0;
@@ -101,10 +93,8 @@ export class WorldRenderer implements IWorldRenderer {
   cam_scroll_x = 0;
 
   set_renderer_size(w: number, h: number): this {
-    this.w = w;
-    this.h = h;
+    this.lfw.viewport.set_render_size(w, h);
     this._renderer?.setSize(w, h, false);
-    this.world.update_scales(w, h);
     return this;
   }
 
@@ -170,7 +160,8 @@ export class WorldRenderer implements IWorldRenderer {
 
   protected apply_render_resolution(): void {
     const { w, h } = this.resolve_render_size();
-    if (w === this.w && h === this.h) return;
+    const { render_w, render_h } = this.lfw.viewport;
+    if (w === render_w && h === render_h) return;
     this.set_renderer_size(w, h);
     this.cursor_render?.resize_render_target(w, h);
   }
@@ -210,8 +201,7 @@ export class WorldRenderer implements IWorldRenderer {
     const rect = this._renderer.domElement.getBoundingClientRect()
     const w = Math.round(rect.width) || parseInt(styles.width)
     const h = Math.round(rect.height) || parseInt(styles.height)
-    if (w > 0) this._display_w = w;
-    if (h > 0) this._display_h = h;
+    this.lfw.viewport.set_display_size(w, h);
     const view_w = Math.max(1, this.lfw.settings.screen_w)
     const scale = w / view_w
     this._css_renderer.setSize(w / scale, h / scale)
@@ -224,7 +214,6 @@ export class WorldRenderer implements IWorldRenderer {
     this._css_renderer.domElement.style.transformOrigin = `0px 0px`
     this.cursor_render.sync_overlay()
     this.apply_render_resolution()
-    this.world.update_scales()
   }
   constructor(world: World) {
     if (!world) debugger;
@@ -696,7 +685,7 @@ export class WorldRenderer implements IWorldRenderer {
     }
     this._renderer = void 0;
     if (canvas) {
-      const { w, h } = this;
+      const { render_w: w, render_h: h } = this.lfw.viewport;
       this._canvas_ob.observe(canvas, { attributes: true, attributeFilter: ['style'] })
       if (typeof ResizeObserver !== 'undefined' && !this._canvas_resize_ob) {
         this._canvas_resize_ob = new ResizeObserver(() => this.on_win_resize());

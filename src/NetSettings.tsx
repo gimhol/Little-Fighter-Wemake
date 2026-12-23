@@ -55,8 +55,8 @@ function set_sync_render(lfw: LFW, v: SyncRenderEnum) {
 
 function step_render_resolution(lfw: LFW, current: number, dir: -1 | 1) {
   const list = Defines.render_resolution_presets_within(
-    lfw.world.max_render_w,
-    lfw.world.max_render_h,
+    lfw.viewport.max_w,
+    lfw.viewport.max_h,
   );
   const next = list[(current + dir + list.length) % list.length];
   lfw.set_render_size(next.w, next.h);
@@ -244,8 +244,8 @@ export function NetSettings(props: { lfw: LFW; on_close(): void }) {
   const touchpad_player_index = Math.max(0, PLAYER_IDS.indexOf(lfw.settings.touchpad_player));
   const render_index = Math.max(0, RENDER_RATE_OPTIONS.indexOf(lfw.settings.sync_render));
   const resolution_presets = Defines.render_resolution_presets_within(
-    lfw.world.max_render_w,
-    lfw.world.max_render_h,
+    lfw.viewport.max_w,
+    lfw.viewport.max_h,
   );
   const resolution_index = Math.max(0, resolution_presets.findIndex(
     (v) => v.w === lfw.settings.render_w && v.h === lfw.settings.render_h,

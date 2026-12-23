@@ -34,6 +34,7 @@ import { loop_offset } from './utils/container_help/loop_offset';
 import { MersenneTwister } from './utils/math/MersenneTwister';
 import { is_str } from './utils/type_check/is_str';
 import { encodeUTF8 } from './utils/utf8';
+import { Viewport } from "./Viewport";
 import { World } from "./World";
 import { ZipMgr, type ILoadedZip } from "./ZipMgr";
 
@@ -147,6 +148,8 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   }
 
   readonly settings: Settings = new Settings();
+  /** 视口尺寸与 UI 单位换算（不依赖渲染器，随窗口/画布尺寸更新） */
+  readonly viewport: Viewport = new Viewport();
 
   get lang(): string { return this.i18n.lang }
   set lang(v: string) { this.set_lang(v) }
@@ -416,7 +419,15 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     I.Ditto.Zip.forget_stored(LFW.DATA_TYPE, LFW.DATA_VERSION).catch(e => {
       I.Ditto.warn(e)
     })
-    this.world = new World(this, options);
+    if (options?.screen_w && options?.screen_h) {
+      this.settings.screen_w = options.screen_w;
+      this.settings.screen_h = options.screen_h;
+    }
+    this.viewport.set_logical_size(
+      this.settings.screen_w,
+      this.settings.screen_h,
+    );
+    this.world = new World(this);
     this.pointings.set_screen_size(this.settings.screen_w, this.settings.screen_h);
     this.callbacks.add({
       on_settings_change: (k) => {
@@ -472,8 +483,8 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     return this;
   }
   set_render_size(w: number, h: number): this {
-    const max_w = this.world.max_render_w;
-    const max_h = this.world.max_render_h;
+    const max_w = this.viewport.max_w;
+    const max_h = this.viewport.max_h;
     if (max_w > 0 && max_h > 0 && w > 0 && h > 0 && (w > max_w || h > max_h)) {
       w = 0;
       h = 0;

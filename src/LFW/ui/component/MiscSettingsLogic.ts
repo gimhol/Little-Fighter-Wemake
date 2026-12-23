@@ -171,8 +171,8 @@ export class MiscSettingsLogic extends UIComponent {
 
   protected resolution_presets() {
     return Defines.render_resolution_presets_within(
-      this.world.max_render_w,
-      this.world.max_render_h,
+      this.lfw.viewport.max_w,
+      this.lfw.viewport.max_h,
     );
   }
 

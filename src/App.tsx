@@ -499,8 +499,8 @@ function App() {
       lfw.world.camera.zoom = app_state.camera_zoom;
       // 超出屏幕上限的固定分辨率退回自动
       {
-        const max_w = lfw.world.max_render_w;
-        const max_h = lfw.world.max_render_h;
+        const max_w = lfw.viewport.max_w;
+        const max_h = lfw.viewport.max_h;
         const { render_w, render_h } = lfw.settings;
         if (max_w > 0 && max_h > 0 && render_w > 0 && render_h > 0 &&
           (render_w > max_w || render_h > max_h)) {

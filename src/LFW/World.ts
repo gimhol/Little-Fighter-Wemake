@@ -46,7 +46,6 @@ import { Stage } from "./stage/Stage";
 import { read_ice_piece_randomings, write_ice_piece_randomings } from './state/spawn_ice_piece';
 import { TeamSituation } from './TeamSituation';
 import { TerrainWorld } from "./terrain/TerrainWorld";
-import { pixel_scale } from "./ui/px_unit";
 import { round_float } from './utils';
 import type { ByteReader } from './utils/ByteReader';
 import type { ByteWriter } from './utils/ByteWriter';
@@ -100,11 +99,6 @@ export class World {
   replaying: boolean = false;
   readonly camera: Camera;
   public renderer: IWorldRenderer;
-  /** 渲染像素 / UI 逻辑单位的缩放 */
-  protected _px_scale_x: number = 1;
-  protected _px_scale_y: number = 1;
-  protected _dp_scale_x: number = 1;
-  protected _dp_scale_y: number = 1;
 
   readonly entity_map = new Map<number, Entity>();
   readonly entities: Entity[] = [];
@@ -177,33 +171,15 @@ export class World {
     this.callbacks.call('on_dataset_change', k as any, curr, prev, this)
   };
 
-  get max_render_w(): number { return this.renderer.max_w ?? 0 }
-  get max_render_h(): number { return this.renderer.max_h ?? 0 }
-
   set_render_size(w: number, h: number): this {
     this.renderer.set_render_resolution?.(w, h);
     const viewport = Defines.resolution_viewport(w, h);
     if (viewport) this.renderer.set_view_size?.(viewport.w, viewport.h);
-    this.update_scales();
     return this;
   }
   set_screen_size(w: number, h: number): this {
-    this.update_scales();
+    this.lfw.viewport.set_logical_size(w, h);
     this.renderer.set_view_size?.(w, h);
-    return this;
-  }
-  get px_scale_x(): number { return this._px_scale_x }
-  get px_scale_y(): number { return this._px_scale_y }
-  get dp_scale_x(): number { return this._dp_scale_x }
-  get dp_scale_y(): number { return this._dp_scale_y }
-
-  /** 尺寸变化时重算渲染缩放 */
-  update_scales(w?: number, h?: number): this {
-    const { screen_w, screen_h } = this.lfw.settings;
-    this._px_scale_x = pixel_scale(w ?? this.renderer?.w ?? 0, screen_w);
-    this._px_scale_y = pixel_scale(h ?? this.renderer?.h ?? 0, screen_h);
-    this._dp_scale_x = pixel_scale(this.renderer?.display_w ?? 0, screen_w);
-    this._dp_scale_y = pixel_scale(this.renderer?.display_h ?? 0, screen_h);
     return this;
   }
 
@@ -225,18 +201,13 @@ export class World {
   get game_time() { return this._game_time.value }
   get lifetime() { return this._lifetime }
 
-  constructor(lfw: LFW, screen?: { screen_w?: number; screen_h?: number }) {
+  constructor(lfw: LFW) {
     this.lfw = lfw;
     this.collision_store = new CollisionStore(this.lfw);
-    if (screen?.screen_w && screen?.screen_h) {
-      this.lfw.settings.screen_w = screen.screen_w;
-      this.lfw.settings.screen_h = screen.screen_h;
-    }
     this._bg = new Background(this, Defines.VOID_BG);
     this._stage = new Stage(this, Defines.VOID_STAGE);
     this.camera = new Camera(this);
     this.renderer = new Ditto.WorldRender(this);
-    this.update_scales();
     this.dataset.on_dataset_change = this.on_dataset_change.bind(this)
   }
   team_come(_team: number, x: number, y: number, z: number) {
