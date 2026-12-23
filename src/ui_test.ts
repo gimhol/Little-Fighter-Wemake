@@ -65,7 +65,7 @@ function find_node(root: UINode, id: string): UINode | undefined {
 
 /** UI 坐标 → scene 坐标（`pos_arg` 的逆运算） */
 function pointer_event(lfw: LFW, x: number, y: number, button: number = 0): IPointingEvent {
-  const scene = lfw.world.scene_from_ui(x, y);
+  const scene = lfw.scene_from_ui(x, y);
   return {
     x,
     y,

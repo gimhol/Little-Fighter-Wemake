@@ -94,10 +94,10 @@ export class HeadlessUIInputHandle implements IUIInputHandle {
   protected to_world(node: UINode, x: number, y: number): { x: number; y: number; z: number } {
     const off = this.world_renderer.ui_offset;
     const cam = this.world_renderer.ui_bg_camera.position;
-    const { world } = this.lfw;
+    const { lfw } = this;
     return {
       x: cam.x + off.x + x,
-      y: cam.y + world.view_h + off.y - y,
+      y: cam.y + lfw.settings.screen_h + off.y - y,
       z: off.z + node.global_pos.z,
     };
   }
