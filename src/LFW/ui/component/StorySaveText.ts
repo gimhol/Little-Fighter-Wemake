@@ -1,5 +1,6 @@
 import type { LFW } from "../../LFW";
 import type { IStorySaveData, StorySlotMode } from "../../StorySaveManager";
+import { story_hero } from "../../StoryHero";
 
 function pad2(value: number): string {
   return `${value}`.padStart(2, "0");
@@ -33,7 +34,7 @@ export function story_save_slot_label(
   if (!save) return `${slot_text} · ${lfw.t("story.save.empty")}`;
   const stage = lfw.datas.stages.find((v) => v.id === save.stage_id);
   const title = lfw.t(stage?.title ?? stage?.name ?? save.stage_id);
-  const fighter = lfw.datas.find_fighter(save.fighter_id);
+  const fighter = story_hero(lfw, save.stage_id) ?? lfw.datas.find_fighter(save.fighter_id);
   const fighter_name = lfw.t(fighter?.base.name ?? save.fighter_id);
   const time = story_save_time(save.updated_at);
   let ret = `${slot_text} · ${title} · ${fighter_name} · ${time}`;

@@ -12,6 +12,8 @@ import { MersenneTwister } from "@/LFW/utils/math/MersenneTwister";
 import { PrevMap, PrevSet } from "@/LFW/base/PrevMap";
 import { ValBagStore } from "@/LFW/base/ValBagStore";
 import { Callbacks } from "@/LFW/base/Callbacks";
+import { EntityCounts } from "@/LFW/EntityCounts";
+import { TeamSituation } from "@/LFW/TeamSituation";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
 import { ByteReader } from "@/LFW/utils/ByteReader";
 import {
@@ -167,7 +169,7 @@ function make_world(fx: ReturnType<typeof make_data_fixture>) {
   w.alive_players_count_by_team = new Map();
   w._team_situations = new PrevMap();
   w._alive_teams = new PrevSet();
-  w.ground_weapon_counts = new Map();
+  w.ground_weapon_counts = new EntityCounts(750);
   w._entities_map = new Map();
   w._gones = new Set();
   w.pairs_compared = 0;
@@ -237,9 +239,11 @@ describe("World: 字节快照往返", () => {
     aw._fn_locked = 1;
     aw.alive_players_count = 2;
     aw.alive_players_count_by_team.set(1, 2);
-    aw.ground_weapon_counts.set(750, 3);
+    aw.ground_weapon_counts.add(1500);
+    aw.ground_weapon_counts.add(1500);
+    aw.ground_weapon_counts.add(1500);
     aw._team_situations.begin();
-    aw._team_situations.set(1, { team: 1, hp_max: 100, hp_r: 80, hp: 60, alives: 2, reserve: 1 });
+    aw._team_situations.set(1, TeamSituation.create({ team: 1, hp_max: 100, hp_r: 80, hp: 60, alives: 2, reserve: 1 }));
     aw._team_situations.commit();
     aw._alive_teams.begin();
     aw._alive_teams.add(1);
@@ -286,7 +290,7 @@ describe("World: 字节快照往返", () => {
     expect(bw._game_time.value).toBe(45);
     expect(bw.alive_players_count).toBe(2);
     expect([...bw.alive_players_count_by_team.entries()]).toEqual([[1, 2]]);
-    expect([...bw.ground_weapon_counts.entries()]).toEqual([[750, 3]]);
+    expect(bw.ground_weapon_counts.total(1500)).toBe(3);
     expect(bw._team_situations.curr.get(1)?.hp).toBe(60);
     expect([...bw._alive_teams.curr]).toEqual([1]);
     expect([...bw.puppet_teams]).toEqual([1]);

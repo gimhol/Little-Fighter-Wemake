@@ -40,6 +40,7 @@ import {
 } from "./entity";
 import { spark_point } from './entity/entity_helper';
 import { summary_mgr } from "./entity/SummaryMgr";
+import { EntityCounts } from "./EntityCounts";
 import type { IWorldCallbacks } from "./IWorldCallbacks";
 import type { LFW } from "./LFW";
 import { Stage } from "./stage/Stage";
@@ -57,6 +58,7 @@ const LOOKUP_UPDATE_INTERVAL = 2;
 const MAX_DEBUG_ENTITIES = 355
 const MAX_STEP_ERRORS = 120
 const WEAPON_X_SECTION = 750;
+const TEAM_X_SECTION = 300;
 const x_sorter = (a: Entity, b: Entity) => {
   const d = a.aabb_min_x - b.aabb_min_x;
   if (d !== 0) return d;
@@ -116,7 +118,9 @@ export class World {
   pairs_compared: number = 0;
   render_cost: number = 0;
   public alive_players_count: number = 0;
+
   public readonly alive_players_count_by_team = new Map<number, number>();
+  public readonly fighter_counts = new EntityCounts(TEAM_X_SECTION);
   private readonly _alive_players_by_team = new Map<number, number>();
   private readonly _team_situations = new PrevMap<number, TeamSituation>();
   get team_situations(): ReadonlyPrevMap<number, TeamSituation> {
@@ -133,7 +137,7 @@ export class World {
   public extra_steps: number = 0;
   /** 追帧：每次额外推进的时间预算(ms)，避免长时间阻塞主线程 */
   public extra_step_budget_ms: number = 16;
-  readonly ground_weapon_counts = new Map<number, number>();
+  readonly ground_weapon_counts = new EntityCounts(WEAPON_X_SECTION);
   get bg() { return this._bg; }
 
   get terrain(): TerrainWorld {
@@ -813,13 +817,19 @@ export class World {
     entities.sort(x_sorter);
     this.ground_weapon_counts.clear();
 
+    this.fighter_counts.clear();
+    for (let i = 0; i < len; i++) {
+      const a = entities[i];
+      if (a.frame.id !== FID.Gone && is_fighter(a) && a.hp > 0) {
+        this.fighter_counts.add(a.x, a.team);
+      }
+    }
+
     for (let i = 0; i < len; i++) {
       const a = entities[i];
       if (a.frame.id === FID.Gone) continue;
       if (is_weapon(a) && a.is_on_ground) {
-        const section = round(a.x / WEAPON_X_SECTION);
-        const count = this.ground_weapon_counts.get(section) ?? 0;
-        this.ground_weapon_counts.set(section, count + 1)
+        this.ground_weapon_counts.add(a.x);
       }
       const { ctrl, lifetime } = a
       const lookingup = 0 == (lifetime % LOOKUP_UPDATE_INTERVAL);
@@ -1063,11 +1073,7 @@ export class World {
     this._team_situations.write(w, write_number, TeamSituation.write);
     this._alive_teams.write(w, write_number);
 
-    w.u32(this.ground_weapon_counts.size);
-    for (const [section, count] of this.ground_weapon_counts) {
-      w.f64(section);
-      w.f64(count);
-    }
+    this.ground_weapon_counts.write(w);
     summary_mgr.write(w);
 
     w.u32(this.lfw.cmds.length);
@@ -1237,11 +1243,7 @@ export class World {
       this._team_situations.read(r, read_number, TeamSituation.read2);
       this._alive_teams.read(r, read_number);
 
-      this.ground_weapon_counts.clear();
-      const weapon_count_n = r.u32();
-      for (let i = 0; i < weapon_count_n; i++) {
-        this.ground_weapon_counts.set(r.f64(), r.f64());
-      }
+      this.ground_weapon_counts.read(r);
       summary_mgr.read(r);
 
       this.lfw.cmds.length = 0;
@@ -1362,7 +1364,6 @@ export class World {
   weapon_section_at(x: number): number {
     return round(x / WEAPON_X_SECTION);
   }
-
   random_weapon_x(exclude_section?: number): number {
     const { mt } = this.lfw;
     const { left, right } = this;
@@ -1383,9 +1384,14 @@ export class World {
     return x;
   }
 
-  weapon_count_at(x: number): number {
-    return this.ground_weapon_counts.get(this.weapon_section_at(x)) ?? 0
+  fighter_count_at(x: number, team: number, reverse: boolean = false): number {
+    return this.fighter_counts.count(x, team, reverse);
   }
+
+  weapon_count_at(x: number): number {
+    return this.ground_weapon_counts.total(x);
+  }
+
   private calc_puppet_teams() {
     this.puppet_teams.clear();
     for (const e of this.entities) {

@@ -10,6 +10,7 @@ export function xml_2_story_info(el: IXMLElement): IStoryInfo {
   ret.id     /**/ = el.get_str("id", ret.id)
   ret.name   /**/ = el.get_str("name", ret.name)
   ret.desc   /**/ = el.get_str("desc", ret.desc)
+  ret.hero_id /**/ = el.get_str("hero_id", ret.hero_id)
   ret.chapters /**/ = xml_2_non_empty(el, "chapter", xml_2_chapter_info) ?? []
   delete_undefined(ret);
   reorder_fields(ret, story_info_fields);
@@ -21,6 +22,7 @@ export function xml_x_story_info(xml: IXML, s: IStoryInfo, tag: string): IXMLEle
   el.set_attr("id", s.id);
   el.set_attr("name", s.name);
   el.set_attr("desc", s.desc);
+  el.set_attr("hero_id", s.hero_id);
   xml_x_non_empty(xml, s.chapters, 'chapter', xml_x_chapter_info, el);
   return el;
 }

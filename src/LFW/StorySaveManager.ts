@@ -4,6 +4,7 @@ import { as_key_role, set_team } from "./entity/entity_helper";
 import type { LFW } from "./LFW";
 import type { IStoryProgressData } from "./StoryProgress";
 import type { IStageExitInfo } from "./defines/IStageInfo";
+import { story_hero } from "./StoryHero";
 
 export const STORY_SAVE_VERSION = 1;
 export const STORY_SAVE_SLOT_COUNT = 4;
@@ -205,7 +206,7 @@ export class StorySaveManager {
       Ditto.warn(`[${StorySaveManager.name}] story save points to a missing stage: ${data.stage_id}`);
       return false;
     }
-    const fighter_data = lfw.datas.find_fighter(data.fighter_id);
+    const fighter_data = story_hero(lfw, data.stage_id) ?? lfw.datas.find_fighter(data.fighter_id);
     if (!fighter_data) {
       Ditto.warn(`[${StorySaveManager.name}] story save points to a missing fighter: ${data.fighter_id}`);
       return false;

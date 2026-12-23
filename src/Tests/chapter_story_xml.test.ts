@@ -83,6 +83,7 @@ const story: IStoryInfo = {
   id: "story_1",
   name: "Story 1",
   desc: "first story",
+  hero_id: "11",
   chapters: [chapter],
 };
 

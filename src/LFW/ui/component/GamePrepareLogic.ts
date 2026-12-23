@@ -6,9 +6,13 @@ import type { ILFWCallback } from "../../ILFWCallback";
 import { WorldDataset } from "../../WorldDataset";
 import { BackgroundSwitcher } from "./BackgroundSwitcher";
 import { CharMenuLogic } from "./CharMenu/CharMenuLogic";
+import { CharMenuState } from "./CharMenu/CharMenuState";
+import { SlotState } from "./CharMenu/SlotState";
+import { SlotStep } from "./CharMenu/SlotStep";
 import { Picture } from "./Picture";
 import { StageSwitcher } from "./StageSwitcher";
 import { UIComponent } from "./UIComponent";
+import { story_hero } from "../../StoryHero";
 export interface IGamePrepareLogicProps {
   stage_switcher: StageSwitcher | null,
   bg_switcher: BackgroundSwitcher | null,
@@ -56,6 +60,11 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
     return undefined;
   }
 
+  protected get story_hero_data() {
+    const stage = this.story_stage;
+    return stage ? story_hero(this.lfw, stage.id) : undefined;
+  }
+
   get game_mode(): GameMode {
     switch (this.props.game_mode) {
       case GAME_MODE_SURVIVAL:
@@ -101,6 +110,7 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
       if (char_menu_logic) {
         char_menu_logic.min_player = 1;
         char_menu_logic.max_player = 1;
+        this.prepare_story_hero(char_menu_logic);
       }
     } else {
       background_row?.set_visible(true).set_disabled(false);
@@ -109,6 +119,34 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
     }
     // 背景大头像/随机问号：跟随选角（未选默认 Julian）
     this.refresh_selection_face()
+  }
+
+  protected prepare_story_hero(char_menu_logic: CharMenuLogic): void {
+    const hero = this.story_hero_data;
+    if (!hero) return;
+    const player = this.lfw.player("1");
+    char_menu_logic.oids = [hero.id];
+    char_menu_logic.players.clear();
+    char_menu_logic.prev_players.clear();
+    char_menu_logic.players.set(player, new SlotState({
+      fighter: hero,
+      random: false,
+      step: SlotStep.Ready,
+      team: TeamEnum.Team_1,
+    }));
+    for (const id of ["btn_reset_all", "btn_update_random", "hints", "countdown_text"]) {
+      const node = this.node.search_node(id);
+      if (!node) continue;
+      node.set_visible(false);
+      node.set_disabled(true);
+    }
+    for (const id of ["players_row_2", "player_layout_1", "player_layout_2", "player_layout_3"]) {
+      this.node.search_node(id)?.set_visible(false);
+    }
+    char_menu_logic.update_slots();
+    char_menu_logic.fsm.use(CharMenuState.GameSetting);
+    const fight = this.node.search_node("btn_fight");
+    if (fight) fight.focused = true;
   }
 
   /** 每帧跟随选角刷新背景大头像/随机问号（无变化时零开销） */
@@ -192,6 +230,7 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
 
     const { bg_switcher, stage_switcher } = this.props
     const game_mode = this.game_mode
+    const story_hero_data = game_mode === GameMode.Story ? this.story_hero_data : undefined;
     const is_survival_rank = is_survival_rank_mode(game_mode)
     if (is_survival_rank) this.reset_world_dataset()
     const survival_stage = is_survival_rank
@@ -225,7 +264,7 @@ export class GamePrepareLogic extends UIComponent<IGamePrepareLogicProps> {
 
     for (const [player, slot_info] of char_menu_logic.players) {
       const { is_com } = player;
-      const { fighter: fighter_data } = slot_info;
+      const fighter_data = story_hero_data ?? slot_info.fighter;
       if (!fighter_data) {
         Ditto.warn(`[${GamePrepareLogic.TAG}::start_game] failed to create fighter. figher data: ${fighter_data}`);
         continue;

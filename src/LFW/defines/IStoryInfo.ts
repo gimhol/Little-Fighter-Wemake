@@ -33,6 +33,14 @@ export interface IStoryInfo {
   desc?: string;
 
   /**
+   * 故事指定的主角角色 ID
+   *
+   * @type {string}
+   * @memberof IStoryInfo
+   */
+  hero_id?: string;
+
+  /**
    * 故事内的章节列表
    *
    * @type {IChapterInfo[]}
@@ -52,6 +60,7 @@ export const story_info_fields = fields<IStoryInfo>({
   id: str('故事ID'),
   name: str('故事名称'),
   desc: str('故事描述'),
+  hero_id: str('主角角色ID'),
   chapters: todo('章节列表', { array: true }),
 });
 
@@ -62,6 +71,7 @@ export const Schema_IStoryInfo = make_schema<IStoryInfo>({
     id: { type: 'string', nullable: true },
     name: { type: 'string', nullable: true },
     desc: { type: 'string', nullable: true },
+    hero_id: { type: 'string', nullable: true },
     chapters: { type: 'array', items: Schema_IChapterInfo, nullable: true },
   },
 });
