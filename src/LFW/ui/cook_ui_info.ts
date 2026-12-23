@@ -312,14 +312,14 @@ export async function cook_ui_info(
     ret.size = [w, h, 0]
     ret.size_from_img = true;
   } else if (!parent) {
-    const { view_w, view_h } = lfw.world;
+    const { view_w, view_h } = lfw;
     ret.size = [view_w || Defines.SAFE_SCREEN_WIDTH, view_h || Defines.SAFE_SCREEN_HEIGHT, 0]
     ret.follow_screen = !(ret.flex?.display === 'flex' && (ret.flex.fit_w || ret.flex.fit_h))
     if (ret.follow_screen) ret.pos = [0, 0, ret.pos[2]]
   }
   // 根节点开 px 时，尺寸始终取画布（逻辑视口），不按数据里的 size 换算
   if (!parent && (ret.px || ret.dp)) {
-    const { view_w, view_h } = lfw.world;
+    const { view_w, view_h } = lfw;
     ret.size = [view_w || Defines.SAFE_SCREEN_WIDTH, view_h || Defines.SAFE_SCREEN_HEIGHT, 0]
     ret.size_declared = false;
     ret.size_from_img = false;

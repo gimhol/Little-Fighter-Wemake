@@ -87,11 +87,11 @@ export class MiscSettingsLogic extends UIComponent {
       this.lfw.sounds.play_preset('cancel')
     })
     this.team_outline?.on_value_changed((v) => {
-      this.world.settings.outline_enabled = v;
+      this.lfw.settings.outline_enabled = v;
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
     this.render_rate?.on_value_changed((v) => {
-      this.world.settings.sync_render = render_rate_options[v];
+      this.lfw.settings.sync_render = render_rate_options[v];
       this.lfw.sounds.play_preset('ok')
     })
     const ups_arr = [30, 60]
@@ -116,30 +116,30 @@ export class MiscSettingsLogic extends UIComponent {
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
     this.bot_name_visible?.on_value_changed((v) => {
-      this.world.settings.bot_name_visible = v;
+      this.lfw.settings.bot_name_visible = v;
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
     this.reserve_visible?.on_value_changed((v) => {
-      this.world.settings.reserve_visible = v;
+      this.lfw.settings.reserve_visible = v;
       this.lfw.sounds.play_preset(v ? 'ok' : 'cancel')
     })
     this.touchpad_mode?.on_value_changed((v) => {
       const mode = touchpad_mode_values[v] ?? 0;
-      this.world.settings.touchpad_type = mode;
+      this.lfw.settings.touchpad_type = mode;
       if (
         mode &&
-        (!this.world.settings.touchpad_player ||
-          !this.lfw.players.has(this.world.settings.touchpad_player))
+        (!this.lfw.settings.touchpad_player ||
+          !this.lfw.players.has(this.lfw.settings.touchpad_player))
       ) {
         const first = this.lfw.players.keys().next().value;
-        if (first) this.world.settings.touchpad_player = first;
+        if (first) this.lfw.settings.touchpad_player = first;
       }
       this.lfw.sounds.play_preset(mode ? 'ok' : 'cancel')
     })
     this.touchpad_player?.on_value_changed((v) => {
       const id = touchpad_player_ids[v];
       if (!id) return;
-      this.world.settings.touchpad_player = id;
+      this.lfw.settings.touchpad_player = id;
       this.lfw.sounds.play_preset('ok')
     })
     this.render_resolution?.on_value_changed((v) => {
@@ -159,10 +159,10 @@ export class MiscSettingsLogic extends UIComponent {
     this.bgm_volume?.set_factor(this.lfw.sounds.bgm_volume())
     this.sfx_volume?.set_factor(this.lfw.sounds.sound_volume())
     this.sfx_toggle?.set_value(this.lfw.sounds.sound_muted() ? 0 : 1)
-    this.team_outline?.set_factor(this.world.settings.outline_enabled)
-    this.bot_name_visible?.set_value(this.world.settings.bot_name_visible)
-    this.reserve_visible?.set_value(this.world.settings.reserve_visible)
-    this.render_rate?.set_value(render_rate_options.indexOf(this.world.settings.sync_render));
+    this.team_outline?.set_factor(this.lfw.settings.outline_enabled)
+    this.bot_name_visible?.set_value(this.lfw.settings.bot_name_visible)
+    this.reserve_visible?.set_value(this.lfw.settings.reserve_visible)
+    this.render_rate?.set_value(render_rate_options.indexOf(this.lfw.settings.sync_render));
     const ups_arr = [30, 60]
     const ups_idx = ups_arr.indexOf(this.world.dataset.UPS)
     this.ups?.set_value(ups_idx < 0 ? 1 : ups_idx);
@@ -181,17 +181,17 @@ export class MiscSettingsLogic extends UIComponent {
   }
 
   protected sync_render_resolution(): void {
-    const { render_w, render_h } = this.world.settings;
+    const { render_w, render_h } = this.lfw.settings;
     const idx = this.resolution_presets()
       .findIndex(v => v.w === render_w && v.h === render_h);
     this.render_resolution?.set_value(idx < 0 ? 0 : idx);
   }
   protected sync_touchpad_mode(): void {
-    const idx = touchpad_mode_values.indexOf(this.world.settings.touchpad_type);
+    const idx = touchpad_mode_values.indexOf(this.lfw.settings.touchpad_type);
     this.touchpad_mode?.set_value(idx < 0 ? 0 : idx);
   }
   protected sync_touchpad_player(): void {
-    const idx = touchpad_player_ids.indexOf(this.world.settings.touchpad_player);
+    const idx = touchpad_player_ids.indexOf(this.lfw.settings.touchpad_player);
     this.touchpad_player?.set_value(idx < 0 ? 0 : idx);
   }
   override on_stop(): void {

@@ -291,7 +291,7 @@ export class Entity {
   set outline_alpha(v: f64) { this._outline_alpha = v; this._render_effect_time++; }
   get outline_width(): f64 { return this._outline_width; }
   set outline_width(v: f64) { this._outline_width = v; this._render_effect_time++; }
-  get outline_enabled(): f64 { return this._outline_enabled !== UNSET_NUMBER ? this._outline_enabled : this.world.settings.outline_enabled; }
+  get outline_enabled(): f64 { return this._outline_enabled !== UNSET_NUMBER ? this._outline_enabled : this.lfw.settings.outline_enabled; }
   set outline_enabled(v: f64) { this._outline_enabled = v; this._render_effect_time++; }
   get mix_color(): u32 { return this._mix_color; }
   set mix_color(v: u32) { this._mix_color = v; this._render_effect_time++; }

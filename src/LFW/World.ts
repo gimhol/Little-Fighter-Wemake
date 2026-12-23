@@ -43,7 +43,6 @@ import { spark_point } from './entity/entity_helper';
 import { summary_mgr } from "./entity/SummaryMgr";
 import type { IWorldCallbacks } from "./IWorldCallbacks";
 import type { LFW } from "./LFW";
-import type { Settings } from "./Settings";
 import { Stage } from "./stage/Stage";
 import { read_ice_piece_randomings, write_ice_piece_randomings } from './state/spawn_ice_piece';
 import { TeamSituation } from './TeamSituation';
@@ -72,7 +71,6 @@ export class World {
   static readonly TAG: string = "World";
   readonly lfw: LFW;
   readonly dataset: WorldDataset = new WorldDataset()
-  get settings(): Settings { return this.lfw.settings }
   readonly callbacks = new Callbacks<IWorldCallbacks>();
   private _sleeping: boolean = false;
   private _bg: Background;
@@ -181,13 +179,13 @@ export class World {
   };
   on_settings_change(k: keyof ISettings, curr: ISettings[typeof k], prev: ISettings[typeof k]) {
     if (k === 'render_w' || k === 'render_h') {
-      this.renderer.set_render_resolution?.(this.settings.render_w, this.settings.render_h);
-      const viewport = Defines.resolution_viewport(this.settings.render_w, this.settings.render_h);
-      if (viewport) this.set_view_size(viewport.w, viewport.h);
+      this.renderer.set_render_resolution?.(this.lfw.settings.render_w, this.lfw.settings.render_h);
+      const viewport = Defines.resolution_viewport(this.lfw.settings.render_w, this.lfw.settings.render_h);
+      if (viewport) this.lfw.set_view_size(viewport.w, viewport.h);
       this.update_scales();
     } else if (k === 'screen_w' || k === 'screen_h') {
       this.update_scales();
-      this.renderer.set_view_size?.(this.settings.screen_w, this.settings.screen_h);
+      this.renderer.set_view_size?.(this.lfw.settings.screen_w, this.lfw.settings.screen_h);
     } else if (k === 'sync_render')
       this.start_render();
     this.callbacks.call('on_settings_change', k, curr, prev, this)
@@ -202,12 +200,10 @@ export class World {
       w = 0;
       h = 0;
     }
-    this.settings.render_w = w;
-    this.settings.render_h = h;
+    this.lfw.settings.render_w = w;
+    this.lfw.settings.render_h = h;
     return this;
   }
-  get view_w(): number { return this.settings.screen_w }
-  get view_h(): number { return this.settings.screen_h }
   get px_scale_x(): number { return this._px_scale_x }
   get px_scale_y(): number { return this._px_scale_y }
   get dp_scale_x(): number { return this._dp_scale_x }
@@ -215,29 +211,13 @@ export class World {
 
   /** 尺寸变化时重算渲染缩放 */
   update_scales(w?: number, h?: number): this {
-    this._px_scale_x = pixel_scale(w ?? this.renderer?.w ?? 0, this.view_w);
-    this._px_scale_y = pixel_scale(h ?? this.renderer?.h ?? 0, this.view_h);
-    this._dp_scale_x = pixel_scale(this.renderer?.real_w ?? 0, this.view_w);
-    this._dp_scale_y = pixel_scale(this.renderer?.real_h ?? 0, this.view_h);
+    this._px_scale_x = pixel_scale(w ?? this.renderer?.w ?? 0, this.lfw.view_w);
+    this._px_scale_y = pixel_scale(h ?? this.renderer?.h ?? 0, this.lfw.view_h);
+    this._dp_scale_x = pixel_scale(this.renderer?.real_w ?? 0, this.lfw.view_w);
+    this._dp_scale_y = pixel_scale(this.renderer?.real_h ?? 0, this.lfw.view_h);
     return this;
   }
-  set_view_size(w: number, h: number): this {
-    this.settings.screen_w = w;
-    this.settings.screen_h = h;
-    return this;
-  }
-  ui_from_scene(sx: number, sy: number): { x: number; y: number } {
-    return {
-      x: (sx + 1) / 2 * this.view_w,
-      y: (1 - sy) / 2 * this.view_h,
-    };
-  }
-  scene_from_ui(x: number, y: number): { x: number; y: number } {
-    return {
-      x: this.view_w > 0 ? (x / this.view_w) * 2 - 1 : 0,
-      y: this.view_h > 0 ? 1 - (y / this.view_h) * 2 : 0,
-    };
-  }
+
   get player_l() { return this.stage.player_l; }
   get player_r() { return this.stage.player_r; }
   get left() { return this.stage.left; }
@@ -260,8 +240,8 @@ export class World {
     this.lfw = lfw;
     this.collision_store = new CollisionStore(this.lfw);
     if (screen?.screen_w && screen?.screen_h) {
-      this.settings.screen_w = screen.screen_w;
-      this.settings.screen_h = screen.screen_h;
+      this.lfw.settings.screen_w = screen.screen_w;
+      this.lfw.settings.screen_h = screen.screen_h;
     }
     this._bg = new Background(this, Defines.VOID_BG);
     this._stage = new Stage(this, Defines.VOID_STAGE);
@@ -269,7 +249,7 @@ export class World {
     this.renderer = new Ditto.WorldRender(this);
     this.update_scales();
     this.dataset.on_dataset_change = this.on_dataset_change.bind(this)
-    this.settings.on_settings_change = this.on_settings_change.bind(this)
+    this.lfw.settings.on_settings_change = this.on_settings_change.bind(this)
   }
   team_come(_team: number, x: number, y: number, z: number) {
     for (const e of this.entities) {
@@ -377,7 +357,7 @@ export class World {
     this._render_worker_id = 0;
   }
   get FPS() {
-    switch (this.settings.sync_render as SyncRenderEnum) {
+    switch (this.lfw.settings.sync_render as SyncRenderEnum) {
       case SyncRenderEnum.Unlimited: return 1000
       case SyncRenderEnum.FPS_60: return 60
       case SyncRenderEnum.FPS_120: return 120
@@ -386,7 +366,7 @@ export class World {
     }
   }
   start_render() {
-    const { sync_render } = this.settings
+    const { sync_render } = this.lfw.settings
     const { FPS } = this;
     if (this._render_worker_id) Ditto.Render.del(this._render_worker_id);
     if (sync_render == SyncRenderEnum.Sync) return;
@@ -452,7 +432,7 @@ export class World {
     this.step();
     if (this.extra_steps > 0) this.catch_up();
 
-    const { sync_render } = this.settings;
+    const { sync_render } = this.lfw.settings;
     if (sync_render == SyncRenderEnum.Sync) {
       this.render_once(dt);
       this._FPS.update(dt);
@@ -471,7 +451,7 @@ export class World {
     }
     this.after_update?.();
 
-    if (this.settings.sync_render !== sync_render)
+    if (this.lfw.settings.sync_render !== sync_render)
       this.start_render();
   }
 

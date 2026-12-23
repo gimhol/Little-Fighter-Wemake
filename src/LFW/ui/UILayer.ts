@@ -1,5 +1,6 @@
 import { Callbacks } from "../base";
 import type { LFW } from "../LFW";
+import { max, round } from "../utils/math/base";
 import { is_str } from '../utils/type_check/is_str';
 import type { UINode } from "./UINode";
 import { UINodeBuilder } from "./UINodeBuilder";
@@ -166,10 +167,9 @@ export class UILayer {
     const ret = UINodeBuilder.create(this.lfw, info, void 0, this);
     ret.z = ret.z + this._index;
     if (ret.follow_screen) {
-      const { world } = this.lfw;
       ret.resize(
-        Math.max(1, Math.round(world.view_w)),
-        Math.max(1, Math.round(world.view_h))
+        max(1, round(this.lfw.view_w)),
+        max(1, round(this.lfw.view_h))
       );
       ret.move_to(0, 0, ret.z);
     }
@@ -367,9 +367,9 @@ export class UILayers {
     return ret;
   }
   resize_follow_screen(): void {
-    const { world } = this.lfw;
-    const w = Math.max(1, Math.round(world.view_w));
-    const h = Math.max(1, Math.round(world.view_h));
+    const { lfw } = this;
+    const w = Math.max(1, Math.round(lfw.view_w));
+    const h = Math.max(1, Math.round(lfw.view_h));
     const x = 0;
     const y = 0;
     for (const layer of this._all) {
