@@ -181,15 +181,15 @@ export class World {
   get max_render_h(): number { return this.renderer.max_h ?? 0 }
 
   set_render_size(w: number, h: number): this {
-    this.world.renderer.set_render_resolution?.(w, h);
-    const viewport = D.Defines.resolution_viewport(w, h);
-    if (viewport) this.set_view_size(viewport.w, viewport.h);
-    this.world.update_scales();
+    this.renderer.set_render_resolution?.(w, h);
+    const viewport = Defines.resolution_viewport(w, h);
+    if (viewport) this.renderer.set_view_size?.(viewport.w, viewport.h);
+    this.update_scales();
     return this;
   }
   set_screen_size(w: number, h: number): this {
-    this.world.update_scales();
-    this.world.renderer.set_view_size(w, h);
+    this.update_scales();
+    this.renderer.set_view_size?.(w, h);
     return this;
   }
   apply_render_resolution(w: number, h: number): this {
