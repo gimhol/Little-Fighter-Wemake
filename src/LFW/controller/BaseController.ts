@@ -209,6 +209,8 @@ export class BaseController {
     this.lfw = entity.lfw;
     this.world = entity.world;
   }
+
+  lookup?(me: number, entities: Entity[]): void;
   reset(player_id: string, entity: Entity): void {
     this.player_id = player_id;
     const { lfw } = entity
@@ -225,6 +227,7 @@ export class BaseController {
     this.reset_key_list();
     for (const v of this.seqKeyMap.values()) v.reset();
   }
+
   reset_key_list() {
     this._key_list = ''
     this._readable_key_list = ''

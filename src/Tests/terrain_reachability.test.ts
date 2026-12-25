@@ -1,6 +1,6 @@
 import { TerrainEnum, terrain_info_new, type ITerrainInfo } from "../LFW/defines";
 import type { TerrainReachability } from "../LFW/terrain/TerrainReachability";
-import { TerrainWorld } from "../LFW/terrain/TerrainWorld";
+import { Terrain } from "../LFW/terrain/Terrain";
 
 function seg(patch: Partial<ITerrainInfo>): ITerrainInfo {
   return { ...terrain_info_new(), ...patch };
@@ -18,7 +18,7 @@ function ground(
 }
 
 function reach(...list: ITerrainInfo[]): TerrainReachability {
-  return new TerrainWorld(list).reach;
+  return new Terrain(list).reach;
 }
 
 describe("TerrainReachability", () => {
@@ -171,16 +171,16 @@ describe("TerrainReachability", () => {
   });
 
   describe("加载时烘培", () => {
-    it("构造 TerrainWorld 时就生成关系表", () => {
+    it("构造 Terrain 时就生成关系表", () => {
       const [a, b] = [ground(0, 100), ground(100, 200, 40)];
-      const world = new TerrainWorld([a, b]);
+      const world = new Terrain([a, b]);
       expect(world.reach.edges.length).toBeGreaterThan(0);
       expect(world.reach.jump_reachable(a, b)).toBe(true);
     });
 
     it("没有地形时关系表为空", () => {
-      expect(new TerrainWorld(undefined).reach.edges.length).toBe(0);
-      expect(new TerrainWorld([]).reach.edges.length).toBe(0);
+      expect(new Terrain(undefined).reach.edges.length).toBe(0);
+      expect(new Terrain([]).reach.edges.length).toBe(0);
     });
   });
 

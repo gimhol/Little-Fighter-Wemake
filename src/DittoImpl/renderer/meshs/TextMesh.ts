@@ -208,7 +208,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     const m = MaterialFactory.get(MaterialKind.Text, TextMaterial);
     super(TEXT_GEOMETRY, m);
     this._canvas = document.createElement('canvas');
-    this._ctx = this._canvas.getContext('2d')!;
+    this._ctx = this._canvas.getContext('2d', { willReadFrequently: true })!;
     this._texture = make_text_texture(this._canvas);
     this.material.texture = this._texture;
   }
@@ -230,7 +230,7 @@ export class TextMesh extends Mesh<BufferGeometry, TextMaterial> {
     this._texture.dispose();
     const canvas = document.createElement('canvas');
     this._canvas = canvas;
-    this._ctx = canvas.getContext('2d')!;
+    this._ctx = canvas.getContext('2d', { willReadFrequently: true })!;
     this._texture = make_text_texture(canvas);
     this.material.texture = this._texture;
     this.material.mixStrength = 0;

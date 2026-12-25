@@ -1,6 +1,4 @@
 import { FSM } from "../base/FSM";
-import type { ByteWriter } from "../utils/ByteWriter";
-import type { ByteReader } from "../utils/ByteReader";
 import { BaseController } from "../controller/BaseController";
 import { ControllerKind, type TControllerKind } from "../controller/IControllerSnapshot";
 import {
@@ -25,6 +23,8 @@ import type { Entity } from "../entity/Entity";
 import { is_ball, is_fighter, is_human_ctrl, is_weapon } from "../entity/type_check";
 import { closer_one } from "../helper";
 import { box_gap_xz } from "../helper/manhattan_xz";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 import { abs, between, max, round } from '../utils/math/base';
 import { clamp } from '../utils/math/clamp';
 import { rf } from '../utils/math/round_float';
@@ -986,7 +986,7 @@ export class BotController extends BaseController {
     this._climb_cd = 0;
   }
 
-  lookup(other: Entity) {
+  check(other: Entity): void {
     const { entity: me } = this;
     if (!me.mounted || !other.mounted) {
       this.avoidings.clear();
@@ -1396,7 +1396,7 @@ export class BotController extends BaseController {
     this.lfw.mt.case(`ret=true`, ...args)
     return true;
   }
-  update_lookup(me: number, entities: Entity[]): void {
+  override lookup(me: number, entities: Entity[]): void {
     if (this.disabled) return;
     const self = this.entity;
     let i1 = me - 1;
@@ -1416,7 +1416,7 @@ export class BotController extends BaseController {
       const e = closer_one(self, l, r);
       if (!e) break;
       if (!e.ghosted) {
-        this.lookup(e);
+        this.check(e);
         const kept = this.chasings.targets.length;
         if (kept !== kept_prev) {
           kept_prev = kept;

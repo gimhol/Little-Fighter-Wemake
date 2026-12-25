@@ -3,19 +3,19 @@ import type { LFW } from "../LFW";
 import type { World } from "../World";
 import { Callbacks } from "../base/Callbacks";
 import { FSM } from "../base/FSM";
-import { Background } from "../bg/Background";
+import type { Background } from "../bg/Background";
 import { Defines, Difficulty, type IBgData, type IStageInfo, type IStageObjectInfo, type IStagePhaseInfo } from "../defines";
 import type { IDialogInfo } from "../defines/IDialogInfo";
 import { Ditto } from "../ditto";
 import type { Entity } from "../entity/Entity";
 import { is_bot_ctrl, is_fighter, is_weapon } from "../entity/type_check";
 import { floor, max, min, round_float } from "../utils";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 import { is_num } from "../utils/type_check";
 import { Expressions } from "./Expressions";
 import type { IDialogState, IStageCallbacks } from "./IStageCallbacks";
 import { Item } from "./Item";
-import type { ByteWriter } from "../utils/ByteWriter";
-import type { ByteReader } from "../utils/ByteReader";
 import { Status } from "./Status";
 
 export class Stage {
@@ -72,7 +72,8 @@ export class Stage {
   far: number;
   width: number;
   depth: number;
-  middle: { x: number; z: number; };
+  mid_x: number;
+  mid_z: number;
   /** 玩家左边界 */
   player_l: number;
   /** 玩家右边界 */
@@ -90,36 +91,38 @@ export class Stage {
   /** 饮料右边界 */
   drink_r: number;
 
-  change_bg(data: Readonly<IBgData>): Background {
+  change_bg(data: Readonly<IBgData>): boolean {
     // FIXME: so messed up here...
     const prev_bg = this.world.bg;
-    if (prev_bg) {
-      if (prev_bg.data.id === data.id) return prev_bg;
-    }
+    if (prev_bg?.data.id === data.id) return false;
     prev_bg.dispose();
+
     const world_stage = this.world.stage;
     if (world_stage && this.world.bg.data.id === data.id)
-      return this.world.bg
+      return false;
 
-    const bg = new Background(this.world, data)
+    const { bg, terrain } = this.world
+    bg.reset(data);
+    terrain.reset(data.terrain);
     this.left = this.cam_l = this.player_l = this.enemy_l = bg.left
     this.right = this.cam_r = this.player_r = this.enemy_r = bg.right
     this.near = bg.near;
     this.far = bg.far;
     this.width = bg.width;
     this.depth = bg.depth;
-    this.middle = bg.middle;
+    this.mid_x = bg.mid_x;
+    this.mid_z = bg.mid_z;
     this.drink_l = Number.MIN_SAFE_INTEGER;
     this.drink_r = Number.MAX_SAFE_INTEGER;
-    return this.world.bg = bg;
+    return true;
   }
 
-  switch_bg(bg_id: string | undefined): Background | undefined {
-    if (!bg_id) return;
+  switch_bg(bg_id: string | undefined): boolean {
+    if (!bg_id) return false;
     const data = this.lfw.datas.find_background(bg_id);
     if (!data) {
       Ditto.warn(Stage.TAG + "::switch_bg", `bg not found, id: ${bg_id}`);
-      return;
+      return false;
     }
     return this.change_bg(data);
   }
@@ -168,7 +171,8 @@ export class Stage {
     this.far = bg.far;
     this.width = bg.width;
     this.depth = bg.depth;
-    this.middle = bg.middle;
+    this.mid_x = bg.mid_x;
+    this.mid_z = bg.mid_z;
     this.drink_l = -1200;
     this.drink_r = this.bg.width + 1200
     if (this.data.next)
@@ -517,7 +521,7 @@ export class Stage {
   update() {
     if (this.phase) this.phase_time++
     if (this.dialog) this.dialog_time++
-    this.fsm.update(1);    if (this.id == Defines.VOID_STAGE.id) return;
+    this.fsm.update(1); if (this.id == Defines.VOID_STAGE.id) return;
     this._released_items.length = 0
     for (const item of this.items) {
       if (item.released)

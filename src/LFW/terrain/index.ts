@@ -1,6 +1,6 @@
 /*** AUTO EXPORT START ***/
 export * from "./TerrainReachability";
 export * from "./TerrainSolid";
-export * from "./TerrainWorld";
+export * from "./Terrain";
 /*** AUTO EXPORT END ***/
 

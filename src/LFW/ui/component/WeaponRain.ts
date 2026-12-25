@@ -80,7 +80,7 @@ export class WeaponRain extends UIComponent<IWeaponRainProps> implements ISimUIC
     mt.mark = 'weapon_rain_range';
     const x = world.random_weapon_x(this.last_section);
     this.last_section = world.weapon_section_at(x);
-    const count = world.weapon_count_at(x);
+    const count = world.weapon_count(x);
     mt.mark = 'weapon_rain_chance';
     const left = limit > 0 ? max(0, 1 - count / limit) : 0;
     const threshold = floor(chance * pow(left, power) * ROLL_SCALE);

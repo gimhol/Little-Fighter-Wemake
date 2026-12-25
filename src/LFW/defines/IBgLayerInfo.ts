@@ -126,6 +126,9 @@ export interface IBgLayerInfo {
   anim_speed?: number;
   /** 是否倒放（非 0 倒放，缺省 0） */
   anim_reverse?: number;
+
+  layer_index?: number;
+  loop_index?: number;
 }
 export function bg_layer_info_new(): IBgLayerInfo {
   return {
@@ -172,6 +175,8 @@ export const bg_layer_info_fields = fields<IBgLayerInfo>({
   anim_loop: int("模型动画循环"),
   anim_speed: flt("模型动画速度"),
   anim_reverse: int("模型动画倒放"),
+  layer_index: int('__layer_index', { nullable: true }),
+  loop_index: int('__loop_index', { nullable: true }),
 })
 export const Schema_IBgLayerInfo = make_schema<IBgLayerInfo>({
   key: "IBgLayerInfo",
@@ -225,6 +230,8 @@ export const Schema_IBgLayerInfo = make_schema<IBgLayerInfo>({
     anim_loop: { type: 'number', nullable: true },
     anim_speed: { type: 'number', nullable: true },
     anim_reverse: { type: 'number', nullable: true },
+    layer_index: { type: 'number', nullable: true },
+    loop_index: { type: 'number', nullable: true },
   },
 });
 

@@ -104,7 +104,7 @@ export class ImageMgr implements IImageMgr {
         src_cvs.height = bitmap.height;
         src_cvs.setAttribute('src-url', src_url);
         src_cvs.setAttribute('scale', '' + scale);
-        src_cvs.getContext('2d')!.drawImage(bitmap, 0, 0);
+        src_cvs.getContext('2d', { willReadFrequently: true })!.drawImage(bitmap, 0, 0);
         bitmap.close();
 
         let cvs: HTMLCanvasElement | null = null;
@@ -188,7 +188,8 @@ export class ImageMgr implements IImageMgr {
     const s = style || {};
     const { scale = 2 } = s;
     const cvs = document.createElement('canvas');
-    const ctx = cvs.getContext('2d')!;
+    const ctx = cvs.getContext('2d', { willReadFrequently: true })!;
+
     apply_text_style(s, ctx);
     const [, w, h] = split_text_to_lines(text, ctx, s);
     return new TextInfo({ text, w: scale * w, h: scale * h, scale });

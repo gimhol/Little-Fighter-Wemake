@@ -1,5 +1,5 @@
 import { TerrainEnum, terrain_info_new, type ITerrainInfo } from "../LFW/defines";
-import { TerrainWorld } from "../LFW/terrain/TerrainWorld";
+import { Terrain } from "../LFW/terrain/Terrain";
 import { BotTerrain } from "../LFW/bot/terrain/BotTerrain";
 
 function seg(patch: Partial<ITerrainInfo>): ITerrainInfo {
@@ -7,7 +7,7 @@ function seg(patch: Partial<ITerrainInfo>): ITerrainInfo {
 }
 
 function bot(...list: ITerrainInfo[]): BotTerrain {
-  return new BotTerrain(new TerrainWorld(list));
+  return new BotTerrain(new Terrain(list));
 }
 
 /** 一整块平地 */
@@ -119,9 +119,9 @@ describe("BotTerrain", () => {
   });
 });
 
-describe("TerrainWorld.column", () => {
+describe("Terrain.column", () => {
   it("按顶面从高到低返回该点的地形段", () => {
-    const world = new TerrainWorld([
+    const world = new Terrain([
       ground(0, 300),
       seg({ x1: 100, x2: 200, z1: -20, z2: 20, h1: 60, h2: 60, through: true }),
       seg({ x1: 100, x2: 200, z1: -20, z2: 20, h1: 120, h2: 120, through: true }),
@@ -134,7 +134,7 @@ describe("TerrainWorld.column", () => {
   });
 
   it("范围外的地形段不会出现", () => {
-    const world = new TerrainWorld([ground(0, 100), ground(200, 300, 40)]);
+    const world = new Terrain([ground(0, 100), ground(200, 300, 40)]);
     expect(world.column(150, 0).length).toBe(0);
   });
 });

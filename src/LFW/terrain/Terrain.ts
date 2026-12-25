@@ -1,13 +1,13 @@
 import { TerrainEnum, type ITerrainInfo, type IVector3Like } from "../defines";
 import { clamp, round } from "../utils";
 import { line_plane_intersection } from "../utils/math/line_plane_intersection";
+import { TerrainReachability } from "./TerrainReachability";
 import {
   TerrainMode,
   terrain_top,
   to_terrain_solids,
   type ITerrainSolid,
 } from "./TerrainSolid";
-import { TerrainReachability } from "./TerrainReachability";
 
 export const TERRAIN_STEP = 10;
 const EPS = 0.5;
@@ -117,7 +117,7 @@ function rect_span(
   return { enter, exit };
 }
 
-export class TerrainWorld {
+export class Terrain {
   static readonly BUCKET_SIZE = 256;
   /** 没有地形时的默认平台 */
   static readonly horizon: Readonly<ITerrainInfo> = {
@@ -143,26 +143,31 @@ export class TerrainWorld {
     h1: Number.MIN_SAFE_INTEGER,
     h2: Number.MIN_SAFE_INTEGER,
   };
-  readonly source: readonly ITerrainInfo[] | undefined;
-  readonly solids: readonly ITerrainSolid[];
+  public source: readonly ITerrainInfo[] | undefined = void 0;
+  public solids: readonly ITerrainSolid[] = [];
   /** 一步能跨过的高度差 */
   readonly step: number = TERRAIN_STEP;
   /** 找不到地形时返回的默认平台 */
-  readonly base: Readonly<ITerrainInfo> = TerrainWorld.horizon;
-  private readonly buckets: ITerrainSolid[][];
-  private readonly bucket_origin: number;
+  readonly base: Readonly<ITerrainInfo> = Terrain.horizon;
+  private buckets: ITerrainSolid[][] = [];
+  private bucket_origin: number = 0;
   private readonly _intersect_result = { x: 0, y: 0, z: 0 };
   private readonly _terrain_nums = new WeakMap<Readonly<ITerrainInfo>, number>();
   private readonly _terrain_list: Readonly<ITerrainInfo>[] = [];
 
-  readonly reach: TerrainReachability;
+  readonly reach: TerrainReachability = new TerrainReachability();
 
-  constructor(terrain: readonly ITerrainInfo[] | undefined) {
-    this.source = terrain;
+  constructor(infos: readonly ITerrainInfo[] | undefined) {
+    this.source = infos;
+    this.reset(infos);
+  }
+
+  reset(infos: readonly ITerrainInfo[] | undefined) {
+    this.source = infos;
     this._register_terrain(this.base);
-    if (terrain) for (const t of terrain) this._register_terrain(t);
-    this.solids = to_terrain_solids(terrain);
-    this.reach = new TerrainReachability(this.solids);
+    if (infos) for (const t of infos) this._register_terrain(t);
+    this.solids = to_terrain_solids(infos);
+    this.reach.reset(this.solids);
     if (!this.solids.length) {
       this.bucket_origin = 0;
       this.buckets = [];
@@ -175,7 +180,7 @@ export class TerrainWorld {
       if (s.x2 > max) max = s.x2;
     }
     this.bucket_origin = min;
-    const count = Math.max(1, Math.floor((max - min) / TerrainWorld.BUCKET_SIZE) + 1);
+    const count = Math.max(1, Math.floor((max - min) / Terrain.BUCKET_SIZE) + 1);
     this.buckets = new Array(count);
     for (let i = 0; i < count; ++i) this.buckets[i] = [];
     for (const s of this.solids) {
@@ -186,7 +191,7 @@ export class TerrainWorld {
   }
 
   private bucket_index(x: number): number {
-    const i = Math.floor((x - this.bucket_origin) / TerrainWorld.BUCKET_SIZE);
+    const i = Math.floor((x - this.bucket_origin) / Terrain.BUCKET_SIZE);
     if (i < 0) return 0;
     if (i >= this.buckets.length) return this.buckets.length - 1;
     return i;

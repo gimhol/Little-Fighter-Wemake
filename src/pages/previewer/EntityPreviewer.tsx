@@ -159,8 +159,7 @@ export function EntityPreviewer() {
   const recenter = useCallback((e: Entity | undefined) => {
     if (!lfw || !e) return;
     const { world } = lfw;
-    e.set_position(world.middle.x, 0, world.middle.z);
-    e.set_position(null, hover_ref.current ? HOVER_Y : e.ground_y, null);
+    e.set_position(world.mid_x, hover_ref.current ? HOVER_Y : e.ground_y, world.mid_z);
     focus(e);
   }, [lfw, focus]);
 

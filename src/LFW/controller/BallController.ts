@@ -52,7 +52,7 @@ export class BallController extends BaseController {
     this.set_chase_point(x, y + e.frame.height * oy, z);
   }
 
-  update_lookup(me: number, entities: Entity[]): void {
+  override lookup(me: number, entities: Entity[]): void {
     if (this.disabled) return;
     const { chase } = this.entity.frame;
     if (!chase) return;

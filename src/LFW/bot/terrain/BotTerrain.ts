@@ -1,7 +1,7 @@
 import type { ITerrainInfo } from "../../defines";
 import type { TerrainReachability } from "../../terrain/TerrainReachability";
 import { terrain_top, type ITerrainSolid } from "../../terrain/TerrainSolid";
-import { TerrainWorld } from "../../terrain/TerrainWorld";
+import { Terrain } from "../../terrain/Terrain";
 import type { World } from "../../World";
 
 /** 一个 XZ 位置的落脚探测结果 */
@@ -28,7 +28,7 @@ export function step_probe_new(): IBotStepProbe {
     x: 0,
     z: 0,
     y: 0,
-    seg: TerrainWorld.horizon,
+    seg: Terrain.horizon,
     top: 0,
     dy: 0,
     cliff: false,
@@ -39,7 +39,7 @@ export function step_probe_new(): IBotStepProbe {
 /**
  * Bot 用的地形探针。
  *
- * 只读、无状态；能不能走、能不能站，全部复用 `TerrainWorld` 的规则，
+ * 只读、无状态；能不能走、能不能站，全部复用 `Terrain` 的规则，
  * 不另写一套高度比较，免得 Bot 的判断和实体实际行为对不上。
  */
 export class BotTerrain {
@@ -52,12 +52,12 @@ export class BotTerrain {
   /**
    * @param _source 世界（会随背景切换自动跟随其地形），或直接给一块地形
    */
-  constructor(private readonly _source: World | TerrainWorld) { }
+  constructor(private readonly _source: World | Terrain) { }
 
   /** 当前地形 */
-  get terrain(): TerrainWorld {
+  get terrain(): Terrain {
     const source = this._source;
-    return source instanceof TerrainWorld ? source : source.terrain;
+    return source instanceof Terrain ? source : source.terrain;
   }
 
   /** 允许直接跨过的高度差 */

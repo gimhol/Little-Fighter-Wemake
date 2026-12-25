@@ -1,6 +1,6 @@
 import { Callbacks } from './base/Callbacks';
 import { FPS } from './base/FPS';
-import { PrevMap, PrevSet, type ReadonlyPrevMap, type ReadonlyPrevSet } from './base/PrevMap';
+import { PrevMap, PrevSet, type ReadonlyPrevSet } from './base/PrevMap';
 import { Ticker } from './base/Ticker';
 import { ValBagStore } from './base/ValBagStore';
 import { Background } from "./bg/Background";
@@ -32,7 +32,6 @@ import type { IWorldRenderer } from "./ditto/render/IWorldRenderer";
 import type { Entity } from "./entity";
 import {
   is_ball,
-  is_ball_ctrl,
   is_bot_ctrl,
   is_fighter,
   is_human_ctrl,
@@ -46,7 +45,7 @@ import type { LFW } from "./LFW";
 import { Stage } from "./stage/Stage";
 import { read_ice_piece_randomings, write_ice_piece_randomings } from './state/spawn_ice_piece';
 import { TeamSituation } from './TeamSituation';
-import { TerrainWorld } from "./terrain/TerrainWorld";
+import { Terrain as Terrain } from "./terrain/Terrain";
 import { round_float } from './utils';
 import type { ByteReader } from './utils/ByteReader';
 import type { ByteWriter } from './utils/ByteWriter';
@@ -57,8 +56,6 @@ import { WorldDataset } from "./WorldDataset";
 const LOOKUP_UPDATE_INTERVAL = 2;
 const MAX_DEBUG_ENTITIES = 355
 const MAX_STEP_ERRORS = 120
-const WEAPON_X_SECTION = 750;
-const TEAM_X_SECTION = 300;
 const x_sorter = (a: Entity, b: Entity) => {
   const d = a.aabb_min_x - b.aabb_min_x;
   if (d !== 0) return d;
@@ -73,8 +70,8 @@ export class World {
   readonly dataset: WorldDataset = new WorldDataset()
   readonly callbacks = new Callbacks<IWorldCallbacks>();
   private _sleeping: boolean = false;
-  private _bg: Background;
-  private _terrain_world?: TerrainWorld;
+  readonly bg: Background;
+  private _terrain?: Terrain;
   private _stage: Stage;
   private _need_FPS: boolean = true;
   private _need_UPS: boolean = true;
@@ -101,58 +98,45 @@ export class World {
   replaying: boolean = false;
   readonly camera: Camera;
   public renderer: IWorldRenderer;
-
-  readonly entity_map = new Map<number, Entity>();
-  readonly entities: Entity[] = [];
-  readonly ghosts: Entity[] = [];
+  public readonly entity_map = new Map<number, Entity>();
+  public readonly entities: Entity[] = [];
+  public readonly ghosts: Entity[] = [];
   /**
    * 被玩家操作的角色
    * 键: 玩家ID
    * 值: 角色
    */
-  readonly puppets = new Map<string, Entity>();
-
-  readonly puppet_teams = new Set<number>();
-  readonly val_bags = new ValBagStore();
-  readonly collision_store: CollisionStore
-  pairs_compared: number = 0;
-  render_cost: number = 0;
+  public readonly puppets = new Map<string, Entity>();
+  public readonly puppet_teams = new Set<number>();
+  public readonly val_bags = new ValBagStore();
+  public readonly collision_store: CollisionStore
+  public pairs_compared: number = 0;
+  public render_cost: number = 0;
   public alive_players_count: number = 0;
-
   public readonly alive_players_count_by_team = new Map<number, number>();
-  public readonly fighter_counts = new EntityCounts(TEAM_X_SECTION);
-  private readonly _alive_players_by_team = new Map<number, number>();
-  private readonly _team_situations = new PrevMap<number, TeamSituation>();
-  get team_situations(): ReadonlyPrevMap<number, TeamSituation> {
-    return this._team_situations;
-  }
-  private readonly _alive_teams = new PrevSet<number>();
-  get alive_teams(): ReadonlyPrevSet<number> {
-    return this._alive_teams;
-  }
-
-
+  public readonly fighter_counts = new EntityCounts(200);
+  public readonly weapon_counts = new EntityCounts(750);
+  public readonly alive_players_by_team = new Map<number, number>();
+  public readonly team_situations = new PrevMap<number, TeamSituation>();
   public TU: number = 1;
   /** 追帧：每次更新时额外连续推进的最大帧数（网络重连回放用，0 = 关闭） */
   public extra_steps: number = 0;
   /** 追帧：每次额外推进的时间预算(ms)，避免长时间阻塞主线程 */
   public extra_step_budget_ms: number = 16;
-  readonly ground_weapon_counts = new EntityCounts(WEAPON_X_SECTION);
-  get bg() { return this._bg; }
 
-  get terrain(): TerrainWorld {
-    const terrain = this._bg.data.terrain;
-    if (!this._terrain_world || this._terrain_world.source !== terrain)
-      this._terrain_world = new TerrainWorld(terrain);
-    return this._terrain_world;
+
+  private readonly _alive_teams = new PrevSet<number>();
+  get alive_teams(): ReadonlyPrevSet<number> {
+    return this._alive_teams;
   }
-  set bg(v: Background) {
-    if (v === this._bg) return;
-    const o = this._bg;
-    this._bg = v;
-    this._terrain_world = new TerrainWorld(this._bg.data.terrain);
-    o.dispose();
+
+  get terrain(): Terrain {
+    const terrain = this.bg.data.terrain;
+    if (!this._terrain || this._terrain.source !== terrain)
+      this._terrain = new Terrain(terrain);
+    return this._terrain;
   }
+
   get stage() {
     return this._stage;
   }
@@ -184,7 +168,8 @@ export class World {
   get far() { return this.stage.far; }
   get width() { return this.stage.width; }
   get depth() { return this.stage.depth; }
-  get middle() { return this.stage.middle; }
+  get mid_x() { return this.stage.mid_x; }
+  get mid_z() { return this.stage.mid_z; }
   get paused() { return this._paused == 1; }
   set paused(v: boolean) { this.set_paused(v ? 1 : 0); }
   get fn_locked(): boolean { return this._fn_locked == 1; }
@@ -197,7 +182,7 @@ export class World {
   constructor(lfw: LFW) {
     this.lfw = lfw;
     this.collision_store = new CollisionStore(this.lfw);
-    this._bg = new Background(this, Defines.VOID_BG);
+    this.bg = new Background(this, Defines.VOID_BG);
     this._stage = new Stage(this, Defines.VOID_STAGE);
     this.camera = new Camera(this);
     this.renderer = new Ditto.WorldRender(this);
@@ -501,7 +486,7 @@ export class World {
 
   private _ret_restric: IVector3Like & { terrain: Readonly<ITerrainInfo> } = {
     x: 0, y: 0, z: 0,
-    terrain: TerrainWorld.horizon
+    terrain: Terrain.horizon
   }
   /**
    * 限制“实体”位置
@@ -706,7 +691,7 @@ export class World {
 
     let offset = 0;
     let alive_players_count = 0;
-    const alive_players_by_team = this._alive_players_by_team;
+    const alive_players_by_team = this.alive_players_by_team;
     alive_players_by_team.clear();
     let puppet_x_sum = 0;
     let puppet_z_sum = 0;
@@ -729,7 +714,7 @@ export class World {
     const lead = Defines.SAFE_SCREEN_WIDTH / 6
     const entities = this.entities;
     const ghosts = this.ghosts;
-    this._team_situations.begin();
+    this.team_situations.begin();
     this._alive_teams.begin();
     for (let i = 0; i < entities.length; i++) {
       const a = entities[i];
@@ -754,10 +739,10 @@ export class World {
       if (is_fighter(a)) {
         const { team, hp } = a;
         if (hp > 0) this._alive_teams.add(team);
-        let r = this._team_situations.draft(team);
+        let r = this.team_situations.draft(team);
         if (!r) {
           r = new TeamSituation();
-          this._team_situations.set(team, r);
+          this.team_situations.set(team, r);
         }
         r.add(a);
 
@@ -792,7 +777,7 @@ export class World {
       }
     }
     entities.length -= offset;
-    this._team_situations.commit();
+    this.team_situations.commit();
     this._alive_teams.commit();
 
     let goffset = 0;
@@ -815,7 +800,7 @@ export class World {
 
     const len = entities.length;
     entities.sort(x_sorter);
-    this.ground_weapon_counts.clear();
+    this.weapon_counts.clear();
 
     this.fighter_counts.clear();
 
@@ -823,17 +808,12 @@ export class World {
       const a = entities[i];
       if (a.frame.id === FID.Gone) continue;
 
-      if (is_weapon(a) && a.is_on_ground) {
-        this.ground_weapon_counts.add(a.x);
-      }
-      if (is_fighter(a) && a.hp > 0) {
+      if (is_weapon(a)) 
+        this.weapon_counts.add(a.x);
+      if (is_fighter(a) && a.hp > 0) 
         this.fighter_counts.add(a.x, a.team);
-      }
-      const { ctrl, lifetime } = a
-      const lookingup = 0 == (lifetime % LOOKUP_UPDATE_INTERVAL);
-      if (lookingup && (is_ball_ctrl(ctrl) || is_bot_ctrl(ctrl)))
-        ctrl.update_lookup(i, entities)
-
+      
+      if (0 == a.lifetime % LOOKUP_UPDATE_INTERVAL) a.ctrl.lookup?.(i, entities)
       const a_max_x = a.aabb_max_x;
       const a_min_z = a.aabb_min_z;
       const a_max_z = a.aabb_max_z;
@@ -1068,10 +1048,10 @@ export class World {
       w.f64(team);
       w.f64(count);
     }
-    this._team_situations.write(w, write_number, TeamSituation.write);
+    this.team_situations.write(w, write_number, TeamSituation.write);
     this._alive_teams.write(w, write_number);
 
-    this.ground_weapon_counts.write(w);
+    this.weapon_counts.write(w);
     summary_mgr.write(w);
 
     w.u32(this.lfw.cmds.length);
@@ -1238,10 +1218,10 @@ export class World {
       for (let i = 0; i < team_count_n; i++) {
         this.alive_players_count_by_team.set(r.f64(), r.f64());
       }
-      this._team_situations.read(r, read_number, TeamSituation.read2);
+      this.team_situations.read(r, read_number, TeamSituation.read2);
       this._alive_teams.read(r, read_number);
 
-      this.ground_weapon_counts.read(r);
+      this.weapon_counts.read(r);
       summary_mgr.read(r);
 
       this.lfw.cmds.length = 0;
@@ -1299,7 +1279,7 @@ export class World {
     this._entities_map.clear();
     this.collision_store.reset();
     this._gones.clear();
-    this.ground_weapon_counts.clear();
+    this.weapon_counts.clear();
     this.pairs_compared = 0;
   }
 
@@ -1314,7 +1294,7 @@ export class World {
     this.del_entities(Array.from(this.ghosts));
     this.alive_players_count = 0;
     this.alive_players_count_by_team.clear();
-    this._alive_players_by_team.clear();
+    this.alive_players_by_team.clear();
     this.renderer.dispose();
     this.callbacks.clear()
   }
@@ -1341,7 +1321,7 @@ export class World {
     this.camera.reset()
     this.alive_players_count = 0;
     this.alive_players_count_by_team.clear();
-    this._alive_players_by_team.clear();
+    this.alive_players_by_team.clear();
     this.callbacks.call('on_counts');
     this._counts.clear()
   }
@@ -1360,7 +1340,7 @@ export class World {
   }
 
   weapon_section_at(x: number): number {
-    return round(x / WEAPON_X_SECTION);
+    return round(x / 750);
   }
   random_weapon_x(exclude_section?: number): number {
     const { mt } = this.lfw;
@@ -1369,9 +1349,9 @@ export class World {
     let band_x = 0;
     let band_len = 0;
     if (exclude_section != null) {
-      const half = WEAPON_X_SECTION / 2;
-      const l = max(left, exclude_section * WEAPON_X_SECTION - half);
-      const r = min(right, exclude_section * WEAPON_X_SECTION + half);
+      const half = 750 / 2;
+      const l = max(left, exclude_section * 750 - half);
+      const r = min(right, exclude_section * 750 + half);
       if (r - l < width) {
         band_x = l;
         band_len = max(0, r - l);
@@ -1382,12 +1362,12 @@ export class World {
     return x;
   }
 
-  fighter_count_at(x: number, team: number, reverse: boolean = false): number {
+  fighter_count(x: number, team: number, reverse: boolean = false): number {
     return this.fighter_counts.count(x, team, reverse);
   }
 
-  weapon_count_at(x: number): number {
-    return this.ground_weapon_counts.total(x);
+  weapon_count(x: number): number {
+    return this.weapon_counts.total(x);
   }
 
   private calc_puppet_teams() {

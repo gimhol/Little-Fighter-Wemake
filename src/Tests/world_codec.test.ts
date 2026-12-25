@@ -3,7 +3,7 @@ import { Entity } from "@/LFW/entity/Entity";
 import { BaseController } from "@/LFW/controller/BaseController";
 import { DataIndex } from "@/LFW/loader/DataIndex";
 import { entity_data_uid, stamp_entity_frame_uids } from "@/LFW/defines/IEntityData";
-import { TerrainWorld } from "@/LFW/terrain/TerrainWorld";
+import { Terrain } from "@/LFW/terrain/Terrain";
 import { WorldDataset } from "@/LFW/WorldDataset";
 import { CollisionStore } from "@/LFW/collision/CollisionStore";
 import { Camera } from "@/LFW/Camera";
@@ -149,7 +149,7 @@ function make_world(fx: ReturnType<typeof make_data_fixture>) {
   w.lfw = lfw;
   w.dataset = new WorldDataset();
   w._bg = { data: { id: "bg0", terrain: [fx.terrain_info] } };
-  w._terrain_world = new TerrainWorld([fx.terrain_info]);
+  w._terrain_world = new Terrain([fx.terrain_info]);
   w._stage = stage;
   w.camera = new Camera(world);
   w.collision_store = new CollisionStore(lfw);

@@ -1,18 +1,18 @@
 import type { Background } from "@/LFW/bg/Background";
-import type { World } from "@/LFW/World";
 import { bg_layer_model_path } from "@/LFW/defines/IBgLayerInfo";
 import { Ditto } from "@/LFW/ditto";
-import * as T from "../_t";
+import type { World } from "@/LFW/World";
 import type { Object3D } from "../_t";
-import { BgModelRender } from "./BgModelRender";
+import * as T from "../_t";
 import { BgLayerRender } from "./BgLayerRender";
+import { BgModelRender } from "./BgModelRender";
 import type { IBgLayerView } from "./IBgLayerView";
 import type { WorldRenderer } from "./WorldRenderer";
 
 export class BgRender {
   readonly world_renderer: WorldRenderer
   readonly world: World;
-  protected bg: Background | null = null;
+  protected bgid: string = '';
   protected root_node: Object3D | null = null;
   protected cam_node: Object3D | null = null;
   protected fg_root_node: Object3D | null = null;
@@ -35,11 +35,10 @@ export class BgRender {
     this.map_scene.add(this.map_container);
   }
 
-  set_bg(bg: Background | null): void {
+  private handle_change(): void {
     this.clear_nodes();
-    this.bg = bg;
-    if (!bg) return
-
+    const { bg } = this.world;
+    this.bgid = bg.id;
     const files = new Set<string>();
     for (const layer of bg.layers) {
       if (bg_layer_model_path(layer.info)) continue;
@@ -51,10 +50,10 @@ export class BgRender {
       return;
     }
     Promise.all([...files].map((f) => this.world.lfw.images.retain(f))).then(() => {
-      if (this.bg === bg) this.build_nodes(bg);
+      if (this.bgid === bg.data.id) this.build_nodes(bg);
     }).catch((e) => {
       Ditto.warn('[BgRender::set_bg]', e);
-      if (this.bg === bg) this.build_nodes(bg);
+      if (this.bgid === bg.data.id) this.build_nodes(bg);
     });
   }
 
@@ -189,7 +188,7 @@ export class BgRender {
     const zoom_z = this.world.bg?.zoom_z ?? 1;
     const { root_node, fg_root_node, layers, cam_node, fg_cam_node, map_root_node, map_cam_node } = this;
     const { bg } = this.world
-    if (this.bg !== bg) this.set_bg(bg)
+    if (this.bgid !== bg.data.id) this.handle_change()
     this.world_renderer.camera.getWorldQuaternion(this.quaternion);
     if (root_node) {
       root_node.setRotationFromQuaternion(this.quaternion);
@@ -244,7 +243,6 @@ export class BgRender {
 
   release(): void {
     this.clear_nodes();
-    this.bg = null
     this.quaternion.set(0, 0, 0, 0)
   }
 }

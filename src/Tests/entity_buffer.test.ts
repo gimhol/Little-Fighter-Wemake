@@ -2,7 +2,7 @@ import { BaseController } from "@/LFW/controller/BaseController";
 import { DataIndex } from "@/LFW/loader/DataIndex";
 import { entity_data_uid, stamp_entity_frame_uids } from "@/LFW/defines/IEntityData";
 import { Entity } from "@/LFW/entity/Entity";
-import { TerrainWorld } from "@/LFW/terrain/TerrainWorld";
+import { Terrain } from "@/LFW/terrain/Terrain";
 import { ENTITY_STATES } from "@/LFW/state/ENTITY_STATES";
 import { WorldDataset } from "@/LFW/WorldDataset";
 import {
@@ -31,7 +31,7 @@ function make_fixture() {
   terrain_info.x2 = 100;
   terrain_info.z1 = 0;
   terrain_info.z2 = 100;
-  const terrain = new TerrainWorld([terrain_info]);
+  const terrain = new Terrain([terrain_info]);
   const data = {
     uid: entity_data_uid("test_entity"),
     id: "test_entity",

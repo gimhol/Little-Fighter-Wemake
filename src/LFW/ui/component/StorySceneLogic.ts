@@ -1,11 +1,10 @@
 import {
-  FacingFlag,
   GameMode,
   type IStagePhaseInfo,
   type IStoryCutsceneActor,
   type IStoryCutsceneInfo,
   type IStoryCutscenePlace,
-  type IStoryCutsceneStep,
+  type IStoryCutsceneStep
 } from "../../defines";
 import type { Entity } from "../../entity/Entity";
 import { clamp } from "../../utils";

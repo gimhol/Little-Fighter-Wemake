@@ -37,12 +37,12 @@ CMDS.register(CMD.SET_PUPPET, help, (ctx) => {
     f = lfw.factory.create_entity(ctx.world, data)
     if (!f)
       return Ditto.warn(`SET_PUPPET failed to create puppet: ${oid}`)
-    const { x, z } = lfw.world.stage.middle;
-    f.set_position(x, 450, z);
+    const { mid_x, mid_z } = lfw.world.stage;
+    f.set_position(mid_x, 450, mid_z);
   }
 
   f.name = player_info.name;
-      if (team) set_team(f, Number(team));
+  if (team) set_team(f, Number(team));
   if (f.data !== data) f.transform(data);
   if (!is_human_ctrl(f.ctrl) || f.ctrl.player_id != player_id)
     f.ctrl = lfw.factory.acquire_ctrl(LocalController, player_id, f);

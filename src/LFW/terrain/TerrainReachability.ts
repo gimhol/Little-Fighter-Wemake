@@ -35,14 +35,18 @@ export const DEFAULT_TERRAIN_REACH_OPTIONS: Required<ITerrainReachOptions> = {
 const EPS = 0.5;
 
 export class TerrainReachability {
-  readonly solids: readonly ITerrainSolid[];
-  readonly options: Required<ITerrainReachOptions>;
-  readonly edges: readonly ITerrainReachEdge[];
+  public solids: readonly ITerrainSolid[] = []
+  public options: Required<ITerrainReachOptions> = DEFAULT_TERRAIN_REACH_OPTIONS;
+  public edges: ITerrainReachEdge[] = [];
 
   private readonly _edges_of = new Map<Readonly<ITerrainInfo>, ITerrainReachEdge[]>();
   private readonly _seg_of = new Map<Readonly<ITerrainInfo>, ITerrainSolid>();
 
-  constructor(solids: readonly ITerrainSolid[], options: ITerrainReachOptions = {}) {
+  constructor(solids: readonly ITerrainSolid[] = [], options: ITerrainReachOptions = {}) {
+    this.reset(solids, options)
+  }
+
+  reset(solids: readonly ITerrainSolid[] = [], options: ITerrainReachOptions = {}) {
     this.options = { ...DEFAULT_TERRAIN_REACH_OPTIONS, ...options };
     this.solids = solids.filter((v) => v.mode !== TerrainMode.Cliff);
     for (const solid of this.solids) this._seg_of.set(solid.source, solid);

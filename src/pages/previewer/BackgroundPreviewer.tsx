@@ -45,7 +45,7 @@ export function BackgroundPreviewer() {
 
   const focus_center = useCallback((lfw: LFW) => {
     // 把舞台中线放到画面正中（center_on 自己会减去半个视口）
-    center_on(lfw.world.middle.x, -lfw.world.middle.z / 2);
+    center_on(lfw.world.mid_x, -lfw.world.mid_z / 2);
     const cam = lfw.world.camera;
     set_cam({ x: cam.x, y: cam.y });
   }, [center_on]);
@@ -172,7 +172,7 @@ export function BackgroundPreviewer() {
         ? cam.x + view_w * (i + 0.5) / count
         : cam.x + view_w / 2;
       const z = mode === "row"
-        ? lfw.world.middle.z
+        ? lfw.world.mid_z
         : clamp(-2 * (sh * (1 - (i + 0.5) / count) / zy + cam.y), stage.far + 20, stage.near - 20);
       const [e] = lfw.fighters.add(data, 1, TE.Team_1);
       if (!e) continue;

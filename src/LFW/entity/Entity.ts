@@ -36,7 +36,7 @@ import { Ditto } from "../ditto";
 import type { States } from "../state";
 import { ENTITY_STATES } from "../state/ENTITY_STATES";
 import type { State_Base } from "../state/State_Base";
-import { TerrainWorld } from "../terrain/TerrainWorld";
+import { Terrain } from "../terrain/Terrain";
 import { abs, clamp, eqlt, find, is_num, max, min, pow, rf, round } from "../utils";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
@@ -554,7 +554,7 @@ export class Entity {
     this.data = data;
     this._states = states;
     this._atom_time = world.dataset.atom_time;
-    this.terrain = TerrainWorld.horizon;
+    this.terrain = Terrain.horizon;
     this.reset(data, states, make_ctrl)
   }
   reset(data: IEntityData, states: States = ENTITY_STATES, make_ctrl?: TCtrlFactory) {
@@ -563,7 +563,7 @@ export class Entity {
     this.buffs.clear();
     const { world, lfw } = this;
     this.is_on_ground = 0;
-    this.terrain = TerrainWorld.horizon;
+    this.terrain = Terrain.horizon;
     this._spawn_time = 0;
     this._atom_time = world.dataset.atom_time;
     this.data = data;
