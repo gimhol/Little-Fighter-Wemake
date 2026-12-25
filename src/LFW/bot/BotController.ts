@@ -1180,7 +1180,7 @@ export class BotController extends BaseController {
   }
 
   _bot_actions: IBotAction[] = [];
-  private _ray_cache = new WeakMap<IBotRay[], boolean>();
+  private _ray_cache = new WeakMap<IBotRay[], { difficulty: Difficulty; pass: boolean }>();
   _bot_single_keys: LGK[] = [];
   _bot_double_keys: LGK[] = [];
   _bot_seen_keys = new Set<LGK>();
@@ -1266,11 +1266,12 @@ export class BotController extends BaseController {
 
   erays_pass(erays: IBotRay[] | undefined): boolean {
     if (!erays?.length) return true;
-    let pass = this._ray_cache.get(erays);
-    if (pass !== void 0) return pass;
-    pass = false;
+    const cached = this._ray_cache.get(erays);
+    if (cached?.difficulty === this.difficulty) return cached.pass;
+    let pass = false;
     for (let i = 0; i < erays.length; i++) {
       const eray = erays[i];
+      if (this.difficulty < (eray.difficulty ?? Difficulty.Easy)) continue;
       const other = this.eray_target(eray.target || 0);
       const hit: boolean = !!other && is_ray_hit(this.entity, other, eray);
       const reverse: boolean = !!eray.reverse
@@ -1278,7 +1279,7 @@ export class BotController extends BaseController {
       pass = true;
       break;
     }
-    this._ray_cache.set(erays, pass);
+    this._ray_cache.set(erays, { difficulty: this.difficulty, pass });
     return pass;
   }
 

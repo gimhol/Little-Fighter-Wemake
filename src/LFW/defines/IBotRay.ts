@@ -1,3 +1,5 @@
+import type { Difficulty } from "./Difficulty";
+
 /**
  * XZ射线检测
  *
@@ -70,6 +72,8 @@ export interface IBotRay {
   reverse?: boolean;
 
   target?: BotRayTarget;
+
+  difficulty?: Difficulty;
 }
 
 
