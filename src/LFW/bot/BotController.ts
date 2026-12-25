@@ -527,7 +527,7 @@ export class BotController extends BaseController {
    * @return {*}  {boolean}
    * @memberof BotController
    */
-  should_chase(e: Entity): boolean {
+  readonly should_chase = (e: Entity): boolean => {
     if (this.entity.catching)
       return this.entity.catching == e;
 
@@ -571,7 +571,7 @@ export class BotController extends BaseController {
     return true
   }
 
-  should_pick(e: Entity): boolean {
+  readonly should_pick = (e: Entity): boolean => {
     if (this.entity.catching) return false;
     if (e === this.unreachable) {
       if (this.time < this.unreachable_until) return false;
@@ -619,7 +619,7 @@ export class BotController extends BaseController {
    * @return {*}  {boolean}
    * @memberof BotController
    */
-  should_avoid(av: Entity): boolean {
+  readonly should_avoid = (av: Entity): boolean => {
     const { me } = this;
     if (!me.mounted) return false
     if (this.box_gap(av) > NEAR_SCAN_RADIUS) return false
@@ -686,22 +686,19 @@ export class BotController extends BaseController {
    * 判断是否应该防御某个对象
    *
    * @param {(Entity | null)} [e]
-   * @return {0|1|2}
-   *    无需防御时，返回0;
-   *    需要防御时，返回1；
-   *    威胁无法防御时，返回2；
+   * @return {boolean} 
    * @memberof BotController
    */
-  should_defend(e: Entity): 0 | 1 | 2 {
+  should_defend(e: Entity): boolean {
     const { entity: me } = this;
-    if (!me.mounted) return 0
-    if (this.box_gap(e) > NEAR_SCAN_RADIUS) return 0
-    if (!e.mounted) return 0
+    if (!me.mounted) return false;
+    if (this.box_gap(e) > NEAR_SCAN_RADIUS) return false;
+    if (!e.mounted) return false;
     if (
       e.invisible ||
       this.entity.toughness ||
       this.entity.invulnerable
-    ) return 0
+    ) return false;
 
     const { itr: itrs } = e.frame
     do {
@@ -716,15 +713,14 @@ export class BotController extends BaseController {
           break;
         if (StateEnum.Weapon_OnHand == state && e.bearer?.frame.wpoint?.attacking)
           break;
-        return 0;
+        return false;
       }
 
       if (is_fighter(e)) {
         if (ATTCKING_STATES.some(v => v === state))
           break;
       }
-      return 0;
-
+      return false;
     } while (0);
 
 
@@ -736,7 +732,7 @@ export class BotController extends BaseController {
       min_z: -2 * D.DAFUALT_QUBE_LENGTH,
       max_z: max(abs(10 * e.vz), 2 * D.DAFUALT_QUBE_LENGTH)
     })
-    if (!hit) return 0;
+    if (!hit) return false;
 
     if (itrs?.length) {
       let has_atk_itr_kind = false;
@@ -745,14 +741,14 @@ export class BotController extends BaseController {
         if (!ATTCKING_ITR_KINDS.some(v => itr.kind === v)) continue;
         has_atk_itr_kind = true;
         if (D.DEFAULT_FORCE_BREAK_DEFEND_VALUE === itr.bdefend) {
-          return 2;
+          return false;
         }
         if (itr.vrest) just_a_rest = false
       }
-      if (!has_atk_itr_kind) return 0;
-      if (just_a_rest && e.arest) return 0;
+      if (!has_atk_itr_kind) return false;
+      if (just_a_rest && e.arest) return false;
     }
-    return 1;
+    return true;
   }
 
   box_gap(other: Entity): number {
@@ -1026,10 +1022,10 @@ export class BotController extends BaseController {
     ) {
       this.chasings.check(other);
     } else {
-      this.avoidings.del(t => t === other);
-      this.chasings.del(t => t === other);
-      this.pickups.del(t => t === other)
-      this.defends.del(t => t === other)
+      this.avoidings.del(other);
+      this.chasings.del(other);
+      this.pickups.del(other);
+      this.defends.del(other);
     }
   }
 
@@ -1133,13 +1129,13 @@ export class BotController extends BaseController {
     if (this.entity.hp > 0) {
       if (!this.following?.mounted || this.following.hp <= 0)
         this.following = null;
-      this.chasings.del(entity => !this.should_chase(entity))
+      this.chasings.filter(this.should_chase);
       this.chasings.sort()
-      this.pickups.del(entity => !this.should_pick(entity))
+      this.pickups.filter(this.should_pick);
       this.pickups.sort()
-      this.avoidings.del(entity => !this.should_avoid(entity))
+      this.avoidings.filter(this.should_avoid);
       this.avoidings.sort()
-      this.defends.del(entity => 1 != this.should_defend(entity))
+      this.defends.filter(this.should_defend);
       this.defends.sort()
     } else {
       this.following = null;

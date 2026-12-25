@@ -34,10 +34,30 @@ export class NearestTargets {
     }
   }
 
-  del(condition: (target: Entity) => boolean) {
-    this.targets = this.targets.filter((target) => !condition(target));
+  filter(condition: (target: Entity) => unknown) {
+    const l = this.targets;
+    const n = l.length;
+    let i = 0;
+    let j = 0;
+    for (; j < n; j++) {
+      if (condition(l[j])) {
+        l[i++] = l[j];
+      }
+    }
+    l.length = i;
   }
-
+  del(target: Entity) {
+    const l = this.targets;
+    const n = l.length;
+    let i = 0;
+    let j = 0;
+    for (; j < n; j++) {
+      if (l[j] == target) {
+        l[i++] = l[j];
+      }
+    }
+    l.length = i;
+  }
   sort() {
     const { self } = this;
     this.targets.sort((a, b) => {
@@ -59,7 +79,7 @@ export class NearestTargets {
       if (e) this.targets.push(e);
     }
   }
-  
+
   write(w: ByteWriter): void {
     w.u16(this.targets.length);
     for (const e of this.targets) w.u32(e.id);
