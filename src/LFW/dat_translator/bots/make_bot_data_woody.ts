@@ -10,6 +10,8 @@ import { BotMaker } from "./BotMaker";
 import { DESIRE_RATIO_X_3, DESIRE_RATIO_X_4 } from "./constants";
 import { frames } from "./frames";
 
+const DASH_MIN_X = 100;
+const DASH_MAX_X = 560;
 
 export function make_bot_data_woody(): BotMaker {
   return new BotMaker(OID.Woody)
@@ -37,7 +39,7 @@ export function make_bot_data_woody(): BotMaker {
       }),
 
       // d>j
-      bot_ball_dfj(200, DESIRE_RATIO_X_3, 50, 200)((a, c) => {
+      bot_ball_dfj(200, DESIRE_RATIO_X_3, DASH_MIN_X, DASH_MAX_X)((a, c) => {
         const ray = a.eray![0]
         a.eray?.push(
           { ...ray, z: 0.2 },
@@ -48,7 +50,7 @@ export function make_bot_data_woody(): BotMaker {
         a.span = 1;
         return a;
       }),
-      bot_ball_dbj(200, DESIRE_RATIO_X_3, 50, 200)((a, c) => {
+      bot_ball_dbj(200, DESIRE_RATIO_X_3, DASH_MIN_X, DASH_MAX_X)((a, c) => {
         const ray = a.eray![0]
         a.eray?.push(
           { ...ray, z: 0.2 },
@@ -61,7 +63,7 @@ export function make_bot_data_woody(): BotMaker {
       }),
 
       // c_d>j
-      bot_ball_dfj(200, DESIRE_RATIO_X_4, 50, 200)((a, c) => {
+      bot_ball_dfj(200, DESIRE_RATIO_X_4, DASH_MIN_X, DASH_MAX_X)((a, c) => {
         a.action_id = 'c_d>j'
         const ray = a.eray![0]
         a.eray?.push(
@@ -73,7 +75,7 @@ export function make_bot_data_woody(): BotMaker {
         a.span = 1;
         return a;
       }),
-      bot_ball_dbj(200, DESIRE_RATIO_X_4, 50, 200)((a, c) => {
+      bot_ball_dbj(200, DESIRE_RATIO_X_4, DASH_MIN_X, DASH_MAX_X)((a, c) => {
         a.action_id = 'c_d>j_back'
         const ray = a.eray![0]
         a.eray?.push(
