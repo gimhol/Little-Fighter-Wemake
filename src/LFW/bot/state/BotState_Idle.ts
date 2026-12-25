@@ -1,4 +1,4 @@
-import { AGK, Defines, GK, SE, UNSET_NUMBER, WeaponEnum as WT } from "../../defines";
+import { AGK, Defines, GK, SE, UNSET_NUMBER } from "../../defines";
 import { BSE } from "../../defines/BotStateEnum";
 import { round } from '../../utils/math/base';
 import { clamp } from '../../utils/math/clamp';
@@ -25,10 +25,6 @@ export class BotState_Idle extends BotState_Base {
       this.ctrl.idle_min_z = round(goingto_z - Defines.AI_COME_RANGE_IN_Z);
       this.ctrl.idle_max_z = round(goingto_z + Defines.AI_COME_RANGE_IN_Z);
     }
-  }
-  override leave(): void {
-    const { c, me } = this;
-    if (me.state === SE.Drink) c.click(GK.d)
   }
   override update() {
     const next = this.check_common_state();
@@ -66,25 +62,6 @@ export class BotState_Idle extends BotState_Base {
     }
 
     const { en, av, pickup } = this;
-    const wt = me.holding?.base_type
-    if (wt === WT.Drink) {
-      if (av) return BSE.Avoiding;
-      /* 喝 */
-      if (
-        me.state === SE.Running ||
-        me.state === SE.Standing ||
-        me.state === SE.Walking
-      ) {
-        c.click(GK.a);
-      } else if (
-        me.state !== SE.Drink &&
-        me.state !== SE.Defend &&
-        me.state !== SE.Rowing
-      ) {
-        c.click(GK.d);
-      }
-    }
-
     const closest = this.closest(en, av, pickup)
     if (av && av == closest) return BSE.Avoiding;
     if (en && en == closest)
@@ -93,5 +70,3 @@ export class BotState_Idle extends BotState_Base {
   }
 
 }
-
-

@@ -1,4 +1,4 @@
-import { AGK, BSE, GK, StateEnum, UNSET_NUMBER } from "../../defines";
+import { AGK, BSE, GK, StateEnum, UNSET_NUMBER, WeaponEnum as WT } from "../../defines";
 import { BotState_Base } from "./BotState";
 
 
@@ -8,7 +8,7 @@ export class BotState_Following extends BotState_Base {
     this.ctrl.keys_up(AGK);
   }
   override update() {
-    const next = this.check_common_state();
+    const next = this.check_common_state(false);
     if (next) return next;
     if (this.handle_defends('hd_f')) return;
     if (this.handle_block()) return;
@@ -31,6 +31,6 @@ export class BotState_Following extends BotState_Base {
       this.ctrl.key_down(me.facing < 0 ? GK.R : GK.L)
     }
     // TODO: 是不是该想个办法让持续位移招式（dennis d>j）停下来？
-    return BSE.Idle;
+    return me.holding?.base_type === WT.Drink ? BSE.Drinking : BSE.Idle;
   }
 }

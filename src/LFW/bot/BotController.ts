@@ -32,6 +32,7 @@ import { NearestTargets } from "./NearestTargets";
 import { BotState_Avoiding } from './state/BotState_Avoiding';
 import { BotState_Chasing } from './state/BotState_Chasing';
 import { BotState_Dead } from "./state/BotState_Dead";
+import { BotState_Drinking } from "./state/BotState_Drinking";
 import { BotState_Following } from "./state/BotState_Following";
 import { BotState_Idle } from './state/BotState_Idle';
 import { BotState_Lying } from './state/BotState_Lying';
@@ -72,6 +73,7 @@ export class BotController extends BaseController {
       new BotState_Idle(this),
       new BotState_Chasing(this),
       new BotState_Picking(this),
+      new BotState_Drinking(this),
       new BotState_Avoiding(this),
       new BotState_Spacing(this),
       new BotState_Following(this),

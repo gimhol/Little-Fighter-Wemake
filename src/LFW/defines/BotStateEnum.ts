@@ -6,6 +6,7 @@ export enum BotStateEnum {
   Chasing = 'Chasing',
   /** 捡武器 */
   Picking = 'Picking',
+  Drinking = 'Drinking',
   Following = 'Following',
   StageEnd = 'StageEnd',
   Lying = 'Lying',
@@ -17,6 +18,7 @@ export const BotStateEnumDescriptions: Record<BotStateEnum, string> = {
   [BotStateEnum.Spacing]: "拉开距离",
   [BotStateEnum.Chasing]: "",
   [BotStateEnum.Picking]: "捡武器",
+  [BotStateEnum.Drinking]: "手持饮料",
   [BotStateEnum.Following]: "",
   [BotStateEnum.StageEnd]: "",
   [BotStateEnum.Lying]: "",
@@ -24,5 +26,3 @@ export const BotStateEnumDescriptions: Record<BotStateEnum, string> = {
 }
 export type BSE = BotStateEnum;
 export const BSE = BotStateEnum;
-
-
