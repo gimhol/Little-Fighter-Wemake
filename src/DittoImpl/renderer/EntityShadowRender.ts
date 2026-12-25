@@ -1,6 +1,7 @@
 
 import type { LFW, World } from "@/LFW";
 import { clamp, Ditto, min, type Entity } from "@/LFW";
+import type { IBgData } from "@/LFW/defines/IBgData";
 import type { BufferGeometry, Texture } from "../_t";
 import { Mesh, MeshBasicMaterial, Vector3 } from "../_t";
 import type { EntityRenderer } from "./EntityRenderer";
@@ -18,6 +19,7 @@ export class EntityShadowRender {
   protected _w: number | undefined;
   protected _h: number | undefined;
   protected _img: string | undefined;
+  protected _bg_data: Readonly<IBgData> | null = null;
   private _mat: MeshBasicMaterial | null = null;
   private _tex: Texture | null = null;
   private _tex_key: string | null = null;
@@ -118,6 +120,8 @@ export class EntityShadowRender {
     if (this._tex || this._load_attempted === shadow) return;
     this._load_attempted = shadow;
     this.lfw.images.retain(shadow).then((loaded) => {
+      // 异步加载期间可能已经切换了背景，旧阴影纹理不能覆盖新背景
+      if (this._img !== shadow || this.world.bg.data.base.shadow !== shadow) return;
       if (loaded?.pic?.texture) this.set_tex(loaded.pic.texture, shadow);
     }).catch((e) => {
       Ditto.warn('[EntityShadowRender::resolve_texture]', e);
@@ -133,6 +137,11 @@ export class EntityShadowRender {
   private _stale = false;
   render() {
     const { entity } = this;
+    const data = this.world.bg.data;
+    if (data !== this._bg_data) {
+      this._bg_data = data;
+      this._stale = true;
+    }
     if (entity.frame.no_shadow || this.owner.invisible) {
       this.mesh.visible = false;
       this._stale = true;
@@ -142,8 +151,7 @@ export class EntityShadowRender {
     const dirty = this.owner.owner.dirty || resume;
     this._stale = false;
     if (dirty) {
-      const { bg } = this;
-      const { shadow_w, shadow_h, shadow } = bg.data.base;
+      const { shadow_w, shadow_h, shadow } = data.base;
       if (shadow_w !== this._w || shadow_h !== this._h) {
         this.mesh.geometry = get_static_plane_geometry(
           (this._w = shadow_w) || 0,

@@ -1,5 +1,5 @@
-import type { Background } from "@/LFW/bg/Background";
 import { TerrainEnum, type ITerrainInfo } from "@/LFW/defines/ITerrainInfo";
+import type { IBgData } from "@/LFW/defines/IBgData";
 import * as T from "../_t";
 import { apply_debug_line_resolution, make_debug_line_material, sync_debug_lines_resolution } from "./debug_line";
 import type { WorldRenderer } from "./WorldRenderer";
@@ -12,7 +12,7 @@ const TERRAIN_COLORS: Record<number, number> = {
 
 export class TerrainIndicator {
   readonly world_renderer: WorldRenderer;
-  protected bg: Background | null = null;
+  protected bg_data: Readonly<IBgData> | null = null;
   protected groups: T.Object3D[] = [];
   protected _res_w = 0;
   protected _res_h = 0;
@@ -59,10 +59,11 @@ export class TerrainIndicator {
 
   rebuild(): void {
     this.clear();
+    const { world } = this.world_renderer;
+    const data = this.bg_data = world.bg.data;
     if (!this.visible) return;
 
-    const { world } = this.world_renderer;
-    const { terrain } = world.bg.data;
+    const { terrain } = data;
     if (!terrain?.length) return;
 
     for (const seg of terrain) {
@@ -138,8 +139,7 @@ export class TerrainIndicator {
 
   render(): void {
     const { bg } = this.world_renderer.world;
-    if (bg !== this.bg) {
-      this.bg = bg;
+    if (bg.data !== this.bg_data) {
       this.rebuild();
     } else {
       this._sync_resolution();
@@ -148,6 +148,6 @@ export class TerrainIndicator {
 
   release(): void {
     this.clear();
-    this.bg = null;
+    this.bg_data = null;
   }
 }

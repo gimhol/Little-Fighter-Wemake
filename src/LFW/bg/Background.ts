@@ -35,6 +35,8 @@ export class Background {
   reset(data: Readonly<IBgData>) {
     this._update_times = 0;
     this.data = data;
+    this.content_left = null;
+    this.content_right = null;
     this.id = this.data.id
     const info = this.data.base
     this.name = info.name ?? this.id;
@@ -82,7 +84,7 @@ export class Background {
       const right = this.width + loop;
       let loop_index = 0;
       for (x -= loop; x < right; x += loop) {
-        this._layer_infos.push({ ...info, loop_index, x });
+        this._layer_infos.push({ ...info, layer_index: i, loop_index, x });
         loop_index++;
       }
     }
@@ -98,6 +100,7 @@ export class Background {
     this.layers.length = 0;
     this._layer_infos.length = 0;
     this._update_times = 0;
+    this.content_left = null;
+    this.content_right = null;
   }
 }
-

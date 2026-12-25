@@ -1,5 +1,6 @@
 import type { Background } from "@/LFW/bg/Background";
 import { bg_layer_model_path } from "@/LFW/defines/IBgLayerInfo";
+import type { IBgData } from "@/LFW/defines/IBgData";
 import { Ditto } from "@/LFW/ditto";
 import type { World } from "@/LFW/World";
 import type { Object3D } from "../_t";
@@ -12,7 +13,8 @@ import type { WorldRenderer } from "./WorldRenderer";
 export class BgRender {
   readonly world_renderer: WorldRenderer
   readonly world: World;
-  protected bgid: string = '';
+  protected bg_data: Readonly<IBgData> | null = null;
+  protected change_seq: number = 0;
   protected root_node: Object3D | null = null;
   protected cam_node: Object3D | null = null;
   protected fg_root_node: Object3D | null = null;
@@ -38,7 +40,8 @@ export class BgRender {
   private handle_change(): void {
     this.clear_nodes();
     const { bg } = this.world;
-    this.bgid = bg.id;
+    const data = this.bg_data = bg.data;
+    const seq = ++this.change_seq;
     const files = new Set<string>();
     for (const layer of bg.layers) {
       if (bg_layer_model_path(layer.info)) continue;
@@ -50,10 +53,12 @@ export class BgRender {
       return;
     }
     Promise.all([...files].map((f) => this.world.lfw.images.retain(f))).then(() => {
-      if (this.bgid === bg.data.id) this.build_nodes(bg);
+      if (this.change_seq !== seq || this.world.bg.data !== data) return;
+      this.build_nodes(bg);
     }).catch((e) => {
       Ditto.warn('[BgRender::set_bg]', e);
-      if (this.bgid === bg.data.id) this.build_nodes(bg);
+      if (this.change_seq !== seq || this.world.bg.data !== data) return;
+      this.build_nodes(bg);
     });
   }
 
@@ -180,15 +185,15 @@ export class BgRender {
   }
 
   render(dt: number): void {
+    const { bg } = this.world
+    if (this.bg_data !== bg.data) this.handle_change()
     const cam_x = this.world_renderer.camera.position.x;
     const scroll_x = this.world_renderer.cam_scroll_x;
     const cam_y = this.world_renderer.camera.position.y;
-    const zoom_x = this.world.bg?.zoom_x ?? 1;
-    const zoom_y = this.world.bg?.zoom_y ?? 1;
-    const zoom_z = this.world.bg?.zoom_z ?? 1;
+    const zoom_x = bg.zoom_x ?? 1;
+    const zoom_y = bg.zoom_y ?? 1;
+    const zoom_z = bg.zoom_z ?? 1;
     const { root_node, fg_root_node, layers, cam_node, fg_cam_node, map_root_node, map_cam_node } = this;
-    const { bg } = this.world
-    if (this.bgid !== bg.data.id) this.handle_change()
     this.world_renderer.camera.getWorldQuaternion(this.quaternion);
     if (root_node) {
       root_node.setRotationFromQuaternion(this.quaternion);
@@ -242,6 +247,8 @@ export class BgRender {
   }
 
   release(): void {
+    this.change_seq++;
+    this.bg_data = null;
     this.clear_nodes();
     this.quaternion.set(0, 0, 0, 0)
   }

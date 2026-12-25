@@ -51,6 +51,7 @@ export class BgLayerRender implements IBgLayerView {
   protected anim_on: boolean = false;
   protected readonly shared_material: MeshBasicMaterial;
   protected readonly instanced_mesh: T.InstancedMesh | null;
+  protected readonly pinned_files: readonly string[];
   constructor(bg_render: BgRender, layers: readonly Layer[]) {
     this.layers = [...layers];
     this.layer = this.layers[0];
@@ -82,10 +83,15 @@ export class BgLayerRender implements IBgLayerView {
     this.height = dst_h;
     this.src_texture = file ? (lfw.images.find(file)?.pic?.texture ?? null) : null;
     this._color = color;
+    const pinned_files: string[] = [];
     for (const layer of this.layers) {
       const f = layer.info.file;
-      if (f) lfw.images.pin(f);
+      if (f) {
+        lfw.images.pin(f);
+        pinned_files.push(f);
+      }
     }
+    this.pinned_files = pinned_files;
 
     const k = `bg_l_${file ?? color}`
     const m = MaterialFactory.get(Kind.Basic, MeshBasicMaterial, k)
@@ -247,9 +253,7 @@ export class BgLayerRender implements IBgLayerView {
 
   release(): void {
     this.deactivate_uv();
-    for (const layer of this.layers) {
-      const { file } = layer.info;
-      if (file) layer.bg.world.lfw.images.unpin(file);
-    }
+    const { images } = this.layer.bg.world.lfw;
+    for (const file of this.pinned_files) images.unpin(file);
   }
 }
