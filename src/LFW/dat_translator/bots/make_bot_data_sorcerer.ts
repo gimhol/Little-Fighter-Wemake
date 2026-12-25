@@ -29,8 +29,14 @@ export function make_bot_data_sorcerer(): BotMaker {
         return a;
       }),
       // d>j
-      bot_ball_dfj(125, void 0, 100, 10000),
-      bot_ball_dbj(125, void 0, 100, 10000),
+      bot_ball_dfj(125, void 0, 100, 10000)((a) => {
+        if (a.eray) add_crazy_eray(a.eray, 9);
+        return a;
+      }),
+      bot_ball_dbj(125, void 0, 100, 10000)((a) => {
+        if (a.eray) add_crazy_eray(a.eray, 9);
+        return a;
+      }),
       // dvj
       bot_idle_action('dvj', [GK.Defend, GK.Down, GK.Jump], 350)((a, c) => {
         a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding, BotStateEnum.Spacing]
