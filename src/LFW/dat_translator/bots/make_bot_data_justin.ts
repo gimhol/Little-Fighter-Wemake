@@ -3,6 +3,7 @@ import { range } from "../../utils";
 import { bot_ball_dba } from "./bot_ball_dba";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_chasing_action } from "./bot_chasing_action";
+import { add_crazy_eray } from "./bot_crazy_eray";
 import { bot_front_test } from "./bot_front_test";
 import { BotMaker } from "./BotMaker";
 import { frames } from "./frames";
@@ -18,8 +19,14 @@ export function make_bot_data_justin(): BotMaker {
     })
     .set_actions(
       // d>a
-      bot_ball_dfa(75, void 0, 50, 200),
-      bot_ball_dba(75, void 0, 50, 200),
+      bot_ball_dfa(75, void 0, 50, 200)((a) => {
+        if (a.eray) add_crazy_eray(a.eray, 15);
+        return a;
+      }),
+      bot_ball_dba(75, void 0, 50, 200)((a) => {
+        if (a.eray) add_crazy_eray(a.eray, 15);
+        return a;
+      }),
 
       // dva
       bot_front_test('dva', [GK.d, GK.D, GK.a], 75, void 0, -10, 100),

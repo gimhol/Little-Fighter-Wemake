@@ -4,6 +4,7 @@ import { bot_ball_dbj } from "./bot_ball_dbj";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_ball_dfj } from "./bot_ball_dfj";
 import { bot_chasing_skill_action } from "./bot_chasing_skill_action";
+import { add_crazy_eray } from "./bot_crazy_eray";
 import { bot_explosion_duj } from "./bot_explosion_duj";
 import { BotMaker } from "./BotMaker";
 import { DESIRE_RATIO_X_3 } from "./constants";
@@ -22,17 +23,11 @@ export function make_bot_data_freeze(): BotMaker {
     .set_actions(
       // d>a
       bot_ball_dfa(100, void 0, 50)(e => {
-        e.eray?.push(
-          { ...e.eray![0], z: 0.3 },
-          { ...e.eray![0], z: -0.3 }
-        );
+        if (e.eray) add_crazy_eray(e.eray, 9);
         return e;
       }),
       bot_ball_dba(100, void 0, 50)(e => {
-        e.eray?.push(
-          { ...e.eray![0], z: 0.3 },
-          { ...e.eray![0], z: -0.3 }
-        );
+        if (e.eray) add_crazy_eray(e.eray, 9);
         return e;
       }),
 

@@ -7,6 +7,7 @@ export * from "./bot_ball_dfa";
 export * from "./bot_ball_dfj";
 export * from "./bot_chasing_action";
 export * from "./bot_chasing_skill_action";
+export * from "./bot_crazy_eray";
 export * from "./bot_explosion_dua";
 export * from "./bot_explosion_duj";
 export * from "./bot_front_test";

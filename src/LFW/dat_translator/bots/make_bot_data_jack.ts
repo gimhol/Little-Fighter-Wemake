@@ -5,6 +5,7 @@ import { bot_ball_continuation } from "./bot_ball_continuation";
 import { bot_ball_dba } from "./bot_ball_dba";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_uppercut_dua } from "./bot_uppercut_dua";
+import { add_crazy_eray } from "./bot_crazy_eray";
 import { BotMaker } from "./BotMaker";
 import { frames } from "./frames";
 
@@ -20,11 +21,20 @@ export function make_bot_data_jack(): BotMaker {
     })
     .set_actions(
       // d>a
-      bot_ball_dfa(40, void 0, 50),
-      bot_ball_dba(40, void 0, 50),
+      bot_ball_dfa(40, void 0, 50)((a) => {
+        if (a.eray) add_crazy_eray(a.eray, 14);
+        return a;
+      }),
+      bot_ball_dba(40, void 0, 50)((a) => {
+        if (a.eray) add_crazy_eray(a.eray, 14);
+        return a;
+      }),
 
       // d>a+d>a
-      bot_ball_continuation("d>a+d>a", 0.1121, 40, GK.d, 'F', GK.a),
+      bot_ball_continuation("d>a+d>a", 0.1121, 40, GK.d, 'F', GK.a)((a) => {
+        if (a.eray) add_crazy_eray(a.eray, 14);
+        return a;
+      }),
 
       // d^a
       Object.assign(

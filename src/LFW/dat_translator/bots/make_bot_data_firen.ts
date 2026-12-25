@@ -2,6 +2,7 @@ import { BotVal, Defines, GameKey as GK, OID } from "../../defines";
 import { range } from "../../utils";
 import { bot_ball_dbj } from "./bot_ball_dbj";
 import { bot_ball_dfj } from "./bot_ball_dfj";
+import { add_crazy_eray } from "./bot_crazy_eray";
 import { bot_explosion_duj } from "./bot_explosion_duj";
 import { BotMaker } from "./BotMaker";
 import { frames } from "./frames";
@@ -23,9 +24,9 @@ export function make_bot_data_firen(): BotMaker {
       d_atk_max_x: 130,
     })
     .set_erays({
-      ball_open: [{ x: 1, z: 0, min_x: 50 }],
-      ball_open_back: [{ x: 1, z: 0, min_x: -10000, max_x: -50 }],
-      ball_next: [{ x: 1, z: 0 }],
+      ball_open: add_crazy_eray([{ x: 1, z: 0, min_x: 50 }], 23),
+      ball_open_back: add_crazy_eray([{ x: 1, z: 0, min_x: -10000, max_x: -50 }], 23),
+      ball_next: add_crazy_eray([{ x: 1, z: 0 }], 23),
     })
     .set_actions(
       // d>a: 够四发时提高欲望，否则降低

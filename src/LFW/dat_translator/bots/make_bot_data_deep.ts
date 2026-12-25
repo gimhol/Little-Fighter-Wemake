@@ -6,6 +6,7 @@ import { bot_ball_dbj } from "./bot_ball_dbj";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_ball_dfj } from "./bot_ball_dfj";
 import { bot_chasing_skill_action } from "./bot_chasing_skill_action";
+import { add_crazy_eray } from "./bot_crazy_eray";
 import { bot_uppercut_dva } from "./bot_uppercut_dva";
 import { BotMaker } from "./BotMaker";
 import { frames } from "./frames";
@@ -22,11 +23,20 @@ export function make_bot_data_deep(): BotMaker {
     })
     .set_actions(
       // d>a
-      bot_ball_dfa(75, void 0, 50, 200),
-      bot_ball_dba(75, void 0, 50, 200),
+      bot_ball_dfa(75, void 0, 50, 200)((a) => {
+        if (a.eray) add_crazy_eray(a.eray, 15);
+        return a;
+      }),
+      bot_ball_dba(75, void 0, 50, 200)((a) => {
+        if (a.eray) add_crazy_eray(a.eray, 15);
+        return a;
+      }),
 
       // d>a+a
-      bot_ball_continuation("d>a+a", 0.5, 75),
+      bot_ball_continuation("d>a+a", 0.5, 75)((a) => {
+        if (a.eray) add_crazy_eray(a.eray, 15);
+        return a;
+      }),
 
       // d>j
       bot_ball_dfj(150, void 0, 50, 200)((a, c) => {
