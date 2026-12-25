@@ -689,7 +689,7 @@ export class BotController extends BaseController {
    * @return {boolean} 
    * @memberof BotController
    */
-  should_defend(e: Entity): boolean {
+  readonly should_defend = (e: Entity): boolean => {
     const { entity: me } = this;
     if (!me.mounted) return false;
     if (this.box_gap(e) > NEAR_SCAN_RADIUS) return false;
