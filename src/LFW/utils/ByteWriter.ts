@@ -47,4 +47,10 @@ export class ByteWriter {
   patch_u32(pos: number, v: number): void {
     this.view.setUint32(pos, v);
   }
+
+  ascii(s: string) {
+    this.u32(s.length);
+    for (let i = 0; i < s.length; i++) 
+      this.u8(s.charCodeAt(i));
+  }
 }

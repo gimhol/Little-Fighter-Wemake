@@ -1,5 +1,7 @@
 import type { Entity } from "../entity";
 import { box_gap_xz } from "../helper/manhattan_xz";
+import type { ByteReader } from "../utils/ByteReader";
+import type { ByteWriter } from "../utils/ByteWriter";
 
 export class NearestTargets {
   self: Entity;
@@ -47,5 +49,19 @@ export class NearestTargets {
 
   clear() {
     this.targets.length = 0;
+  }
+
+  read(r: ByteReader): void {
+    const n = r.u16();
+    const { world } = this.self;
+    for (let i = 0; i < n; i++) {
+      const e = world.find_entity(r.u32());
+      if (e) this.targets.push(e);
+    }
+  }
+  
+  write(w: ByteWriter): void {
+    w.u16(this.targets.length);
+    for (const e of this.targets) w.u32(e.id);
   }
 }

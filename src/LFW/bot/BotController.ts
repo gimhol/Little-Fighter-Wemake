@@ -106,50 +106,43 @@ export class BotController extends BaseController {
   idle_max_x: number = Number.MAX_SAFE_INTEGER;
   idle_min_z: number = Number.MIN_SAFE_INTEGER;
   idle_max_z: number = Number.MAX_SAFE_INTEGER;
-  protected _bot_id: string | undefined;
-  protected _bot: IBotData | undefined;
-  protected _dataset = new BotDataSet();
-  protected _difficulty: Difficulty = Difficulty.Difficult;
+  bot_id: string | undefined;
+  bot: IBotData | undefined;
+  _dataset = new BotDataSet();
   bot_frame: string | undefined;
 
   /** 地形探针（世界地形变化后自动跟随） */
-  protected _terrain?: BotTerrain;
+  _terrain?: BotTerrain;
   /** 连续“想走却没走成”的帧数 */
-  protected _stuck_time: number = 0;
+  stuck_time: number = 0;
   /** 卡住时优先绕行的方向 */
-  protected _stuck_side: 1 | -1 = 1;
+  stuck_side: 1 | -1 = 1;
   /** 爬台尝试的冷却帧数 */
-  protected _climb_cd: number = 0;
+  climb_cd: number = 0;
   /** 跳键还需保持按下的帧数 */
-  protected _jump_hold: number = 0;
+  jump_hold: number = 0;
   /** 暂时判定为不可达的目标 */
-  protected _unreachable: Entity | null = null;
+  unreachable: Entity | null = null;
   /** 不可达判定的解除时间 */
-  protected _unreachable_until: number = 0;
+  unreachable_until: number = 0;
   /** 上次采样的位置，用于判断有没有真的走动 */
-  protected _last_x: number = 0;
-  protected _last_z: number = 0;
+  last_x: number = 0;
+  last_z: number = 0;
   /** 复用的探测结果对象 */
   private readonly _probe_b = step_probe_new();
 
-  protected calc_difficulty(): Difficulty {
+  refresh_difficulty(): void {
     if (this.world.stage.id !== D.VOID_STAGE.id) {
       for (const [, f] of this.world.puppets)
-        if (f !== this.entity && f.team === this.team && is_human_ctrl(f.ctrl))
-          return Difficulty.Difficult;
+        if (f !== this.entity && f.team === this.team && is_human_ctrl(f.ctrl)) {
+          this.difficulty = Difficulty.Difficult;
+          return;
+        }
     }
-    return this.world.dataset.difficulty;
-  }
-
-  get difficulty(): Difficulty {
-    return this._difficulty;
-  }
-
-  refresh_difficulty(): void {
-    this._difficulty = this.calc_difficulty();
+    this.difficulty = this.world.dataset.difficulty;
   }
   set_difficulty(difficulty: Difficulty): void {
-    this._difficulty = difficulty;
+    this.difficulty = difficulty;
   }
   get facing() { return this.entity.facing }
   get team(): number { return this.entity.team }
@@ -365,18 +358,18 @@ export class BotController extends BaseController {
     this.idle_min_z = Number.MIN_SAFE_INTEGER;
     this.idle_max_z = Number.MAX_SAFE_INTEGER;
     this.bot_frame = void 0;
-    this._bot_id = void 0;
-    this._bot = void 0;
+    this.bot_id = void 0;
+    this.bot = void 0;
     this._dataset.reset();
     this._terrain = void 0;
-    this._stuck_time = 0;
-    this._stuck_side = 1;
-    this._climb_cd = 0;
-    this._jump_hold = 0;
-    this._unreachable = null;
-    this._unreachable_until = 0;
-    this._last_x = entity.x;
-    this._last_z = entity.z;
+    this.stuck_time = 0;
+    this.stuck_side = 1;
+    this.climb_cd = 0;
+    this.jump_hold = 0;
+    this.unreachable = null;
+    this.unreachable_until = 0;
+    this.last_x = entity.x;
+    this.last_z = entity.z;
     this.refresh_difficulty();
     this.fsm.reset(BSE.Idle);
   }
@@ -539,9 +532,9 @@ export class BotController extends BaseController {
       return this.entity.catching == e;
 
     /* 刚判定过“够不着”的目标，先晾一会儿，别一直撞墙 */
-    if (e === this._unreachable) {
-      if (this.time < this._unreachable_until) return false;
-      this._unreachable = null;
+    if (e === this.unreachable) {
+      if (this.time < this.unreachable_until) return false;
+      this.unreachable = null;
     }
 
     // 正在注视的对象已失效(死亡/消失/回到可追击范围)时置空
@@ -580,9 +573,9 @@ export class BotController extends BaseController {
 
   should_pick(e: Entity): boolean {
     if (this.entity.catching) return false;
-    if (e === this._unreachable) {
-      if (this.time < this._unreachable_until) return false;
-      this._unreachable = null;
+    if (e === this.unreachable) {
+      if (this.time < this.unreachable_until) return false;
+      this.unreachable = null;
     }
     const { entity: me } = this;
     if (!me.mounted || !e.mounted) return false;
@@ -866,11 +859,11 @@ export class BotController extends BaseController {
 
     const { x, z } = me;
     /* 只看“朝目标方向”的位移：贴着墙侧滑不算进展，否则永远绕不过去 */
-    const moved_x = x - this._last_x;
-    const moved_z = z - this._last_z;
-    this._last_x = x;
-    this._last_z = z;
-    if (this._climb_cd > 0) --this._climb_cd;
+    const moved_x = x - this.last_x;
+    const moved_z = z - this.last_z;
+    this.last_x = x;
+    this.last_z = z;
+    if (this.climb_cd > 0) --this.climb_cd;
 
     const want_x = dx;
     const want_z = dz;
@@ -890,27 +883,27 @@ export class BotController extends BaseController {
     const progress = want_x * moved_x + want_z * moved_z;
 
     if (!wanted || !can_walk) {
-      this._stuck_time = 0;
+      this.stuck_time = 0;
     } else if (blocked_x || blocked_z || progress < 0.05) {
-      ++this._stuck_time;
-      if (this._stuck_time >= STUCK_GIVEUP_TIME) {
+      ++this.stuck_time;
+      if (this.stuck_time >= STUCK_GIVEUP_TIME) {
         this._give_up();
       } else {
-        if (this._stuck_time >= STUCK_CLIMB_TIME && this._climb_cd <= 0) {
+        if (this.stuck_time >= STUCK_CLIMB_TIME && this.climb_cd <= 0) {
           if (this._try_climb(want_x, want_z)) return;
-          this._climb_cd = 20;
+          this.climb_cd = 20;
         }
         /*
           侧移绕行：只在“不需要对齐 Z”时轻轻挪一下，贴墙找缺口。
           不能压过状态自己的 Z 意愿，否则会和重新对齐打架。
         */
-        if (this._stuck_time >= STUCK_TIME && want_z === 0 && !blocked_z) {
+        if (this.stuck_time >= STUCK_TIME && want_z === 0 && !blocked_z) {
           const side = this._pick_side();
           if (this._can_move(0, side)) dz = side;
         }
       }
     } else {
-      this._stuck_time = 0;
+      this.stuck_time = 0;
     }
 
     if (dx > 0) this.key_down(GK.R).key_up(GK.L);
@@ -929,7 +922,7 @@ export class BotController extends BaseController {
     if (up_ok !== down_ok) return up_ok ? -1 : 1;
     const en = this.chasings.get();
     if (en) return en.z >= this.me.z ? 1 : -1;
-    return this._stuck_side;
+    return this.stuck_side;
   }
 
   /**
@@ -955,7 +948,7 @@ export class BotController extends BaseController {
     if (dz > 0) this.key_down(GK.D).key_up(GK.U);
     else if (dz < 0) this.key_down(GK.U).key_up(GK.D);
 
-    this._jump_hold = JUMP_HOLD_FRAMES;
+    this.jump_hold = JUMP_HOLD_FRAMES;
     this.key_down(GK.j);
     if (this.lfw.mt.debugging) this._case('bot_climb', top, round(top - y));
     return true;
@@ -965,14 +958,14 @@ export class BotController extends BaseController {
   private _give_up(): void {
     const en = this.chasings.get() ?? this.pickups.get();
     if (en) {
-      this._unreachable = en;
-      this._unreachable_until = this.time + UNREACHABLE_COOLDOWN;
+      this.unreachable = en;
+      this.unreachable_until = this.time + UNREACHABLE_COOLDOWN;
       this.chasings.clear();
       this.pickups.clear();
       if (this.lfw.mt.debugging) this._case('bot_give_up', en.id);
     }
-    this._stuck_time = 0;
-    this._climb_cd = 0;
+    this.stuck_time = 0;
+    this.climb_cd = 0;
   }
 
   check(other: Entity): void {
@@ -1103,19 +1096,19 @@ export class BotController extends BaseController {
   check_bot(): void {
     const { id: oid } = this.entity.data
     const { bot, bot_id = oid } = this.entity.data.base;
-    if (bot && bot === this._bot) return
-    if (bot && bot !== this._bot) {
+    if (bot && bot === this.bot) return
+    if (bot && bot !== this.bot) {
       Object.assign(this.dataset.reset(), bot.dataset)
-      this._bot = bot;
-      this._bot_id = void 0;
+      this.bot = bot;
+      this.bot_id = void 0;
       return;
     }
-    if (this._bot_id === bot_id) return
-    this._bot_id = bot_id;
+    if (this.bot_id === bot_id) return
+    this.bot_id = bot_id;
     this.dataset.reset()
-    if (!bot_id) return this._bot = void 0;
-    this._bot = this.lfw.datas.find_bot(bot_id)
-    Object.assign(this.dataset, this._bot?.dataset)
+    if (!bot_id) return this.bot = void 0;
+    this.bot = this.lfw.datas.find_bot(bot_id)
+    Object.assign(this.dataset, this.bot?.dataset)
   }
 
   override update() {
@@ -1128,10 +1121,10 @@ export class BotController extends BaseController {
     if (this.lfw.mt.debugging)
       this._case(`bot_update_${this.me.id}_${this.me.name}`)
     this.check_bot();
-    if (this._jump_hold > 0) {
+    if (this.jump_hold > 0) {
       /* 倒地时不按键：起跳保持直接作废 */
-      if (this.entity.state === StateEnum.Lying) this._jump_hold = 0;
-      else if (--this._jump_hold > 0) this.key_down(GK.j);
+      if (this.entity.state === StateEnum.Lying) this.jump_hold = 0;
+      else if (--this.jump_hold > 0) this.key_down(GK.j);
       else this.key_up(GK.j);
     }
     if (this.watching?.mounted == 0)
@@ -1171,7 +1164,7 @@ export class BotController extends BaseController {
         + `${c.length ? `c=[${c.map(v => v.id).join()}] ` : ''}`
         + `${d.length ? `d=[${d.map(v => v.id).join()}] ` : ''}`
       if (msg) this._case(`bot_target`, msg.trim())
-      if (this._stuck_time) this._case(`bot_stuck`, this._stuck_time)
+      if (this.stuck_time) this._case(`bot_stuck`, this.stuck_time)
       if (ret.result?.frame) this._case(`bot_nf`, ret.result?.frame.id)
       this._case(`bot_update_end_${this.me.id}_${this.me.name}`)
     }
@@ -1214,12 +1207,12 @@ export class BotController extends BaseController {
     return false;
   }
 
-  protected _bot_actions: IBotAction[] = [];
+  _bot_actions: IBotAction[] = [];
   private _ray_cache = new WeakMap<IBotRay[], boolean>();
-  protected _bot_single_keys: LGK[] = [];
-  protected _bot_double_keys: LGK[] = [];
-  protected _bot_seen_keys = new Set<LGK>();
-  protected collect_bot_actions(where: string, actions: { [x in string]?: IBotAction } | undefined | null, action_ids: string[] | undefined | null): void {
+  _bot_single_keys: LGK[] = [];
+  _bot_double_keys: LGK[] = [];
+  _bot_seen_keys = new Set<LGK>();
+  collect_bot_actions(where: string, actions: { [x in string]?: IBotAction } | undefined | null, action_ids: string[] | undefined | null): void {
     if (!action_ids?.length) return;
     if (!actions) return;
     for (let i = 0; i < action_ids.length; i++) {
@@ -1283,7 +1276,7 @@ export class BotController extends BaseController {
     return true
   }
 
-  protected eray_target(target: BRT): Entity | undefined {
+  eray_target(target: BRT): Entity | undefined {
     switch (target) {
       case BRT.Avoiding: return this.avoidings.get(); break;
       case BRT.Chasing: return this.chasings.get(); break;
@@ -1292,7 +1285,7 @@ export class BotController extends BaseController {
     }
   }
 
-  protected erays_pass(erays: IBotRay[] | undefined): boolean {
+  erays_pass(erays: IBotRay[] | undefined): boolean {
     if (!erays?.length) return true;
     let pass = this._ray_cache.get(erays);
     if (pass !== void 0) return pass;
@@ -1312,10 +1305,10 @@ export class BotController extends BaseController {
 
   /** 当前帧是否已由 bot data 配置了动作 */
   has_frame_actions(): boolean {
-    return !!this._bot?.frames?.[this.entity.frame.id]?.length;
+    return !!this.bot?.frames?.[this.entity.frame.id]?.length;
   }
 
-  protected is_bot_action_pass(where: string, action: IBotAction): boolean {
+  is_bot_action_pass(where: string, action: IBotAction): boolean {
     if (action.wait) return true;
     const { desire: _desire, desire_step = 0, desire_base = 0, gain, span, keys, frame } = action;
     if (!keys?.length && !frame) return false;
@@ -1445,19 +1438,18 @@ export class BotController extends BaseController {
     w.f64(this.idle_max_x);
     w.f64(this.idle_min_z);
     w.f64(this.idle_max_z);
-    w.f64(this._stuck_time);
-    w.f64(this._stuck_side);
-    w.f64(this._climb_cd);
-    w.f64(this._jump_hold);
-    w.u32(this._unreachable?.id ?? 0);
-    w.f64(this._unreachable_until);
-    w.f64(this._last_x);
-    w.f64(this._last_z);
-    BotController._write_targets(w, this.chasings.targets);
-    BotController._write_targets(w, this.avoidings.targets);
-    BotController._write_targets(w, this.defends.targets);
-    BotController._write_targets(w, this.pickups.targets);
-    w.f64(this._difficulty);
+    w.f64(this.stuck_time);
+    w.f64(this.stuck_side);
+    w.f64(this.climb_cd);
+    w.f64(this.jump_hold);
+    w.u32(this.unreachable?.id ?? 0);
+    w.f64(this.unreachable_until);
+    w.f64(this.last_x);
+    w.f64(this.last_z);
+    this.chasings.write(w);
+    this.avoidings.write(w);
+    this.defends.write(w);
+    this.pickups.write(w);
     if (this.bot_frame === void 0) w.u8(0);
     else { w.u8(1); w.str(this.bot_frame); }
   }
@@ -1479,38 +1471,23 @@ export class BotController extends BaseController {
     this.idle_max_x = r.f64();
     this.idle_min_z = r.f64();
     this.idle_max_z = r.f64();
-    this._stuck_time = r.f64();
-    this._stuck_side = r.f64() < 0 ? -1 : 1;
-    this._climb_cd = r.f64();
-    this._jump_hold = r.f64();
+    this.stuck_time = r.f64();
+    this.stuck_side = r.f64() < 0 ? -1 : 1;
+    this.climb_cd = r.f64();
+    this.jump_hold = r.f64();
     const unreachable_id = r.u32();
-    this._unreachable = unreachable_id ? (this.world.find_entity(unreachable_id) ?? null) : null;
-    this._unreachable_until = r.f64();
-    this._last_x = r.f64();
-    this._last_z = r.f64();
-    this.chasings.targets = this._read_targets(r);
-    this.avoidings.targets = this._read_targets(r);
-    this.defends.targets = this._read_targets(r);
-    this.pickups.targets = this._read_targets(r);
-    this._bot_id = void 0;
-    this._bot = void 0;
+    this.unreachable = unreachable_id ? (this.world.find_entity(unreachable_id) ?? null) : null;
+    this.unreachable_until = r.f64();
+    this.last_x = r.f64();
+    this.last_z = r.f64();
+    this.chasings.read(r);
+    this.avoidings.read(r);
+    this.defends.read(r);
+    this.pickups.read(r);
+    this.bot_id = void 0;
+    this.bot = void 0;
     this.check_bot();
-    this._difficulty = r.f64() as Difficulty;
     this.bot_frame = r.u8() ? r.str() : void 0;
   }
 
-  private static _write_targets(w: ByteWriter, list: Entity[]): void {
-    w.u16(list.length);
-    for (const e of list) w.u32(e.id);
-  }
-
-  private _read_targets(r: ByteReader): Entity[] {
-    const n = r.u16();
-    const ret: Entity[] = [];
-    for (let i = 0; i < n; i++) {
-      const e = this.world.find_entity(r.u32());
-      if (e) ret.push(e);
-    }
-    return ret;
-  }
 }

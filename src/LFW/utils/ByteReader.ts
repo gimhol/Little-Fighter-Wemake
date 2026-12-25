@@ -29,7 +29,7 @@ export class ByteReader {
   u32_set(o: Set<number>): void {
     o.clear();
     const l = this.u32();
-    for (let i = 0; i < l; i++) 
+    for (let i = 0; i < l; i++)
       o.add(this.u32());
   }
   bytes(n: number): Uint8Array {
@@ -60,5 +60,13 @@ export class ByteReader {
 
   get eof(): boolean {
     return this.off >= this.limit;
+  }
+
+  ascii(): string {
+    let s = '';
+    const l = this.u32();
+    for (let i = 0; i < l; i++)
+      s += String.fromCharCode(this.u8());
+    return s;
   }
 }

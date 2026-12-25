@@ -1,20 +1,20 @@
 import type { IHitKeyMap, LGK, TNextFrame } from "../defines";
-import { AGK, CONFLICTS_KEY_MAP, GK, GKLabels, StateEnum as SE } from "../defines";
+import { AGK, CONFLICTS_KEY_MAP, Difficulty, GK, GKLabels, StateEnum as SE } from "../defines";
 import type { Entity } from "../entity/Entity";
 import { is_bot_ctrl, is_human_ctrl } from "../entity/type_check";
 import type { LFW } from "../LFW";
 import type { PlayerInfo } from "../PlayerInfo";
-import { Times } from "../utils/Times";
-import type { World } from "../World";
-import { DoubleClickGroup as DoubleClickGroup } from "./DoubleClickGroup";
-import { KeyStatusGroup } from "./KeyStatusGroup";
-import { ControllerResult } from "./ControllerResult";
-import type { IDoubleClickData } from "./IDoubleClickData";
-import { ControllerKind, type TControllerKind } from "./IControllerSnapshot";
-import type { KeyStatus } from "./KeyStatus";
-import { SeqKeys } from "./SeqKeys";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
+import { Times } from "../utils/Times";
+import type { World } from "../World";
+import { ControllerResult } from "./ControllerResult";
+import { DoubleClickGroup } from "./DoubleClickGroup";
+import { ControllerKind, type TControllerKind } from "./IControllerSnapshot";
+import type { IDoubleClickData } from "./IDoubleClickData";
+import type { KeyStatus } from "./KeyStatus";
+import { KeyStatusGroup } from "./KeyStatusGroup";
+import { SeqKeys } from "./SeqKeys";
 enum Status {
   UP = 0,
   DOWN = 1,
@@ -66,6 +66,7 @@ export class BaseController {
   player_id: string;
   player: PlayerInfo | undefined;
   entity: Entity;
+  difficulty: Difficulty = Difficulty.Difficult;
 
   /**
    * 禁用后视为"没有输入、也不做事"：
@@ -143,10 +144,7 @@ export class BaseController {
   write(w: ByteWriter): void {
     w.u32(this.disabled ? 1 : 0);
     w.u8(this.queue.length);
-    w.u8(Math.min(255, this._key_list.length));
-    w.u8(Math.min(255, this._readable_key_list.length));
-    w.u8(0);
-
+    w.u8(this.difficulty);
     this._time.write(w);
     this.keys.write(w);
 
@@ -158,18 +156,16 @@ export class BaseController {
       w.f64(force);
     }
 
-    BaseController._write_ascii(w, this._key_list);
-    BaseController._write_ascii(w, this._readable_key_list);
+    w.u8(Math.min(255, this._key_list.length));
+    w.ascii(this._key_list);
+    w.ascii(this._readable_key_list);
     this.dbc.write(w);
   }
 
   read(r: ByteReader): void {
     const flags = r.u32();
     const queue_len = r.u8();
-    const key_list_len = r.u8();
-    const readable_key_list_len = r.u8();
-    r.u8();
-
+    this.difficulty = r.u8();
     this.disabled = (flags & 1) !== 0;
 
     this._time.read(r);
@@ -185,20 +181,11 @@ export class BaseController {
       this.queue.push([status as Status, key, force]);
     }
 
-    this._key_list = BaseController._read_ascii(r, key_list_len);
-    this._readable_key_list = BaseController._read_ascii(r, readable_key_list_len);
+    this._key_list = r.ascii();
+    this._readable_key_list = r.ascii();
+
     this.dbc.read(r);
     this.result.clear();
-  }
-
-  private static _write_ascii(w: ByteWriter, s: string): void {
-    for (let i = 0; i < s.length; i++) w.u8(s.charCodeAt(i));
-  }
-
-  private static _read_ascii(r: ByteReader, len: number): string {
-    let s = '';
-    for (let i = 0; i < len; i++) s += String.fromCharCode(r.u8());
-    return s;
   }
 
   constructor(player_id: string, entity: Entity) {
