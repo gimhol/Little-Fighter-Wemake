@@ -52,7 +52,7 @@ export class NearestTargets {
     let i = 0;
     let j = 0;
     for (; j < n; j++) {
-      if (l[j] == target) {
+      if (l[j] != target) {
         l[i++] = l[j];
       }
     }
