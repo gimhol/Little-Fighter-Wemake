@@ -23,7 +23,7 @@ import {
 import type { Entity } from "../entity/Entity";
 import { is_ball, is_fighter, is_human_ctrl, is_weapon } from "../entity/type_check";
 import { closer_one } from "../helper";
-import { box_gap_xz } from "../helper/manhattan_xz";
+import { manhattan_xz } from "../helper/manhattan_xz";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
 import { abs, between, max, round } from '../utils/math/base';
@@ -756,7 +756,7 @@ export class BotController extends BaseController {
   }
 
   box_gap(other: Entity): number {
-    return box_gap_xz(this.entity, other)
+    return manhattan_xz(this.entity, other)
   }
 
   /**
@@ -984,21 +984,21 @@ export class BotController extends BaseController {
         return;
       }
       if (this.should_avoid(other)) {
-        this.avoidings.look(other)
+        this.avoidings.check(other)
         return;
       }
       const dd = this.should_defend(other)
       if (dd) {
-        this.defends.look(other)
+        this.defends.check(other)
         return;
       }
       if (this.should_chase(other)) {
-        this.chasings.look(other)
+        this.chasings.check(other)
         return;
       }
     } else if (is_weapon(other)) {
       if (this.should_pick(other)) {
-        this.pickups.look(other)
+        this.pickups.check(other)
         return;
       }
       if (this.entity.is_ally(other)) {
@@ -1006,7 +1006,7 @@ export class BotController extends BaseController {
       }
       const dd = this.should_defend(other)
       if (dd) {
-        this.defends.look(other)
+        this.defends.check(other)
         return;
       }
     } else if (is_ball(other)) {
@@ -1015,7 +1015,7 @@ export class BotController extends BaseController {
       }
       const dd = this.should_defend(other)
       if (dd) {
-        this.defends.look(other)
+        this.defends.check(other)
         return;
       }
     } else if (
@@ -1024,7 +1024,7 @@ export class BotController extends BaseController {
       !this.world.alive_players_count_by_team.get(me.team) &&
       this.is_in_reach(other)
     ) {
-      this.chasings.look(other);
+      this.chasings.check(other);
     } else {
       this.avoidings.del(t => t === other);
       this.chasings.del(t => t === other);
@@ -1416,7 +1416,7 @@ export class BotController extends BaseController {
     if (chasings.targets.length < chasings.max) return Infinity;
     let m = -1;
     for (const t of chasings.targets) {
-      const d = box_gap_xz(this.entity, t);
+      const d = manhattan_xz(this.entity, t);
       if (d > m) m = d;
     }
     return m;
