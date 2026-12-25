@@ -68,4 +68,43 @@ export interface IBotRay {
    * @memberof IBotRay
    */
   reverse?: boolean;
+
+  target?: BotRayTarget;
+}
+
+
+export const BotRayTarget = {
+  Chasing: 0,
+  Avoiding: 1,
+  Defend: 2,
+  Pickup: 3,
+} as const;
+
+export type BotRayTarget = (typeof BotRayTarget)[keyof typeof BotRayTarget];
+export const BotActionTargetNames: Record<BotRayTarget, string> = {
+  [BotRayTarget.Chasing]: "Chasing",
+  [BotRayTarget.Avoiding]: "Avoiding",
+  [BotRayTarget.Defend]: "Defend",
+  [BotRayTarget.Pickup]: "Pickup",
+};
+export const BotActionTargetDescs: Record<BotRayTarget, string> = {
+  [BotRayTarget.Chasing]: "Chasing",
+  [BotRayTarget.Avoiding]: "Avoiding",
+  [BotRayTarget.Defend]: "Defend",
+  [BotRayTarget.Pickup]: "Pickup",
+};
+export const AllBotActionTargets: BotRayTarget[] = [
+  BotRayTarget.Chasing,
+  BotRayTarget.Avoiding,
+  BotRayTarget.Defend,
+  BotRayTarget.Pickup,
+]
+export function bot_ray_target_name(v: unknown): string {
+  return BotActionTargetNames[v as BotRayTarget] || `unknown_` + v;
+}
+export function bot_ray_target_desc(v: unknown): string {
+  return BotActionTargetDescs[v as BotRayTarget] || `unknown_` + v;
+}
+export function bot_ray_target_full_name(v: unknown): string {
+  return `Kind.${bot_ray_target_name(v)}`
 }

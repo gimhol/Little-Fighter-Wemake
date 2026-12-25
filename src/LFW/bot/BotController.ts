@@ -6,6 +6,7 @@ import {
   ATTCKING_ITR_KINDS,
   ATTCKING_STATES,
   BotDataSet,
+  BotRayTarget as BRT,
   BSE,
   Defines as D,
   Difficulty,
@@ -1298,26 +1299,30 @@ export class BotController extends BaseController {
     return true
   }
 
-  protected is_bot_action_eray_pass(action: IBotAction): boolean {
-    const { eray } = action;
-    if (!eray?.length) return true;
-    const target = this.bot_state === BSE.Avoiding
-      ? this.avoidings.get()
-      : this.chasings.get();
-    if (!target) return eray.every((r) => !!r.reverse);
-    if (target.invulnerable || target.invisible || target.blinking > 0)
-      return eray.every((r) => !!r.reverse);
-    let pass = this._ray_cache.get(eray);
-    if (pass === void 0) {
-      pass = false;
-      for (let i = 0; i < eray.length; i++) {
-        if (is_ray_hit(this.entity, target, eray[i])) {
-          pass = true;
-          break;
-        }
-      }
-      this._ray_cache.set(eray, pass);
+  protected eray_target(target: BRT): Entity | undefined {
+    switch (target) {
+      case BRT.Avoiding: return this.avoidings.get(); break;
+      case BRT.Chasing: return this.chasings.get(); break;
+      case BRT.Defend: return this.defends.get(); break;
+      case BRT.Pickup: return this.pickups.get(); break;
     }
+  }
+
+  protected erays_pass(erays: IBotRay[] | undefined): boolean {
+    if (!erays?.length) return true;
+    let pass = this._ray_cache.get(erays);
+    if (pass !== void 0) return pass;
+    pass = false;
+    for (let i = 0; i < erays.length; i++) {
+      const eray = erays[i];
+      const other = this.eray_target(eray.target || 0);
+      const hit: boolean = !!other && is_ray_hit(this.entity, other, eray);
+      const reverse: boolean = !!eray.reverse
+      if (hit == reverse) continue;
+      pass = true;
+      break;
+    }
+    this._ray_cache.set(erays, pass);
     return pass;
   }
 
@@ -1346,7 +1351,7 @@ export class BotController extends BaseController {
     const { bot_state } = this;
     if (action.status?.some(v => v === bot_state) === false)
       return false;
-    if (!this.is_bot_action_eray_pass(action))
+    if (!this.erays_pass(action.eray))
       return false;
     const { judger } = action;
     if (!judger) return true

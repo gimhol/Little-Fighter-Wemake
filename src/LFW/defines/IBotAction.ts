@@ -54,7 +54,7 @@ export interface IBotAction {
    * @type {(string)}
    * @memberof IBotAction
    */
-  expression?: string ;
+  expression?: string;
 
   /**
    * 判定器
@@ -79,4 +79,5 @@ export interface IBotAction {
 
   /** 本帧不按键，并优先于同帧的其他动作 */
   wait?: boolean;
+
 }
