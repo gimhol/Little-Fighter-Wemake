@@ -25,14 +25,14 @@ export function make_bot_data_woody(): BotMaker {
       // d>a
       bot_ball_dfa(125, 0.0333, 50)(e => {
         const ray = e.eray![0]
-        ray.z = 0.1;
-        e.eray?.push({ ...ray, z: -ray.z })
+        ray.z = 4.5 / 17;
+        ray.fan = true;
         return e;
       }),
       bot_ball_dba(125, 0.0333, 50)(e => {
         const ray = e.eray![0]
-        ray.z = 0.1;
-        e.eray?.push({ ...ray, z: -ray.z })
+        ray.z = 4.5 / 17;
+        ray.fan = true;
         return e;
       }),
 
