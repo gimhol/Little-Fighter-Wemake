@@ -1274,10 +1274,17 @@ export class BotController extends BaseController {
 
   eray_target(target: BRT): Entity | undefined {
     switch (target) {
-      case BRT.Avoiding: return this.avoidings.get(); break;
-      case BRT.Chasing: return this.chasings.get(); break;
-      case BRT.Defend: return this.defends.get(); break;
-      case BRT.Pickup: return this.pickups.get(); break;
+      case BRT.Avoiding:
+        return this.avoidings.get();
+      case BRT.Defend:
+        return this.defends.get();
+      case BRT.Pickup:
+        return this.pickups.get();
+      case BRT.Chasing: {
+        const ret = this.chasings.get();
+        if (!is_fighter(ret)) return;
+        return ret;
+      }
     }
   }
 
