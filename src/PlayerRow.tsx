@@ -6,19 +6,15 @@ import { ToggleButton } from "./Component/Buttons/ToggleButton";
 import CharacterSelect from "./Component/CharacterSelect";
 import Combine from "./Component/Combine";
 import { Input } from "./Component/Input";
-import Select from "./Component/Select";
 import TeamSelect from "./Component/TeamSelect";
 import Titled from "./Component/Titled";
-import type { BaseController, Entity} from "./LFW";
+import type { BaseController, Entity, LFW } from "./LFW";
 import { TeamEnum } from "./LFW";
-import { DummyEnum } from "./LFW/bot/DummyEnum";
 import { LocalController } from "./LFW/controller/LocalController";
 import { CMD } from "./LFW/defines/CMD";
 import type { GameKey } from "./LFW/defines/GameKey";
 import { set_team as set_entity_team } from "./LFW/entity/entity_helper";
 import { is_bot_ctrl } from "./LFW/entity/type_check";
-import type { LFW } from "./LFW";
-
 import type { PlayerInfo } from "./LFW/PlayerInfo";
 import { useCallbacks } from "./pages/network/useCallbacks";
 const key_names: Record<GameKey, string> = {
@@ -46,7 +42,6 @@ export function PlayerRow(props: Props) {
   const [puppet, set_puppet] = useState<Entity>()
   const [ctrl, set_ctrl] = useState<BaseController>()
   const [key_settings_show, set_key_settings_show] = useState(false);
-  const [dummy, set_dummy] = useState<DummyEnum>(DummyEnum.None)
 
   const sync_puppet = () => {
     const p = lfw.world.puppets.get(info.id)
@@ -71,12 +66,6 @@ export function PlayerRow(props: Props) {
     set_team(p?.team ?? 0)
     set_ctrl(p?.ctrl)
   }, [lfw, info])
-  useEffect(() => {
-    if (!puppet) return;
-    const ctrl = puppet?.ctrl;
-    if (!is_bot_ctrl(ctrl)) return;
-    ctrl.dummy = dummy;
-  }, [dummy, puppet])
 
   useCallbacks(info.callbacks, {
     on_key_changed: (name, key) => set_keys((v) => ({ ...v, [name]: key })),
@@ -199,12 +188,6 @@ export function PlayerRow(props: Props) {
               }}>
               {is_bot_ctrl(ctrl) ? <>Bot√</> : <>Bot</>}
             </Button>
-            <Select
-              options={Object.keys(DummyEnum)}
-              parse={(k) => k ? [(DummyEnum as any)[k], k] : ["", "not dummy"]}
-              value={dummy}
-              onChange={v => set_dummy(v)}
-            />
           </Combine>
       }
     </div>

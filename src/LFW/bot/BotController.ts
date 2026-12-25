@@ -29,7 +29,6 @@ import type { ByteWriter } from "../utils/ByteWriter";
 import { abs, between, max, round } from '../utils/math/base';
 import { clamp } from '../utils/math/clamp';
 import { rf } from '../utils/math/round_float';
-import { dummy_updaters, DummyEnum } from "./DummyEnum";
 import { NearestTargets } from "./NearestTargets";
 import { BotState_Avoiding } from './state/BotState_Avoiding';
 import { BotState_Chasing } from './state/BotState_Chasing';
@@ -96,8 +95,6 @@ export class BotController extends BaseController {
   /** 待拾取的武器 */
   readonly pickups: NearestTargets;
 
-  protected _dummy: DummyEnum = DummyEnum.None;
-
   behavior: BotBehavior = BotBehavior.Move;
   goingto_x: number = UNSET_NUMBER;
   goingto_y: number = UNSET_NUMBER;
@@ -134,14 +131,6 @@ export class BotController extends BaseController {
   protected _last_z: number = 0;
   /** 复用的探测结果对象 */
   private readonly _probe_b = step_probe_new();
-
-  get dummy(): DummyEnum {
-    return this._dummy;
-  }
-  set dummy(v) {
-    this.keys_up(Object.values(GK));
-    this._dummy = v;
-  }
 
   protected calc_difficulty(): Difficulty {
     if (this.world.stage.id !== D.VOID_STAGE.id) {
@@ -376,7 +365,6 @@ export class BotController extends BaseController {
     this.idle_min_z = Number.MIN_SAFE_INTEGER;
     this.idle_max_z = Number.MAX_SAFE_INTEGER;
     this.bot_frame = void 0;
-    this._dummy = DummyEnum.None;
     this._bot_id = void 0;
     this._bot = void 0;
     this._dataset.reset();
@@ -1148,30 +1136,28 @@ export class BotController extends BaseController {
     }
     if (this.watching?.mounted == 0)
       this.watching = null;
-    if (this.dummy) {
-      dummy_updaters[this.dummy]?.update(this);
-    } else {
-      if (this.entity.hp > 0) {
-        if (!this.following?.mounted || this.following.hp <= 0)
-          this.following = null;
-        this.chasings.del(entity => !this.should_chase(entity))
-        this.chasings.sort()
-        this.pickups.del(entity => !this.should_pick(entity))
-        this.pickups.sort()
-        this.avoidings.del(entity => !this.should_avoid(entity))
-        this.avoidings.sort()
-        this.defends.del(entity => 1 != this.should_defend(entity))
-        this.defends.sort()
-      } else {
+
+    if (this.entity.hp > 0) {
+      if (!this.following?.mounted || this.following.hp <= 0)
         this.following = null;
-        this.chasings.clear()
-        this.pickups.clear()
-        this.avoidings.clear()
-        this.defends.clear()
-      }
-      this.bot_frame = void 0;
-      this.fsm.update(1)
+      this.chasings.del(entity => !this.should_chase(entity))
+      this.chasings.sort()
+      this.pickups.del(entity => !this.should_pick(entity))
+      this.pickups.sort()
+      this.avoidings.del(entity => !this.should_avoid(entity))
+      this.avoidings.sort()
+      this.defends.del(entity => 1 != this.should_defend(entity))
+      this.defends.sort()
+    } else {
+      this.following = null;
+      this.chasings.clear()
+      this.pickups.clear()
+      this.avoidings.clear()
+      this.defends.clear()
     }
+    this.bot_frame = void 0;
+    this.fsm.update(1)
+
     if (this.lfw.mt.debugging && this.queue.length)
       this._case(`bot_keys`, this.queue.join(';'))
     const ret = super.update();
@@ -1198,9 +1184,7 @@ export class BotController extends BaseController {
 
   /** Easy 难度每三帧只响应两帧；dummy 是脚本控制，不参与节流 */
   private _should_skip_easy_update(): boolean {
-    return this.difficulty === Difficulty.Easy &&
-      !this.dummy &&
-      this.time % 3 === 0;
+    return this.difficulty === Difficulty.Easy && this.time % 3 === 0;
   }
 
   /**
@@ -1461,7 +1445,6 @@ export class BotController extends BaseController {
     w.f64(this.idle_max_x);
     w.f64(this.idle_min_z);
     w.f64(this.idle_max_z);
-    w.str(this._dummy);
     w.f64(this._stuck_time);
     w.f64(this._stuck_side);
     w.f64(this._climb_cd);
@@ -1496,7 +1479,6 @@ export class BotController extends BaseController {
     this.idle_max_x = r.f64();
     this.idle_min_z = r.f64();
     this.idle_max_z = r.f64();
-    this._dummy = r.str() as DummyEnum;
     this._stuck_time = r.f64();
     this._stuck_side = r.f64() < 0 ? -1 : 1;
     this._climb_cd = r.f64();
