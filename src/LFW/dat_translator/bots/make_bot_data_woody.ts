@@ -11,7 +11,7 @@ import { DESIRE_RATIO_X_3, DESIRE_RATIO_X_4 } from "./constants";
 import { frames } from "./frames";
 
 const DASH_MIN_X = 100;
-const DASH_MAX_X = 560;
+const DASH_MAX_X = 250;
 
 export function make_bot_data_woody(): BotMaker {
   return new BotMaker(OID.Woody)
