@@ -40,12 +40,6 @@ export class BotState_Drinking extends BotState_Base {
       me.state === SE.Walking
     ) {
       c.click(GK.a);
-    } else if (
-      me.state !== SE.Drink &&
-      me.state !== SE.Defend &&
-      me.state !== SE.Rowing
-    ) {
-      c.click(GK.d);
     }
   }
 }
