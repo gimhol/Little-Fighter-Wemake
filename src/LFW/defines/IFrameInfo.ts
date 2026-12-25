@@ -304,6 +304,7 @@ export interface IFrameInfo extends IVelocityInfo {
 
   stat_recover?: number;
   toughness_recover?: number;
+  threat?: number;
 
   /* 运行时使用，为Debug预留的玩意 */
   __indicator_info?: IQubePair;
@@ -418,6 +419,7 @@ export const frame_info_fields = fields<IFrameInfo>({
   }),
   stat_recover: int('stat_recover', { nullable: true }),
   toughness_recover: int('toughness_recover', { nullable: true }),
+  threat: int('threat', { nullable: true }),
   // IVelocityInfo 字段
   dvx: flt("默认速度X", { nullable: true }),
   dvy: flt("默认速度Y", { nullable: true }),
@@ -515,6 +517,7 @@ export const Schema_IFrameInfo = make_schema<IFrameInfo>({
     landable: { type: 'number', nullable: true },
     stat_recover: { type: 'number', nullable: true },
     toughness_recover: { type: 'number', nullable: true },
+    threat: { type: 'number', nullable: true },
     hp: { type: 'number', nullable: true },
     mp: { type: 'number', nullable: true },
 

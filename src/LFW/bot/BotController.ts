@@ -3,8 +3,6 @@ import { BaseController } from "../controller/BaseController";
 import { ControllerKind, type TControllerKind } from "../controller/IControllerSnapshot";
 import {
   AGK,
-  ATTCKING_ITR_KINDS,
-  ATTCKING_STATES,
   BotDataSet,
   BotRayTarget as BRT,
   BSE,
@@ -20,6 +18,7 @@ import {
   type LGK,
   type TFace
 } from "../defines";
+import { ThreatKind as TK } from "../defines/ThreatKind";
 import type { Entity } from "../entity/Entity";
 import { is_ball, is_fighter, is_human_ctrl, is_weapon } from "../entity/type_check";
 import { closer_one } from "../helper";
@@ -682,6 +681,15 @@ export class BotController extends BaseController {
     return abs_x < avoid_in_x && abs_z < avoid_in_z;
   }
 
+
+  private _defend_ray: IBotRay = {
+    x: 0,
+    z: 0,
+    min_x: -20,
+    max_x: 0,
+    min_z: -2 * D.DAFUALT_QUBE_LENGTH,
+    max_z: 0
+  }
   /**
    * 判断是否应该防御某个对象
    *
@@ -692,61 +700,28 @@ export class BotController extends BaseController {
   readonly should_defend = (e: Entity): boolean => {
     const { entity: me } = this;
     if (!me.mounted) return false;
-    if (this.box_gap(e) > NEAR_SCAN_RADIUS) return false;
     if (!e.mounted) return false;
     if (
       e.invisible ||
       this.entity.toughness ||
       this.entity.invulnerable
     ) return false;
+    const { threat } = e.frame;
+    if (!threat) return false;
+    if (this.box_gap(e) > NEAR_SCAN_RADIUS) return false;
 
-    const { itr: itrs } = e.frame
-    do {
-      if (is_ball(e))
-        break;
+    this._defend_ray.x = abs(e.vx);
+    this._defend_ray.z = e.vz;
+    this._defend_ray.max_x = max(abs(10 * e.vx), 60);
+    this._defend_ray.max_z = max(abs(10 * e.vz), 2 * D.DAFUALT_QUBE_LENGTH)
 
-      const { state } = e.frame
-      if (is_weapon(e)) {
-        if (StateEnum.HeavyWeapon_InTheSky == state)
-          break;
-        if (StateEnum.Weapon_Throwing == state)
-          break;
-        if (StateEnum.Weapon_OnHand == state && e.bearer?.frame.wpoint?.attacking)
-          break;
-        return false;
-      }
-
-      if (is_fighter(e)) {
-        if (ATTCKING_STATES.some(v => v === state))
-          break;
-      }
-      return false;
-    } while (0);
-
-
-    const hit = is_ray_hit(e, this.entity, {
-      x: max(abs(e.vx), 1),
-      z: e.vz,
-      min_x: -20,
-      max_x: max(abs(10 * e.vx), 60),
-      min_z: -2 * D.DAFUALT_QUBE_LENGTH,
-      max_z: max(abs(10 * e.vz), 2 * D.DAFUALT_QUBE_LENGTH)
-    })
+    const hit = is_ray_hit(e, this.entity, this._defend_ray)
     if (!hit) return false;
-
-    if (itrs?.length) {
-      let has_atk_itr_kind = false;
-      let just_a_rest = true
-      for (const itr of itrs) {
-        if (!ATTCKING_ITR_KINDS.some(v => itr.kind === v)) continue;
-        has_atk_itr_kind = true;
-        if (D.DEFAULT_FORCE_BREAK_DEFEND_VALUE === itr.bdefend) {
-          return false;
-        }
-        if (itr.vrest) just_a_rest = false
-      }
-      if (!has_atk_itr_kind) return false;
-      if (just_a_rest && e.arest) return false;
+    switch (threat) {
+      case TK.CARest: return !!e.throwinjury && !e.arest;
+      case TK.CVRest: return !!e.throwinjury;
+      case TK.ARest: return !e.arest;
+      case TK.VRest: return true;
     }
     return true;
   }

@@ -3,7 +3,8 @@ import { cook_frame_indicator_info } from "../dat_translator/cook_frame_indicato
 import { make_buring_smoke } from "../dat_translator/make_buring_smoke";
 import { make_frame_behavior } from "../dat_translator/make_frame_behavior";
 import { set_hit_flag } from "../dat_translator/set_hit_flag";
-import { Defines, EntityEnum, EntityVal as EV, FacingFlag as FF, FrameBehavior, HitFlag, type IBdyInfo, type IFrameInfo, type IItrInfo, OID, SE, StateEnum } from "../defines";
+import { Defines, EntityEnum, EntityVal as EV, FacingFlag as FF, FrameBehavior, HitFlag, type IBdyInfo, type IFrameInfo, type IItrInfo, IK, OID, SE, StateEnum } from "../defines";
+import { ThreatKind as TK } from "../defines/ThreatKind";
 import { is_ball_data, is_fighter_data, is_weapon_data } from "../entity";
 import { read_nums } from "../ui/utils/read_nums";
 import { ensure, max, min } from "../utils";
@@ -45,7 +46,7 @@ export function preprocess_frame(ctx: IFrameInfoContext): IFrameInfo {
   const frame = merged.value;
   ctx = { ...ctx, frame };
 
-  if (data.processed != false) { 
+  if (data.processed != false) {
     // TODO: 我需要再想想 processed 与预处理的事 -Gim
   }
   else if (is_ball_data(data)) { preprocess_ball_frame(ctx); }
@@ -302,6 +303,29 @@ export function preprocess_frame(ctx: IFrameInfoContext): IFrameInfo {
   };
   frame.bdy?.forEach(fold_aabb(frame))
   frame.itr?.forEach(fold_aabb(frame))
+
+  // 预计算威胁
+  if (frame.threat == void 0 && frame.itr?.length) {
+    let tk: TK = TK.None;
+    for (const itr of frame.itr) {
+      switch (itr.kind) {
+        case IK.Normal: case IK.JohnShield:
+          tk = itr.arest ? TK.ARest : TK.VRest;
+          break;
+        case IK.CharacterThrew:
+          tk = itr.arest ? TK.CARest : TK.CVRest;
+          break;
+        case IK.WeaponSwing:
+          tk = TK.VRest;
+          break;
+      }
+      if (tk == TK.VRest) break;
+    }
+    if (tk) {
+      frame.threat = tk;
+    }
+  }
+
   return frame
 }
 preprocess_frame.TAG = "preprocess_frame";
