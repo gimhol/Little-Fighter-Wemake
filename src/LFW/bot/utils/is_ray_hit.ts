@@ -12,7 +12,7 @@ export function is_ray_hit(a: Entity, b: Entity, ray: IBotRay) {
     min_z = 0, max_z = 10000,
     max_d = Defines.DAFUALT_QUBE_LENGTH_POW2,
     reverse = false,
-    fan = false,
+    fan = 0,
   } = ray
 
   const dx = round_float(p1.x - p0.x);

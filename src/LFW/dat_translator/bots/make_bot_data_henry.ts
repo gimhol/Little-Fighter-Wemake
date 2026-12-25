@@ -23,14 +23,14 @@ export function make_bot_data_henry(): BotMaker {
       // d>a
       bot_ball_dfa(150, void 0, 120, 800)((action) => {
         action.eray![0].z = 0.2;
-        action.eray![0].fan = true;
+        action.eray![0].fan = 1;
         action.gain = -20;
         action.span = "f2";
         return action;
       }),
       bot_ball_dba(150, void 0, 120, 800)((action) => {
         action.eray![0].z = 0.2;
-        action.eray![0].fan = true;
+        action.eray![0].fan = 1;
         action.gain = -20;
         action.span = "f2";
         return action;

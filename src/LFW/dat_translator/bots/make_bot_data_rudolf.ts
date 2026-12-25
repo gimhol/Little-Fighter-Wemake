@@ -26,26 +26,26 @@ export function make_bot_data_rudolf(): BotMaker {
       bot_ball_dfa(100, void 0, 120, 300)((a) => {
         a.action_id = 'd>a_1'
         a.eray![0].z = 3.5 / 8.5;
-        a.eray![0].fan = true;
+        a.eray![0].fan = 1;
         return a;
       }),
       bot_ball_dba(100, void 0, 120, 300)((a) => {
         a.action_id = 'd>a_1_back'
         a.eray![0].z = 3.5 / 8.5;
-        a.eray![0].fan = true;
+        a.eray![0].fan = 1;
         return a;
       }),
       // d>a_2
       bot_ball_dfa(100, void 0, 300, 500)((a) => {
         a.action_id = 'd>a_2'
         a.eray![0].z = 3.5 / 8.5;
-        a.eray![0].fan = true;
+        a.eray![0].fan = 1;
         return a;
       }),
       bot_ball_dba(100, void 0, 300, 500)((a) => {
         a.action_id = 'd>a_2_back'
         a.eray![0].z = 3.5 / 8.5;
-        a.eray![0].fan = true;
+        a.eray![0].fan = 1;
         return a;
       }),
       bot_ball_dfj(0, void 0, 79, 120),

@@ -75,7 +75,7 @@ export interface IBotRay {
 
   difficulty?: Difficulty;
 
-  fan?: boolean;
+  fan?: 0 | 1;
 }
 
 
