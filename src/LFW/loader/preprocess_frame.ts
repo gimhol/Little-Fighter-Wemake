@@ -318,6 +318,14 @@ export function preprocess_frame(ctx: IFrameInfoContext): IFrameInfo {
         case IK.WeaponSwing:
           tk = TK.VRest;
           break;
+        case IK.ForceCatch:
+        case IK.MagicFlute:
+        case IK.MagicFlute2:
+        case IK.Whirlwind:
+        case IK.Freeze:
+          tk = TK.Avoid;
+          break;
+
       }
       if (tk == TK.VRest) break;
     }

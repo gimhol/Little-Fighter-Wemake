@@ -710,20 +710,19 @@ export class BotController extends BaseController {
     if (!threat) return false;
     if (this.box_gap(e) > NEAR_SCAN_RADIUS) return false;
 
-    this._defend_ray.x = abs(e.vx);
-    this._defend_ray.z = e.vz;
-    this._defend_ray.max_x = max(abs(10 * e.vx), 60);
-    this._defend_ray.max_z = max(abs(10 * e.vz), 2 * D.DAFUALT_QUBE_LENGTH)
 
-    const hit = is_ray_hit(e, this.entity, this._defend_ray)
-    if (!hit) return false;
     switch (threat) {
       case TK.CARest: return !!e.throwinjury && !e.arest;
       case TK.CVRest: return !!e.throwinjury;
       case TK.ARest: return !e.arest;
-      case TK.VRest: return true;
+      case TK.VRest: break;
     }
-    return true;
+
+    this._defend_ray.x = abs(e.vx);
+    this._defend_ray.z = e.vz;
+    this._defend_ray.max_x = max(abs(10 * e.vx), 60);
+    this._defend_ray.max_z = max(abs(10 * e.vz), 2 * D.DAFUALT_QUBE_LENGTH)
+    return is_ray_hit(e, this.entity, this._defend_ray);
   }
 
   box_gap(other: Entity): number {
