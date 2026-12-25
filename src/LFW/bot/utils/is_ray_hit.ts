@@ -12,6 +12,7 @@ export function is_ray_hit(a: Entity, b: Entity, ray: IBotRay) {
     min_z = 0, max_z = 10000,
     max_d = Defines.DAFUALT_QUBE_LENGTH_POW2,
     reverse = false,
+    fan = false,
   } = ray
 
   const dx = round_float(p1.x - p0.x);
@@ -19,8 +20,10 @@ export function is_ray_hit(a: Entity, b: Entity, ray: IBotRay) {
 
   if (!between(a.facing * dx, min_x, max_x))
     return reverse;
-  if (!between(abs(dz), min_z, max_z))
+  const fan_max_z = fan ? (x ? abs(z / x) * abs(dx) : max_z) : max_z;
+  if (!between(abs(dz), min_z, Math.min(max_z, fan_max_z)))
     return reverse;
+  if (fan) return !reverse;
 
   const rx = x * a.facing;
   const rz = z;

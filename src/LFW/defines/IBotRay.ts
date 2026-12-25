@@ -74,6 +74,8 @@ export interface IBotRay {
   target?: BotRayTarget;
 
   difficulty?: Difficulty;
+
+  fan?: boolean;
 }
 
 
