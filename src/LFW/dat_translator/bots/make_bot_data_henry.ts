@@ -3,6 +3,7 @@ import { bot_ball_dba } from "./bot_ball_dba";
 import { bot_ball_dbj } from "./bot_ball_dbj";
 import { bot_ball_dfa } from "./bot_ball_dfa";
 import { bot_ball_dfj } from "./bot_ball_dfj";
+import { add_crazy_eray } from "./bot_crazy_eray";
 import { bot_explosion_duj } from "./bot_explosion_duj";
 import { BotMaker } from "./BotMaker";
 import { frames } from "./frames";
@@ -31,12 +32,14 @@ export function make_bot_data_henry(): BotMaker {
         return action;
       }),
       // d>j
-      bot_ball_dfj(200, void 0, 120, 1000, 0.3)((action) => {
+      bot_ball_dfj(200, void 0, 120, 1000)((action) => {
+        if (action.eray) add_crazy_eray(action.eray, 22);
         action.gain = -20;
         action.span = "f2";
         return action;
       }),
-      bot_ball_dbj(200, void 0, 120, 1000, 0.3)((action) => {
+      bot_ball_dbj(200, void 0, 120, 1000)((action) => {
+        if (action.eray) add_crazy_eray(action.eray, 22);
         action.gain = -20;
         action.span = "f2";
         return action;
@@ -46,12 +49,14 @@ export function make_bot_data_henry(): BotMaker {
         a.action_id = 'dja_1'
         a.keys = [GK.d, GK.j, GK.a]
         a.eray![0].max_d = 40000;
+        if (a.eray) add_crazy_eray(a.eray, 22);
         return a;
       }),
       bot_ball_dbj(150, void 0, 120, 300)((a) => {
         a.action_id = 'dja_1_back'
         a.keys = [GK.d, GK.j, GK.a]
         a.eray![0].max_d = 40000;
+        if (a.eray) add_crazy_eray(a.eray, 22);
         return a;
       }),
       // dja_2
@@ -59,12 +64,14 @@ export function make_bot_data_henry(): BotMaker {
         a.action_id = 'dja_2'
         a.keys = [GK.d, GK.j, GK.a]
         a.eray![0].max_d = 160000;
+        if (a.eray) add_crazy_eray(a.eray, 22);
         return a;
       }),
       bot_ball_dbj(150, void 0, 300, 500)((a) => {
         a.action_id = 'dja_2_back'
         a.keys = [GK.d, GK.j, GK.a]
         a.eray![0].max_d = 160000;
+        if (a.eray) add_crazy_eray(a.eray, 22);
         return a;
       }),
       // d^j

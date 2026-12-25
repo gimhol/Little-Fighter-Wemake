@@ -5,6 +5,7 @@ import { bot_ball_dbj } from "./bot_ball_dbj";
 import { bot_ball_dfj } from "./bot_ball_dfj";
 import { bot_chasing_action } from "./bot_chasing_action";
 import { bot_chasing_skill_action } from "./bot_chasing_skill_action";
+import { add_crazy_eray } from "./bot_crazy_eray";
 import { bot_explosion_duj } from "./bot_explosion_duj";
 import { bot_uppercut_dua } from "./bot_uppercut_dua";
 import { BotMaker } from "./BotMaker";
@@ -30,11 +31,13 @@ export function make_bot_data_julian(): BotMaker {
 
       // super-ball
       bot_ball_dfj(125, void 0)(action => {
+        if (action.eray) add_crazy_eray(action.eray, 18);
         action.gain = -20;
         action.span = "f2";
         return action;
       }),
       bot_ball_dbj(125, void 0)(action => {
+        if (action.eray) add_crazy_eray(action.eray, 18);
         action.gain = -20;
         action.span = "f2";
         return action;
