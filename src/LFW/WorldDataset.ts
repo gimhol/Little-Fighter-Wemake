@@ -120,10 +120,11 @@ export class WorldDataset implements IWorldDataset {
   wvx_f: number = 0.5;
   wvy_f: number = -0.5;
   wvz_f: number = 1;
-  whirlwind_vy_max: number = 4;
-  whirlwind_acc_y: number = 1;
+  whirlwind_vy_max: number = 3;
+  whirlwind_acc_y: number = 0.75;
+  whirlwind_heavy_acc_y: number = 0.575;
   whirlwind_acc_x: number = 0.5;
-  whirlwind_acc_z: number = 0.5;
+  whirlwind_acc_z: number = 0.25;
   UPS: number = 60;
   playrate: number = 1;
   atom_time: number = 1;

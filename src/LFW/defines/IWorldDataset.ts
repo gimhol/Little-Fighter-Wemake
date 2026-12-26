@@ -266,6 +266,7 @@ export interface IWorldDataset {
   wvz_f: number;
   whirlwind_vy_max: number;
   whirlwind_acc_y: number;
+  whirlwind_heavy_acc_y: number;
   whirlwind_acc_x: number;
   whirlwind_acc_z: number;
   UPS: number;
@@ -375,6 +376,7 @@ export const world_dataset_fields = fields<IWorldDataset>({
   rowing_distance: flt('受身速度X'),
   whirlwind_vy_max: flt('旋风最大速度Y'),
   whirlwind_acc_y: flt('旋风加速度Y'),
+  whirlwind_heavy_acc_y: flt('旋风重武器加速度Y'),
   whirlwind_acc_x: flt('旋风加速度X'),
   whirlwind_acc_z: flt('旋风加速度Z'),
   itr_fall: int,
@@ -490,6 +492,7 @@ const params: ISchemaMeta<IWorldDataset> = {
     wvz_f: { type: 'number' },
     whirlwind_vy_max: { type: 'number' },
     whirlwind_acc_y: { type: 'number' },
+    whirlwind_heavy_acc_y: { type: 'number' },
     whirlwind_acc_x: { type: 'number' },
     whirlwind_acc_z: { type: 'number' },
     UPS: { type: 'number' },
