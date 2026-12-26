@@ -1257,7 +1257,7 @@ export class BotController extends BaseController {
       case BRT.Pickup:
         return this.pickups.get();
       case BRT.Chasing: {
-        const ret = this.chasings.get();
+        const ret = this.chasings.get() ?? this.watching ?? undefined;
         if (!is_fighter(ret)) return;
         return ret;
       }
