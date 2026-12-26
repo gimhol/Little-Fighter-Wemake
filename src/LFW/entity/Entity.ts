@@ -1848,6 +1848,7 @@ export class Entity {
         (vx > 0 && v.attacker.x > this.x)
       ) {
         vx = 0;
+        this.vx = 0;
         this.prev_vx = 0;
       }
       if (
@@ -1855,6 +1856,7 @@ export class Entity {
         (vz > 0 && v.attacker.z > this.z)
       ) {
         vz = 0;
+        this.vz = 0;
         this.prev_vz = 0;
       }
     }
