@@ -1,39 +1,62 @@
 import { BotController } from "@/LFW/bot/BotController";
-import type { IBotAction } from "@/LFW/defines";
+import { Difficulty, EntityEnum, type IBotRay } from "@/LFW/defines";
 import type { Entity } from "@/LFW/entity/Entity";
 
-test("同一 eray 引用在一次决策内复用结果，重置后重新检测", () => {
-  const rays = [{ x: 1, z: 0, min_x: 0, max_x: 1000 }];
+function make_ctrl(target: Entity | undefined) {
   const me = { facing: 1, x: 0, z: 0 } as unknown as Entity;
-  const target = {
-    id: 1, x: 100, z: 0,
-    invulnerable: 0, invisible: 0, blinking: 0,
-  } as unknown as Entity;
   const ctrl = Object.create(BotController.prototype) as unknown as {
     entity: Entity;
-    fsm: { state: { key: string } };
+    difficulty: Difficulty;
     chasings: { get(): Entity | undefined };
     avoidings: { get(): Entity | undefined };
-    _ray_cache: WeakMap<object, boolean>;
-    is_bot_action_eray_pass(action: IBotAction): boolean;
+    _ray_cache: WeakMap<object, { difficulty: Difficulty; pass: boolean }>;
+    erays_pass(erays: IBotRay[] | undefined): boolean;
   };
   Object.assign(ctrl, {
     entity: me,
-    fsm: { state: { key: "Idle" } },
+    difficulty: Difficulty.Difficult,
     chasings: { get: () => target },
     avoidings: { get: () => undefined },
     _ray_cache: new WeakMap(),
   });
+  return ctrl;
+}
 
-  const action: IBotAction = { action_id: "test", eray: rays };
-  const other = { ...action, eray: rays.map((r) => ({ ...r })) };
-  const pass = (a: IBotAction) => ctrl.is_bot_action_eray_pass(a);
+function make_target(x: number, z: number = 0): Entity {
+  return {
+    id: 1, x, z,
+    invulnerable: 0, invisible: 0, blinking: 0,
+    data: { type: EntityEnum.Fighter },
+  } as unknown as Entity;
+}
 
-  expect(pass(action)).toBe(true);
+test("同一 eray 引用在一次决策内复用结果，重置后重新检测", () => {
+  const rays: IBotRay[] = [{ x: 1, z: 0, min_x: 0, max_x: 1000 }];
+  const target = make_target(100);
+  const ctrl = make_ctrl(target);
+  const other = rays.map((r) => ({ ...r }));
+
+  expect(ctrl.erays_pass(rays)).toBe(true);
   target.x = 100000;
-  expect(pass(action)).toBe(true);
-  expect(pass(other)).toBe(false);
+  expect(ctrl.erays_pass(rays)).toBe(true);
+  expect(ctrl.erays_pass(other)).toBe(false);
 
   ctrl._ray_cache = new WeakMap();
-  expect(pass(action)).toBe(false);
+  expect(ctrl.erays_pass(rays)).toBe(false);
+});
+
+test("reverse 射线只在目标不在射线范围内时通过", () => {
+  const front = make_ctrl(make_target(200));
+  const behind = make_ctrl(make_target(-200));
+  const empty = make_ctrl(undefined);
+  const rays: IBotRay[] = [{ x: 1, z: 0, min_x: 0, max_x: 1000, reverse: true }];
+
+  expect(front.erays_pass(rays)).toBe(false);
+  expect(behind.erays_pass(rays)).toBe(true);
+  expect(empty.erays_pass(rays)).toBe(true);
+
+  const normal: IBotRay[] = [{ x: 1, z: 0, min_x: 0, max_x: 1000 }];
+  expect(front.erays_pass(normal)).toBe(true);
+  expect(behind.erays_pass(normal)).toBe(false);
+  expect(empty.erays_pass(normal)).toBe(false);
 });
