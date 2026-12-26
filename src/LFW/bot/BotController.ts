@@ -10,6 +10,7 @@ import {
   Difficulty,
   DIFFICULTY_MAX,
   GK,
+  HitFlag,
   OID,
   StateEnum,
   UNSET_NUMBER,
@@ -1273,7 +1274,13 @@ export class BotController extends BaseController {
       const eray = erays[i];
       if (this.difficulty < (eray.difficulty ?? Difficulty.Easy)) continue;
       const other = this.eray_target(eray.target || 0);
-      const hit: boolean = other ? is_ray_hit(this.entity, other, eray) : !!eray.reverse;
+      let hit = !!eray.reverse;
+      if (other) {
+        const target_flag = other.get_flag(this.entity);
+        const hit_flag = eray.hit_flag ?? HitFlag.EnemyFighter;
+        if ((target_flag & hit_flag) === target_flag)
+          hit = is_ray_hit(this.entity, other, eray);
+      }
       if (!hit) continue;
       pass = true;
       break;

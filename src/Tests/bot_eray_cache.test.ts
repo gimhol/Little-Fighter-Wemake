@@ -1,9 +1,9 @@
 import { BotController } from "@/LFW/bot/BotController";
-import { Difficulty, EntityEnum, type IBotRay } from "@/LFW/defines";
+import { Difficulty, EntityEnum, HitFlag, type IBotRay } from "@/LFW/defines";
 import type { Entity } from "@/LFW/entity/Entity";
 
 function make_ctrl(target: Entity | undefined) {
-  const me = { facing: 1, x: 0, z: 0 } as unknown as Entity;
+  const me = { facing: 1, x: 0, z: 0, team: 1 } as unknown as Entity;
   const ctrl = Object.create(BotController.prototype) as unknown as {
     entity: Entity;
     difficulty: Difficulty;
@@ -23,11 +23,18 @@ function make_ctrl(target: Entity | undefined) {
 }
 
 function make_target(x: number, z: number = 0): Entity {
-  return {
+  const target = {
     id: 1, x, z,
+    team: 2, hp: 100,
     invulnerable: 0, invisible: 0, blinking: 0,
     data: { type: EntityEnum.Fighter },
-  } as unknown as Entity;
+    get_flag(other: Entity) {
+      let flag = this.team === other.team ? HitFlag.Ally : HitFlag.Enemy;
+      if (this.hp <= 0) flag |= HitFlag.Dead;
+      return flag | this.data.type;
+    },
+  };
+  return target as unknown as Entity;
 }
 
 test("同一 eray 引用在一次决策内复用结果，重置后重新检测", () => {

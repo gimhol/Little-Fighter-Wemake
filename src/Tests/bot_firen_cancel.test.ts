@@ -1,5 +1,5 @@
 import { BotController } from "@/LFW/bot/BotController";
-import { Difficulty, EntityEnum, type IBotRay } from "@/LFW/defines";
+import { Difficulty, EntityEnum, HitFlag, type IBotRay } from "@/LFW/defines";
 import type { Entity } from "@/LFW/entity/Entity";
 import { make_bot_data_firen } from "@/LFW/dat_translator/bots/make_bot_data_firen";
 import { preprocess_bot_data } from "@/LFW/loader/preprocess_bot_data";
@@ -10,11 +10,19 @@ if (!cancelAction) throw new Error("missing action: cancel_d>j");
 const cancel = cancelAction;
 
 function make_ctrl(x: number, facing: 1 | -1 = 1, z: number = 0) {
-  const me = { facing, x: 0, z: 0 } as unknown as Entity;
+  const me = { facing, x: 0, z: 0, team: 1 } as unknown as Entity;
   const target = {
     id: 1, x, z,
+    team: 2, hp: 100,
     data: { type: EntityEnum.Fighter },
-  } as unknown as Entity;
+  };
+  const ret = Object.assign(target, {
+    get_flag(other: Entity) {
+      let flag = target.team === other.team ? HitFlag.Ally : HitFlag.Enemy;
+      if (target.hp <= 0) flag |= HitFlag.Dead;
+      return flag | target.data.type;
+    },
+  }) as unknown as Entity;
   const ctrl = Object.create(BotController.prototype) as unknown as {
     entity: Entity;
     difficulty: Difficulty;
@@ -26,7 +34,7 @@ function make_ctrl(x: number, facing: 1 | -1 = 1, z: number = 0) {
   Object.assign(ctrl, {
     entity: me,
     difficulty: Difficulty.Difficult,
-    chasings: { get: () => target },
+    chasings: { get: () => ret },
     avoidings: { get: () => undefined },
     _ray_cache: new WeakMap(),
   });

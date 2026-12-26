@@ -1,4 +1,5 @@
 import type { Difficulty } from "./Difficulty";
+import type { HitFlag } from "./HitFlag";
 
 /**
  * XZ射线检测
@@ -72,6 +73,8 @@ export interface IBotRay {
   reverse?: boolean;
 
   target?: BotRayTarget;
+
+  hit_flag?: HitFlag;
 
   difficulty?: Difficulty;
 
