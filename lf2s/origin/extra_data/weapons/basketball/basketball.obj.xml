@@ -1,6 +1,36 @@
 <entity id="basketball" type="16" processed="true">
-  <base type="4" name="basketball" group="VsWeapon,StageWeapon" drop_hurt="48" hit_sounds="data/038.wav.mp3" drop_sounds="data/038.wav.mp3" dead_sounds="data/038.wav.mp3">
+  <base type="4" name="basketball" group="VsWeapon,StageWeapon" drop_hurt="48" hit_sounds="data/038.wav.mp3" drop_sounds="data/038.wav.mp3" dead_sounds="data/ball_burst.mp3">
     <file id="0" path="!weapons/basketball/basketball@4x.png"/>
+    <broken kind="0" oid="ball_pieces" pos="2,-10" pos_type="1" dv="-6,5.6" unimportant="1" inherit_speed_x="0.5" inherit_speed_y="0.5" inherit_speed_z="0.5">
+      <action id="0"/>
+    </broken>
+    <broken kind="0" oid="ball_pieces" pos="-4,-11" pos_type="1" dv="6,5.8" unimportant="1" inherit_speed_x="0.5" inherit_speed_y="0.5" inherit_speed_z="0.5">
+      <action id="5"/>
+    </broken>
+    <broken kind="0" oid="ball_pieces" pos="3,-15" pos_type="1" dv="-4.2,7.4" unimportant="1" inherit_speed_x="0.5" inherit_speed_y="0.5" inherit_speed_z="0.5">
+      <action id="10"/>
+    </broken>
+    <broken kind="0" oid="ball_pieces" pos="0,-5" pos_type="1" dv="4.2,7.1" unimportant="1" inherit_speed_x="0.5" inherit_speed_y="0.5" inherit_speed_z="0.5">
+      <action id="15"/>
+    </broken>
+    <broken kind="0" oid="ball_pieces" pos="-5,-16" pos_type="1" dv="-7.6,4.3" unimportant="1" inherit_speed_x="0.5" inherit_speed_y="0.5" inherit_speed_z="0.5">
+      <action id="16"/>
+    </broken>
+    <broken kind="0" oid="ball_pieces" pos="7,-11" pos_type="1" dv="7.6,4.5" unimportant="1" inherit_speed_x="0.5" inherit_speed_y="0.5" inherit_speed_z="0.5">
+      <action id="21"/>
+    </broken>
+    <broken kind="0" oid="ball_pieces" pos="-6,-6" pos_type="1" dv="-2.2,5.2" unimportant="1" inherit_speed_x="0.5" inherit_speed_y="0.5" inherit_speed_z="0.5">
+      <action id="26"/>
+    </broken>
+    <broken kind="0" oid="ball_pieces" pos="1,-19" pos_type="1" dv="2.2,5.4" unimportant="1" inherit_speed_x="0.5" inherit_speed_y="0.5" inherit_speed_z="0.5">
+      <action id="31"/>
+    </broken>
+    <broken kind="0" oid="ball_pieces" pos="5,-4" pos_type="1" dv="-1.4,3.1" unimportant="1" inherit_speed_x="0.5" inherit_speed_y="0.5" inherit_speed_z="0.5">
+      <action id="32"/>
+    </broken>
+    <broken kind="0" oid="ball_pieces" pos="-9,-13" pos_type="1" dv="1.4,3.3" unimportant="1" inherit_speed_x="0.5" inherit_speed_y="0.5" inherit_speed_z="0.5">
+      <action id="37"/>
+    </broken>
     <dataset type="object">
       <value type="number" value="750" name="hp_max"/>
     </dataset>

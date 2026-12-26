@@ -1,0 +1,9 @@
+{
+  objects: [
+    {
+      id: "football",
+      type: "4",
+      file: "weapons/football/football.obj.xml",
+    },
+  ],
+}

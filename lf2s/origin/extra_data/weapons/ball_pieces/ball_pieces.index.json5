@@ -1,0 +1,9 @@
+{
+  objects: [
+    {
+      id: "ball_pieces",
+      type: "4",
+      file: "weapons/ball_pieces/ball_pieces.obj.xml",
+    },
+  ],
+}

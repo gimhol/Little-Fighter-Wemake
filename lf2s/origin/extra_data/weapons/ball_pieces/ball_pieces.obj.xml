@@ -1,0 +1,325 @@
+<entity id="ball_pieces" type="4">
+  <base name="ball_pieces">
+    <file id="0" path="!weapons/ball_pieces/ball_pieces@4x.png"/>
+  </base>
+  <frame id="0" name="basketball_shard_0_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="0,0,24,24"/>
+    <next id="1"/>
+  </frame>
+  <frame id="1" name="basketball_shard_0_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="0,24,24,24"/>
+    <next id="2"/>
+  </frame>
+  <frame id="2" name="basketball_shard_0_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="0,48,24,24"/>
+    <next id="3"/>
+  </frame>
+  <frame id="3" name="basketball_shard_0_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="0,72,24,24"/>
+    <next id="0"/>
+  </frame>
+  <frame id="4" name="basketball_shard_1_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="24,0,24,24"/>
+    <next id="5"/>
+  </frame>
+  <frame id="5" name="basketball_shard_1_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="24,24,24,24"/>
+    <next id="6"/>
+  </frame>
+  <frame id="6" name="basketball_shard_1_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="24,48,24,24"/>
+    <next id="7"/>
+  </frame>
+  <frame id="7" name="basketball_shard_1_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="24,72,24,24"/>
+    <next id="4"/>
+  </frame>
+  <frame id="8" name="basketball_shard_2_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="48,0,24,24"/>
+    <next id="9"/>
+  </frame>
+  <frame id="9" name="basketball_shard_2_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="48,24,24,24"/>
+    <next id="10"/>
+  </frame>
+  <frame id="10" name="basketball_shard_2_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="48,48,24,24"/>
+    <next id="11"/>
+  </frame>
+  <frame id="11" name="basketball_shard_2_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="48,72,24,24"/>
+    <next id="8"/>
+  </frame>
+  <frame id="12" name="basketball_shard_3_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="72,0,24,24"/>
+    <next id="13"/>
+  </frame>
+  <frame id="13" name="basketball_shard_3_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="72,24,24,24"/>
+    <next id="14"/>
+  </frame>
+  <frame id="14" name="basketball_shard_3_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="72,48,24,24"/>
+    <next id="15"/>
+  </frame>
+  <frame id="15" name="basketball_shard_3_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="72,72,24,24"/>
+    <next id="12"/>
+  </frame>
+  <frame id="16" name="basketball_shard_4_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="96,0,24,24"/>
+    <next id="17"/>
+  </frame>
+  <frame id="17" name="basketball_shard_4_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="96,24,24,24"/>
+    <next id="18"/>
+  </frame>
+  <frame id="18" name="basketball_shard_4_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="96,48,24,24"/>
+    <next id="19"/>
+  </frame>
+  <frame id="19" name="basketball_shard_4_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="96,72,24,24"/>
+    <next id="16"/>
+  </frame>
+  <frame id="20" name="basketball_shard_5_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="120,0,24,24"/>
+    <next id="21"/>
+  </frame>
+  <frame id="21" name="basketball_shard_5_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="120,24,24,24"/>
+    <next id="22"/>
+  </frame>
+  <frame id="22" name="basketball_shard_5_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="120,48,24,24"/>
+    <next id="23"/>
+  </frame>
+  <frame id="23" name="basketball_shard_5_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="120,72,24,24"/>
+    <next id="20"/>
+  </frame>
+  <frame id="24" name="basketball_shard_6_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="144,0,24,24"/>
+    <next id="25"/>
+  </frame>
+  <frame id="25" name="basketball_shard_6_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="144,24,24,24"/>
+    <next id="26"/>
+  </frame>
+  <frame id="26" name="basketball_shard_6_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="144,48,24,24"/>
+    <next id="27"/>
+  </frame>
+  <frame id="27" name="basketball_shard_6_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="144,72,24,24"/>
+    <next id="24"/>
+  </frame>
+  <frame id="28" name="basketball_shard_7_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="168,0,24,24"/>
+    <next id="29"/>
+  </frame>
+  <frame id="29" name="basketball_shard_7_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="168,24,24,24"/>
+    <next id="30"/>
+  </frame>
+  <frame id="30" name="basketball_shard_7_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="168,48,24,24"/>
+    <next id="31"/>
+  </frame>
+  <frame id="31" name="basketball_shard_7_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="168,72,24,24"/>
+    <next id="28"/>
+  </frame>
+  <frame id="32" name="basketball_shard_8_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="192,0,24,24"/>
+    <next id="33"/>
+  </frame>
+  <frame id="33" name="basketball_shard_8_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="192,24,24,24"/>
+    <next id="34"/>
+  </frame>
+  <frame id="34" name="basketball_shard_8_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="192,48,24,24"/>
+    <next id="35"/>
+  </frame>
+  <frame id="35" name="basketball_shard_8_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="192,72,24,24"/>
+    <next id="32"/>
+  </frame>
+  <frame id="36" name="basketball_shard_9_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="216,0,24,24"/>
+    <next id="37"/>
+  </frame>
+  <frame id="37" name="basketball_shard_9_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="216,24,24,24"/>
+    <next id="38"/>
+  </frame>
+  <frame id="38" name="basketball_shard_9_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="216,48,24,24"/>
+    <next id="39"/>
+  </frame>
+  <frame id="39" name="basketball_shard_9_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="216,72,24,24"/>
+    <next id="36"/>
+  </frame>
+  <frame id="40" name="football_shard_0_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="0,96,24,24"/>
+    <next id="41"/>
+  </frame>
+  <frame id="41" name="football_shard_0_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="0,120,24,24"/>
+    <next id="42"/>
+  </frame>
+  <frame id="42" name="football_shard_0_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="0,144,24,24"/>
+    <next id="43"/>
+  </frame>
+  <frame id="43" name="football_shard_0_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="0,168,24,24"/>
+    <next id="40"/>
+  </frame>
+  <frame id="44" name="football_shard_1_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="24,96,24,24"/>
+    <next id="45"/>
+  </frame>
+  <frame id="45" name="football_shard_1_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="24,120,24,24"/>
+    <next id="46"/>
+  </frame>
+  <frame id="46" name="football_shard_1_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="24,144,24,24"/>
+    <next id="47"/>
+  </frame>
+  <frame id="47" name="football_shard_1_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="24,168,24,24"/>
+    <next id="44"/>
+  </frame>
+  <frame id="48" name="football_shard_2_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="48,96,24,24"/>
+    <next id="49"/>
+  </frame>
+  <frame id="49" name="football_shard_2_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="48,120,24,24"/>
+    <next id="50"/>
+  </frame>
+  <frame id="50" name="football_shard_2_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="48,144,24,24"/>
+    <next id="51"/>
+  </frame>
+  <frame id="51" name="football_shard_2_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="48,168,24,24"/>
+    <next id="48"/>
+  </frame>
+  <frame id="52" name="football_shard_3_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="72,96,24,24"/>
+    <next id="53"/>
+  </frame>
+  <frame id="53" name="football_shard_3_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="72,120,24,24"/>
+    <next id="54"/>
+  </frame>
+  <frame id="54" name="football_shard_3_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="72,144,24,24"/>
+    <next id="55"/>
+  </frame>
+  <frame id="55" name="football_shard_3_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="72,168,24,24"/>
+    <next id="52"/>
+  </frame>
+  <frame id="56" name="football_shard_4_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="96,96,24,24"/>
+    <next id="57"/>
+  </frame>
+  <frame id="57" name="football_shard_4_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="96,120,24,24"/>
+    <next id="58"/>
+  </frame>
+  <frame id="58" name="football_shard_4_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="96,144,24,24"/>
+    <next id="59"/>
+  </frame>
+  <frame id="59" name="football_shard_4_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="96,168,24,24"/>
+    <next id="56"/>
+  </frame>
+  <frame id="60" name="football_shard_5_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="120,96,24,24"/>
+    <next id="61"/>
+  </frame>
+  <frame id="61" name="football_shard_5_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="120,120,24,24"/>
+    <next id="62"/>
+  </frame>
+  <frame id="62" name="football_shard_5_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="120,144,24,24"/>
+    <next id="63"/>
+  </frame>
+  <frame id="63" name="football_shard_5_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="120,168,24,24"/>
+    <next id="60"/>
+  </frame>
+  <frame id="64" name="football_shard_6_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="144,96,24,24"/>
+    <next id="65"/>
+  </frame>
+  <frame id="65" name="football_shard_6_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="144,120,24,24"/>
+    <next id="66"/>
+  </frame>
+  <frame id="66" name="football_shard_6_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="144,144,24,24"/>
+    <next id="67"/>
+  </frame>
+  <frame id="67" name="football_shard_6_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="144,168,24,24"/>
+    <next id="64"/>
+  </frame>
+  <frame id="68" name="football_shard_7_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="168,96,24,24"/>
+    <next id="69"/>
+  </frame>
+  <frame id="69" name="football_shard_7_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="168,120,24,24"/>
+    <next id="70"/>
+  </frame>
+  <frame id="70" name="football_shard_7_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="168,144,24,24"/>
+    <next id="71"/>
+  </frame>
+  <frame id="71" name="football_shard_7_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="168,168,24,24"/>
+    <next id="68"/>
+  </frame>
+  <frame id="72" name="football_shard_8_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="192,96,24,24"/>
+    <next id="73"/>
+  </frame>
+  <frame id="73" name="football_shard_8_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="192,120,24,24"/>
+    <next id="74"/>
+  </frame>
+  <frame id="74" name="football_shard_8_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="192,144,24,24"/>
+    <next id="75"/>
+  </frame>
+  <frame id="75" name="football_shard_8_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="192,168,24,24"/>
+    <next id="72"/>
+  </frame>
+  <frame id="76" name="football_shard_9_0" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="216,96,24,24"/>
+    <next id="77"/>
+  </frame>
+  <frame id="77" name="football_shard_9_1" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="216,120,24,24"/>
+    <next id="78"/>
+  </frame>
+  <frame id="78" name="football_shard_9_2" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="216,144,24,24"/>
+    <next id="79"/>
+  </frame>
+  <frame id="79" name="football_shard_9_3" state="9999" wait="6" center="12,23" size="24,24" state_label="Weapon_Brokens">
+    <pic tex="0" rect="216,168,24,24"/>
+    <next id="76"/>
+  </frame>
+</entity>
