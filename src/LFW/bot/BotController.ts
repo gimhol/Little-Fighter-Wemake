@@ -1273,9 +1273,8 @@ export class BotController extends BaseController {
       const eray = erays[i];
       if (this.difficulty < (eray.difficulty ?? Difficulty.Easy)) continue;
       const other = this.eray_target(eray.target || 0);
-      const hit: boolean = !!other && is_ray_hit(this.entity, other, eray);
-      const reverse: boolean = !!eray.reverse
-      if (hit == reverse) continue;
+      const hit: boolean = other ? is_ray_hit(this.entity, other, eray) : !!eray.reverse;
+      if (!hit) continue;
       pass = true;
       break;
     }
