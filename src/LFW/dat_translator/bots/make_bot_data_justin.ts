@@ -1,52 +1,48 @@
-import { GK, OID } from "../../defines";
-import { range } from "../../utils";
-import { bot_ball_dba } from "./bot_ball_dba";
-import { bot_ball_dfa } from "./bot_ball_dfa";
-import { bot_chasing_action } from "./bot_chasing_action";
-import { add_crazy_eray } from "./bot_crazy_eray";
-import { bot_front_test } from "./bot_front_test";
+import { OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
-import { frames } from "./frames";
 
 export function make_bot_data_justin(): BotMaker {
   return new BotMaker(OID.Justin)
-    .set_dataset({
-      pick_weapon_f_x: 31,
-      w_atk_x: 55,
-      r_atk_x: 95,
-      d_atk_min_x: 75,
-      d_atk_max_x: 180,
-    })
+    .set_dataset({ pick_weapon_f_x: 31, w_atk_x: 55, r_atk_x: 95, d_atk_min_x: 75, d_atk_max_x: 180 })
     .set_actions(
       // d>a
-      bot_ball_dfa(75, void 0, 50, 200)((a) => {
-        if (a.eray) add_crazy_eray(a.eray, 15);
-        return a;
-      }),
-      bot_ball_dba(75, void 0, 50, 200)((a) => {
-        if (a.eray) add_crazy_eray(a.eray, 15);
-        return a;
-      }),
-
+      {
+        action_id: "d>a",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: 50, max_x: 200 },
+          { x: 30, z: -7, min_x: 50, max_x: 200, difficulty: 4 },
+          { x: 30, z: 7, min_x: 50, max_x: 200, difficulty: 4 }
+        ],
+        expression: "mp>=75",
+        keys: ["d", "F", "a"]
+      },
       // dva
-      bot_front_test('dva', [GK.d, GK.D, GK.a], 75, void 0, -10, 100),
-
+      {
+        action_id: "dva",
+        desire: 666,
+        eray: [{ x: 1, z: 0, min_x: -10, max_x: 100 }],
+        expression: "mp>=75",
+        keys: ["d", "D", "a"]
+      },
       // d>a+a
-      bot_chasing_action("d>a+a", [GK.a], 75, void 0),
-
-    ).set_frames(
-      [
-        ...frames.standings,
-        ...frames.walkings
-      ],
-      ['dva', 'd>a', 'd>a_back']
-    ).set_frames(
-      frames.punchs,
-      ['dva']
-    ).set_frames(
-      range(240, 246),
-      ['d>a+a']
-    );
+      { action_id: "d>a+a", desire: 666, expression: "mp>=75", keys: ["a"] }
+    )
+    .set_frames([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "walking_0",
+      "walking_1",
+      "walking_2",
+      "walking_3",
+      "walking_4",
+      "walking_5"
+    ], ["dva", "d>a"])
+    .set_frames(["60", "61", "62", "63", "64", "65", "66", "67", "68", "69"], ["dva"])
+    .set_frames(["240", "241", "242", "243", "244", "245", "246"], ["d>a+a"]);
 }
 
-BotMaker.register(OID.Justin, make_bot_data_justin)
+BotMaker.register(OID.Justin, make_bot_data_justin);

@@ -205,9 +205,9 @@ test("Woody 的瞬移杀概率在不够瞬移+D>J 时降低", () => {
 test("指定技能在 f2 劣势时提高欲望", () => {
   const cases: [() => { bot: { actions: Record<string, IBotAction | undefined> } }, string[]][] = [
     [make_bot_data_julian, ["d>j", "d>j_back"]],
-    [make_bot_data_henry, ["d>a", "d>a_back", "d>j", "d>j_back"]],
+    [make_bot_data_henry, ["d>a", "d>j", "d>j_back"]],
     [make_bot_data_mark, ["d>j", "d>j_back"]],
-    [make_bot_data_monk, ["d>a", "d>a_back"]],
+    [make_bot_data_monk, ["d>a"]],
   ];
   for (const [make, ids] of cases) {
     const bot = preprocess_bot_data(make().bot as never);

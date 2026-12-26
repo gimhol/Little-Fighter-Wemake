@@ -1,49 +1,59 @@
-import { EntityVal, OID } from "../../defines";
-import { bot_ball_dba } from "./bot_ball_dba";
-import { bot_ball_dbj } from "./bot_ball_dbj";
-import { bot_ball_dfa } from "./bot_ball_dfa";
-import { bot_ball_dfj } from "./bot_ball_dfj";
-import { bot_chasing_skill_action } from "./bot_chasing_skill_action";
-import { bot_uppercut_duj } from "./bot_uppercut_duj";
+import { OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
-import { frames } from "./frames";
 
 export function make_bot_data_louis(): BotMaker {
   return new BotMaker(OID.Louis)
-    .set_dataset({
-      pick_weapon_f_x: 28,
-      w_atk_x: 59,
-      r_atk_x: 110,
-      d_atk_min_x: 0,
-      d_atk_max_x: 35,
-    })
+    .set_dataset({ pick_weapon_f_x: 28, w_atk_x: 59, r_atk_x: 110, d_atk_min_x: 0, d_atk_max_x: 35 })
     .set_actions(
       // d>a
-      bot_ball_dfa(150, void 0, 120, 800),
-      bot_ball_dba(150, void 0, 120, 800),
+      {
+        action_id: "d>a",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: 120, max_x: 800 }],
+        expression: "mp>=150",
+        keys: ["d", "F", "a"]
+      },
       // d>j
-      bot_ball_dfj(50, void 0, 120, 250),
-      bot_ball_dbj(50, void 0, 120, 250),
+      {
+        action_id: "d>j",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: 120, max_x: 250 }],
+        expression: "mp>=50",
+        keys: ["d", "F", "j"]
+      },
+      // d>j_back
+      {
+        action_id: "d>j_back",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: -250, max_x: -120 }],
+        expression: "mp>=50",
+        keys: ["d", "B", "j"]
+      },
       // d^j
-      bot_uppercut_duj(100, void 0, -10, 120),
+      {
+        action_id: "d^j",
+        desire: 1998,
+        eray: [{ x: 1, z: 0, min_x: -10, max_x: 120 }],
+        expression: "mp>=100",
+        keys: ["d", "U", "j"]
+      },
       // dja
-      bot_chasing_skill_action('dja', void 0, void 0, 0.01)((e, c) => {
-        e.expression = c?.and(EntityVal.HP_P, '<', 33).done()
-        return e;
-      })
-    ).set_frames(
-      [
-        ...frames.standings,
-        ...frames.walkings,
-      ],
-      ['d^j', 'd>a', 'd>j', 'dja', 'd>a_back', 'd>j_back']
-    ).set_frames(
-      [
-        ...frames.punchs,
-      ],
-      ['d^j']
+      { action_id: "dja", desire: 100, expression: "hp_p<33", keys: ["d", "j", "a"] }
     )
+    .set_frames([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "walking_0",
+      "walking_1",
+      "walking_2",
+      "walking_3",
+      "walking_4",
+      "walking_5"
+    ], ["d^j", "d>a", "d>j", "dja", "d>j_back"])
+    .set_frames(["60", "61", "62", "63", "64", "65", "66", "67", "68", "69"], ["d^j"]);
 }
 
-BotMaker.register(OID.Louis, make_bot_data_louis)
-
+BotMaker.register(OID.Louis, make_bot_data_louis);

@@ -1,82 +1,87 @@
-import { BotStateEnum, BotVal, EntityVal as E_Val, GK, OID, StateEnum } from "../../defines";
-import { bot_ball_dba } from "./bot_ball_dba";
-import { bot_ball_dbj } from "./bot_ball_dbj";
-import { bot_ball_dfa } from "./bot_ball_dfa";
-import { bot_ball_dfj } from "./bot_ball_dfj";
-import { bot_chasing_action } from "./bot_chasing_action";
-import { add_crazy_eray } from "./bot_crazy_eray";
-import { bot_idle_action } from "./bot_idle_action";
+import { BotStateEnum, OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
-import { frames } from "./frames";
-
 
 export function make_bot_data_john(): BotMaker {
   return new BotMaker(OID.John)
-    .set_dataset({
-      pick_weapon_f_x: 33,
-      w_atk_x: 75,
-      r_atk_x: 74,
-      d_atk_min_x: 60,
-      d_atk_max_x: 126,
-    })
+    .set_dataset({ pick_weapon_f_x: 33, w_atk_x: 75, r_atk_x: 74, d_atk_min_x: 60, d_atk_max_x: 126 })
     .set_actions(
       // d>a
-      bot_ball_dfa(75, void 0, 100, 10000)((a) => {
-        if (a.eray) add_crazy_eray(a.eray, 18);
-        return a;
-      }),
-      bot_ball_dba(75, void 0, 100, 10000)((a) => {
-        if (a.eray) add_crazy_eray(a.eray, 18);
-        return a;
-      }),
+      {
+        action_id: "d>a",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: 100, max_x: 10000 },
+          { x: 36, z: -7, min_x: 100, max_x: 10000, difficulty: 4 },
+          { x: 36, z: 7, min_x: 100, max_x: 10000, difficulty: 4 }
+        ],
+        expression: "mp>=75",
+        keys: ["d", "F", "a"]
+      },
       // d>j
-      bot_ball_dfj(100, void 0, 100, 10000),
-      bot_ball_dbj(100, void 0, 100, 10000),
+      {
+        action_id: "d>j",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: 100, max_x: 10000 }],
+        expression: "mp>=100",
+        keys: ["d", "F", "j"]
+      },
+      // d>j_back
+      {
+        action_id: "d>j_back",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: -10000, max_x: -100 }],
+        expression: "mp>=100",
+        keys: ["d", "B", "j"]
+      },
       // d^a
-      bot_chasing_action('d^a', [GK.Defend, GK.Up, GK.Attack], 250),
+      { action_id: "d^a", desire: 666, expression: "mp>=250", keys: ["d", "U", "a"] },
       // dvj
-      bot_idle_action('dvj', [GK.Defend, GK.Down, GK.Jump], 350)((a, c) => {
-        a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding, BotStateEnum.Spacing]
-        a.expression = c.and(E_Val.HpRecoverable, '>=', 100)
-          .and(BotVal.Safe, '==', 1)
-          .done()
-        return a;
-      }),
+      {
+        action_id: "dvj",
+        desire: 666,
+        status: [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding, BotStateEnum.Spacing],
+        expression: "mp>=350&&hp_recoverable>=100&&safe==1",
+        keys: ["d", "D", "j"]
+      },
       // d^j
-      bot_idle_action('d^j', [GK.Defend, GK.Up, GK.Jump], 350)((a, c) => {
-        // todo, need ally test
-        a.status = [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding, BotStateEnum.Spacing]
-        a.expression = c
-          .and(E_Val.HpRecoverable, '>=', 100)
-          .and(BotVal.Safe, '==', 1).done()
-        return a;
-      }),
-
-      //s_punch+j
-      bot_chasing_action('s_punch+j', [GK.Jump])((a, c) => {
-        a.expression = c.and(BotVal.EnemyState, '==', StateEnum.Falling).done()
-        return a;
-      }),
-      //s_punch+d>a
-      bot_chasing_action('s_punch+d>a', [GK.Defend, 'F', GK.Attack], 100)((a, c) => {
-        a.expression = c.and(BotVal.EnemyState, '==', StateEnum.Falling).done()
-        return a;
-      }),
-      //s_punch+d>j
-      bot_chasing_action('s_punch+d>j', [GK.Defend, 'F', GK.Jump], 100)((a, c) => {
-        a.expression = c.and(BotVal.EnemyState, '==', StateEnum.BrokenDefend).done()
-        return a;
-      })
-    ).set_frames(
-      [
-        ...frames.standings,
-        ...frames.walkings
-      ],
-      ['d>a', 'd>j', 'd^a', 'd^j', 'dvj', 'd>a_back', 'd>j_back']
-    ).set_frames(
-      frames.super_punch,
-      ['s_punch+j', 's_punch+d>a', 's_punch+d>j']
-    );
+      {
+        action_id: "d^j",
+        desire: 666,
+        status: [BotStateEnum.Idle, BotStateEnum.Chasing, BotStateEnum.Avoiding, BotStateEnum.Spacing],
+        expression: "mp>=350&&hp_recoverable>=100&&safe==1",
+        keys: ["d", "U", "j"]
+      },
+      // s_punch+j
+      { action_id: "s_punch+j", desire: 666, expression: "enemy_state==12", keys: ["j"] },
+      // s_punch+d>a
+      {
+        action_id: "s_punch+d>a",
+        desire: 666,
+        expression: "mp>=100&&enemy_state==12",
+        keys: ["d", "F", "a"]
+      },
+      // s_punch+d>j
+      {
+        action_id: "s_punch+d>j",
+        desire: 666,
+        expression: "mp>=100&&enemy_state==8",
+        keys: ["d", "F", "j"]
+      }
+    )
+    .set_frames([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "walking_0",
+      "walking_1",
+      "walking_2",
+      "walking_3",
+      "walking_4",
+      "walking_5"
+    ], ["d>a", "d>j", "d^a", "d^j", "dvj", "d>j_back"])
+    .set_frames(["70", "71", "72", "73", "74", "75", "76", "77", "78", "79"], ["s_punch+j", "s_punch+d>a", "s_punch+d>j"]);
 }
 
-BotMaker.register(OID.John, make_bot_data_john)
+BotMaker.register(OID.John, make_bot_data_john);

@@ -1,87 +1,81 @@
-import { BotVal, EntityVal, OID, StateEnum } from "../../defines";
-import { bot_ball_dba } from "./bot_ball_dba";
-import { bot_ball_dbj } from "./bot_ball_dbj";
-import { bot_ball_dfa } from "./bot_ball_dfa";
-import { bot_ball_dfj } from "./bot_ball_dfj";
-import { bot_chasing_skill_action } from "./bot_chasing_skill_action";
-import { add_crazy_eray } from "./bot_crazy_eray";
-import { bot_explosion_duj } from "./bot_explosion_duj";
+import { OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
-import { DESIRE_RATIO_X_3 } from "./constants";
-import { frames } from "./frames";
-
 
 export function make_bot_data_freeze(): BotMaker {
   return new BotMaker(OID.Freeze)
-    .set_dataset({
-      pick_weapon_f_x: 26,
-      w_atk_x: 62,
-      r_atk_x: 88,
-      d_atk_min_x: 45,
-      d_atk_max_x: 109,
-    })
+    .set_dataset({ pick_weapon_f_x: 26, w_atk_x: 62, r_atk_x: 88, d_atk_min_x: 45, d_atk_max_x: 109 })
     .set_actions(
       // d>a
-      bot_ball_dfa(100, void 0, 50)(e => {
-        if (e.eray) add_crazy_eray(e.eray, 9);
-        return e;
-      }),
-      bot_ball_dba(100, void 0, 50)(e => {
-        if (e.eray) add_crazy_eray(e.eray, 9);
-        return e;
-      }),
-
+      {
+        action_id: "d>a",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: 50 },
+          { x: 18, z: -7, min_x: 50, difficulty: 4 },
+          { x: 18, z: 7, min_x: 50, difficulty: 4 }
+        ],
+        expression: "mp>=100",
+        keys: ["d", "F", "a"]
+      },
       // d>j
-      bot_ball_dfj(150, void 0, 50, 300)((a, c) => {
-        a.eray?.push(
-          { ...a.eray![0], z: 0.2 },
-          { ...a.eray![0], z: -0.2 }
-        );
-        a.expression = c
-          .and(BotVal.EnemyState, '!=', StateEnum.Frozen)
-          .and(BotVal.EnemyState, '!=', StateEnum.Falling)
-          .done();
-        a.gain = -20;
-        a.span = 1;
-        return a;
-      }),
-      bot_ball_dbj(150, void 0, 50, 300)((a, c) => {
-        a.eray?.push(
-          { ...a.eray![0], z: 0.2 },
-          { ...a.eray![0], z: -0.2 }
-        );
-        a.expression = c
-          .and(BotVal.EnemyState, '!=', StateEnum.Frozen)
-          .and(BotVal.EnemyState, '!=', StateEnum.Falling)
-          .done();
-        a.gain = -20;
-        a.span = 1;
-        return a;
-      }),
-
+      {
+        action_id: "d>j",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: 50, max_x: 300 },
+          { x: 5, z: 1, min_x: 50, max_x: 300 },
+          { x: 5, z: -1, min_x: 50, max_x: 300 }
+        ],
+        expression: "mp>=150&&enemy_state!=13&&enemy_state!=12",
+        keys: ["d", "F", "j"],
+        gain: -20,
+        span: 1
+      },
+      // d>j_back
+      {
+        action_id: "d>j_back",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: -300, max_x: -50 },
+          { x: 5, z: 1, min_x: -300, max_x: -50 },
+          { x: 5, z: -1, min_x: -300, max_x: -50 }
+        ],
+        expression: "mp>=150&&enemy_state!=13&&enemy_state!=12",
+        keys: ["d", "B", "j"],
+        gain: -20,
+        span: 1
+      },
       // dvj
-      bot_chasing_skill_action('dvj', void 0, 150, 1 / 180)((action, cond) => {
-        action.expression = cond
-          .and(EntityVal.HoldingHeavy, '!=', 1)
-          .and(EntityVal.HoldingOID, '!=', OID.Weapon_IceSword)
-          .done()
-        return action
-      }),
-
+      {
+        action_id: "dvj",
+        desire: 56,
+        expression: "mp>=150&&holdingHeavy!=1&&holdingOID!=213",
+        keys: ["d", "D", "j"]
+      },
       // d^j
-      bot_explosion_duj(300, DESIRE_RATIO_X_3, -110, 150, 1600)((action) => {
-        action.gain = -20;
-        action.span = 1;
-        return action;
-      }),
-
-    ).set_frames(
-      [
-        ...frames.standings,
-        ...frames.walkings
-      ],
-      ['d>a', 'd>j', 'd^j', 'dvj', 'd>a_back', 'd>j_back']
-    );
+      {
+        action_id: "d^j",
+        desire: 1998,
+        eray: [{ x: 1, z: 0, min_x: -110, max_x: 150, max_d: 2560000 }],
+        expression: "mp>=300",
+        keys: ["d", "U", "j"],
+        gain: -20,
+        span: 1
+      }
+    )
+    .set_frames([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "walking_0",
+      "walking_1",
+      "walking_2",
+      "walking_3",
+      "walking_4",
+      "walking_5"
+    ], ["d>a", "d>j", "d^j", "dvj", "d>j_back"]);
 }
 
-BotMaker.register(OID.Freeze, make_bot_data_freeze)
+BotMaker.register(OID.Freeze, make_bot_data_freeze);

@@ -1,17 +1,5 @@
-import { BotVal, EntityVal, OID, StateEnum } from "../../defines";
-import { bot_ball_dba } from "./bot_ball_dba";
-import { bot_ball_dbj } from "./bot_ball_dbj";
-import { bot_ball_dfa } from "./bot_ball_dfa";
-import { bot_ball_dfj } from "./bot_ball_dfj";
-import { bot_chasing_skill_action } from "./bot_chasing_skill_action";
-import { bot_uppercut_dua } from "./bot_uppercut_dua";
-import { bot_uppercut_dva } from "./bot_uppercut_dva";
+import { OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
-import { DESIRE_RATIO_X_3, DESIRE_RATIO_X_4 } from "./constants";
-import { frames } from "./frames";
-
-const DASH_MIN_X = 100;
-const DASH_MAX_X = 250;
 
 export function make_bot_data_woody(): BotMaker {
   return new BotMaker(OID.Woody)
@@ -21,123 +9,125 @@ export function make_bot_data_woody(): BotMaker {
       r_atk_x: 87,
       d_atk_min_x: 45,
       d_atk_max_x: 125,
-      dash_desire: 2000,
+      dash_desire: 2000
     })
     .set_actions(
       // d>a
-      bot_ball_dfa(125, 0.0333, 50)(e => {
-        const ray = e.eray![0]
-        ray.z = 4.5 / 17;
-        ray.fan = 1;
-        return e;
-      }),
-      bot_ball_dba(125, 0.0333, 50)(e => {
-        const ray = e.eray![0]
-        ray.z = 4.5 / 17;
-        ray.fan = 1;
-        return e;
-      }),
-
+      {
+        action_id: "d>a",
+        desire: 333,
+        eray: [{ x: 34, z: 9, min_x: 50, fan: 1 }],
+        expression: "mp>=125",
+        keys: ["d", "F", "a"]
+      },
       // d>j
-      bot_ball_dfj(200, DESIRE_RATIO_X_3, DASH_MIN_X, DASH_MAX_X)((a, c) => {
-        const ray = a.eray![0]
-        a.eray?.push(
-          { ...ray, z: 0.2 },
-          { ...ray, z: -0.2 }
-        )
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
-        a.gain = -20;
-        a.span = 1;
-        return a;
-      }),
-      bot_ball_dbj(200, DESIRE_RATIO_X_3, DASH_MIN_X, DASH_MAX_X)((a, c) => {
-        const ray = a.eray![0]
-        a.eray?.push(
-          { ...ray, z: 0.2 },
-          { ...ray, z: -0.2 }
-        )
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
-        a.gain = -20;
-        a.span = 1;
-        return a;
-      }),
-
+      {
+        action_id: "d>j",
+        desire: 1998,
+        eray: [
+          { x: 1, z: 0, min_x: 100, max_x: 250 },
+          { x: 5, z: 1, min_x: 100, max_x: 250 },
+          { x: 5, z: -1, min_x: 100, max_x: 250 }
+        ],
+        expression: "mp>=200&&en_oor!=1",
+        keys: ["d", "F", "j"],
+        gain: -20,
+        span: 1
+      },
+      // d>j_back
+      {
+        action_id: "d>j_back",
+        desire: 1998,
+        eray: [
+          { x: 1, z: 0, min_x: -250, max_x: -100 },
+          { x: 5, z: 1, min_x: -250, max_x: -100 },
+          { x: 5, z: -1, min_x: -250, max_x: -100 }
+        ],
+        expression: "mp>=200&&en_oor!=1",
+        keys: ["d", "B", "j"],
+        gain: -20,
+        span: 1
+      },
       // c_d>j
-      bot_ball_dfj(200, DESIRE_RATIO_X_4, DASH_MIN_X, DASH_MAX_X)((a, c) => {
-        a.action_id = 'c_d>j'
-        const ray = a.eray![0]
-        a.eray?.push(
-          { ...ray, z: 0.2 },
-          { ...ray, z: -0.2 }
-        )
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
-        a.gain = -20;
-        a.span = 1;
-        return a;
-      }),
-      bot_ball_dbj(200, DESIRE_RATIO_X_4, DASH_MIN_X, DASH_MAX_X)((a, c) => {
-        a.action_id = 'c_d>j_back'
-        const ray = a.eray![0]
-        a.eray?.push(
-          { ...ray, z: 0.2 },
-          { ...ray, z: -0.2 }
-        )
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
-        a.gain = -20;
-        a.span = 1;
-        return a;
-      }),
-
+      {
+        action_id: "c_d>j",
+        desire: 2664,
+        eray: [
+          { x: 1, z: 0, min_x: 100, max_x: 250 },
+          { x: 5, z: 1, min_x: 100, max_x: 250 },
+          { x: 5, z: -1, min_x: 100, max_x: 250 }
+        ],
+        expression: "mp>=200&&en_oor!=1",
+        keys: ["d", "F", "j"],
+        gain: -20,
+        span: 1
+      },
+      // c_d>j_back
+      {
+        action_id: "c_d>j_back",
+        desire: 2664,
+        eray: [
+          { x: 1, z: 0, min_x: -250, max_x: -100 },
+          { x: 5, z: 1, min_x: -250, max_x: -100 },
+          { x: 5, z: -1, min_x: -250, max_x: -100 }
+        ],
+        expression: "mp>=200&&en_oor!=1",
+        keys: ["d", "B", "j"],
+        gain: -20,
+        span: 1
+      },
       // d^a
-      bot_uppercut_dua(0, DESIRE_RATIO_X_4),
-
+      {
+        action_id: "d^a",
+        desire: 2664,
+        eray: [{ x: 1, z: 0, min_x: -10, max_x: 120, max_d: 900 }],
+        keys: ["d", "U", "a"]
+      },
       // d^j
-      bot_chasing_skill_action('d^j', void 0, 50, 0.0033)((a, c) => {
-        a.expression = c
-          .and(BotVal.EnemyOutOfRange, '!=', 1)
-          .and(EntityVal.MP, '>=', 250)
-          .done()
-        return a;
-      }),
-      bot_chasing_skill_action('d^j', 'd^j_low', 50, 0.001)((a, c) => {
-        a.expression = c
-          .and(BotVal.EnemyOutOfRange, '!=', 1)
-          .and(EntityVal.MP, '<', 250)
-          .done()
-        return a;
-      }),
-
+      {
+        action_id: "d^j",
+        desire: 33,
+        expression: "mp>=50&&en_oor!=1&&mp>=250",
+        keys: ["d", "U", "j"]
+      },
+      // d^j_low
+      {
+        action_id: "d^j_low",
+        desire: 10,
+        expression: "mp>=50&&en_oor!=1&&mp<250",
+        keys: ["d", "U", "j"]
+      },
       // dvj
-      bot_chasing_skill_action('dvj', void 0, 50, 0.0033),
-
+      { action_id: "dvj", desire: 33, expression: "mp>=50", keys: ["d", "D", "j"] },
       // catching_d^a
-      bot_chasing_skill_action('d^a', 'catching_d^a', 0, DESIRE_RATIO_X_4),
-
+      { action_id: "catching_d^a", desire: 2664, keys: ["d", "U", "a"] },
       // dva
-      bot_uppercut_dva(50, void 0, 80, bot_uppercut_dua.MAX_X),
-
-    ).set_states(
-      [StateEnum.Catching],
-      ['catching_d^a']
-    ).set_frames(
-      [
-        ...frames.standings,
-        ...frames.walkings
-      ],
-      ['d>a', 'd^a', 'dva', 'd>j', 'd^j', 'd^j_low', 'dvj', 'd>a_back', 'd>j_back']
-    ).set_states(
-      [StateEnum.Jump],
-      ['d^j', 'd^j_low', 'dvj']
-    ).set_frames(
-      [...frames.rowings],
-      ['dva']
-    ).set_frames(
-      [286, 287, 288, 301, 302, 303, 271],
-      ['c_d>j', 'd^a', 'c_d>j_back']
-    ).set_frames(
-      [215, 219],
-      ['c_d>j', 'd^a', 'c_d>j_back']
-    );
+      {
+        action_id: "dva",
+        desire: 1998,
+        eray: [{ x: 1, z: 0, min_x: 80, max_x: 120, max_d: 900 }],
+        expression: "mp>=50",
+        keys: ["d", "D", "a"]
+      }
+    )
+    .set_states(["4"], ["d^j", "d^j_low", "dvj"])
+    .set_states(["9"], ["catching_d^a"])
+    .set_frames([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "walking_0",
+      "walking_1",
+      "walking_2",
+      "walking_3",
+      "walking_4",
+      "walking_5"
+    ], ["d>a", "d^a", "dva", "d>j", "d^j", "d^j_low", "dvj", "d>j_back"])
+    .set_frames(["103", "104", "105", "106", "107"], ["dva"])
+    .set_frames(["286", "287", "288", "301", "302", "303", "271"], ["c_d>j", "d^a", "c_d>j_back"])
+    .set_frames(["215", "219"], ["c_d>j", "d^a", "c_d>j_back"]);
 }
 
-BotMaker.register(OID.Woody, make_bot_data_woody)
+BotMaker.register(OID.Woody, make_bot_data_woody);

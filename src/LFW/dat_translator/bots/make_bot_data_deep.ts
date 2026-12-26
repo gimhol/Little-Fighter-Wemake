@@ -1,126 +1,133 @@
-import { BotVal, GameKey, O_ID, StateEnum } from "../../defines";
-import { range } from "../../utils";
-import { bot_ball_continuation } from "./bot_ball_continuation";
-import { bot_ball_dba } from "./bot_ball_dba";
-import { bot_ball_dbj } from "./bot_ball_dbj";
-import { bot_ball_dfa } from "./bot_ball_dfa";
-import { bot_ball_dfj } from "./bot_ball_dfj";
-import { bot_chasing_skill_action } from "./bot_chasing_skill_action";
-import { add_crazy_eray } from "./bot_crazy_eray";
-import { bot_uppercut_dva } from "./bot_uppercut_dva";
+import { OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
-import { frames } from "./frames";
-
 
 export function make_bot_data_deep(): BotMaker {
-  return new BotMaker(O_ID.Deep)
-    .set_dataset({
-      pick_weapon_f_x: 29,
-      w_atk_x: 70,
-      r_atk_x: 114,
-      d_atk_min_x: 30,
-      d_atk_max_x: 94,
-    })
+  return new BotMaker(OID.Deep)
+    .set_dataset({ pick_weapon_f_x: 29, w_atk_x: 70, r_atk_x: 114, d_atk_min_x: 30, d_atk_max_x: 94 })
     .set_actions(
       // d>a
-      bot_ball_dfa(75, void 0, 50, 200)((a) => {
-        if (a.eray) add_crazy_eray(a.eray, 15);
-        return a;
-      }),
-      bot_ball_dba(75, void 0, 50, 200)((a) => {
-        if (a.eray) add_crazy_eray(a.eray, 15);
-        return a;
-      }),
-
+      {
+        action_id: "d>a",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: 50, max_x: 200 },
+          { x: 30, z: -7, min_x: 50, max_x: 200, difficulty: 4 },
+          { x: 30, z: 7, min_x: 50, max_x: 200, difficulty: 4 }
+        ],
+        expression: "mp>=75",
+        keys: ["d", "F", "a"]
+      },
       // d>a+a
-      bot_ball_continuation("d>a+a", 0.5, 75)((a) => {
-        if (a.eray) add_crazy_eray(a.eray, 15);
-        return a;
-      }),
-
+      {
+        action_id: "d>a+a",
+        desire: 5000,
+        expression: "mp>=75",
+        eray: [
+          { x: 1, z: 0 },
+          { x: 30, z: -7, difficulty: 4 },
+          { x: 30, z: 7, difficulty: 4 }
+        ],
+        keys: ["a"]
+      },
       // d>j
-      bot_ball_dfj(150, void 0, 50, 200)((a, c) => {
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
-        return a
-      }),
-      bot_ball_dbj(150, void 0, 50, 200)((a, c) => {
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
-        return a
-      }),
-
+      {
+        action_id: "d>j",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: 50, max_x: 200 }],
+        expression: "mp>=150&&en_oor!=1",
+        keys: ["d", "F", "j"]
+      },
+      // d>j_back
+      {
+        action_id: "d>j_back",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: -200, max_x: -50 }],
+        expression: "mp>=150&&en_oor!=1",
+        keys: ["d", "B", "j"]
+      },
       // catching_d>j
-      bot_chasing_skill_action('d>j', 'catching_d>j', 150),
-
+      { action_id: "catching_d>j", desire: 666, expression: "mp>=150", keys: ["d", "F", "j"] },
       // dva
-      bot_uppercut_dva(75, void 0, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X),
-
+      {
+        action_id: "dva",
+        desire: 1998,
+        eray: [{ x: 1, z: 0, min_x: -10, max_x: 120, max_d: 900 }],
+        expression: "mp>=75",
+        keys: ["d", "D", "a"]
+      },
       // dva+a
-      bot_uppercut_dva(75, 1, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X)((action, cond) => {
-        action.action_id = 'dva+a';
-        action.expression = cond!.and(BotVal.EnemyY, '<=', 0).done()
-        action.keys = [GameKey.a];
-        return action;
-      }),
-
+      {
+        action_id: "dva+a",
+        desire: 10000,
+        eray: [{ x: 1, z: 0, min_x: -10, max_x: 120, max_d: 900 }],
+        expression: "mp>=75&&enemy_y<=0",
+        keys: ["a"]
+      },
       // dva+j
-      bot_uppercut_dva(
-        150,
-        0.1591,
-        0.5,
-        bot_uppercut_dva.MAX_X
-      )((action, cond) => {
-        action.action_id = 'dva+j';
-        action.keys = [GameKey.j];
-        action.expression = cond!.and(BotVal.EnemyY, '>', 0).done()
-        return action;
-      }),
-
-      // "d^j"
-      bot_uppercut_dva(0, void 0, bot_uppercut_dva.MAX_X, bot_uppercut_dva.MIN_X + bot_uppercut_dva.MAX_X)((action) => {
-        action.action_id = "d^j";
-        action.keys = [GameKey.d, GameKey.U, GameKey.j];
-        return action;
-      }),
-
-      // "d^j+a"
-      bot_uppercut_dva(150, 1, bot_uppercut_dva.MIN_X, bot_uppercut_dva.MAX_X)((action) => {
-        action.action_id = "d^j+a";
-        action.keys = [GameKey.a];
-        return action;
-      }),
-    ).set_states(
-      [StateEnum.Rowing],
-      [bot_ball_dfj.ID, bot_ball_dbj.ID]
-    ).set_states(
-      [StateEnum.Catching],
-      ['catching_d>j']
-    ).set_frames(
-      [
-        ...frames.standings,
-        ...frames.walkings,
-        ...frames.runnings
-      ],
-      ['d^j', bot_ball_dfj.ID, bot_ball_dfa.ID, bot_uppercut_dva.ID, bot_ball_dbj.ID, bot_ball_dba.ID]
-    ).set_frames(
-      [
-        ...frames.punchs
-      ],
-      [bot_uppercut_dva.ID]
-    ).set_frames(
-      range(235, 250),
-      ["d>a+a"]
-    ).set_frames(
-      // jump_sword: ground_part
-      [
-        ...range(260, 265),
-        ...range(277, 282)
-      ],
-      ["dva+a", "dva+j"]
-    ).set_frames(
-      // jump_sword: jump_part
-      range(266, 267),
-      ["d^j+a"]
-    );
+      {
+        action_id: "dva+j",
+        desire: 1591,
+        eray: [{ x: 1, z: 0, min_x: 0.5, max_x: 120, max_d: 900 }],
+        expression: "mp>=150&&enemy_y>0",
+        keys: ["j"]
+      },
+      // d^j
+      {
+        action_id: "d^j",
+        desire: 1998,
+        eray: [{ x: 1, z: 0, min_x: 120, max_x: 110, max_d: 900 }],
+        expression: "mp>=0",
+        keys: ["d", "U", "j"]
+      },
+      // d^j+a
+      {
+        action_id: "d^j+a",
+        desire: 10000,
+        eray: [{ x: 1, z: 0, min_x: -10, max_x: 120, max_d: 900 }],
+        expression: "mp>=150",
+        keys: ["a"]
+      }
+    )
+    .set_states(["6"], ["d>j", "d>j_back"])
+    .set_states(["9"], ["catching_d>j"])
+    .set_frames([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "walking_0",
+      "walking_1",
+      "walking_2",
+      "walking_3",
+      "walking_4",
+      "walking_5",
+      "running_0",
+      "running_1",
+      "running_2",
+      "running_3"
+    ], ["d^j", "d>j", "d>a", "dva", "d>j_back"])
+    .set_frames(["60", "61", "62", "63", "64", "65", "66", "67", "68", "69"], ["dva"])
+    .set_frames([
+      "235",
+      "236",
+      "237",
+      "238",
+      "239",
+      "240",
+      "241",
+      "242",
+      "243",
+      "244",
+      "245",
+      "246",
+      "247",
+      "248",
+      "249",
+      "250"
+    ], ["d>a+a"])
+    .set_frames(["260", "261", "262", "263", "264", "265", "277", "278", "279", "280", "281", "282"], ["dva+a", "dva+j"])
+    .set_frames(["266", "267"], ["d^j+a"]);
 }
 
-BotMaker.register(O_ID.Deep, make_bot_data_deep)
+BotMaker.register(OID.Deep, make_bot_data_deep);

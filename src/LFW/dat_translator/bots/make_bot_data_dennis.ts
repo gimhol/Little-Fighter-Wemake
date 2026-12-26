@@ -34,9 +34,7 @@ export function make_bot_data_dennis(): BotMaker {
     })
     .set_erays({
       ball_far: [{ x: 1, z: 0, min_x: 240 }],
-      ball_far_back: [{ x: 1, z: 0, min_x: -10000, max_x: -240 }],
       ball_near: [{ x: 1, z: 0, min_x: 50 }],
-      ball_near_back: [{ x: 1, z: 0, min_x: -10000, max_x: -50 }],
     })
     .set_actions(
       // d>a：远距离(x >= 240)，按够连几发分档
@@ -61,28 +59,6 @@ export function make_bot_data_dennis(): BotMaker {
         expression: 'mp>=150',
         keys: [GK.d, 'F', GK.a],
       },
-      {
-        action_id: 'd>a_far_back_low',
-        desire: DESIRE_X_1,
-        eray_id: 'ball_far_back',
-        expression: 'mp>=40&&mp<80',
-        keys: [GK.d, 'B', GK.a],
-      },
-      {
-        action_id: 'd>a_far_back_mid',
-        desire: DESIRE_X_2,
-        eray_id: 'ball_far_back',
-        expression: 'mp>=80&&mp<150',
-        keys: [GK.d, 'B', GK.a],
-      },
-      {
-        action_id: 'd>a_far_back_high',
-        desire: DESIRE_X_4,
-        eray_id: 'ball_far_back',
-        expression: 'mp>=150',
-        keys: [GK.d, 'B', GK.a],
-      },
-
       // d>a：其他距离(x >= 50)，按够连几发分档
       {
         action_id: 'd>a_near_low',
@@ -105,28 +81,6 @@ export function make_bot_data_dennis(): BotMaker {
         expression: 'mp>=150',
         keys: [GK.d, 'F', GK.a],
       },
-      {
-        action_id: 'd>a_near_back_low',
-        desire: DESIRE_D_7,
-        eray_id: 'ball_near_back',
-        expression: 'mp>=40&&mp<80',
-        keys: [GK.d, 'B', GK.a],
-      },
-      {
-        action_id: 'd>a_near_back_mid',
-        desire: DESIRE_D_4,
-        eray_id: 'ball_near_back',
-        expression: 'mp>=80&&mp<150',
-        keys: [GK.d, 'B', GK.a],
-      },
-      {
-        action_id: 'd>a_near_back_high',
-        desire: DESIRE_D_2,
-        eray_id: 'ball_near_back',
-        expression: 'mp>=150',
-        keys: [GK.d, 'B', GK.a],
-      },
-
       // d>a+a
       {
         action_id: 'd>a+a',
@@ -153,8 +107,8 @@ export function make_bot_data_dennis(): BotMaker {
         desire: DESIRE_X_2,
         eray: [
           { x: 1, z: 0, min_x: 150, max_x: 240 },
-          { x: 1, z: 0.3, min_x: 150, max_x: 240 },
-          { x: 1, z: -0.3, min_x: 150, max_x: 240 },
+          { x: 10, z: 3, min_x: 150, max_x: 240 },
+          { x: 10, z: -3, min_x: 150, max_x: 240 },
         ],
         expression: mp_ge_75_and_enemy_not_oor,
         keys: [GK.d, 'F', GK.j],
@@ -164,8 +118,8 @@ export function make_bot_data_dennis(): BotMaker {
         desire: DESIRE_X_2,
         eray: [
           { x: 1, z: 0, min_x: -240, max_x: -150 },
-          { x: 1, z: 0.3, min_x: -240, max_x: -150 },
-          { x: 1, z: -0.3, min_x: -240, max_x: -150 },
+          { x: 10, z: 3, min_x: -240, max_x: -150 },
+          { x: 10, z: -3, min_x: -240, max_x: -150 },
         ],
         expression: mp_ge_75_and_enemy_not_oor,
         keys: [GK.d, 'B', GK.j],
@@ -176,8 +130,8 @@ export function make_bot_data_dennis(): BotMaker {
         desire: DESIRE_D_4,
         eray: [
           { x: 1, z: 0, min_x: 50, max_x: 300 },
-          { x: 1, z: 0.3, min_x: 50, max_x: 300 },
-          { x: 1, z: -0.3, min_x: 50, max_x: 300 },
+          { x: 10, z: 3, min_x: 50, max_x: 300 },
+          { x: 10, z: -3, min_x: 50, max_x: 300 },
         ],
         expression: mp_ge_75_and_enemy_not_oor,
         keys: [GK.d, 'F', GK.j],
@@ -187,8 +141,8 @@ export function make_bot_data_dennis(): BotMaker {
         desire: DESIRE_D_4,
         eray: [
           { x: 1, z: 0, min_x: -300, max_x: -50 },
-          { x: 1, z: 0.3, min_x: -300, max_x: -50 },
-          { x: 1, z: -0.3, min_x: -300, max_x: -50 },
+          { x: 10, z: 3, min_x: -300, max_x: -50 },
+          { x: 10, z: -3, min_x: -300, max_x: -50 },
         ],
         expression: mp_ge_75_and_enemy_not_oor,
         keys: [GK.d, 'B', GK.j],
@@ -210,8 +164,8 @@ export function make_bot_data_dennis(): BotMaker {
         desire: DESIRE_X_2,
         eray: [
           { x: 1, z: 0, min_x: 0, max_x: 1000, reverse: true },
-          { x: 1, z: 0.2, min_x: 0, max_x: 1000, reverse: true },
-          { x: 1, z: -0.2, min_x: 0, max_x: 1000, reverse: true },
+          { x: 5, z: 1, min_x: 0, max_x: 1000, reverse: true },
+          { x: 5, z: -1, min_x: 0, max_x: 1000, reverse: true },
         ],
         expression: enemy_diff_x_lt_neg_100,
         keys: [GK.Jump],
@@ -254,9 +208,7 @@ export function make_bot_data_dennis(): BotMaker {
       ],
       [
         'd>a_far_low', 'd>a_far_mid', 'd>a_far_high',
-        'd>a_far_back_low', 'd>a_far_back_mid', 'd>a_far_back_high',
         'd>a_near_low', 'd>a_near_mid', 'd>a_near_high',
-        'd>a_near_back_low', 'd>a_near_back_mid', 'd>a_near_back_high',
         'd>j', 'd>j_low',
         'd^a', 'dva',
         'd>j_back', 'd>j_low_back'

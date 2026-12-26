@@ -1,188 +1,160 @@
-import { BotVal, Defines, GameKey as GK, OID } from "../../defines";
-import { range } from "../../utils";
-import { bot_ball_dbj } from "./bot_ball_dbj";
-import { bot_ball_dfj } from "./bot_ball_dfj";
-import { add_crazy_eray } from "./bot_crazy_eray";
-import { bot_explosion_duj } from "./bot_explosion_duj";
+import { OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
-import { frames } from "./frames";
-
-const BALL_MP = 75;
-const BALL_FULL_MP = BALL_MP * 4;
-const BALL_FULL_DESIRE = Defines.desire(0.25);
-const BALL_LOW_DESIRE = Defines.desire(0.05);
-const BALL_CHAIN_DESIRE = Defines.desire(0.9);
-const BALL_CHAIN_LOW_DESIRE = Defines.desire(0.2);
 
 export function make_bot_data_firen(): BotMaker {
   return new BotMaker(OID.Firen)
-    .set_dataset({
-      pick_weapon_f_x: 31,
-      w_atk_x: 57,
-      r_atk_x: 102,
-      d_atk_min_x: 60,
-      d_atk_max_x: 130,
-    })
+    .set_dataset({ pick_weapon_f_x: 31, w_atk_x: 57, r_atk_x: 102, d_atk_min_x: 60, d_atk_max_x: 130 })
     .set_erays({
-      ball_open: add_crazy_eray([{ x: 1, z: 0, min_x: 50 }], 23),
-      ball_open_back: add_crazy_eray([{ x: 1, z: 0, min_x: -10000, max_x: -50 }], 23),
-      ball_next: add_crazy_eray([{ x: 1, z: 0 }], 23),
+      ball_open: [
+        { x: 1, z: 0, min_x: 50 },
+        { x: 46, z: -7, min_x: 50, difficulty: 4 },
+        { x: 46, z: 7, min_x: 50, difficulty: 4 }
+      ],
+      ball_next: [
+        { x: 1, z: 0 },
+        { x: 46, z: -7, difficulty: 4 },
+        { x: 46, z: 7, difficulty: 4 }
+      ]
     })
     .set_actions(
-      // d>a: 够四发时提高欲望，否则降低
+      // d>a
       {
         action_id: "d>a",
-        keys: [GK.d, "F", GK.a],
+        keys: ["d", "F", "a"],
         eray_id: "ball_open",
-        desire: BALL_FULL_DESIRE,
-        expression: `mp>=${BALL_FULL_MP}`,
+        desire: 2500,
+        expression: "mp>=300"
       },
+      // d>a_low
       {
         action_id: "d>a_low",
-        keys: [GK.d, "F", GK.a],
+        keys: ["d", "F", "a"],
         eray_id: "ball_open",
-        desire: BALL_LOW_DESIRE,
-        expression: `mp>=${BALL_MP}&&mp<${BALL_FULL_MP}`,
+        desire: 500,
+        expression: "mp>=75&&mp<300"
       },
-      {
-        action_id: "d>a_back",
-        keys: [GK.d, "B", GK.a],
-        eray_id: "ball_open_back",
-        desire: BALL_FULL_DESIRE,
-        expression: `mp>=${BALL_FULL_MP}`,
-      },
-      {
-        action_id: "d>a_back_low",
-        keys: [GK.d, "B", GK.a],
-        eray_id: "ball_open_back",
-        desire: BALL_LOW_DESIRE,
-        expression: `mp>=${BALL_MP}&&mp<${BALL_FULL_MP}`,
-      },
-
-      // ball1 / ball2 / ball3 的续发，按剩余所需 MP 分档
-      {
-        action_id: "d>a+a1",
-        keys: [GK.Attack],
-        eray_id: "ball_next",
-        desire: BALL_CHAIN_DESIRE,
-        expression: `mp>=${BALL_MP * 3}`,
-      },
+      // d>a+a1
+      { action_id: "d>a+a1", keys: ["a"], eray_id: "ball_next", desire: 9000, expression: "mp>=225" },
+      // d>a+a1_low
       {
         action_id: "d>a+a1_low",
-        keys: [GK.Attack],
+        keys: ["a"],
         eray_id: "ball_next",
-        desire: BALL_CHAIN_LOW_DESIRE,
-        expression: `mp>=${BALL_MP}&&mp<${BALL_MP * 3}`,
+        desire: 2000,
+        expression: "mp>=75&&mp<225"
       },
-      {
-        action_id: "d>a+a2",
-        keys: [GK.Attack],
-        eray_id: "ball_next",
-        desire: BALL_CHAIN_DESIRE,
-        expression: `mp>=${BALL_MP * 2}`,
-      },
+      // d>a+a2
+      { action_id: "d>a+a2", keys: ["a"], eray_id: "ball_next", desire: 9000, expression: "mp>=150" },
+      // d>a+a2_low
       {
         action_id: "d>a+a2_low",
-        keys: [GK.Attack],
+        keys: ["a"],
         eray_id: "ball_next",
-        desire: BALL_CHAIN_LOW_DESIRE,
-        expression: `mp>=${BALL_MP}&&mp<${BALL_MP * 2}`,
+        desire: 2000,
+        expression: "mp>=75&&mp<150"
       },
-      {
-        action_id: "d>a+a3",
-        keys: [GK.Attack],
-        eray_id: "ball_next",
-        desire: BALL_CHAIN_DESIRE,
-        expression: `mp>=${BALL_MP}`,
-      },
-
+      // d>a+a3
+      { action_id: "d>a+a3", keys: ["a"], eray_id: "ball_next", desire: 9000, expression: "mp>=75" },
       // d>j
-      bot_ball_dfj(75, void 0, 50, 1000)((a, c) => {
-        a.eray?.push(
-          { ...a.eray![0], z: 0.2 },
-          { ...a.eray![0], z: -0.2 }
-        );
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
-        return a;
-      }),
-      bot_ball_dbj(75, void 0, 50, 1000)((a, c) => {
-        a.eray?.push(
-          { ...a.eray![0], z: 0.2 },
-          { ...a.eray![0], z: -0.2 }
-        );
-        a.expression = c.and(BotVal.EnemyOutOfRange, '!=', 1).done()
-        return a;
-      }),
-
+      {
+        action_id: "d>j",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: 50, max_x: 1000 },
+          { x: 5, z: 1, min_x: 50, max_x: 1000 },
+          { x: 5, z: -1, min_x: 50, max_x: 1000 }
+        ],
+        expression: "mp>=75&&en_oor!=1",
+        keys: ["d", "F", "j"]
+      },
+      // d>j_back
+      {
+        action_id: "d>j_back",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: -1000, max_x: -50 },
+          { x: 5, z: 1, min_x: -1000, max_x: -50 },
+          { x: 5, z: -1, min_x: -1000, max_x: -50 }
+        ],
+        expression: "mp>=75&&en_oor!=1",
+        keys: ["d", "B", "j"]
+      },
       // cancel_d>j
-      bot_ball_dfj(0, void 0, 0, 1000)((action, cond) => {
-        action.action_id = 'cancel_d>j'
-        const ray = action.eray![0]
-        ray.reverse = true
-        action.eray?.push(
-          { ...ray, z: 0.2 },
-          { ...ray, z: -0.2 }
-        );
-        action.expression = cond.or(BotVal.EnemyDiffX, "<", -100).done();
-        action.keys = [GK.Jump]
-        return action;
-      }),
-
+      {
+        action_id: "cancel_d>j",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: 0, max_x: 1000, reverse: true },
+          { x: 5, z: 1, min_x: 0, max_x: 1000, reverse: true },
+          { x: 5, z: -1, min_x: 0, max_x: 1000, reverse: true }
+        ],
+        expression: "enemy_diff_x<-100",
+        keys: ["j"]
+      },
       // dvj
-      bot_ball_dfj(75, void 0, 50, 200)(action => {
-        action.action_id = 'dvj'
-        action.eray?.push(
-          { ...action.eray![0], z: 0.05 },
-          { ...action.eray![0], z: -0.1 }
-        );
-        action.keys = [GK.Defend, GK.Down, GK.Jump]
-        return action;
-      }),
-      bot_ball_dbj(75, void 0, 50, 200)(action => {
-        action.action_id = 'dvj_back'
-        action.eray?.push(
-          { ...action.eray![0], z: 0.05 },
-          { ...action.eray![0], z: -0.1 }
-        );
-        action.keys = [GK.Defend, GK.Down, GK.Jump]
-        return action;
-      }),
-
+      {
+        action_id: "dvj",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: 50, max_x: 200 },
+          { x: 20, z: 1, min_x: 50, max_x: 200 },
+          { x: 10, z: -1, min_x: 50, max_x: 200 }
+        ],
+        expression: "mp>=75",
+        keys: ["d", "D", "j"]
+      },
+      // dvj_back
+      {
+        action_id: "dvj_back",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: -200, max_x: -50 },
+          { x: 20, z: 1, min_x: -200, max_x: -50 },
+          { x: 10, z: -1, min_x: -200, max_x: -50 }
+        ],
+        expression: "mp>=75",
+        keys: ["d", "D", "j"]
+      },
       // cancel_dvj
-      bot_ball_dfj(0, void 0, 50, 200)((action) => {
-        action.action_id = 'cancel_dvj'
-        const ray = action.eray![0]
-        ray.reverse = true
-        action.eray?.push(
-          { ...ray, z: 0.05 },
-          { ...ray, z: -0.05 }
-        );
-        action.keys = [GK.Jump]
-        return action;
-      }),
-
+      {
+        action_id: "cancel_dvj",
+        desire: 1332,
+        eray: [
+          { x: 1, z: 0, min_x: 50, max_x: 200, reverse: true },
+          { x: 20, z: 1, min_x: 50, max_x: 200, reverse: true },
+          { x: 20, z: -1, min_x: 50, max_x: 200, reverse: true }
+        ],
+        keys: ["j"]
+      },
       // d^j
-      bot_explosion_duj(300, 1 / 60, -110, 110, 900)((action) => {
-        action.gain = -20;
-        action.span = 1;
-        return action;
-      }),
-
-    ).set_frames(
-      [
-        ...frames.standings,
-        ...frames.walkings
-      ],
-      ['d>a', 'd>a_low', 'd>j', 'd^j', 'dvj', 'd>a_back', 'd>a_back_low', 'd>j_back', 'dvj_back']
-    ).set_frames(
-      range(255, 261),
-      ["cancel_d>j"]
-    ).set_frames(
-      range(267, 275),
-      ["cancel_dvj"]
-    ).set_frames(range(235, 240), ["d>a+a1", "d>a+a1_low"])
-      .set_frames(range(241, 246), ["d>a+a2", "d>a+a2_low"])
-      .set_frames(range(247, 252), ["d>a+a3"]);
+      {
+        action_id: "d^j",
+        desire: 167,
+        eray: [{ x: 1, z: 0, min_x: -110, max_x: 110, max_d: 810000 }],
+        expression: "mp>=300",
+        keys: ["d", "U", "j"],
+        gain: -20,
+        span: 1
+      }
+    )
+    .set_frames([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "walking_0",
+      "walking_1",
+      "walking_2",
+      "walking_3",
+      "walking_4",
+      "walking_5"
+    ], ["d>a", "d>a_low", "d>j", "d^j", "dvj", "d>j_back", "dvj_back"])
+    .set_frames(["255", "256", "257", "258", "259", "260", "261"], ["cancel_d>j"])
+    .set_frames(["267", "268", "269", "270", "271", "272", "273", "274", "275"], ["cancel_dvj"])
+    .set_frames(["235", "236", "237", "238", "239", "240"], ["d>a+a1", "d>a+a1_low"])
+    .set_frames(["241", "242", "243", "244", "245", "246"], ["d>a+a2", "d>a+a2_low"])
+    .set_frames(["247", "248", "249", "250", "251", "252"], ["d>a+a3"]);
 }
 
-BotMaker.register(OID.Firen, make_bot_data_firen)
+BotMaker.register(OID.Firen, make_bot_data_firen);

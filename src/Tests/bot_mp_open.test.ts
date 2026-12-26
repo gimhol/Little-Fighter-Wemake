@@ -29,14 +29,13 @@ test("Dennis 首次 D>A 按 40 / 80 / 150 MP 分档", () => {
     expect(bot.actions[ids[1]]!.desire!).toBeLessThan(bot.actions[ids[2]]!.desire!);
   }
 
-  expect(bot.actions["d>a_far_back_low"]?.eray_id).toBe("ball_far_back");
-  expect(bot.actions["d>a_far_back_high"]?.desire).toBe(bot.actions["d>a_far_high"]?.desire);
-  expect(bot.actions["d>a_near_back_high"]?.desire).toBe(bot.actions["d>a_near_high"]?.desire);
   expect(bot.frames?.["0"]).toEqual(expect.arrayContaining([
     ...far, ...near,
-    "d>a_far_back_low", "d>a_far_back_mid", "d>a_far_back_high",
-    "d>a_near_back_low", "d>a_near_back_mid", "d>a_near_back_high",
   ]));
+  expect(bot.actions["d>a_far_back_low"]).toBeUndefined();
+  expect(bot.actions["d>a_near_back_low"]).toBeUndefined();
+  expect(bot.erays?.ball_far_back).toBeUndefined();
+  expect(bot.erays?.ball_near_back).toBeUndefined();
 });
 
 test("Davis 首次 D>A 按 50 / 90 / 130 / 170 MP 分档", () => {

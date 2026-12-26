@@ -1,47 +1,61 @@
-import { O_ID, StateEnum } from "../../defines";
-import { bot_ball_dba } from "./bot_ball_dba";
-import { bot_ball_dbj } from "./bot_ball_dbj";
-import { bot_ball_dfa } from "./bot_ball_dfa";
-import { bot_ball_dfj } from "./bot_ball_dfj";
-import { bot_chasing_skill_action } from "./bot_chasing_skill_action";
+import { OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
-import { frames } from "./frames";
 
 export function make_bot_data_bat(): BotMaker {
-  return new BotMaker(O_ID.Bat)
-    .set_dataset({
-      pick_weapon_f_x: 31,
-      w_atk_x: 60,
-      r_atk_x: 65,
-      d_atk_min_x: 45,
-      d_atk_max_x: 142,
-    })
+  return new BotMaker(OID.Bat)
+    .set_dataset({ pick_weapon_f_x: 31, w_atk_x: 60, r_atk_x: 65, d_atk_min_x: 45, d_atk_max_x: 142 })
     .set_actions(
-      // laser_eyes
-      bot_ball_dfa(125, void 0, 80),
-      bot_ball_dba(125, void 0, 80),
-      // fast_punch
-      bot_ball_dfj(50, void 0, 0, 120)((action) => {
-        action.gain = -60;
-        action.span = "f1";
-        return action;
-      }),
-      bot_ball_dbj(50, void 0, 0, 120)((action) => {
-        action.gain = -60;
-        action.span = "f1";
-        return action;
-      }),
-      // bats
-      bot_chasing_skill_action('d^j', void 0, 200, 0.05),
-      // catching + fast_punch
-      bot_chasing_skill_action('dva', void 0)
-    ).set_states(
-      [StateEnum.Catching],
-      ['dva']
-    ).set_frames([
-      ...frames.standings,
-      ...frames.walkings,
-      ...frames.runnings
-    ], ['d^j', 'd>j', 'd>a', 'd>j_back', 'd>a_back'])
+      // d>a
+      {
+        action_id: "d>a",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: 80 }],
+        expression: "mp>=125",
+        keys: ["d", "F", "a"]
+      },
+      // d>j
+      {
+        action_id: "d>j",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: 0, max_x: 120 }],
+        expression: "mp>=50",
+        keys: ["d", "F", "j"],
+        gain: -60,
+        span: "f1"
+      },
+      // d>j_back
+      {
+        action_id: "d>j_back",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: -120, max_x: 0 }],
+        expression: "mp>=50",
+        keys: ["d", "B", "j"],
+        gain: -60,
+        span: "f1"
+      },
+      // d^j
+      { action_id: "d^j", desire: 500, expression: "mp>=200", keys: ["d", "U", "j"] },
+      // dva
+      { action_id: "dva", desire: 666, keys: ["d", "D", "a"] }
+    )
+    .set_states(["9"], ["dva"])
+    .set_frames([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "walking_0",
+      "walking_1",
+      "walking_2",
+      "walking_3",
+      "walking_4",
+      "walking_5",
+      "running_0",
+      "running_1",
+      "running_2",
+      "running_3"
+    ], ["d^j", "d>j", "d>a", "d>j_back"]);
 }
-BotMaker.register(O_ID.Bat, make_bot_data_bat)
+
+BotMaker.register(OID.Bat, make_bot_data_bat);

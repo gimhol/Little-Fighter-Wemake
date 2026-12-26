@@ -1,12 +1,5 @@
-import { GK, OID } from "../../defines";
-import { range } from "../../utils";
-import { bot_ball_continuation } from "./bot_ball_continuation";
-import { bot_ball_dba } from "./bot_ball_dba";
-import { bot_ball_dfa } from "./bot_ball_dfa";
-import { bot_uppercut_dva } from "./bot_uppercut_dva";
+import { OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
-import { DESIRE_X_3 } from "./constants";
-import { frames } from "./frames";
 
 export function make_bot_data_louisex(): BotMaker {
   return new BotMaker(OID.LouisEX)
@@ -17,42 +10,54 @@ export function make_bot_data_louisex(): BotMaker {
       d_atk_max_x: 36,
       r_atk_x: 132,
       dash_desire: 5000,
-      pick_weapon_f_x: 32,
+      pick_weapon_f_x: 32
     })
     .set_actions(
       // d>a
-      bot_ball_dfa(100, void 0, 150, 400),
-      bot_ball_dba(100, void 0, 150, 400),
-      // `d>a+a`
-      bot_ball_continuation(`d>a+a`, 0.5, 100),
-      // d^j
-      bot_uppercut_dva(0, void 0, -10, 120),
-      // jump attack
       {
-        action_id: 'jump_atk',
-        desire: DESIRE_X_3,
+        action_id: "d>a",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: 150, max_x: 400 }],
+        expression: "mp>=100",
+        keys: ["d", "F", "a"]
+      },
+      // d>a+a
+      { action_id: "d>a+a", desire: 5000, expression: "mp>=100", eray: [{ x: 1, z: 0 }], keys: ["a"] },
+      // dva
+      {
+        action_id: "dva",
+        desire: 1998,
+        eray: [{ x: 1, z: 0, min_x: -10, max_x: 120, max_d: 900 }],
+        expression: "mp>=0",
+        keys: ["d", "D", "a"]
+      },
+      // jump_atk
+      {
+        action_id: "jump_atk",
+        desire: 1998,
         gain: -20,
         span: 2,
         eray: [{ x: 1, z: 0, min_x: 0, max_x: 90, min_z: 0, max_z: 60, max_d: 3600 }],
-        expression: 'enemy_diff_y>=-260&&enemy_diff_y<=260',
-        keys: [GK.a],
-      },
-    ).set_frames(
-      [
-        ...frames.standings,
-        ...frames.walkings,
-      ],
-      ['d>a', 'dva', 'd>a_back']
-    ).set_frames(
-      [...frames.punchs],
-      ['dva']
-    ).set_frames(
-      range(260, 269),
-      ['d>a+a']
-    ).set_frames(
-      ['212'],
-      ['jump_atk']
-    );
+        expression: "enemy_diff_y>=-260&&enemy_diff_y<=260",
+        keys: ["a"]
+      }
+    )
+    .set_frames(["212"], ["jump_atk"])
+    .set_frames([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "walking_0",
+      "walking_1",
+      "walking_2",
+      "walking_3",
+      "walking_4",
+      "walking_5"
+    ], ["d>a", "dva"])
+    .set_frames(["60", "61", "62", "63", "64", "65", "66", "67", "68", "69"], ["dva"])
+    .set_frames(["260", "261", "262", "263", "264", "265", "266", "267", "268", "269"], ["d>a+a"]);
 }
 
-BotMaker.register(OID.LouisEX, make_bot_data_louisex)
+BotMaker.register(OID.LouisEX, make_bot_data_louisex);

@@ -1,16 +1,5 @@
 import { OID } from "../../defines";
-import { bot_ball_cancelling } from "./bot_ball_cancelling";
-import { bot_ball_dbj } from "./bot_ball_dbj";
-import { bot_ball_dfj } from "./bot_ball_dfj";
-import { bot_chasing_action } from "./bot_chasing_action";
-import { bot_explosion_dua } from "./bot_explosion_dua";
-import { bot_explosion_duj } from "./bot_explosion_duj";
 import { BotMaker } from "./BotMaker";
-import { DESIRE_RATIO_X_3 } from "./constants";
-import { frames } from "./frames";
-
-/** 三区间劣势时提高 D^J 欲望（advantage 为负时，负 gain 会让欲望增大） */
-const D_UJ_GAIN = -20;
 
 export function make_bot_data_firzen(): BotMaker {
   return new BotMaker(OID.Firzen)
@@ -23,61 +12,75 @@ export function make_bot_data_firzen(): BotMaker {
       r_desire_min: 1000,
       r_desire_max: 4000,
       dash_desire: 1000,
-      r_stop_desire: 5,
+      r_stop_desire: 5
     })
     .set_actions(
       // d>j
-      bot_ball_dfj(50, void 0),
-      bot_ball_dbj(50, void 0),
-
+      {
+        action_id: "d>j",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: 120 }],
+        expression: "mp>=50",
+        keys: ["d", "F", "j"]
+      },
+      // d>j_back
+      {
+        action_id: "d>j_back",
+        desire: 1332,
+        eray: [{ x: 1, z: 0, min_x: -10000, max_x: -120 }],
+        expression: "mp>=50",
+        keys: ["d", "B", "j"]
+      },
       // d^j
-      bot_explosion_duj(250, DESIRE_RATIO_X_3, -500, 500, 500)((action) => {
-        action.gain = D_UJ_GAIN;
-        return action;
-      }),
-
-      // d^j x 2
-      bot_explosion_duj(250, DESIRE_RATIO_X_3, -250, 250, 250)((c) => {
-        c.action_id = 'd^j_2'
-        c.gain = D_UJ_GAIN;
-        return c;
-      }),
-
-      // ball cancell
-      bot_ball_cancelling('cancel_d>j'),
-
-      // disaster
-      bot_explosion_dua(100, DESIRE_RATIO_X_3, -700, 700, 500)((action) => {
-        action.gain = -20;
-        action.span = 1;
-        return action;
-      }),
-
-      // disaster + ...a
-      bot_chasing_action('d^a+a', ['a'], void 0, DESIRE_RATIO_X_3)((action) => {
-        action.gain = -20;
-        action.span = 1;
-        return action;
-      }),
-    ).set_frames(
-      ["270", "271", "272", "273"],
-      ['cancel_d>j']
-    ).set_frames(
-      ["243", "244", "246"],
-      ['d^a+a']
-    ).set_frames(
-      [
-        ...frames.standings,
-        ...frames.walkings,
-        ...frames.defends,
-      ],
-      [
-        'd^j',
-        'd^j_2',
-        'd^a',
-        'd>j', 'd>j_back'
-      ]
+      {
+        action_id: "d^j",
+        desire: 1998,
+        eray: [{ x: 1, z: 0, min_x: -500, max_x: 500, max_d: 250000 }],
+        expression: "mp>=250",
+        keys: ["d", "U", "j"],
+        gain: -20
+      },
+      // d^j_2
+      {
+        action_id: "d^j_2",
+        desire: 1998,
+        eray: [{ x: 1, z: 0, min_x: -250, max_x: 250, max_d: 62500 }],
+        expression: "mp>=250",
+        keys: ["d", "U", "j"],
+        gain: -20
+      },
+      // cancel_d>j
+      { action_id: "cancel_d>j", desire: 666, eray: [{ x: 1, z: 0, reverse: true }], keys: ["j"] },
+      // d^a
+      {
+        action_id: "d^a",
+        desire: 1998,
+        eray: [{ x: 1, z: 0, min_x: -700, max_x: 700, max_d: 250000 }],
+        expression: "mp>=100",
+        keys: ["d", "U", "a"],
+        gain: -20,
+        span: 1
+      },
+      // d^a+a
+      { action_id: "d^a+a", desire: 1998, keys: ["a"], gain: -20, span: 1 }
     )
+    .set_frames(["270", "271", "272", "273"], ["cancel_d>j"])
+    .set_frames(["243", "244", "246"], ["d^a+a"])
+    .set_frames([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "walking_0",
+      "walking_1",
+      "walking_2",
+      "walking_3",
+      "walking_4",
+      "walking_5",
+      "110",
+      "111"
+    ], ["d^j", "d^j_2", "d^a", "d>j", "d>j_back"]);
 }
 
-BotMaker.register(OID.Firzen, make_bot_data_firzen)
+BotMaker.register(OID.Firzen, make_bot_data_firzen);

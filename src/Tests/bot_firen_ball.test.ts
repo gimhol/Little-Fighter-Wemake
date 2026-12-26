@@ -17,11 +17,6 @@ test("Firen 的 D>A 起手按是否够四发分档", () => {
   expect(passes("d>a_low", 300)).toBe(false);
   expect(passes("d>a_low", 74)).toBe(false);
   expect(bot.actions["d>a"]?.desire).toBeGreaterThan(bot.actions["d>a_low"]?.desire ?? 0);
-
-  expect(passes("d>a_back", 300)).toBe(true);
-  expect(passes("d>a_back_low", 299)).toBe(true);
-  expect(passes("d>a_back_low", 300)).toBe(false);
-  expect(passes("d>a_back_low", 74)).toBe(false);
 });
 
 test("Firen 的 D>A 续发按剩余所需 MP 分档", () => {
@@ -42,7 +37,7 @@ test("Firen 的 D>A 续发按剩余所需 MP 分档", () => {
 
 test("Firen 的 D>A 按 ball1 / ball2 / ball3 分 frame 映射 action", () => {
   expect(bot.frames?.["0"]).toEqual(expect.arrayContaining([
-    "d>a", "d>a_low", "d>a_back", "d>a_back_low",
+    "d>a", "d>a_low",
   ]));
 
   for (let id = 235; id <= 240; id++) {
@@ -66,8 +61,12 @@ test("Firen 的 D>A 使用注册的 eray，解析后共享同一数组", () => {
   const data = preprocess_bot_data(raw);
   expect(data.actions["d>a"]?.eray).toBe(data.erays?.ball_open);
   expect(data.actions["d>a_low"]?.eray).toBe(data.erays?.ball_open);
-  expect(data.actions["d>a_back"]?.eray).toBe(data.erays?.ball_open_back);
-  expect(data.actions["d>a_back_low"]?.eray).toBe(data.erays?.ball_open_back);
   expect(data.actions["d>a+a1"]?.eray).toBe(data.erays?.ball_next);
   expect(data.actions["d>a+a3"]?.eray).toBe(data.erays?.ball_next);
+});
+
+test("Firen 不再配置后向 D>A", () => {
+  expect(bot.actions["d>a_back"]).toBeUndefined();
+  expect(bot.actions["d>a_back_low"]).toBeUndefined();
+  expect(bot.erays?.ball_open_back).toBeUndefined();
 });
