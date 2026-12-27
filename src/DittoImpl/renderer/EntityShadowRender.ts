@@ -84,9 +84,15 @@ export class EntityShadowRender {
     const { bg, entity } = this
     const { x, z, ground_y } = entity;
     this._p0.copy(this._p1);
-    this._p1.x = x
-    this._p1.y = ground_y - z / 2
-    this._p1.z = min(bg.far - 1, z)
+    if (this.world_renderer.is_3d_camera) {
+      this._p1.set(x, ground_y, z);
+      this.mesh.rotation.x = -Math.PI / 2;
+    } else {
+      this._p1.x = x
+      this._p1.y = ground_y - z / 2
+      this._p1.z = min(bg.far - 1, z)
+      this.mesh.rotation.x = 0;
+    }
     if (immidiate) {
       this._p0.copy(this._p1);
       this.mesh.position.copy(this._p1);

@@ -53,7 +53,18 @@ export class WorldRenderer implements IWorldRenderer {
   readonly world_offset = new Vector3(0, 0, 0);
   readonly ambient_light: AmbientLight;
   readonly directional_light: DirectionalLight;
+  readonly bg_ambient_light: AmbientLight;
+  readonly bg_directional_light: DirectionalLight;
   readonly is_scene_node = true;
+  get is_3d_camera(): boolean {
+    return this.bg_render.is_3d_camera;
+  }
+  get entity_world_scale(): number {
+    return this.bg_render.entity_scale;
+  }
+  get scene_camera(): Camera {
+    return this.bg_render.is_3d_camera ? this.bg_render.camera3d : this.camera;
+  }
   protected _cameras = new Set<Camera>();
   protected _renderer?: WebGLRenderer;
   protected _css_renderer?: CSS2DRenderer;
@@ -274,7 +285,9 @@ export class WorldRenderer implements IWorldRenderer {
     this.directional_light.position.set(-300, 400, 600);
     this.scene.add(this.ambient_light, this.directional_light);
     // 背景 / 前景 / 地图场景也可能渲染 3D 模型（PBR 材质需要光照）
-    this.add_bg_lights(this.bg_scene);
+    const bg_lights = this.add_bg_lights(this.bg_scene);
+    this.bg_ambient_light = bg_lights[0];
+    this.bg_directional_light = bg_lights[1];
     this.add_bg_lights(this.fg_scene);
     this.add_bg_lights(this.bg_render.map_scene);
 
@@ -284,11 +297,17 @@ export class WorldRenderer implements IWorldRenderer {
   }
 
   /** 给背景类场景补一套与主场景一致的光照；2D 图层的无光照材质不受影响 */
-  protected add_bg_lights(scene: Scene): void {
-    scene.add(new AmbientLight(0xffffff, 0.7));
+  protected add_bg_lights(scene: Scene): [AmbientLight, DirectionalLight] {
+    const ambient = new AmbientLight(0xffffff, 0.7);
     const light = new DirectionalLight(0xffffff, 1.4);
     light.position.set(-300, 400, 600);
     scene.add(light);
+    scene.add(ambient);
+    return [ambient, light];
+  }
+  set_bg_camera3d_lighting(enabled: boolean): void {
+    this.bg_ambient_light.intensity = enabled ? 1.25 : 0.7;
+    this.bg_directional_light.intensity = enabled ? 2.4 : 1.4;
   }
 
   add_entity(entity: Entity): void {
@@ -329,6 +348,8 @@ export class WorldRenderer implements IWorldRenderer {
     er.render(dt, df);
   }
   protected is_in_view(e: Entity): boolean {
+    // Perspective frustum culling is handled by Three.js per draw call.
+    if (this.bg_render.is_3d_camera) return true;
     const cam = this.camera as OrthographicCamera;
     const node = this.world_node;
     const sx = node.scale.x || 1;
@@ -410,12 +431,17 @@ export class WorldRenderer implements IWorldRenderer {
     const view_x = view_camera.view_offset_x;
     const view_y = view_camera.view_offset_y;
     const view_z = view_camera.view_offset_z;
-    this.world_node.position.set(
-      view_x + this.world_offset.x + this.cam_scroll_x * (1 - scale_x),
-      view_y + this.world_offset.y + this.camera.position.y * (1 - scale_y),
-      view_z + this.world_offset.z
-    );
-    this.world_node.scale.set(scale_x, scale_y, scale_z);
+    if (this.bg_render.is_3d_camera) {
+      this.world_node.position.set(view_x + this.world_offset.x, view_y + this.world_offset.y, view_z + this.world_offset.z);
+      this.world_node.scale.setScalar(this.bg_render.entity_scale);
+    } else {
+      this.world_node.position.set(
+        view_x + this.world_offset.x + this.cam_scroll_x * (1 - scale_x),
+        view_y + this.world_offset.y + this.camera.position.y * (1 - scale_y),
+        view_z + this.world_offset.z
+      );
+      this.world_node.scale.set(scale_x, scale_y, scale_z);
+    }
     this.bg_container.position.set(view_x, view_y, view_z);
     this.fg_container.position.set(view_x, view_y, view_z);
     this.bg_render.map_container.position.set(view_x, view_y, view_z);
@@ -469,7 +495,7 @@ export class WorldRenderer implements IWorldRenderer {
     this.render_cost_ui = t1 - t0;
 
     r.clearDepth();
-    if (this.bg_container.children.length) r.render(this.bg_scene, this.bg_camera);
+    if (this.bg_container.children.length) r.render(this.bg_scene, this.bg_render.bg_camera_node);
     t0 = performance.now();
     this.render_cost_bg = t0 - t1;
 
@@ -545,9 +571,9 @@ export class WorldRenderer implements IWorldRenderer {
       this.world_node.updateMatrixWorld(true);
       for (const g of groups) for (const er of g) er.body.visible = false;
 
-      if (this.shadow_batch.collect(groups)) {
+      if (!this.bg_render.is_3d_camera && this.shadow_batch.collect(groups)) {
         r.clearDepth();
-        r.render(this.scene, this.camera);
+        r.render(this.scene, this.scene_camera);
         this.shadow_batch.end();
       }
 
@@ -568,9 +594,9 @@ export class WorldRenderer implements IWorldRenderer {
         this.render_map_layers(pass.layers);
         continue;
       }
-      if (this.shadow_batch.collect(pass.groups)) {
+      if (!this.bg_render.is_3d_camera && this.shadow_batch.collect(pass.groups)) {
         r.clearDepth();
-        r.render(this.scene, this.camera);
+        r.render(this.scene, this.scene_camera);
         this.shadow_batch.end();
       }
       this.render_entity_bodies(pass.groups);
@@ -640,7 +666,7 @@ export class WorldRenderer implements IWorldRenderer {
         // 模型组：独立 pass
         for (const er of g) er.body.visible = true;
         r.clearDepth();
-        r.render(this.scene, this.camera);
+        r.render(this.scene, this.scene_camera);
         for (const er of g) er.body.visible = false;
         i++;
       } else {
@@ -649,7 +675,7 @@ export class WorldRenderer implements IWorldRenderer {
         while (j < n && !group_has_model(groups[j])) j++;
         if (
           this.sprite_batch.enabled &&
-          this.sprite_batch.render(groups, i, j, r, this.scene, this.camera)
+          this.sprite_batch.render(groups, i, j, r, this.scene, this.scene_camera)
         ) {
           i = j;
           continue;
@@ -657,7 +683,7 @@ export class WorldRenderer implements IWorldRenderer {
         // 连续纯 2D 组并入一次 pass（同一 scene.render 内仍按 z 画家排序）
         for (let k = i; k < j; k++) for (const er of groups[k]) er.body.visible = true;
         r.clearDepth();
-        r.render(this.scene, this.camera);
+        r.render(this.scene, this.scene_camera);
         for (let k = i; k < j; k++) for (const er of groups[k]) er.body.visible = false;
         i = j;
       }
@@ -672,7 +698,7 @@ export class WorldRenderer implements IWorldRenderer {
       for (const g of groups) for (const er of g) er.body.visible = false;
       this.world_node.updateMatrixWorld(true);
       r.clearDepth();
-      r.render(this.scene, this.camera);
+      r.render(this.scene, this.scene_camera);
     }
     // 实体主体恢复可见（供下一帧 css / 单次渲染等读取）
     for (const g of groups) for (const er of g) er.body.visible = true;

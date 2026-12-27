@@ -7,6 +7,7 @@ import { EntityShadowRender } from "./EntityShadowRender";
 import { EntityStatRender } from "./EntityStatRender";
 import { FrameIndicators } from "./FrameIndicators";
 import { ENTITY_INDICATINGS } from "./INDICATINGS";
+import { bg_entity_local_position } from "./BgCamera3D";
 import type { WorldRenderer } from "./WorldRenderer";
 
 export class EntityRenderer implements IEntityRenderer {
@@ -97,7 +98,8 @@ export class EntityRenderer implements IEntityRenderer {
     const { entity } = this;
     const { facing, state, frame, world } = entity;
     let { x, y, z } = entity;
-    if (state === StateEnum.Message) {
+    const is_3d = this.owner.is_3d_camera;
+    if (state === StateEnum.Message && !is_3d) {
       const { centerx, width } = frame;
       const cameraX = this.owner.camera.position.x;
       const screenW = world.camera.w / (world.bg.zoom_x ?? 1);
@@ -108,7 +110,7 @@ export class EntityRenderer implements IEntityRenderer {
     }
 
     this.p0.copy(this.p1);
-    this.p1.set(x, y - z / 2, z);
+    this.p1.set(...bg_entity_local_position(x, y, z, is_3d, this.owner.entity_world_scale));
 
     if (immediate) {
       this.p0.copy(this.p1)

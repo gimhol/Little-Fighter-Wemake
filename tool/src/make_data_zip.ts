@@ -14,7 +14,8 @@ import type { IConvertDatContext} from "./utils/convert_dat_file";
 import { convert_dat_file, find_pre_generated_file, write_obj_bot_file } from "./utils/convert_dat_file";
 import { convert_data_txt, write_index_file } from "./utils/convert_data_txt";
 import { convert_grid_image, convert_whole_image } from "./utils/convert_image";
-import { copy_dir } from "./utils/copy_dir";
+import { copy_extra_dirs } from "./utils/copy_extra_dirs";
+import { normalize_extra_dirs } from "./utils/extra_dirs";
 import { is_file } from "./utils/is_file";
 import { debug, error, log, warn } from "./utils/log";
 import { make_zip_and_json } from "./utils/make_zip_and_json";
@@ -255,7 +256,15 @@ export async function make_data() {
     log(optimized ? "Optimize png" : "Copy", src_path, "=>\n    " + dst_path);
     await cache_info.update();
   }
-  if (IN_EXTRA_DIR) await copy_dir(IN_EXTRA_DIR, TMP_DAT_DIR);
+  const extra_dirs = normalize_extra_dirs(IN_EXTRA_DIR);
+  if (extra_dirs.length) {
+    log(`Extra data layers (${extra_dirs.length}):`, extra_dirs.join(", "));
+    const copied = await copy_extra_dirs(extra_dirs, TMP_DAT_DIR);
+    if (copied.skipped_dirs.length) {
+      log(`Extra data skipped (missing): ${copied.skipped_dirs.join(", ")}`);
+    }
+    log(`Extra data copied: ${copied.files} file(s)${copied.overrides.length ? `, ${copied.overrides.length} override(s)` : ""}`);
+  }
   await cache_infos.save();
   await write_index_file(indexes, TMP_DAT_DIR);
 

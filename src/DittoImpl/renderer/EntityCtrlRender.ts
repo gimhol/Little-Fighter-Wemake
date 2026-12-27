@@ -87,7 +87,7 @@ export class EntityCtrlRender {
     const hw = 40;
     const min_x = this.world_renderer.camera.position.x + hw;
     const max_x = min_x + (world.camera.w / (world.bg.zoom_x || 1)) - 2 * hw;
-    const _x = clamp(x, min_x, max_x);
+    const _x = this.world_renderer.is_3d_camera ? x : clamp(x, min_x, max_x);
     const _y = round(25 + y + centery);
     const _z = round(z);
 

@@ -27,6 +27,7 @@ export * from "./HitFlag";
 export * from "./IArmorInfo";
 export * from "./IBdyInfo";
 export * from "./IBgData";
+export * from "./IBgCameraInfo";
 export * from "./IBgInfo";
 export * from "./IBgLayerInfo";
 export * from "./IBotAction";

@@ -10,7 +10,12 @@ export interface IConf {
 
   IN_PREL_DIR?: string;
 
-  IN_EXTRA_DIR?: string;
+  /**
+   * Extra data directories merged after game_data is generated.
+   * A single path keeps the old behaviour; an array layers directories in
+   * listed order (later directories override files at the same relative path).
+   */
+  IN_EXTRA_DIR?: string | string[];
 
   /**
    * 临时输出目录
@@ -156,7 +161,11 @@ const key_arg_records: Record<keyof IConf, Omit<IArgInfo, 'key'>> = {
   },
   INDEX_FILE: { type: Path },
   IN_PREL_DIR: { type: Path },
-  IN_EXTRA_DIR: { type: Path },
+  IN_EXTRA_DIR: {
+    type: Path,
+    alias: ['--IN_EXTRA_DIRS'],
+    description: 'An extra_data directory, or an array of directories. Repeat the CLI argument to layer several; later layers override earlier files at the same relative path.',
+  },
 
   TMP_DIR: {
     alias: ['-t', '--temp'], type: Path, default: './temp',
@@ -222,17 +231,23 @@ Object.keys(key_arg_records).map(k => {
 })
 
 
-function read_argv_conf() {
+export function read_argv_conf(argv: readonly string[] = process.argv): Partial<IConf> {
   const argv_conf: Partial<IConf> = {}
-  for (let i = 3; i < process.argv.length; i++) {
-    const key = process.argv[i];
+  for (let i = 3; i < argv.length; i++) {
+    const key = argv[i];
     const info = alias_arg_map.get(key);
     if (!info) continue;
     if (info.type === Boolean) {
       argv_conf[info.key] = '1'
     } else {
-      const value = process.argv[i + 1];
-      argv_conf[info.key] = value ?? ''
+      const value = argv[i + 1];
+      const v = value ?? ''
+      if (info.key === 'IN_EXTRA_DIR') {
+        const prev = argv_conf.IN_EXTRA_DIR;
+        argv_conf.IN_EXTRA_DIR = Array.isArray(prev) ? [...prev, v] : [...(prev ? [prev] : []), v];
+      } else {
+        argv_conf[info.key] = v
+      }
       ++i
     }
   }
@@ -330,7 +345,9 @@ function read_conf(file?: string, handle_new_conf?: (conf: IConf) => void): ICon
     const value = conf[key as keyof typeof conf];
     if (!value) continue;
     if (typeof value === 'string')
-      conf[key as keyof typeof conf] = value.replace(/\$datenow/g, '' + Date.now())
+      conf[key as keyof typeof conf] = value.replace(/\$datenow/g, '' + Date.now()) as never
+    else if (Array.isArray(value))
+      conf[key as keyof typeof conf] = value.map((v) => typeof v === 'string' ? v.replace(/\$datenow/g, '' + Date.now()) : v) as never
   }
 
   return conf
@@ -342,7 +359,11 @@ const i_hate_backslash = (conf: IConf) => {
     if (info?.type !== Path) continue;
     const v = conf[k as keyof IConf];
     if (!v) continue;
-    conf[k as keyof IConf] = v.replace(/\\/g, '/')
+    if (Array.isArray(v)) {
+      conf[k as keyof IConf] = v.map((s) => typeof s === 'string' ? s.replace(/\\/g, '/') : s) as never;
+    } else if (typeof v === 'string') {
+      conf[k as keyof IConf] = v.replace(/\\/g, '/') as never
+    }
   }
 }
 export let _conf: IConf | undefined = void 0;

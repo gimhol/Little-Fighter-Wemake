@@ -2,7 +2,10 @@
   CONF_FILE: "./conf.json5",
   IN_LF2_DIR: "./lf2s/origin/game_data",
   IN_PREL_DIR: "./lf2s/origin/prel_data",
-  IN_EXTRA_DIR: "./lf2s/origin/extra_data",
+  IN_EXTRA_DIR: [
+    "./lf2s/origin/extra_data",
+    "./lf2s/origin/extra_data2",
+  ],
   TMP_DIR: "./temp/origin",
   OUT_DIR: "./public",
   OUT_DATA_NAME: "data.zip",

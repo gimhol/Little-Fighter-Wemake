@@ -1,6 +1,7 @@
 *
 !origin
 !origin/**/*
+origin/extra_data2/
 *.7z
 *.zip
 !README.md

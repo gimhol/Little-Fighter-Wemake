@@ -2,6 +2,7 @@
 export * from "./Bar";
 export * from "./BgLayerIndicator";
 export * from "./BgLayerRender";
+export * from "./BgCamera3D";
 export * from "./BgModelRender";
 export * from "./BgRender";
 export * from "./CursorRender";

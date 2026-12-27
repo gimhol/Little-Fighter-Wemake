@@ -7,6 +7,7 @@ import type { Object3D } from "../_t";
 import * as T from "../_t";
 import { BgLayerRender } from "./BgLayerRender";
 import { BgModelRender } from "./BgModelRender";
+import { bg_camera3d_entity_scale, configure_bg_camera3d } from "./BgCamera3D";
 import type { IBgLayerView } from "./IBgLayerView";
 import type { WorldRenderer } from "./WorldRenderer";
 
@@ -29,18 +30,39 @@ export class BgRender {
   readonly map_layers: IBgLayerView[] = [];
   readonly map_scene = new T.Scene();
   readonly map_container = new T.Object3D();
+  readonly camera3d = new T.PerspectiveCamera(55, 1, 0.1, 2000);
+  protected camera3d_enabled = false;
+  protected camera3d_entity_scale = 1;
   protected quaternion = new T.Quaternion();
 
   constructor(world_renderer: WorldRenderer) {
     this.world = world_renderer.world;
     this.world_renderer = world_renderer;
+    this.camera3d.name = "bg_perspective_camera";
     this.map_scene.add(this.map_container);
+  }
+
+  /** Current background render camera: perspective for true-3D maps, otherwise legacy orthographic. */
+  get bg_camera_node(): T.Camera {
+    return this.camera3d_enabled ? this.camera3d : this.world_renderer.bg_camera;
+  }
+  /** Whether the active background opts into `<camera type="perspective">`. */
+  get is_3d_camera(): boolean {
+    return this.camera3d_enabled;
+  }
+  /** Legacy pixel-sized entity sprites/effects are scaled by this when a 3D camera is active. */
+  get entity_scale(): number {
+    return this.camera3d_enabled ? this.camera3d_entity_scale : 1;
   }
 
   private handle_change(): void {
     this.clear_nodes();
     const { bg } = this.world;
     const data = this.bg_data = bg.data;
+    this.camera3d_enabled = !!data.camera;
+    this.camera3d_entity_scale = bg_camera3d_entity_scale(data.camera);
+    this.world_renderer.set_bg_camera3d_lighting(this.camera3d_enabled);
+    if (data.camera) this.configure_camera3d(data.camera);
     const seq = ++this.change_seq;
     const files = new Set<string>();
     for (const layer of bg.layers) {
@@ -187,6 +209,7 @@ export class BgRender {
   render(dt: number): void {
     const { bg } = this.world
     if (this.bg_data !== bg.data) this.handle_change()
+    if (this.camera3d_enabled && bg.data.camera) this.configure_camera3d(bg.data.camera);
     const cam_x = this.world_renderer.camera.position.x;
     const scroll_x = this.world_renderer.cam_scroll_x;
     const cam_y = this.world_renderer.camera.position.y;
@@ -222,14 +245,23 @@ export class BgRender {
       map_cam_node.setRotationFromQuaternion(this.quaternion);
       map_cam_node.position.x = cam_x;
     }
-    const { world_offset } = this.world_renderer;
-    const model_x = world_offset.x + scroll_x * (1 - zoom_x);
-    const model_y = world_offset.y + cam_y * (1 - zoom_y);
-    const model_z = world_offset.z;
-    this.update_model_node(this.bg_model_node, model_x, model_y, model_z, zoom_x, zoom_y, zoom_z);
-    this.update_model_node(this.fg_model_node, model_x, model_y, model_z, zoom_x, zoom_y, zoom_z);
-    this.update_model_node(this.map_model_node, model_x, model_y, model_z, zoom_x, zoom_y, zoom_z);
+    if (this.camera3d_enabled) {
+      this.update_model_node(this.bg_model_node, 0, 0, 0, 1, 1, 1);
+    } else {
+      const { world_offset } = this.world_renderer;
+      const model_x = world_offset.x + scroll_x * (1 - zoom_x);
+      const model_y = world_offset.y + cam_y * (1 - zoom_y);
+      const model_z = world_offset.z;
+      this.update_model_node(this.bg_model_node, model_x, model_y, model_z, zoom_x, zoom_y, zoom_z);
+      this.update_model_node(this.fg_model_node, model_x, model_y, model_z, zoom_x, zoom_y, zoom_z);
+      this.update_model_node(this.map_model_node, model_x, model_y, model_z, zoom_x, zoom_y, zoom_z);
+    }
     for (const layer of layers) layer.render(dt);
+  }
+
+  protected configure_camera3d(info: NonNullable<IBgData["camera"]>): void {
+    const aspect = this.world.camera.w / Math.max(1, this.world.camera.h);
+    configure_bg_camera3d(this.camera3d, info, aspect);
   }
 
   protected update_model_node(
@@ -249,6 +281,9 @@ export class BgRender {
   release(): void {
     this.change_seq++;
     this.bg_data = null;
+    this.camera3d_enabled = false;
+    this.camera3d_entity_scale = 1;
+    this.world_renderer.set_bg_camera3d_lighting(false);
     this.clear_nodes();
     this.quaternion.set(0, 0, 0, 0)
   }

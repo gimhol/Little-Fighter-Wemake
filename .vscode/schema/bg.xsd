@@ -53,12 +53,63 @@
             <xs:documentation>Terrain block (multiple allowed).</xs:documentation>
           </xs:annotation>
         </xs:element>
+        <xs:element name="camera" type="CameraType" minOccurs="0" maxOccurs="1">
+          <xs:annotation>
+            <xs:documentation>可选 3D 相机：为背景场景启用透视相机（真 3D 地图）</xs:documentation>
+            <xs:documentation>Optional 3D camera: renders the background scene with a perspective camera (true-3D maps).</xs:documentation>
+          </xs:annotation>
+        </xs:element>
       </xs:choice>
     </xs:sequence>
     <xs:attribute name="id" type="xs:string" use="required">
       <xs:annotation>
         <xs:documentation>背景唯一 ID（必填）</xs:documentation>
         <xs:documentation>Background unique ID (required).</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+
+  <!-- ===================== <camera> ===================== -->
+  <xs:complexType name="CameraType">
+    <xs:attribute name="type" default="perspective">
+      <xs:annotation>
+        <xs:documentation>相机类型，目前支持 perspective（默认）</xs:documentation>
+        <xs:documentation>Camera type. Currently perspective (default).</xs:documentation>
+      </xs:annotation>
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="perspective"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="fov" type="xs:double" default="55">
+      <xs:annotation>
+        <xs:documentation>垂直视场角（度），1..179，默认 55</xs:documentation>
+        <xs:documentation>Vertical field of view in degrees (1..179), default 55.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="near" type="xs:double" default="0.1">
+      <xs:annotation><xs:documentation>近裁剪面，必须大于 0</xs:documentation><xs:documentation>Near clip plane, must be greater than 0.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="far" type="xs:double" default="2000">
+      <xs:annotation><xs:documentation>远裁剪面，必须大于 near</xs:documentation><xs:documentation>Far clip plane, must be greater than near.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="position" type="NumList" default="0,50,100">
+      <xs:annotation>
+        <xs:documentation>相机位置 [x, y, z]，世界/模型坐标，Y 向上</xs:documentation>
+        <xs:documentation>Camera position [x, y, z] in world/model coordinates, Y up.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="target" type="NumList" default="0,0,0">
+      <xs:annotation>
+        <xs:documentation>相机注视目标 [x, y, z]</xs:documentation>
+        <xs:documentation>Camera look-at target [x, y, z].</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="entity_scale" type="xs:double" default="1">
+      <xs:annotation>
+        <xs:documentation>逻辑玩法单位到 3D 渲染米的统一缩放；同时作用于精灵/特效尺寸和实体位置（位置渲染为 x,y,z 乘该值），碰撞/速度/重力仍用原逻辑单位；默认 1</xs:documentation>
+        <xs:documentation>Uniform conversion from logical gameplay units to 3D render metres. Applied to BOTH sprite/effect geometry and entity positions; hitboxes, speeds and gravity stay in original logical units. Default 1.</xs:documentation>
       </xs:annotation>
     </xs:attribute>
   </xs:complexType>
