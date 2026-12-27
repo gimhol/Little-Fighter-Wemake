@@ -27,6 +27,26 @@ describe("工具：多个 extra_data 目录", () => {
     expect(fromCli.DONT_WAIT).toBe("1");
   });
 
+  test("prel_data 支持单路径、路径数组和命令行重复指定", () => {
+    expect(normalize_extra_dirs("./lf2s/origin/prel_data")).toEqual(["./lf2s/origin/prel_data"]);
+    expect(normalize_extra_dirs([
+      "./lf2s/origin/prel_data",
+      "./lf2s/origin/prel_data2",
+    ])).toEqual(["./lf2s/origin/prel_data", "./lf2s/origin/prel_data2"]);
+    const fromCli = read_argv_conf([
+      "node", "tool", "make-prel",
+      "--IN_PREL_DIR", "./base_prel_data",
+      "--IN_PREL_DIRS", "./mod_prel_data",
+      "--IN_PREL_DIR", "./pack_prel_data",
+      "-d",
+    ]);
+    expect(fromCli.IN_PREL_DIR).toEqual([
+      "./base_prel_data",
+      "./mod_prel_data",
+      "./pack_prel_data",
+    ]);
+  });
+
   test("多个目录按顺序叠加：取并集，后层覆盖同路径文件", async () => {
     const temp = await fs.mkdtemp(path.join(os.tmpdir(), "lfw-extra-dirs-"));
     const base = path.join(temp, "base");

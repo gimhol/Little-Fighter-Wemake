@@ -7,6 +7,7 @@ import { debug, info as log } from "./utils/log";
 import { make_zip_and_json } from "./utils/make_zip_and_json";
 import * as fs from "fs/promises"
 import JSON5 from "json5"
+import { normalize_extra_dirs } from "./utils/extra_dirs";
 import { write_file } from "./utils/write_file";
 
 export async function make_prel_zip() {
@@ -21,13 +22,19 @@ export async function make_prel_zip() {
   if (!TMP_PREL_DIR)
     return log(`'${TMP_PREL_DIR}' will not be created, because 'TMP_PREL_DIR' is not set in '${CONF_FILE}'.`)
 
+  const prel_dirs = normalize_extra_dirs(IN_PREL_DIR);
   await fs.rm(TMP_PREL_DIR, { recursive: true, force: true })
-  try {
-    await fs.mkdir(dirname(TMP_PREL_DIR), { recursive: true })
-    await fs.cp(IN_PREL_DIR, TMP_PREL_DIR, { recursive: true, force: true, errorOnExist: false })
-  } catch (e) {
-    console.error("[make_prel_zip] copy failed", { cwd: process.cwd(), IN_PREL_DIR, TMP_PREL_DIR, e })
-    throw e
+  await fs.mkdir(dirname(TMP_PREL_DIR), { recursive: true })
+  for (const src of prel_dirs) {
+    const info = await fs.stat(src).catch((e: NodeJS.ErrnoException) => {
+      if (e.code === "ENOENT" || e.code === "ENOTDIR") return undefined;
+      throw e;
+    });
+    if (!info?.isDirectory()) {
+      console.warn(`Preload directory not found, skipped: "${src}"`);
+      continue;
+    }
+    await fs.cp(src, TMP_PREL_DIR, { recursive: true, force: true });
   }
 
   const info: IPrelZipInfo = {
@@ -39,8 +46,8 @@ export async function make_prel_zip() {
   }
   try {
     const buf =
-      await fs.readFile(join(IN_PREL_DIR, "index.json5")).catch(() => null) ||
-      await fs.readFile(join(IN_PREL_DIR, "index.json")).catch(() => null);
+      await fs.readFile(join(TMP_PREL_DIR, "index.json5")).catch(() => null) ||
+      await fs.readFile(join(TMP_PREL_DIR, "index.json")).catch(() => null);
     if (buf) {
       const raw: object = JSON5.parse(buf.toString())
       if ('title' in raw && typeof raw.title == 'string') info.title = raw.title;

@@ -8,7 +8,11 @@ export interface IConf {
 
   IN_LF2_DIR?: string;
 
-  IN_PREL_DIR?: string;
+  /**
+   * Preload directories merged in listed order; later directories override
+   * files at the same relative path.
+   */
+  IN_PREL_DIR?: string | string[];
 
   /**
    * Extra data directories merged after game_data is generated.
@@ -160,7 +164,11 @@ const key_arg_records: Record<keyof IConf, Omit<IArgInfo, 'key'>> = {
     description: "A path that points to an LF2 directory (or a directory similar to LF2), and it doesn't need to be a complete LF2 directory."
   },
   INDEX_FILE: { type: Path },
-  IN_PREL_DIR: { type: Path },
+  IN_PREL_DIR: {
+    type: Path,
+    alias: ['--IN_PREL_DIRS'],
+    description: 'A prel_data directory, or an array of directories. Repeat the CLI argument to layer several; later layers override earlier files at the same relative path.',
+  },
   IN_EXTRA_DIR: {
     type: Path,
     alias: ['--IN_EXTRA_DIRS'],
@@ -242,9 +250,9 @@ export function read_argv_conf(argv: readonly string[] = process.argv): Partial<
     } else {
       const value = argv[i + 1];
       const v = value ?? ''
-      if (info.key === 'IN_EXTRA_DIR') {
-        const prev = argv_conf.IN_EXTRA_DIR;
-        argv_conf.IN_EXTRA_DIR = Array.isArray(prev) ? [...prev, v] : [...(prev ? [prev] : []), v];
+      if (info.key === 'IN_EXTRA_DIR' || info.key === 'IN_PREL_DIR') {
+        const prev = argv_conf[info.key];
+        argv_conf[info.key] = Array.isArray(prev) ? [...prev, v] : [...(prev ? [prev] : []), v];
       } else {
         argv_conf[info.key] = v
       }
