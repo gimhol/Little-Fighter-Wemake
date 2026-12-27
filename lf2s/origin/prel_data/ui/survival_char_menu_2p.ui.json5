@@ -71,10 +71,11 @@
                       "id": "hints",
                       "pos": "60, 60",
                       "center": "0.5,0.5",
-                      "img": {
-                        "path": "!sprite/CMA@4x.png",
-                        "dw": 120,
-                        "dh": 66
+                      "i18n": "char_menu.press_attack_to_join",
+                      "style": {
+                        "fill_style": "#87bbca",
+                        "font": "bold 16px Arial",
+                        "text_align": "center"
                       }
                     },
                     {
@@ -207,10 +208,11 @@
                       "id": "hints",
                       "pos": "60, 60",
                       "center": "0.5,0.5",
-                      "img": {
-                        "path": "!sprite/CMA@4x.png",
-                        "dw": 120,
-                        "dh": 66
+                      "i18n": "char_menu.press_attack_to_join",
+                      "style": {
+                        "fill_style": "#87bbca",
+                        "font": "bold 16px Arial",
+                        "text_align": "center"
                       }
                     },
                     {
