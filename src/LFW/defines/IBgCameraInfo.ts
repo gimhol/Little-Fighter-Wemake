@@ -1,4 +1,4 @@
-import { fields, flt, str } from "../fields";
+import { bool, fields, flt, str } from "../fields";
 
 /** Background 3D camera configuration (optional `<camera>` child in bg data). */
 export interface IBgCameraInfo {
@@ -12,6 +12,8 @@ export interface IBgCameraInfo {
   position?: [number, number, number];
   /** Look-at target in model/world units `[x, y, z]`. */
   target?: [number, number, number];
+  follow?: boolean;
+  follow_max_z?: number;
   /**
    * Uniform conversion from logical gameplay units (same units as hitboxes,
    * speeds and gravity) to 3D render metres. world_node applies it to BOTH
@@ -33,5 +35,7 @@ export const bg_camera_info_fields = fields<IBgCameraInfo>({
   far: flt({ nullable: true, min: 1 }),
   position: flt({ nullable: true, array: true }),
   target: flt({ nullable: true, array: true }),
+  follow: bool({ nullable: true }),
+  follow_max_z: flt({ nullable: true }),
   entity_scale: flt({ nullable: true, min: 0.0001 }),
 });

@@ -3,7 +3,7 @@ import type { LFW, World } from "@/LFW";
 import { clamp, Ditto, min, type Entity } from "@/LFW";
 import type { IBgData } from "@/LFW/defines/IBgData";
 import type { BufferGeometry, Texture } from "../_t";
-import { Mesh, MeshBasicMaterial, Vector3 } from "../_t";
+import { LinearFilter, Mesh, MeshBasicMaterial, Vector3 } from "../_t";
 import type { EntityRenderer } from "./EntityRenderer";
 import { get_static_plane_geometry } from "./GeometryKeeper";
 import type { WorldRenderer } from "./WorldRenderer";
@@ -135,6 +135,12 @@ export class EntityShadowRender {
   }
   sync_material(): void {
     const mat = this.material();
+    if (this.world_renderer.is_3d_camera && this._tex) {
+      if (this._tex.magFilter !== LinearFilter) { this._tex.magFilter = LinearFilter; this._tex.needsUpdate = true; }
+      if (this._tex.minFilter !== LinearFilter) { this._tex.minFilter = LinearFilter; this._tex.needsUpdate = true; }
+    }
+    mat.depthWrite = !this.world_renderer.is_3d_camera;
+    this.mesh.renderOrder = this.world_renderer.is_3d_camera ? -1 : 0;
     if (mat.map === this._tex) return;
     const has_map = !!mat.map;
     mat.map = this._tex;

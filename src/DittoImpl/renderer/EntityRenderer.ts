@@ -27,6 +27,7 @@ export class EntityRenderer implements IEntityRenderer {
   readonly p1 = new Vector3()
   readonly position = new Vector3();
   readonly body = new Object3D();
+  private readonly _holder_offset = new Vector3();
 
   get holder(): EntityRenderer | undefined {
     const { entity: { bearer, catcher } } = this;
@@ -129,6 +130,9 @@ export class EntityRenderer implements IEntityRenderer {
     if (!holder) {
       if (entity.lifetime === 0) df = 1;
       this.position.lerpVectors(this.p0, this.p1, df)
+    } else if (this.owner.is_3d_camera) {
+      this._holder_offset.copy(this.p1).sub(holder.p1).applyQuaternion(this.owner.scene_camera.quaternion);
+      this.position.copy(holder.position).add(this._holder_offset);
     } else {
       this.position.copy(this.p1);
       this.position.x -= holder.p1.x - holder.position.x;

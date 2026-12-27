@@ -317,17 +317,12 @@ export class EntityMainRender {
     }
 
     this.update_shaking();
-    if (this.world_renderer.is_3d_camera) {
-      const cam = this.world_renderer.scene_camera;
-      const s = this.world_renderer.entity_world_scale;
-      const wp = this.world_renderer.world_node.position;
-      const wx = wp.x + entity.x * s;
-      const wz = wp.z + entity.z * s;
-      this.node.rotation.y = Math.atan2(cam.position.x - wx, cam.position.z - wz);
-    } else if (this.node.rotation.y !== 0) {
-      this.node.rotation.y = 0;
-    }
     this.node.position.copy(this.owner.position);
+    if (this.world_renderer.is_3d_camera) {
+      this.node.quaternion.copy(this.world_renderer.scene_camera.quaternion);
+    } else if (this.node.rotation.x !== 0 || this.node.rotation.y !== 0 || this.node.rotation.z !== 0) {
+      this.node.rotation.set(0, 0, 0);
+    }
     const { invisible } = this.owner;
     const { blinking, facing } = entity;
     const visible = !invisible && (!blinking || floor(blinking / 4) % 2 === 0)

@@ -1,13 +1,16 @@
 import type { Background } from "@/LFW/bg/Background";
 import { bg_layer_model_path } from "@/LFW/defines/IBgLayerInfo";
 import type { IBgData } from "@/LFW/defines/IBgData";
+import { UNSET_NUMBER } from "@/LFW/defines";
 import { Ditto } from "@/LFW/ditto";
+import type { Entity } from "@/LFW/entity";
+import { is_fighter, is_human_ctrl } from "@/LFW/entity/type_check";
 import type { World } from "@/LFW/World";
 import type { Object3D } from "../_t";
 import * as T from "../_t";
 import { BgLayerRender } from "./BgLayerRender";
 import { BgModelRender } from "./BgModelRender";
-import { bg_camera3d_entity_scale, configure_bg_camera3d } from "./BgCamera3D";
+import { bg_camera3d_entity_scale, bg_camera3d_legacy_center, configure_bg_camera3d, configure_bg_follow_camera3d } from "./BgCamera3D";
 import type { IBgLayerView } from "./IBgLayerView";
 import type { WorldRenderer } from "./WorldRenderer";
 
@@ -33,6 +36,11 @@ export class BgRender {
   readonly camera3d = new T.PerspectiveCamera(55, 1, 0.1, 2000);
   protected camera3d_enabled = false;
   protected camera3d_entity_scale = 1;
+  protected camera3d_focus = new T.Vector3();
+  protected camera3d_focus_target = new T.Vector3();
+  protected camera3d_focus_ready = false;
+  protected camera3d_spread_x = 0;
+  protected camera3d_spread_z = 0;
   protected quaternion = new T.Quaternion();
 
   constructor(world_renderer: WorldRenderer) {
@@ -60,6 +68,7 @@ export class BgRender {
     const { bg } = this.world;
     const data = this.bg_data = bg.data;
     this.camera3d_enabled = !!data.camera;
+    this.camera3d_focus_ready = false;
     this.camera3d_entity_scale = bg_camera3d_entity_scale(data.camera);
     this.world_renderer.set_bg_camera3d_lighting(this.camera3d_enabled);
     if (data.camera) this.configure_camera3d(data.camera);
@@ -209,7 +218,10 @@ export class BgRender {
   render(dt: number): void {
     const { bg } = this.world
     if (this.bg_data !== bg.data) this.handle_change()
-    if (this.camera3d_enabled && bg.data.camera) this.configure_camera3d(bg.data.camera);
+    if (this.camera3d_enabled && bg.data.camera) {
+      if (bg.data.camera.follow) this.configure_follow_camera3d(bg.data.camera, dt);
+      else this.configure_camera3d(bg.data.camera);
+    }
     const cam_x = this.world_renderer.camera.position.x;
     const scroll_x = this.world_renderer.cam_scroll_x;
     const cam_y = this.world_renderer.camera.position.y;
@@ -264,6 +276,67 @@ export class BgRender {
     configure_bg_camera3d(this.camera3d, info, aspect);
   }
 
+  protected configure_follow_camera3d(info: NonNullable<IBgData["camera"]>, dt: number): void {
+    const local: Entity[] = [];
+    const human: Entity[] = [];
+    const fighters: Entity[] = [];
+    for (const e of this.world.entities) {
+      if (!is_fighter(e) || e.hp <= 0) continue;
+      fighters.push(e);
+      if (!is_human_ctrl(e.ctrl)) continue;
+      if (e.ctrl.player?.mine) local.push(e);
+      else human.push(e);
+    }
+    const picked = local.length ? local : human.length ? human : fighters;
+    const camera = this.world.camera;
+    const scale = this.camera3d_entity_scale;
+    let sumY = 0, minX = 0, maxX = 0, minZ = 0, maxZ = 0;
+    if (picked.length) {
+      minX = minZ = Infinity;
+      maxX = maxZ = -Infinity;
+      for (const e of picked) {
+        sumY += e.y;
+        if (e.x < minX) minX = e.x;
+        if (e.x > maxX) maxX = e.x;
+        if (e.z < minZ) minZ = e.z;
+        if (e.z > maxZ) maxZ = e.z;
+      }
+    }
+    const camY = camera.dested_y !== UNSET_NUMBER ? camera.dested_y : camera.target_y;
+    const [centerX, centerZ] = bg_camera3d_legacy_center(
+      this.world_renderer.camera.position.x,
+      camera.world_w,
+      camY,
+      camera.world_h,
+    );
+    this.camera3d_focus_target.set(
+      centerX * scale,
+      (picked.length ? sumY / picked.length : 0) * scale,
+      centerZ * scale,
+    );
+    const k = this.camera3d_focus_ready ? 1 - Math.exp(-Math.max(0, dt) / 90) : 1;
+    if (!this.camera3d_focus_ready) {
+      this.camera3d_focus.copy(this.camera3d_focus_target);
+      this.camera3d_spread_x = (maxX - minX) * scale;
+      this.camera3d_spread_z = (maxZ - minZ) * scale;
+      this.camera3d_focus_ready = true;
+    } else {
+      this.camera3d_focus.x = this.camera3d_focus_target.x;
+      this.camera3d_focus.y += (this.camera3d_focus_target.y - this.camera3d_focus.y) * k;
+      this.camera3d_focus.z += (this.camera3d_focus_target.z - this.camera3d_focus.z) * k;
+      this.camera3d_spread_x += ((maxX - minX) * scale - this.camera3d_spread_x) * k;
+      this.camera3d_spread_z += ((maxZ - minZ) * scale - this.camera3d_spread_z) * k;
+    }
+    const aspect = camera.w / Math.max(1, camera.h);
+    configure_bg_follow_camera3d(
+      this.camera3d,
+      info,
+      aspect,
+      [this.camera3d_focus.x, this.camera3d_focus.y, this.camera3d_focus.z],
+      { x: this.camera3d_spread_x, z: this.camera3d_spread_z },
+    );
+  }
+
   protected update_model_node(
     node: Object3D | null,
     x: number, y: number, z: number,
@@ -283,6 +356,9 @@ export class BgRender {
     this.bg_data = null;
     this.camera3d_enabled = false;
     this.camera3d_entity_scale = 1;
+    this.camera3d_focus_ready = false;
+    this.camera3d_spread_x = 0;
+    this.camera3d_spread_z = 0;
     this.world_renderer.set_bg_camera3d_lighting(false);
     this.clear_nodes();
     this.quaternion.set(0, 0, 0, 0)

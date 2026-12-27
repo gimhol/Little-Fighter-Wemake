@@ -112,6 +112,18 @@
         <xs:documentation>Uniform conversion from logical gameplay units to 3D render metres. Applied to BOTH sprite/effect geometry and entity positions; hitboxes, speeds and gravity stay in original logical units. Default 1.</xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="follow" type="xs:boolean" default="false">
+      <xs:annotation>
+        <xs:documentation>跟随当前受控角色，保持 position→target 给定的俯角并动态调整机位</xs:documentation>
+        <xs:documentation>Follow active controlled characters, preserving the pitch implied by position→target while moving the camera rig.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="follow_max_z" type="xs:double">
+      <xs:annotation>
+        <xs:documentation>跟随相机的最大世界 Z 坐标（避免进入近侧看台）</xs:documentation>
+        <xs:documentation>Maximum world Z for the follow-camera position.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
 
   <!-- ===================== <base> ===================== -->

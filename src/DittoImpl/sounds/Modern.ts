@@ -10,6 +10,10 @@ import { clamp } from "@/LFW/utils/math/clamp";
 import { float_equal } from "@/LFW/utils/math/float_equal";
 import type { WorldRenderer } from "../renderer/WorldRenderer";
 
+export function modern_sound_scale(is_3d_camera: boolean, world_scale: number): number {
+  return is_3d_camera ? 1 : world_scale;
+}
+
 export class __Modern extends BaseSounds {
   readonly ctx = new AudioContext();
   protected _req_id: number = 0;
@@ -234,7 +238,8 @@ export class __Modern extends BaseSounds {
   }
 
   protected get_l_r_vol(x?: number): [number, number, number] {
-    const scale = (this.lfw.world.renderer as WorldRenderer).world_node.scale.x
+    const renderer = this.lfw.world.renderer as WorldRenderer;
+    const scale = modern_sound_scale(renderer.is_3d_camera, renderer.world_node.scale.x);
     const full_w = this.lfw.world.camera.world_w
     const half_w = full_w / 2;
     const viewer_x = this.lfw.world.camera.x + half_w;

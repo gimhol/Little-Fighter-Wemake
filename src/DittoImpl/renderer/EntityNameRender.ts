@@ -53,18 +53,15 @@ export class EntityNameRender {
     }
     if (this.world_renderer.is_3d_camera) {
       const head_y = position.y + (e.frame.centery ?? 0) + mesh.scale.y * 0.8;
-      const view_cam = this.world_renderer.scene_camera;
-      const s = this.world_renderer.entity_world_scale;
-      const wp = this.world_renderer.world_node.position;
-      mesh.rotation.y = Math.atan2(view_cam.position.x - (wp.x + e.x * s), view_cam.position.z - (wp.z + e.z * s));
       mesh.position.set(
         round(position.x),
         round(head_y),
         round(position.z + 0.25),
       );
+      mesh.quaternion.copy(this.world_renderer.scene_camera.quaternion);
       return;
     }
-    if (mesh.rotation.y !== 0) mesh.rotation.y = 0;
+    if (mesh.rotation.x !== 0 || mesh.rotation.y !== 0 || mesh.rotation.z !== 0) mesh.rotation.set(0, 0, 0);
     const { x: cam_x } = camera.position;
     const cam_y = camera.position.y + world.camera.center_y;
     const hw = (mesh.scale.x + 10) / 2;

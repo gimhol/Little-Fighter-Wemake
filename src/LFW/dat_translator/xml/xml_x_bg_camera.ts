@@ -17,6 +17,8 @@ export function xml_2_bg_camera(el: IXMLElement): IBgCameraInfo {
   ret.far = el.get_num("far") ?? ret.far;
   ret.position = read_vec3(el, "position") ?? ret.position;
   ret.target = read_vec3(el, "target") ?? ret.target;
+  ret.follow = el.get_bool("follow", ret.follow);
+  ret.follow_max_z = el.get_num("follow_max_z") ?? ret.follow_max_z;
   ret.entity_scale = el.get_num("entity_scale") ?? ret.entity_scale;
   delete_undefined(ret);
   reorder_fields(ret, bg_camera_info_fields);
@@ -31,6 +33,8 @@ export function xml_x_bg_camera(xml: IXML, c: IBgCameraInfo, tag = "camera"): IX
   el.set_attr("far", c.far);
   if (c.position) el.set_arr_attr_soft("position", c.position);
   if (c.target) el.set_arr_attr_soft("target", c.target);
+  if (c.follow) el.set_attr("follow", "1");
+  el.set_attr("follow_max_z", c.follow_max_z);
   el.set_attr("entity_scale", c.entity_scale);
   return el;
 }

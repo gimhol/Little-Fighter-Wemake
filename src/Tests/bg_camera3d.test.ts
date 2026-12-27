@@ -7,8 +7,10 @@ import {
   BG_CAMERA3D_DEFAULT_POSITION,
   BG_CAMERA3D_DEFAULT_TARGET,
   bg_camera3d_entity_scale,
+  bg_camera3d_legacy_center,
   bg_entity_local_position,
   configure_bg_camera3d,
+  configure_bg_follow_camera3d,
 } from "../DittoImpl/renderer/BgCamera3D";
 import { xml_2_bg_camera, xml_x_bg_camera } from "../LFW/dat_translator/xml/xml_x_bg_camera";
 
@@ -78,6 +80,22 @@ describe("背景 3D 透视相机配置", () => {
     expect(xml_2_bg_camera(element("camera"))).toEqual({ type: "perspective" });
   });
 
+  test("XML 保留跟随相机参数", () => {
+    const info = xml_2_bg_camera(element("camera", {
+      type: "perspective",
+      fov: "64",
+      position: "0,6.430781,24",
+      target: "0,0,0",
+      follow: "1",
+      follow_max_z: "34",
+      entity_scale: "0.08",
+    }));
+    expect(info.follow).toBe(true);
+    expect(info.follow_max_z).toBe(34);
+    const out = xml_x_bg_camera(fakeXml as never, info, "camera");
+    expect(xml_2_bg_camera(out)).toEqual(info);
+  });
+
   test("使用真实透视相机对准目标，不再应用旧版 y-z/2 投影", () => {
     const cam = new PerspectiveCamera();
     configure_bg_camera3d(cam, {
@@ -117,16 +135,53 @@ describe("背景 3D 透视相机配置", () => {
 
   test("3D 相机启用时逻辑坐标保持一致，渲染时位置与尺寸统一乘 entity_scale", () => {
     // Gameplay x/y/z remains in the same logical units as hitboxes, speeds and gravity.
-    expect(bg_entity_local_position(12.5, 2.4, -8, true, 0.08)).toEqual([12.5, 2.4, -8]);
-    // world_node.scale = 0.08 maps both position and sprite size into metric render space.
-    const world = bg_entity_local_position(12.5, 2.4, -8, true, 0.08).map((v) => v * 0.08);
-    expect(world[0]).toBeCloseTo(1, 10);
-    expect(world[1]).toBeCloseTo(0.192, 10);
-    expect(world[2]).toBeCloseTo(-0.64, 10);
+    expect(bg_entity_local_position(12.5, 2.4, -8, true, 0.024)).toEqual([12.5, 2.4, -8]);
+    const world = bg_entity_local_position(12.5, 2.4, -8, true, 0.024).map((v) => v * 0.024);
+    expect(world[0]).toBeCloseTo(0.3, 10);
+    expect(world[1]).toBeCloseTo(0.0576, 10);
+    expect(world[2]).toBeCloseTo(-0.192, 10);
+    expect(79 * 0.024).toBeCloseTo(1.896, 10);
     // Legacy path remains untouched.
     expect(bg_entity_local_position(12.5, 2.4, -8, false, 1)).toEqual([12.5, 6.4, -8]);
     expect(bg_camera3d_entity_scale(undefined)).toBe(1);
-    expect(bg_camera3d_entity_scale({ entity_scale: 0.08 })).toBe(0.08);
+    expect(bg_camera3d_entity_scale({ entity_scale: 0.024 })).toBe(0.024);
     expect(bg_camera3d_entity_scale({ entity_scale: 0 })).toBe(1);
+  });
+
+  test("透视跟随读取旧相机视口中心与 demo 目标坐标", () => {
+    expect(bg_camera3d_legacy_center(789.5, 911, -215, 450)).toEqual([1245, -20]);
+    expect(bg_camera3d_legacy_center(300, 911, 100, 450)).toEqual([755.5, -650]);
+  });
+
+  test("跟随相机围绕角色平均点取景并保持20度俯角", () => {
+    const info = {
+      type: "perspective" as const,
+      fov: 64,
+      near: 0.1,
+      far: 900,
+      position: [0, 5.823524, 16] as [number, number, number],
+      target: [0, 0, 0] as [number, number, number],
+      follow: true,
+      follow_max_z: 40,
+    };
+    const cam = new PerspectiveCamera();
+    configure_bg_follow_camera3d(cam, info, 807 / 450, [-9.3, 0, -1.88], { x: 5.4, z: 10 });
+    expect(cam.position.x).toBeCloseTo(-9.3, 8);
+    expect(cam.position.z).toBeCloseTo(14.12, 8);
+    expect(cam.position.y).toBeCloseTo(5.823524, 5);
+    const direction = cam.getWorldDirection(new Vector3());
+    expect(direction.x).toBeCloseTo(0, 8);
+    expect(Math.asin(-direction.y) * 180 / Math.PI).toBeCloseTo(20, 5);
+
+    configure_bg_follow_camera3d(cam, info, 807 / 450, [0, 0, -20], { x: 0, z: 60 });
+    expect(cam.position.z - (-20)).toBeCloseTo(40, 8);
+    expect(cam.position.y).toBeCloseTo(40 * Math.tan(20 * Math.PI / 180), 5);
+    expect(Math.asin(-cam.getWorldDirection(new Vector3()).y) * 180 / Math.PI).toBeCloseTo(20, 5);
+
+    configure_bg_follow_camera3d(cam, info, 807 / 450, [5, 0, 24], { x: 0, z: 0 });
+    expect(cam.position.x).toBeCloseTo(5, 8);
+    expect(cam.position.z).toBeCloseTo(40, 8);
+    expect(cam.position.y).toBeCloseTo(16 * Math.tan(20 * Math.PI / 180), 5);
+    expect(Math.asin(-cam.getWorldDirection(new Vector3()).y) * 180 / Math.PI).toBeCloseTo(20, 5);
   });
 });
