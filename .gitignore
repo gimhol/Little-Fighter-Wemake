@@ -54,6 +54,7 @@ game_data_txt
 
 tsconfig.app.tsbuildinfo
 temp
+scripts/local/
 
 # 桌面客户端 dev 运行时产物
 desktop/app/mods
