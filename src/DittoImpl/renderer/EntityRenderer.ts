@@ -124,6 +124,18 @@ export class EntityRenderer implements IEntityRenderer {
       this.ensure_indi()
     }
     this.ensure_ctrl()
+    this.update_transform(dt, df);
+
+    this.main.render();
+    this.shad.render();
+    this.name.render();
+    this.stat?.render();
+    this.indi?.render();
+    this.ctrl?.render()
+
+    this.render_attachments(dt, df);
+  }
+  update_transform(dt: number, df: number): void {
     if (this.owner.dirty)
       this.update_position()
     const { entity, holder } = this
@@ -139,15 +151,20 @@ export class EntityRenderer implements IEntityRenderer {
       this.position.y -= holder.p1.y - holder.position.y;
       this.position.z -= holder.p1.z - holder.position.z;
     }
-    this.main.render();
-    this.shad.render();
-    this.name.render();
-    this.stat?.render();
-    this.indi?.render();
-    this.ctrl?.render()
-
-    this.entity.holding?.renderer?.render(dt, df);
-    this.entity.catching?.renderer?.render(dt, df);
+  }
+  render_attachments(dt: number, df: number): void {
+    const holding = this.entity.holding?.renderer as EntityRenderer | undefined;
+    if (holding) {
+      holding.culled = !!holding.invisible;
+      if (holding.culled) holding.body.visible = false;
+      holding.render(dt, df);
+    }
+    const catching = this.entity.catching?.renderer as EntityRenderer | undefined;
+    if (catching) {
+      catching.culled = !!catching.invisible;
+      if (catching.culled) catching.body.visible = false;
+      catching.render(dt, df);
+    }
   }
   mount() {
     this.owner.world_node.add(this.body);

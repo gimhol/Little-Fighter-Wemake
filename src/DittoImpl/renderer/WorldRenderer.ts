@@ -340,7 +340,8 @@ export class WorldRenderer implements IWorldRenderer {
     if (er.invisible || !this.is_in_view(e)) {
       er.culled = true;
       er.body.visible = false;
-      if (this.dirty && !er.invisible) er.update_position();
+      er.update_transform(dt, df);
+      er.render_attachments(dt, df);
       return;
     }
     this.render_entities_shown++;
@@ -536,12 +537,11 @@ export class WorldRenderer implements IWorldRenderer {
 
   protected collect_entity_group(e: Entity, map: Map<EntityRenderer, EntityRenderer[]>): void {
     const er = e.renderer as EntityRenderer | undefined;
-    if (!er?.mounted || !er.body) return;
+    if (!er?.mounted || !er.body || er.culled) return;
     const holder = (e.bearer ?? e.catcher) as Entity | undefined;
     const hr = holder?.renderer as EntityRenderer | undefined;
     let key = er;
-    if (holder && hr?.mounted && hr.body) key = hr;
-    if (key.culled) return;
+    if (holder && hr?.mounted && hr.body && !hr.culled) key = hr;
     let g = map.get(key);
     if (!g) {
       g = this._grp_pool.pop();
