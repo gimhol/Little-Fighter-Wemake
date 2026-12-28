@@ -51,8 +51,7 @@
     "public:push": "node ./scripts/zipsync.mjs push --url https://lf.gim.ink/convertings/public.zip --dir ./public --zip ./lf2s/public.zip",
     "exports:lf2": "node ./scripts/auto-exports.mjs ./src/LFW",
     "exports:ditto": "node ./scripts/auto-exports.mjs ./src/DittoImpl",
-    "register:components": "node ./scripts/auto-components.mjs",
-    "auto": "npm run exports:lf2 && npm run exports:ditto && npm run register:components"
+    "auto": "npm run exports:lf2 && npm run exports:ditto"
   },
   "dependencies": {
     "@fimagine/logger": "^1.2.1",
