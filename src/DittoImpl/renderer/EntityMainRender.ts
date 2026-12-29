@@ -235,6 +235,10 @@ export class EntityMainRender {
     return this.meshs;
   }
 
+  get sprite_root(): Object3D {
+    return this.node;
+  }
+
   on_unmount(): void {
     this.node.removeFromParent();
     const images = this.lfw.images as ImageMgr;
@@ -397,6 +401,12 @@ export class EntityMainRender {
 
     this.render_bpoint();
     this.update_outline();
+
+    const depth_write = !this.world_renderer.is_3d_camera;
+    for (let i = 0; i < meshs.length; i++) {
+      const mesh = meshs[i];
+      if (mesh) mesh.material.depthWrite = depth_write;
+    }
   }
 
   /** 获取当前帧要使用的模型（含队伍变体解析） */

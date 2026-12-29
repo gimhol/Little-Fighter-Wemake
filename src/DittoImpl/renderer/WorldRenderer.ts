@@ -1,16 +1,18 @@
-import { floor, min } from "@/LFW";
+import { floor, get_team_info, min } from "@/LFW";
 import type { IWorldRenderer } from "@/LFW/ditto/render/IWorldRenderer";
 import type { Entity } from "@/LFW/entity";
+import { is_human_ctrl } from "@/LFW/entity/type_check";
 import type { LFW } from "@/LFW/LFW";
 import type { World } from "@/LFW/World";
 import type { Camera } from "../_t";
-import { AmbientLight, CSS2DRenderer, DirectionalLight, Object3D, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "../_t";
+import { AmbientLight, Color, CSS2DRenderer, DirectionalLight, GreaterDepth, Object3D, OrthographicCamera, Scene, Vector3, WebGLRenderer } from "../_t";
 import { BgRender } from "./BgRender";
 import { CursorRender } from "./CursorRender";
 import { EntityRenderer } from "./EntityRenderer";
 import { EntitySpriteBatch } from "./EntitySpriteBatch";
 import type { IBgLayerView } from "./IBgLayerView";
 import { BG_INDICATINGS } from "./INDICATINGS";
+import type { OutlineMaterial } from "./materials/OutlineMaterial";
 import { ShadowBatch } from "./ShadowBatch";
 import csses from "./styles.module.scss";
 import { TerrainIndicator } from "./TerrainIndicator";
@@ -22,6 +24,18 @@ const group_has_model = (g: EntityRenderer[]): boolean => {
 };
 const CULL_MARGIN_X = 200;
 const CULL_MARGIN_Y = 400;
+/** 队伍色高亮缓存：填充色沿用队伍描边色，亮边为其混白后的颜色。 */
+const silhouette_color_cache = new Map<number, { fill: number; edge: number }>();
+function silhouette_colors(team: number): { fill: number; edge: number } {
+  let colors = silhouette_color_cache.get(team);
+  if (!colors) {
+    const fill = get_team_info(team).outline_color ?? 0xffffff;
+    const edge = new Color(fill).lerp(new Color(0xffffff), 0.6).getHex();
+    colors = { fill, edge };
+    silhouette_color_cache.set(team, colors);
+  }
+  return colors;
+}
 /** 组按代表实体 z 远→近排序 */
 const by_group_z = (a: EntityRenderer[], b: EntityRenderer[]) => a[0].position.z - b[0].position.z;
 
@@ -513,6 +527,7 @@ export class WorldRenderer implements IWorldRenderer {
 
     const groups = this.collect_entity_groups();
     this.render_world_entities(groups);
+    this.render_occluded_player_outline(groups);
     this.render_world_overlay(groups);
     // 归还复用的组数组，供下一帧再次使用
     for (let i = 0; i < groups.length; i++) this._grp_pool.push(groups[i]);
@@ -700,6 +715,108 @@ export class WorldRenderer implements IWorldRenderer {
         i = j;
       }
     }
+  }
+
+  /**
+   * 真 3D 场景里给被建筑挡住的本地角色补一层穿透剪影。
+   *
+   * 做法不是拉近相机，而是把角色精灵再画一遍：
+   * - `depthFunc = GreaterDepth`：只有比当前深度缓冲更远（被挡住）的像素才通过；
+   * - 按角色的队伍配色（TeamInfoMap.outline_color）染成剪影，并加一层混白的亮边；
+   * - 不写深度、渲染后恢复所有参数。
+   * 因此角色站在楼前时不会出现高亮，走到楼后才会看到自己的轮廓。
+   */
+  protected render_occluded_player_outline(groups: EntityRenderer[][]): void {
+    if (!this.bg_render.is_3d_camera) return;
+    const r = this._renderer;
+    if (!r) return;
+
+    const targets: EntityRenderer[] = [];
+    for (const entity of this.world.puppets.values()) {
+      if (!is_human_ctrl(entity.ctrl) || !entity.ctrl.player?.mine) continue;
+      const er = entity.renderer as EntityRenderer | undefined;
+      if (!er?.mounted || er.culled) continue;
+      targets.push(er);
+    }
+    if (!targets.length) return;
+
+    const targetSet = new Set(targets);
+    for (const group of groups) {
+      for (const er of group) er.body.visible = targetSet.has(er);
+    }
+
+    const overlayVisible = this.overlay_node.visible;
+    this.overlay_node.visible = false;
+    const visibility: { node: Object3D; visible: boolean }[] = [];
+    for (const er of targets) {
+      er.body.visible = true;
+      const root = er.main.sprite_root;
+      for (const child of er.body.children) {
+        const keep = child === root;
+        if (child.visible !== keep) {
+          visibility.push({ node: child, visible: child.visible });
+          child.visible = keep;
+        }
+      }
+    }
+
+    const restores: (() => void)[] = [];
+    const seen = new Set<OutlineMaterial>();
+    for (const er of targets) {
+      const colors = silhouette_colors(er.entity.team);
+      for (const mesh of er.main.render_meshes) {
+        if (!mesh.visible) continue;
+        const m = mesh.material;
+        if (!m || seen.has(m)) continue;
+        seen.add(m);
+        const depthTest = m.depthTest;
+        const depthFunc = m.depthFunc;
+        const depthWrite = m.depthWrite;
+        const outlineWidth = m.outlineWidth;
+        const outlineAlpha = m.outlineAlpha;
+        const alpha = m.alpha;
+        const outlineColor = m.outlineColor.clone();
+        const mixStrength = m.mixStrength;
+        const mixColor = m.mixColor.clone();
+        const bgAlpha = m.bgAlpha;
+        const fgAlpha = m.fgAlpha;
+        m.depthTest = true;
+        m.depthFunc = GreaterDepth;
+        m.depthWrite = false;
+        m.outlineWidth = Math.max(outlineWidth, 4);
+        m.outlineAlpha = 1;
+        m.outlineColor.set(colors.edge);
+        m.mixStrength = 1;
+        m.mixColor.set(colors.fill);
+        m.alpha = 0.82;
+        m.bgAlpha = 0;
+        m.fgAlpha = 0;
+        restores.push(() => {
+          m.depthTest = depthTest;
+          m.depthFunc = depthFunc;
+          m.depthWrite = depthWrite;
+          m.outlineWidth = outlineWidth;
+          m.outlineAlpha = outlineAlpha;
+          m.alpha = alpha;
+          m.outlineColor.copy(outlineColor);
+          m.mixStrength = mixStrength;
+          m.mixColor.copy(mixColor);
+          m.bgAlpha = bgAlpha;
+          m.fgAlpha = fgAlpha;
+        });
+      }
+    }
+
+    if (restores.length) r.render(this.scene, this.scene_camera);
+
+    for (const restore of restores) restore();
+    for (const item of visibility) item.node.visible = item.visible;
+    for (const group of groups) {
+      for (const er of group) er.body.visible = false;
+    }
+    // 目标不在任何分组里时也不会留下一个被点亮后意外可见的 body。
+    for (const er of targets) er.body.visible = false;
+    this.overlay_node.visible = overlayVisible;
   }
 
   protected render_world_overlay(groups: EntityRenderer[][]): void {
