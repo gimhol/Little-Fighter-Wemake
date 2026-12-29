@@ -432,8 +432,19 @@ export class WorldRenderer implements IWorldRenderer {
     const view_x = view_camera.view_offset_x;
     const view_y = view_camera.view_offset_y;
     const view_z = view_camera.view_offset_z;
+    // 真 3D 场景里 1 逻辑像素 = entity_scale 米。对话等 UI 写入的
+    // view_offset 仍是 2D 逻辑像素，必须换算后再加到 3D 容器上，
+    // 否则 60 像素会被当成 60 米，整座城直接被抬出画面。
+    const view_scale = this.bg_render.is_3d_camera ? this.bg_render.entity_scale : 1;
+    const scene_view_x = view_x * view_scale;
+    const scene_view_y = view_y * view_scale;
+    const scene_view_z = view_z * view_scale;
     if (this.bg_render.is_3d_camera) {
-      this.world_node.position.set(view_x + this.world_offset.x, view_y + this.world_offset.y, view_z + this.world_offset.z);
+      this.world_node.position.set(
+        scene_view_x + this.world_offset.x,
+        scene_view_y + this.world_offset.y,
+        scene_view_z + this.world_offset.z
+      );
       this.world_node.scale.setScalar(this.bg_render.entity_scale);
     } else {
       this.world_node.position.set(
@@ -443,9 +454,9 @@ export class WorldRenderer implements IWorldRenderer {
       );
       this.world_node.scale.set(scale_x, scale_y, scale_z);
     }
-    this.bg_container.position.set(view_x, view_y, view_z);
-    this.fg_container.position.set(view_x, view_y, view_z);
-    this.bg_render.map_container.position.set(view_x, view_y, view_z);
+    this.bg_container.position.set(scene_view_x, scene_view_y, scene_view_z);
+    this.fg_container.position.set(scene_view_x, scene_view_y, scene_view_z);
+    this.bg_render.map_container.position.set(scene_view_x, scene_view_y, scene_view_z);
     if (entity_flags != this.indicators)
       this.indicators = entity_flags;
     this.bg_render.render(dt);
@@ -665,7 +676,8 @@ export class WorldRenderer implements IWorldRenderer {
       if (group_has_model(g)) {
         // 模型组：独立 pass
         for (const er of g) er.body.visible = true;
-        r.clearDepth();
+        // 真 3D 背景的深度缓冲必须保留，角色/模型才能被建筑物挡住。
+        if (!this.bg_render.is_3d_camera) r.clearDepth();
         r.render(this.scene, this.scene_camera);
         for (const er of g) er.body.visible = false;
         i++;
@@ -682,7 +694,7 @@ export class WorldRenderer implements IWorldRenderer {
         }
         // 连续纯 2D 组并入一次 pass（同一 scene.render 内仍按 z 画家排序）
         for (let k = i; k < j; k++) for (const er of groups[k]) er.body.visible = true;
-        r.clearDepth();
+        if (!this.bg_render.is_3d_camera) r.clearDepth();
         r.render(this.scene, this.scene_camera);
         for (let k = i; k < j; k++) for (const er of groups[k]) er.body.visible = false;
         i = j;

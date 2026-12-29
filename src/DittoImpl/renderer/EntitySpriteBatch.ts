@@ -238,7 +238,8 @@ export class EntitySpriteBatch {
       const group = groups[gi];
       for (let ei = 0; ei < group.length; ei++) group[ei].body.visible = true;
     }
-    renderer.clearDepth();
+    // 真 3D 背景已经写入深度：保留它，合批出来的角色才会被建筑挡住。
+    if (!this.world_renderer.is_3d_camera) renderer.clearDepth();
     renderer.render(scene, camera);
 
     // 8. 恢复原状。

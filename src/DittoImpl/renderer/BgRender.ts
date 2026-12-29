@@ -10,7 +10,12 @@ import type { Object3D } from "../_t";
 import * as T from "../_t";
 import { BgLayerRender } from "./BgLayerRender";
 import { BgModelRender } from "./BgModelRender";
-import { bg_camera3d_entity_scale, bg_camera3d_legacy_center, configure_bg_camera3d, configure_bg_follow_camera3d } from "./BgCamera3D";
+import {
+  bg_camera3d_entity_scale,
+  bg_camera3d_legacy_center,
+  configure_bg_camera3d,
+  configure_bg_follow_camera3d,
+} from "./BgCamera3D";
 import type { IBgLayerView } from "./IBgLayerView";
 import type { WorldRenderer } from "./WorldRenderer";
 
@@ -290,12 +295,13 @@ export class BgRender {
     const picked = local.length ? local : human.length ? human : fighters;
     const camera = this.world.camera;
     const scale = this.camera3d_entity_scale;
-    let sumY = 0, minX = 0, maxX = 0, minZ = 0, maxZ = 0;
+    let sumY = 0, sumZ = 0, minX = 0, maxX = 0, minZ = 0, maxZ = 0;
     if (picked.length) {
       minX = minZ = Infinity;
       maxX = maxZ = -Infinity;
       for (const e of picked) {
         sumY += e.y;
+        sumZ += e.z;
         if (e.x < minX) minX = e.x;
         if (e.x > maxX) maxX = e.x;
         if (e.z < minZ) minZ = e.z;
@@ -312,7 +318,10 @@ export class BgRender {
     this.camera3d_focus_target.set(
       centerX * scale,
       (picked.length ? sumY / picked.length : 0) * scale,
-      centerZ * scale,
+      // 真 3D 的前后焦点直接取角色深度：旧相机的 centerZ 依赖 target_y，
+      // 而 target_y 在对话（world_pause）期间不会继续由 World 刷新，会被
+      // 竖直跟随逻辑钳到 0，导致 3D 背景在打开对话框时瞬间跳走。
+      (picked.length ? sumZ / picked.length : centerZ) * scale,
     );
     const k = this.camera3d_focus_ready ? 1 - Math.exp(-Math.max(0, dt) / 90) : 1;
     if (!this.camera3d_focus_ready) {
@@ -328,11 +337,16 @@ export class BgRender {
       this.camera3d_spread_z += ((maxZ - minZ) * scale - this.camera3d_spread_z) * k;
     }
     const aspect = camera.w / Math.max(1, camera.h);
+    const focus: readonly [number, number, number] = [
+      this.camera3d_focus.x,
+      this.camera3d_focus.y,
+      this.camera3d_focus.z,
+    ];
     configure_bg_follow_camera3d(
       this.camera3d,
       info,
       aspect,
-      [this.camera3d_focus.x, this.camera3d_focus.y, this.camera3d_focus.z],
+      focus,
       { x: this.camera3d_spread_x, z: this.camera3d_spread_z },
     );
   }
