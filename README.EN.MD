@@ -4,12 +4,6 @@
 
 [Play Release Version](https://lf.gim.ink/latest) | [Play Preview Version](https://gimhol.github.io/Little-Fighter-Wemake/) | [Others](https://lf.gim.ink/)
 
-**For some special reasons, I can't always push to GitHub smoothly😅**
-
-![shit.png](./docs/image/shit.png)
-
-MMP — my machine has low specs and has been hammered several times. If you're going to hammer something, hammer this GitHub repository instead; I'm no longer making my personal repository address public.
-
 ---
 
 Think this project is pretty good? Consider starring it!
@@ -31,24 +25,6 @@ Think this project is pretty good? Consider starring it!
 - [Copyright Notice](./COPYRIGHT.MD)
 - [Feedback &amp; Discussions](https://github.com/gimhol/Little-Fighter-Wemake/discussions)
 - [How to Report a Problem](./docs/问题反馈指南.EN.MD)
-
-## 进行中
-
-- 支持XML格式的数据[(Why?)](./docs/dev/why_xml.MD)
-- 支持3d模型与动画
-
-## What's next?
-
-- Support for more diverse level functions?
-- Continuing to implement other game modes of LF2?
-- Video recording and playback?
-- Removing the assets taken from LF2?
-
-## GitHub Actions Auto Deployment
-
-The project is automatically built and deployed to GitHub Pages via [GitHub Actions](./.github/workflows/deploy-pages.yml). You can also play it directly at [https://gimhol.github.io/Little-Fighter-Wemake/](https://gimhol.github.io/Little-Fighter-Wemake/).
-
-- **Trigger**: Pushing a new tag (e.g. `v0.1.46`) triggers the build automatically. You can also trigger it manually from the Actions tab (`workflow_dispatch`).
 
 ## Git LFS Usage
 
