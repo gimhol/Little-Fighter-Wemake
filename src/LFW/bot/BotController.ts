@@ -1208,10 +1208,10 @@ export class BotController extends BaseController {
     const dir = e.x >= me.x ? 1 : -1;
     const prev_section = section - dir;
     const threat_at = (s: number) =>
-      -counts.advantage(s * counts.section_size, team);
+      counts.threat(s * counts.section, team);
     const drink_threat = threat_at(section);
-    return drink_threat < threat_at(counts.section_at(me.x))
-      && drink_threat < threat_at(prev_section);
+    return drink_threat <= threat_at(counts.section_at(me.x))
+      && drink_threat <= threat_at(prev_section);
   }
 
   /** Easy 难度每三帧只响应两帧；dummy 是脚本控制，不参与节流 */

@@ -16,11 +16,10 @@ export class EntityCounts {
   private readonly _buckets = new Map<number, Bucket>();
   private _last_section = NaN;
   private _last_bucket?: Bucket;
-  private readonly _section: number = 300
-  constructor(section: number) { this._section = section }
+  readonly section: number = 300
+  constructor(section: number) { this.section = section }
 
-  get section_size(): number { return this._section }
-  section_at(x: number): number { return round(x / this._section) }
+  section_at(x: number): number { return round(x / this.section) }
 
   clear(): void {
     this._buckets.clear();
@@ -37,7 +36,7 @@ export class EntityCounts {
   }
 
   add(x: number, team: number = 0): void {
-    const section = round(x / this._section);
+    const section = round(x / this.section);
     let bucket = this._bucket_at(section);
     if (!bucket) {
       bucket = { total: 0, teams: new Map() };
@@ -49,26 +48,33 @@ export class EntityCounts {
   }
 
   count(x: number, team: number, reverse: boolean = false): number {
-    const bucket = this._bucket_at(round(x / this._section));
+    const bucket = this._bucket_at(round(x / this.section));
     if (!bucket) return 0;
     const count = bucket.teams.get(team) ?? 0;
     return reverse ? bucket.total - count : count;
   }
 
   total(x: number): number {
-    return this._bucket_at(round(x / this._section))?.total ?? 0;
+    return this._bucket_at(round(x / this.section))?.total ?? 0;
   }
 
   /** 区段内某队的优势程度，取整到 [-100, 100]：100 全是己方，0 均势，-100 全是其他人 */
   advantage(x: number, team: number): number {
-    const bucket = this._bucket_at(round(x / this._section));
+    const bucket = this._bucket_at(round(x / this.section));
     if (!bucket || bucket.total === 0) return 0;
     return round((((bucket.teams.get(team) ?? 0) * 2 - bucket.total) / bucket.total) * 100);
   }
 
+  threat(x: number, team: number): number {
+    const bucket = this._bucket_at(round(x / this.section));
+    if (!bucket || bucket.total === 0) return 0;
+    const mine = bucket.teams.get(team) ?? 0;
+    return round(((bucket.total - mine) / bucket.total) * 100);
+  }
+
   /** 左、中、右三个区段合并后的优势程度，范围 [-100, 100] */
   advantage3(x: number, team: number): number {
-    const center = round(x / this._section);
+    const center = round(x / this.section);
     let total = 0;
     let mine = 0;
     for (let section = center - 1; section <= center + 1; section++) {
@@ -83,8 +89,8 @@ export class EntityCounts {
 
   /** 当前区段 + 距离目标更近的相邻区段 的优势程度 */
   advantage2(x: number, team: number, target_x: number): number {
-    const center = round(x / this._section);
-    const direction = target_x >= center * this._section ? 1 : -1;
+    const center = round(x / this.section);
+    const direction = target_x >= center * this.section ? 1 : -1;
     let total = 0;
     let mine = 0;
     for (const section of [center, center + direction]) {
@@ -103,7 +109,7 @@ export class EntityCounts {
   }
 
   private _forward(x: number, team: number, facing: number, span: number): number {
-    const center = round(x / this._section);
+    const center = round(x / this.section);
     const direction = facing >= 0 ? 1 : -1;
     let total = 0;
     let mine = 0;

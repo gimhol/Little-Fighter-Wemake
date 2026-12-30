@@ -36,3 +36,10 @@ test("饮料区域威胁不够低时不去捡", () => {
 
   expect(ctrl.should_pick_drink({ x: 800 } as never)).toBe(false);
 });
+
+test("无威胁区域的威胁为0，不会因己方在区域内变成负数", () => {
+  const { counts, ctrl } = setup();
+  counts.add(300, 1);
+  expect(counts.threat(300, 1)).toBe(0);
+  expect(ctrl.should_pick_drink({ x: 800 } as never)).toBe(true);
+});
