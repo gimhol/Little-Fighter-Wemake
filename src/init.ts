@@ -48,8 +48,8 @@ Ditto.setup({
   MD5: dom.md5,
   JSON5: dom.__JSON5,
   Importer: new dom.__Importer(),
-  Vector3: dom.Vector3,
-  Vector2: dom.Vector2,
+  vec3: (x?: number, y?: number, z?: number) => new dom.Vector3(x, y, z),
+  vec2: (x?: number, y?: number) => new dom.Vector2(x, y),
   WorldRender: WorldRenderer,
   UINodeRenderer: HEADLESS_UI ? HeadlessUINodeRenderer : UINodeRenderer,
   ImageMgr: dom.ImageMgr,
@@ -65,7 +65,8 @@ Ditto.setup({
   print: Log.print,
   get Networking(): Connection {
     return __Networking ?? (__Networking = new Connection())
-  }
+  },
+  NetworkGameAddress: "wss://lfj.gim.ink",
 });
 
 Connection.local_player_names = () => {

@@ -11,7 +11,6 @@ import { pick_default_nickname } from "./default_nicknames";
  * 联网游戏弹窗逻辑
  */
 export class NetworkModalLogic extends UIComponent {
-  static readonly LFW_SERVER_ADDRESS_DEFAULT_VALUE = "wss://lfj.gim.ink";
   static readonly LFW_SERVER_ADDRESS_KEY = "lfw_server_address";
   static readonly ROOMS_PAGE_ID = 'network_rooms_page';
   static override readonly TAGS: string[] = ["NetworkModalLogic"];
@@ -98,7 +97,7 @@ export class NetworkModalLogic extends UIComponent {
     this.ui_hints?.set_text("")
 
     this.lfw.load_string(NetworkModalLogic.LFW_SERVER_ADDRESS_KEY).then(text => {
-      text ||= NetworkModalLogic.LFW_SERVER_ADDRESS_DEFAULT_VALUE;
+      text ||= Ditto.NetworkGameAddress;
       this.ipt_address?.set_text(text);
     }).catch(e => {
       Ditto.warn(`[${NetworkModalLogic.TAG}::on_start]`, e)
