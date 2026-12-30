@@ -1176,7 +1176,6 @@ export class BotController extends BaseController {
     const bot_state = this.fsm.state?.key;
     if (bot_state !== BSE.Idle
       && bot_state !== BSE.StageEnd
-      && bot_state !== BSE.Picking
       && recoverable < 200)
       return;
     const healable = (e: Entity) =>
@@ -1206,9 +1205,17 @@ export class BotController extends BaseController {
 
   should_pick_drink(e: Entity): boolean {
     if (this.difficulty <= Difficulty.Normal) return false;
+    const { entity: me } = this;
+    if (
+      this.stage.id !== D.VOID_STAGE.id
+      && me.team !== this.stage.team
+      && this.world.alive_players_count_by_team.get(me.team)
+    ) {
+      if (this.behavior !== BotBehavior.Stay) return false;
+      if (abs(me.x - e.x) > 100) return false;
+    }
     const counts = this.world.fighter_counts;
     if (!counts) return true;
-    const me = this.entity;
     const team = me.team;
     const section = counts.section_at(e.x);
     const dir = e.x >= me.x ? 1 : -1;

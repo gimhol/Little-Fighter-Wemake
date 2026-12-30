@@ -1,4 +1,5 @@
 import { BotController } from "@/LFW/bot/BotController";
+import { BotBehavior } from "@/LFW/bot/BotController";
 import { BSE, Defines, Difficulty } from "@/LFW/defines";
 import { EntitySections } from "@/LFW/EntitySections";
 import type { Entity } from "@/LFW/entity/Entity";
@@ -77,7 +78,7 @@ test("Idle 和 StageEnd 状态下可补血量非0即可选取补血饮料", () =
   }
 });
 
-test("从 Idle 进入 Picking 后保留低可补血量的补血饮料目标", () => {
+test("进入 Picking 后不足 200 不保留补血饮料目标", () => {
   const { ctrl, me, lfw } = setup();
   (me as unknown as { hp_r: number }).hp_r = 101;
   const drink = make({ id: 2, x: 200, healable: true });
@@ -86,7 +87,7 @@ test("从 Idle 进入 Picking 后保留低可补血量的补血饮料目标", ()
   expect(ctrl.hp_drinks.targets).toContain(drink);
   ctrl.fsm.use(BSE.Picking);
   ctrl.update_hp_drinks();
-  expect(ctrl.hp_drinks.targets).toContain(drink);
+  expect(ctrl.hp_drinks.targets).toHaveLength(0);
 });
 
 test("仅一边有符合条件的饮料时 hp_drinks 只存一个", () => {
@@ -138,5 +139,29 @@ test("Easy/Normal 难度不拾取饮料", () => {
     ctrl.update_mp_drinks();
     expect(ctrl.hp_drinks.targets).toHaveLength(0);
     expect(ctrl.mp_drinks.targets).toHaveLength(0);
+  }
+});
+
+test("同队有玩家时只有 Stay 且距离 100 内才拾取饮料", () => {
+  for (const state of [BSE.Idle, BSE.StageEnd]) {
+    const { ctrl, me, lfw } = setup();
+    ctrl.fsm.use(state);
+    const drink = make({ id: 2, x: 200, healable: true });
+    lfw.drinks.add(drink);
+    (ctrl.world.stage as { id: string, team?: number }).id = "stage";
+    (ctrl.world.stage as { id: string, team?: number }).team = 1;
+    (me as unknown as { team: number }).team = 0;
+    (ctrl.world as unknown as { alive_players_count_by_team: Map<number, number> })
+      .alive_players_count_by_team = new Map([[0, 1]]);
+    ctrl.behavior = BotBehavior.Move;
+    ctrl.update_hp_drinks();
+    expect(ctrl.should_pick_drink(drink)).toBe(false);
+    expect(ctrl.hp_drinks.targets).toHaveLength(0);
+    ctrl.behavior = BotBehavior.Stay;
+    expect(ctrl.should_pick_drink(drink)).toBe(true);
+    ctrl.update_hp_drinks();
+    expect(ctrl.hp_drinks.targets).toContain(drink);
+    (me as unknown as { x: number }).x = 50;
+    expect(ctrl.should_pick_drink(drink)).toBe(false);
   }
 });
