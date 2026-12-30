@@ -22,7 +22,7 @@ import {
 } from "../defines";
 import { EntityEnum as EE } from "../defines/EntityEnum";
 import { Defines as D } from "../defines/defines";
-import { Ditto } from "../ditto";
+import { Ditto, type IXMLElement } from "../ditto";
 import {
   is_ball_data,
   is_fighter_data,
@@ -53,8 +53,8 @@ interface IDataListMap {
   [EE.Weapon]: IEntityData[];
   [EE.Ball]: IEntityData[]
 }
-export class DatMgr {
-  static readonly TAG: string = "DatMgr";
+export class Datas {
+  static readonly TAG: string = "Datas";
   readonly lfw: LFW;
   private _generation = 0;
   private _datas: IDataListMap = {
@@ -130,7 +130,7 @@ export class DatMgr {
     const prev = this._alias_map.get(alias)
     if (prev) {
       Ditto.warn(
-        DatMgr.TAG + "::_add_alias_entity",
+        Datas.TAG + "::_add_alias_entity",
         "alias duplicated, old data will be overwritten!",
         "old data:", prev,
         "new data:", data,
@@ -143,7 +143,7 @@ export class DatMgr {
     const prev = this._data_map.get(id)
     if (prev) {
       Ditto.warn(
-        DatMgr.TAG + "::_add_entity",
+        Datas.TAG + "::_add_entity",
         "id duplicated, old data will be overwritten!",
         "old data:", prev,
         "new data:", data,
@@ -184,7 +184,7 @@ export class DatMgr {
       // 背景数据里没有 file 字段（文件名在索引项上），只能拿名字 + 层数当指纹。
       const fp = (v: IBgData) => `"${v.base?.name ?? ""}" (${v.layers?.length ?? 0} layers)`;
       Ditto.warn(
-        DatMgr.TAG + "::_add_bg",
+        Datas.TAG + "::_add_bg",
         "id duplicated, old data will be overwritten!",
         `key: ${data.id}, old: ${fp(prev)}, new: ${fp(data)}, same data: ${JSON.stringify(prev) === JSON.stringify(data) ? "yes" : "no"}`,
       );
@@ -216,19 +216,12 @@ export class DatMgr {
     for (const file of index_files) {
       this._check_cancelled(gen);
 
-      let partial: Partial<IDataLists>;
       const f = file.toLowerCase()
-      if (f.endsWith(".xml")) {
-        const { data: el } = await this.lfw.resources.import_xml(file, true)
-        this._check_cancelled(gen);
-        partial = xml_2_data_lists(el);
-      } else if (f.endsWith(".json") || f.endsWith(".json5")) {
-        const { data: result } = await this.lfw.resources.import_json<Partial<IDataLists>>(file, true)
-        partial = result
-      } else {
+      if (!f.endsWith(".xml") && !f.endsWith(".json") && !f.endsWith(".json5")) {
         Ditto.warn(`UNSUPPORTED DAT INDEX FILE, SKIPPED: ${file}`)
         continue;
       }
+      const partial = await this.import_data<Partial<IDataLists>>(file, xml_2_data_lists)
       this._check_cancelled(gen);
       const { objects = [], backgrounds = [], stages = [], bots = [], moves = [], stories = [], directors = [] } = partial;
       data.objects.push(...objects)
@@ -303,9 +296,7 @@ export class DatMgr {
       this._check_cancelled(gen);
       try {
         report(file);
-        const raw = file.endsWith(".obj.xml") || file.endsWith(".xml")
-          ? xml_2_entity_data((await this.lfw.resources.import_xml(file, true)).data)
-          : await this.lfw.resources.import_json<IEntityData>(file, true).then(r => r.data);
+        const raw = await this.import_data<IEntityData>(file, xml_2_entity_data);
         const cooked = await this._preprocess_entity_data(raw);
         this._check_cancelled(gen);
         this._add_entity(id, cooked);
@@ -323,9 +314,7 @@ export class DatMgr {
       this._check_cancelled(gen);
       try {
         report(file);
-        const raw: IBgData = file.endsWith(".bg.xml")
-          ? xml_2_bg_data((await this.lfw.resources.import_xml(file, true)).data)
-          : await this.lfw.resources.import_json(file, true).then(r => r.data);
+        const raw = await this.import_data<IBgData>(file, xml_2_bg_data);
         const cooked = await preprocess_bg_data({ lfw: this.lfw, data: raw });
         this._check_cancelled(gen);
         this._add_bg(cooked)
@@ -339,11 +328,10 @@ export class DatMgr {
       loaded++;
       if (stage_file.skipped) continue;
       report(stage_file.file);
-      const stage_datas = stage_file.file.endsWith(".xml") || stage_file.file.endsWith(".stage.xml")
-        ? xml_to_stage_info_list((await this.lfw.resources.import_xml(stage_file.file, true)).data)
-        : await this.lfw.resources.import_json<IStageInfo[]>(stage_file.file, true)
-          .then(r => r.data)
-          .catch(() => { Ditto.warn(`FAILED TO LOAD STATE: ${stage_file.file}`); return [] as IStageInfo[] });
+      const stage_datas = await this.import_data(stage_file.file, xml_to_stage_info_list).catch(() => {
+        Ditto.warn(`FAILED TO LOAD STATE: ${stage_file.file}`);
+        return [] as IStageInfo[]
+      });
       this._check_cancelled(gen);
       for (const stage of stage_datas) {
         stages.push(preprocess_stage(stage))
@@ -355,10 +343,12 @@ export class DatMgr {
       if (story_file.skipped) continue;
       report(story_file.file);
       try {
-        const raw = story_file.file.endsWith(".xml")
-          ? xml_to_story_info_list((await this.lfw.resources.import_xml(story_file.file, true)).data)
-          : await this.lfw.resources.import_json<IStoryInfo | IStoryInfo[]>(story_file.file, true).then(r => r.data);
-        const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+        const list = await this.import_data<IStoryInfo | IStoryInfo[]>(story_file.file, xml_to_story_info_list).then((r) => {
+          return Array.isArray(r) ? r : [r];
+        }).catch(() => {
+          Ditto.warn(`FAILED TO LOAD STATE: ${story_file.file}`);
+          return [] as IStoryInfo[]
+        });
         if (!list.length) {
           Ditto.warn(`FAILED TO LOAD STORY: ${story_file.file}`);
           continue;
@@ -394,9 +384,9 @@ export class DatMgr {
       if (director_index.skipped) continue;
       report(director_index.file);
       try {
-        const raw = director_index.file.endsWith(".xml")
-          ? xml_to_directors((await this.lfw.resources.import_xml(director_index.file, true)).data)
-          : await this.lfw.resources.import_json(director_index.file, true).then(r => r.data);
+
+        const raw = await this.import_data(director_index.file, xml_to_directors);
+
         this._check_cancelled(gen);
         this._directors.push(make_director_group(director_index, raw));
       } catch (e) {
@@ -405,7 +395,14 @@ export class DatMgr {
       }
     }
   }
-
+  async import_data<T>(file: string, xml_parser: (el: IXMLElement) => T) {
+    const is_xml = file.toLowerCase().endsWith(".xml");
+    if (is_xml) {
+      const el = await this.lfw.resources.import_xml(file, true).then(r => r.data);
+      return xml_parser(el)
+    }
+    return await this.lfw.resources.import_json(file, true).then(r => r.data as T)
+  }
   dispose(): void {
     this._reset();
   }

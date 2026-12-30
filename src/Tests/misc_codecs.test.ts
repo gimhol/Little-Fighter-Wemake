@@ -3,7 +3,7 @@ import { ByteWriter } from "@/LFW/utils/ByteWriter";
 import { Buff } from "@/LFW/buff/Buff";
 import { Camera } from "@/LFW/Camera";
 import { UNSET_NUMBER } from "@/LFW/defines";
-import { DatMgr } from "@/LFW/loader/DatMgr";
+import { Datas } from "@/LFW/loader/Datas";
 import { Randoming } from "@/LFW/helper/Randoming";
 import { MersenneTwister } from "@/LFW/utils/math/MersenneTwister";
 
@@ -87,8 +87,8 @@ describe("misc codecs", () => {
   function make_mgr(
     obj: [string, Randoming<number>][],
     bg: [string, Randoming<number>][],
-  ): DatMgr {
-    const mgr = new DatMgr({} as never);
+  ): Datas {
+    const mgr = new Datas({} as never);
     (mgr as unknown as Record<string, unknown>)._randomings = new Map(obj);
     (mgr as unknown as Record<string, unknown>)._bg_randomings = new Map(bg);
     return mgr;
@@ -136,7 +136,7 @@ describe("misc codecs", () => {
       resources: { import_json: jest.fn(() => index_loaded) },
       emit_progress: jest.fn(),
     };
-    const mgr = new DatMgr(lfw as never);
+    const mgr = new Datas(lfw as never);
     const loading = mgr.load(["data.index.json5"]);
     mgr.clear();
     resolve_index({

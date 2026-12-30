@@ -18,7 +18,7 @@ import * as Helper from "./helper";
 import { I18N } from "./I18N";
 import type { ILFWCallback } from "./ILFWCallback";
 import { Keys } from "./Keys";
-import { DatMgr } from "./loader/DatMgr";
+import { Datas } from "./loader/Datas";
 import type { ICookedUIInfo } from './loader/ui/ICookedUIInfo';
 import { PlayerInfo } from "./PlayerInfo";
 import { Resources } from "./Resources";
@@ -351,7 +351,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   readonly balls = new Helper.BallsHelper(this);
   readonly uis = new Helper.UIHelper(this)
   readonly zips = new ZipMgr();
-  readonly datas: DatMgr;
+  readonly datas: Datas;
   readonly story_progress = new StoryProgress();
   readonly story_saves = new StorySaveManager(this);
   readonly resources: Resources;
@@ -404,7 +404,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     make_debugging(this)
     this.debug(`constructor`)
     this.resources = new Resources(this.zips)
-    this.datas = new DatMgr(this);
+    this.datas = new Datas(this);
     this.sounds = I.Ditto.Sounds(this);
     this.images = I.Ditto.Images(this);
     this.keyboard = I.Ditto.Keyboard(this);
