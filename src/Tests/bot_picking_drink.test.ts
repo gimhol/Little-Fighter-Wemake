@@ -212,6 +212,7 @@ test("拾取武器时仍按原有规则比较敌人与目标", () => {
 test("StageEnd 有饮料目标时切换到 Picking", () => {
   const me = {
     hp: 100,
+    hp_max: 200,
     state: StateEnum.Standing,
     x: 0,
     z: 0,
@@ -237,4 +238,37 @@ test("StageEnd 有饮料目标时切换到 Picking", () => {
     },
   };
   expect(new BotState_StageEnd(ctrl as never).update()).toBe(BSE.Picking);
+});
+
+test("StageEnd 满血时不再为补血饮料切到 Picking", () => {
+  const me = {
+    hp: 100,
+    hp_max: 100,
+    state: StateEnum.Standing,
+    x: 0,
+    z: 0,
+    facing: 1,
+    holding: undefined,
+    blockers: { size: 0 },
+  };
+  const ctrl = {
+    entity: me,
+    world: {
+      stage: {
+        is_stage_finish: true,
+        is_chapter_finish: false,
+      }
+    },
+    chasings: { get: () => undefined },
+    weapons: { get: () => undefined },
+    hp_drinks: { get: () => ({ x: 10, z: 0 }) },
+    mp_drinks: { get: () => undefined },
+    key_down: () => ctrl,
+    keys_up: () => ctrl,
+    dataset: {
+      w_atk_min_z: -15,
+      w_atk_max_z: 15,
+    },
+  };
+  expect(new BotState_StageEnd(ctrl as never).update()).toBeUndefined();
 });
