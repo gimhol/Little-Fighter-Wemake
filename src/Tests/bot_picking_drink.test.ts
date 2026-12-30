@@ -159,6 +159,7 @@ test("StageEnd 持有武器时不会因为附近的补血饮料切到 Picking", 
     mp_drinks: { get: () => undefined },
     key_down: () => ctrl,
     keys_up: () => ctrl,
+    dbh: () => ctrl,
     dataset: {
       w_atk_min_z: -15,
       w_atk_max_z: 15,
@@ -237,6 +238,7 @@ test("StageEnd 持有已满的饮料时不会切到 Picking", () => {
     mp_drinks: { get: () => undefined },
     key_down: () => ctrl,
     keys_up: () => ctrl,
+    dbh: () => ctrl,
     dataset: {
       w_atk_min_z: -15,
       w_atk_max_z: 15,

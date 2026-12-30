@@ -47,7 +47,7 @@ export class BotState_StageEnd extends BotState_Base {
     目前全都是往右跑进入下一节
     */
     if (!running) {
-      c.key_down(GK.R).keys_up(AGK);
+      c.keys_up(AGK).dbh(GK.R);
     }
   }
 }

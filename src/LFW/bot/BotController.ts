@@ -1202,10 +1202,8 @@ export class BotController extends BaseController {
       if (me.hp <= 0 || me.hp >= me.hp_max) return false;
 
       // 章结束
-      if (!this.stage.is_chapter_finish) {
-        return false;
-      }
-
+      if (this.stage.is_chapter_finish) return false;
+      
       // 有存活人类队友
       if (this.world.alive_players_count_by_team.get(me.team)) {
 
