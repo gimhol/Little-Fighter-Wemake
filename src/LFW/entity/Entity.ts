@@ -1448,7 +1448,7 @@ export class Entity {
     set_team(holding, this.team);
     /*
     避免掉落的武器能被相同攻击对象立刻打中
-    */
+     */
     for (const uid of this.vrests.values())
       holding.add_v_rest(this.world.collision_store.copy(uid));
   }

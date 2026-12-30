@@ -9,6 +9,7 @@ import type { INextFrame } from "../defines/INextFrame";
 import { Ditto } from "../ditto/Instance";
 import {
   apply_buff,
+  apply_drop,
   apply_fusion,
   apply_transform,
   apply_turn_team,
@@ -83,11 +84,7 @@ export const entity_action_handlers: IActionHandler<Entity> = {
     const targets = pick_action_targets(a.data.target, entity, entity.catching);
     for (const t of targets) t.apply_opoints(a.data.opints);
   },
-  [AT.DROP]: (a, entity) => {
-    const { target = ActionTarget.Attacker } = a.data ?? {};
-    for (const t of pick_action_targets(target, entity, entity.catching))
-      t.drop_holding();
-  }
+  [AT.DROP]: (a, entity) => apply_drop(a, entity, entity.catching)
 };
 
 export function run_entity_action(action: TAction, entity: Entity): unknown {

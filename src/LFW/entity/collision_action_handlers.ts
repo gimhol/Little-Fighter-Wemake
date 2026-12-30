@@ -10,6 +10,7 @@ import type { TAction } from "../defines/actions/TAction";
 import type { INextFrame } from "../defines/INextFrame";
 import {
   apply_buff,
+  apply_drop,
   apply_fusion,
   apply_transform,
   apply_turn_team,
@@ -91,11 +92,7 @@ export const collision_action_handlers: IActionHandler<Collision> = {
     const targets = pick_action_targets(a.data.target, c.attacker, c.victim);
     for (const t of targets) t.apply_opoints(a.data.opints);
   },
-  [AT.DROP]: (a, c) => {
-    const { target = ActionTarget.Attacker } = a.data ?? {};
-    for (const t of pick_action_targets(target, c.attacker, c.victim))
-      t.drop_holding();
-  }
+  [AT.DROP]: (a, c) => apply_drop(a, c.attacker, c.victim)
 };
 
 function apply_next_frame(

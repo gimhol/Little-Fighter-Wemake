@@ -3,6 +3,7 @@ import { UNSET_NUMBER, type TFace } from "../defines";
 import { ActionTarget, type TActionTarget } from "../defines/actions/ActionTarget";
 import { ActionType } from "../defines/actions/ActionType";
 import type { IAction_Buff } from "../defines/actions/IAction_Buff";
+import type { IAction_Drop } from "../defines/actions/IAction_Drop";
 import type { IAction_Fusion } from "../defines/actions/IAction_Fusion";
 import type { IAction_StealValue } from "../defines/actions/IAction_StealValue";
 import type { IAction_Transform } from "../defines/actions/IAction_Transform";
@@ -87,6 +88,24 @@ export function apply_buff(
       if (!(hitflag & ally_flag)) continue;
     }
     grant_buff(buff, src, t, duration);
+    handled = true;
+  }
+  return handled;
+}
+
+export function apply_drop(
+  action: IAction_Drop,
+  attacker: Entity,
+  victim?: Entity | null,
+): boolean {
+  const { target = ActionTarget.Attacker } = action.data ?? {};
+  let handled = false;
+  for (const e of pick_action_targets(target, attacker, victim)) {
+    const holding = e.holding;
+    if (!holding) continue;
+    e.drop_holding();
+    holding.lfw.mt.mark = "drop_weapon";
+    holding.set_velocity(holding.lfw.mt.range(-6, 6) / 2, 6, 0);
     handled = true;
   }
   return handled;

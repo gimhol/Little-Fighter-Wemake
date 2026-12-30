@@ -109,6 +109,14 @@ test("可补充MP达到300时 mp_drinks 存左右最近的可补蓝饮料", () =
   expect(ctrl.mp_drinks.targets).toHaveLength(0);
 });
 
+test("补血饮料不会进入 mp_drinks", () => {
+  const { ctrl, lfw } = setup();
+  const milk = make({ id: 2, x: 200, healable: true, mp: true });
+  lfw.drinks.add(milk);
+  ctrl.update_mp_drinks();
+  expect(ctrl.mp_drinks.targets).toHaveLength(0);
+});
+
 test("Easy/Normal 难度不拾取饮料", () => {
   for (const difficulty of [Difficulty.Easy, Difficulty.Normal]) {
     const { ctrl, lfw } = setup();

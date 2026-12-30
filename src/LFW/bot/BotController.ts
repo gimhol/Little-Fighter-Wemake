@@ -1190,7 +1190,10 @@ export class BotController extends BaseController {
     const me = this.entity;
     if (me.mp_max - me.mp < 300) return;
     const mp_healable = (e: Entity) =>
-      !!e.drink && !e.drink.mp_h_empty && this.should_pick_drink(e);
+      !!e.drink
+      && !e.drink.mp_h_empty
+      && (e.drink.hp_h_empty && !((e.drink.hp_h_value ?? 0) > 0))
+      && this.should_pick_drink(e);
     const left = this.lfw.drinks.left_near(me, mp_healable);
     const right = this.lfw.drinks.right_near(me, mp_healable);
     if (left) this.mp_drinks.check(left);
