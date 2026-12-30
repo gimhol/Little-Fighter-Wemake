@@ -40,12 +40,12 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
   get hp_drink(): Entity | undefined {
     const list = this.ctrl.hp_drinks;
     const targets = list.targets?.length ? list.targets : [list.get()];
-    return targets.find(d => d && !this.has_front_enemy(d));
+    return targets.find(d => d && !d.bearer && !this.has_front_enemy(d));
   }
   get mp_drink(): Entity | undefined {
     const list = this.ctrl.mp_drinks;
     const targets = list.targets?.length ? list.targets : [list.get()];
-    return targets.find(d => d && !this.has_front_enemy(d));
+    return targets.find(d => d && !d.bearer && !this.has_front_enemy(d));
   }
   get pickup(): Entity | undefined {
     if (this.me.holding) return;

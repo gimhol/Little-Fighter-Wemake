@@ -811,7 +811,7 @@ export class World {
 
       if (is_weapon(a)) 
         this.weapon_counts.add(a.x);
-      if (a.is_on_ground && a.drink)
+      if (a.is_on_ground && !a.bearer && a.drink)
         this.lfw.drinks.add(a);
       if (is_fighter(a) && a.hp > 0) 
         this.fighter_counts.add(a.x, a.team);

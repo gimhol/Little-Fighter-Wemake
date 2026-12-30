@@ -1169,17 +1169,20 @@ export class BotController extends BaseController {
   }
 
   update_hp_drinks(): void {
+    const prev = this.hp_drinks.get();
     this.hp_drinks.clear();
     const me = this.entity;
     const recoverable = me.hp_r - me.hp;
     if (recoverable <= 0) return;
     const bot_state = this.fsm.state?.key;
+    const continuing = bot_state === BSE.Picking && !!prev && !prev.bearer;
     if (bot_state !== BSE.Idle
       && bot_state !== BSE.StageEnd
+      && !continuing
       && recoverable < 200)
       return;
     const healable = (e: Entity) =>
-      !!e.drink && !e.drink.hp_h_empty && this.should_pick_drink(e);
+      !!e.drink && !e.bearer && !e.drink.hp_h_empty && this.should_pick_drink(e);
     const left = this.lfw.drinks.left_near(me, healable);
     const right = this.lfw.drinks.right_near(me, healable);
     if (left) this.hp_drinks.check(left);
@@ -1193,6 +1196,7 @@ export class BotController extends BaseController {
     if (me.mp_max - me.mp < 300) return;
     const mp_healable = (e: Entity) =>
       !!e.drink
+      && !e.bearer
       && !e.drink.mp_h_empty
       && (e.drink.hp_h_empty && !((e.drink.hp_h_value ?? 0) > 0))
       && this.should_pick_drink(e);

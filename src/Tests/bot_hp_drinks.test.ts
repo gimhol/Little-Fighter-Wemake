@@ -78,7 +78,17 @@ test("Idle 和 StageEnd 状态下可补血量非0即可选取补血饮料", () =
   }
 });
 
-test("进入 Picking 后不足 200 不保留补血饮料目标", () => {
+test("直接进入 Picking 时不足 200 不选取补血饮料", () => {
+  const { ctrl, me, lfw } = setup();
+  (me as unknown as { hp_r: number }).hp_r = 101;
+  const drink = make({ id: 2, x: 200, healable: true });
+  lfw.drinks.add(drink);
+  ctrl.fsm.use(BSE.Picking);
+  ctrl.update_hp_drinks();
+  expect(ctrl.hp_drinks.targets).toHaveLength(0);
+});
+
+test("Idle 选中后进入 Picking 会保留低可补血量目标，避免震荡", () => {
   const { ctrl, me, lfw } = setup();
   (me as unknown as { hp_r: number }).hp_r = 101;
   const drink = make({ id: 2, x: 200, healable: true });
@@ -87,7 +97,7 @@ test("进入 Picking 后不足 200 不保留补血饮料目标", () => {
   expect(ctrl.hp_drinks.targets).toContain(drink);
   ctrl.fsm.use(BSE.Picking);
   ctrl.update_hp_drinks();
-  expect(ctrl.hp_drinks.targets).toHaveLength(0);
+  expect(ctrl.hp_drinks.targets).toContain(drink);
 });
 
 test("仅一边有符合条件的饮料时 hp_drinks 只存一个", () => {
@@ -183,4 +193,13 @@ test("Stay 指定地点附近有饮料时，即使 Bot 当前较远也允许拾�
   expect(ctrl.should_pick_drink(drink)).toBe(true);
   ctrl.update_hp_drinks();
   expect(ctrl.hp_drinks.targets).toContain(drink);
+});
+
+test("已被持有时饮料不会进入 hp_drinks", () => {
+  const { ctrl, lfw } = setup();
+  const drink = make({ id: 2, x: 200, healable: true });
+  (drink as unknown as { bearer: object }).bearer = {};
+  lfw.drinks.add(drink);
+  ctrl.update_hp_drinks();
+  expect(ctrl.hp_drinks.targets).toHaveLength(0);
 });
