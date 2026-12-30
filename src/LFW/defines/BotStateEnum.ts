@@ -4,6 +4,7 @@ export enum BotStateEnum {
   Spacing = 'Spacing',
   /** 追敌人 */
   Chasing = 'Chasing',
+  Attacking = 'Attacking',
   /** 捡武器 */
   Picking = 'Picking',
   Drinking = 'Drinking',
@@ -17,6 +18,7 @@ export const BotStateEnumDescriptions: Record<BotStateEnum, string> = {
   [BotStateEnum.Avoiding]: "",
   [BotStateEnum.Spacing]: "拉开距离",
   [BotStateEnum.Chasing]: "",
+  [BotStateEnum.Attacking]: "出招中",
   [BotStateEnum.Picking]: "捡武器",
   [BotStateEnum.Drinking]: "手持饮料",
   [BotStateEnum.Following]: "",

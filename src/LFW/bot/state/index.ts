@@ -1,5 +1,6 @@
 /*** AUTO EXPORT START ***/
 export * from "./BotState";
+export * from "./BotState_Attacking";
 export * from "./BotState_Avoiding";
 export * from "./BotState_Chasing";
 export * from "./BotState_Dead";

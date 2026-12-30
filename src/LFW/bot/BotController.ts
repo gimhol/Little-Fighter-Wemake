@@ -31,6 +31,7 @@ import { clamp } from '../utils/math/clamp';
 import { rf } from '../utils/math/round_float';
 import { NearestTargets } from "./NearestTargets";
 import { BotState_Avoiding } from './state/BotState_Avoiding';
+import { BotState_Attacking } from './state/BotState_Attacking';
 import { BotState_Chasing } from './state/BotState_Chasing';
 import { BotState_Dead } from "./state/BotState_Dead";
 import { BotState_Drinking } from "./state/BotState_Drinking";
@@ -73,6 +74,7 @@ export class BotController extends BaseController {
     .add(
       new BotState_Idle(this),
       new BotState_Chasing(this),
+      new BotState_Attacking(this),
       new BotState_Picking(this),
       new BotState_Drinking(this),
       new BotState_Avoiding(this),
@@ -1122,6 +1124,8 @@ export class BotController extends BaseController {
       this.defends.clear()
     }
     this.bot_frame = void 0;
+    if (this.entity.state === StateEnum.Attacking && this.fsm.state?.key !== BSE.Attacking)
+      this.fsm.use(BSE.Attacking);
     this.fsm.update(1)
 
     if (this.lfw.mt.debugging && this.queue.length)
