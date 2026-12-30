@@ -19,6 +19,9 @@ export class EntityCounts {
   private readonly _section: number = 300
   constructor(section: number) { this._section = section }
 
+  get section_size(): number { return this._section }
+  section_at(x: number): number { return round(x / this._section) }
+
   clear(): void {
     this._buckets.clear();
     this._last_section = NaN;

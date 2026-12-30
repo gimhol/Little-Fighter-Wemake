@@ -25,6 +25,9 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
   get me(): Entity { return this.ctrl.entity }
   get en(): Entity | undefined { return this.ctrl.chasings.get() }
   get weapon(): Entity | undefined { return this.ctrl.weapons.get() }
+  get hp_drink(): Entity | undefined { return this.ctrl.hp_drinks.get() }
+  get mp_drink(): Entity | undefined { return this.ctrl.mp_drinks.get() }
+  get pickup(): Entity | undefined { return this.closest(this.weapon, this.hp_drink, this.mp_drink) }
   get av(): Entity | undefined { return this.ctrl.avoidings.get() }
   constructor(ctrl: BotController) {
     this.ctrl = ctrl;

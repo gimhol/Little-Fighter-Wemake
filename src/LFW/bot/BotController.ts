@@ -1172,7 +1172,8 @@ export class BotController extends BaseController {
     this.hp_drinks.clear();
     const me = this.entity;
     if (me.hp_r - me.hp < 200) return;
-    const healable = (e: Entity) => !!e.drink && !e.drink.hp_h_empty;
+    const healable = (e: Entity) =>
+      !!e.drink && !e.drink.hp_h_empty && this.should_pick_drink(e);
     const left = this.lfw.drinks.left_near(me, healable);
     const right = this.lfw.drinks.right_near(me, healable);
     if (left) this.hp_drinks.check(left);
@@ -1184,12 +1185,28 @@ export class BotController extends BaseController {
     this.mp_drinks.clear();
     const me = this.entity;
     if (me.mp_max - me.mp < 300) return;
-    const mp_healable = (e: Entity) => !!e.drink && !e.drink.mp_h_empty;
+    const mp_healable = (e: Entity) =>
+      !!e.drink && !e.drink.mp_h_empty && this.should_pick_drink(e);
     const left = this.lfw.drinks.left_near(me, mp_healable);
     const right = this.lfw.drinks.right_near(me, mp_healable);
     if (left) this.mp_drinks.check(left);
     if (right) this.mp_drinks.check(right);
     this.mp_drinks.sort();
+  }
+
+  should_pick_drink(e: Entity): boolean {
+    const counts = this.world.fighter_counts;
+    if (!counts) return true;
+    const me = this.entity;
+    const team = me.team;
+    const section = counts.section_at(e.x);
+    const dir = e.x >= me.x ? 1 : -1;
+    const prev_section = section - dir;
+    const threat_at = (s: number) =>
+      -counts.advantage(s * counts.section_size, team);
+    const drink_threat = threat_at(section);
+    return drink_threat < threat_at(counts.section_at(me.x))
+      && drink_threat < threat_at(prev_section);
   }
 
   /** Easy 难度每三帧只响应两帧；dummy 是脚本控制，不参与节流 */

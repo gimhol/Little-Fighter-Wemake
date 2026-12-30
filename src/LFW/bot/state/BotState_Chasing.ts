@@ -31,9 +31,9 @@ export class BotState_Chasing extends BotState_Base {
     if (this.ctrl.is_leave_goto_range(me))
       return BSE.Following;
 
-    const weapon = this.weapon;
-    const target = this.closest(en, weapon);
-    if (target && target === weapon)
+    const pickup = this.pickup;
+    const target = this.closest(en, pickup);
+    if (target && target === pickup)
       return BSE.Picking;
 
     if (this.handle_bot_actions('hba_c')) return;
@@ -354,4 +354,3 @@ export class BotState_Chasing extends BotState_Base {
 
   }
 }
-
