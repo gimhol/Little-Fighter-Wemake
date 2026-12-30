@@ -72,12 +72,13 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
   protected _prev_difficulty?: Difficulty;
   protected readonly _coms: PlayerInfo[] = [];
   protected static readonly _restart_delay_ms = 5000;
-  protected static _situations: Randoming<DemoSituation> | null = null
+  protected static _situations: DemoSituation[] | null = null
   protected static _situation: DemoSituation | null = null
+  protected static _situation_index = 0
   protected static _stages: Randoming<IStageInfo> | null = null
-  protected static get_situations(lfw: LFW) {
+  protected static get_situations(_lfw: LFW): DemoSituation[] {
     if (this._situations) return this._situations;
-    return this._situations = new Randoming<DemoSituation>('demo_situation_randoming', [
+    return this._situations = [
       /* 闯关 */
       { title: '1 Players Stage Mode', stage_mode: true, teams: new Array(1).fill(TE.Team_1) },
       { title: '2 Players Stage Mode', stage_mode: true, teams: new Array(2).fill(TE.Team_1) },
@@ -163,11 +164,12 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
         ]
       },
 
-    ], lfw.mt)
+    ]
   }
   protected static get_situation(lfw: LFW) {
     if (this._situation) return this._situation;
-    return this._situation = this.get_situations(lfw).get();
+    const situations = this.get_situations(lfw);
+    return this._situation = situations[this._situation_index++ % situations.length];
   }
   protected static clear_situation() {
     this._situation = null
