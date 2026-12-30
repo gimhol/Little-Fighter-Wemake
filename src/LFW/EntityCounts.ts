@@ -87,17 +87,30 @@ export class EntityCounts {
     return round(((mine * 2 - total) / total) * 100);
   }
 
-  /** 当前区段 + 距离目标更近的相邻区段 的优势程度 */
-  advantage2(x: number, team: number, target_x: number): number {
+  /**
+   * 当前区段 + 距离目标更近的相邻区段 的优势程度
+   *
+   * @param exclude_x 需要排除的一个己方单位所在位置（例如 Bot 自己）
+   */
+  advantage2(x: number, team: number, target_x: number, exclude_x?: number): number {
     const center = round(x / this.section);
     const direction = target_x >= center * this.section ? 1 : -1;
+    const exclude_section = exclude_x === undefined
+      ? NaN
+      : round(exclude_x / this.section);
     let total = 0;
     let mine = 0;
     for (const section of [center, center + direction]) {
       const bucket = this._buckets.get(section);
       if (!bucket) continue;
-      total += bucket.total;
-      mine += bucket.teams.get(team) ?? 0;
+      const bucket_mine = bucket.teams.get(team) ?? 0;
+      if (section === exclude_section && bucket_mine > 0) {
+        total += bucket.total - 1;
+        mine += bucket_mine - 1;
+      } else {
+        total += bucket.total;
+        mine += bucket_mine;
+      }
     }
     if (total === 0) return 0;
     return round(((mine * 2 - total) / total) * 100);

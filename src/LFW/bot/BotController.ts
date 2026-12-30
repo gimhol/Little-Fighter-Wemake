@@ -1203,24 +1203,20 @@ export class BotController extends BaseController {
 
       // 章结束
       if (this.stage.is_chapter_finish) return false;
-      
+
       // 有存活人类队友
       if (this.world.alive_players_count_by_team.get(me.team)) {
 
-        // // 非stay不喝
-        // if (this.behavior !== BotBehavior.Stay) return false;
+        const xx = this.following?.x ?? this.goingto_x;
 
         // 喝附近的
-        return abs(this.goingto_x - e.x) <= 150;
+        return abs(xx - e.x) <= 150;
       }
 
       // 无存活人类队友, 结束了
       if (this.stage.is_stage_finish && this.stage.id != D.VOID_STAGE.id) {
         return true;
       }
-
-      return round(me.hp) < round(4 * me.hp_max / 5)
-
     } else if (me.mp_max - me.mp < 300) {
       return false;
     }
@@ -1234,8 +1230,12 @@ export class BotController extends BaseController {
     const threat_at = (s: number) =>
       counts.threat(s * counts.section, team);
     const drink_threat = threat_at(section);
-    return drink_threat <= threat_at(counts.section_at(me.x))
-      && drink_threat <= threat_at(prev_section);
+    // 排除自己后，饮料区段与来路区段两区间的优势；均势及以上才捡
+    const near_advantage = counts.advantage2(e.x, team, me.x, me.x);
+    return near_advantage >= 0
+      && drink_threat <= threat_at(counts.section_at(me.x))
+      && drink_threat <= threat_at(prev_section) &&
+      round(me.hp) < round(4 * me.hp_max / 5);
   }
 
   has_front_enemy(drink: Entity): boolean {

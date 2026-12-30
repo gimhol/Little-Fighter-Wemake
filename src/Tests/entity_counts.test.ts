@@ -139,6 +139,17 @@ describe("EntityCounts", () => {
     expect(counts.advantage2(140, 1, 130)).toBe(100);
   });
 
+  test("advantage2 可排除指定位置的己方单位", () => {
+    const counts = new EntityCounts(100);
+    counts.add(0, 1); // 自己
+    counts.add(10, 2); // 敌人
+    counts.add(110, 1); // 友军
+    counts.add(-110, 2); // 敌人
+
+    expect(counts.advantage2(0, 1, 250)).toBe(33);
+    expect(counts.advantage2(0, 1, 250, 0)).toBe(0);
+  });
+
   test("advantage_front 合并当前区段与面朝方向相邻区段", () => {
     const counts = new EntityCounts(100);
     counts.add(0, 1); // 0
