@@ -30,24 +30,6 @@ MMP，机器配置低，被撸爆好几次了，要撸请撸github的这个仓�
 - [功能建议、体验反馈](https://github.com/gimhol/Little-Fighter-Wemake/discussions)
 - [问题反馈指南](./docs/问题反馈指南.MD)
 
-## 进行中
-
-- 支持XML格式的数据[(为什么?)](./docs/dev/why_xml.MD)
-- 支持3d模型与动画
-
-## 接下来是？
-
-- 更丰富的关卡功能支持？
-- 继续实现LF2的其他游戏模式？
-- 录像与回放？
-- 移除取自 LF2 的素材？
-
-## GitHub Actions 自动部署
-
-项目通过 [GitHub Actions](./.github/workflows/deploy-pages.yml) 自动构建并部署到 GitHub Pages，[https://gimhol.github.io/Little-Fighter-Wemake/](https://gimhol.github.io/Little-Fighter-Wemake/) 也能直接游玩。
-
-- **触发方式**：推送新 tag（如 `v0.1.46`）时自动触发，也可以在 Actions 页面手动触发（`workflow_dispatch`）。
-
 ## Git LFS 使用说明
 
 本项目使用 [Git LFS](https://git-lfs.com/) 管理仓库中的二进制资源（图片、音频、压缩包等），规则见根目录 [`.gitattributes`](./.gitattributes)
