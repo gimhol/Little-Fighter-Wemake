@@ -89,6 +89,7 @@
     "ctrl_settings.key_attack": "ataque",
     "ctrl_settings.key_jump": "salto",
     "ctrl_settings.key_defend": "defensa",
+    "ctrl_settings.key_drop": "soltar",
     "ctrl_settings.key_primary": "principal",
     "ctrl_settings.key_second": "secundaria",
     "game_prepare_menu.fight": "¡Pelea!",

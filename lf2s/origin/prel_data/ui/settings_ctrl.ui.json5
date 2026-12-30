@@ -323,6 +323,27 @@
           size: "296,26",
           flex: "display:flex; direction:row; align:center; gap:6; fit:true",
           items: [
+            {
+              size: "72,26",
+              items: [
+                {
+                  pos: "72,13",
+                  center: "1,0.5",
+                  i18n: "ctrl_settings.key_drop",
+                  style: { font: "bold 16px Arial" },
+                },
+              ],
+            },
+            {
+              template: "key_edit_cell",
+              values: { key_name: "s" },
+            },
+          ],
+        },
+        {
+          size: "296,26",
+          flex: "display:flex; direction:row; align:center; gap:6; fit:true",
+          items: [
             { size: "72,26" },
             {
               size: "218,26",

@@ -32,7 +32,7 @@ export function preprocess_action(
     case ActionType.NEXT_FRAME:
     case ActionType.DEFEND:
     case ActionType.BROKEN_DEFEND:
-      preprocess_next_frame(action.data);
+      preprocess_next_frame(action.data, lfw, jobs, get_val_getter);
       break;
   }
   return action;

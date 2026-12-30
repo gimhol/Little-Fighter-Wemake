@@ -30,7 +30,7 @@ describe('player_keys_hints 按键提示数据', () => {
     const hits = components.filter(c =>
       typeof c === 'string' ? c.startsWith('PlayerKeyText') : c.cls === 'PlayerKeyText'
     );
-    expect(hits.length).toBe(7);
+    expect(hits.length).toBe(8);
     for (const hit of hits) {
       expect(typeof hit).toBe('object');
       if (typeof hit === 'string') continue;

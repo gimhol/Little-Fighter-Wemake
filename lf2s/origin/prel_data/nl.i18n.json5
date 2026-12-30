@@ -89,6 +89,7 @@
     "ctrl_settings.key_attack": "aanval",
     "ctrl_settings.key_jump": "springen",
     "ctrl_settings.key_defend": "verdedigen",
+    "ctrl_settings.key_drop": "loslaten",
     "ctrl_settings.key_primary": "primair",
     "ctrl_settings.key_second": "secundair",
     "game_prepare_menu.fight": "Vechten!",

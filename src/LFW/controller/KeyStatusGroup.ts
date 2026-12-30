@@ -13,6 +13,7 @@ export class KeyStatusGroup {
   d: KeyStatus;
   j: KeyStatus;
   a: KeyStatus;
+  s: KeyStatus;
   constructor(owner: BaseController) {
     this.owner = owner;
     this.L = new KeyStatus(this.owner, GK.L);
@@ -22,6 +23,7 @@ export class KeyStatusGroup {
     this.d = new KeyStatus(this.owner, GK.d);
     this.j = new KeyStatus(this.owner, GK.j);
     this.a = new KeyStatus(this.owner, GK.a);
+    this.s = new KeyStatus(this.owner, GK.s);
   }
   reset(): void {
     this.L.reset();
@@ -31,6 +33,7 @@ export class KeyStatusGroup {
     this.d.reset();
     this.j.reset();
     this.a.reset();
+    this.s.reset();
   }
   write(w: ByteWriter): void {
     this.L.write(w);
@@ -40,6 +43,7 @@ export class KeyStatusGroup {
     this.d.write(w);
     this.j.write(w);
     this.a.write(w);
+    this.s.write(w);
   }
   read(r: ByteReader): void {
     this.L.read(r);
@@ -49,5 +53,6 @@ export class KeyStatusGroup {
     this.d.read(r);
     this.j.read(r);
     this.a.read(r);
+    this.s.read(r);
   }
 }

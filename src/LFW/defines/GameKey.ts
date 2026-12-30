@@ -27,10 +27,14 @@ export enum GK {
   /** Defend */
   d = "d",
   Defend = "d",
+
+  /** Drop */
+  s = "s",
+  Drop = "s",
 }
 export type GameKey = GK;
 export const GameKey = GK;
-export type LGK = GK | "L" | "R" | "U" | "D" | "a" | "j" | "d";
+export type LGK = GK | "L" | "R" | "U" | "D" | "a" | "j" | "d" | "s";
 export const GKLabels: Record<LGK, string> = {
   [GK.L]: "<",
   [GK.R]: ">",
@@ -38,7 +42,8 @@ export const GKLabels: Record<LGK, string> = {
   [GK.D]: "v",
   [GK.a]: "A",
   [GK.j]: "J",
-  [GK.d]: "D"
+  [GK.d]: "D",
+  [GK.s]: "S",
 }
 export const GKDescriptions: Record<GK, string> = {
   [GK.L]: "",
@@ -48,17 +53,19 @@ export const GKDescriptions: Record<GK, string> = {
   [GK.a]: "",
   [GK.j]: "",
   [GK.d]: "",
+  [GK.s]: "",
 }
 /** 
  * 全部按键 
  * 
  * 该数组的顺序会影响按键跳转的先后判定，在前面的会被先判定
  */
-export const AGK: GK[] = [GK.d, GK.L, GK.R, GK.U, GK.D, GK.j, GK.a];
+export const AGK: GK[] = [GK.d, GK.L, GK.R, GK.U, GK.D, GK.j, GK.a, GK.s];
 export const CONFLICTS_KEY_MAP: Record<GK, GK | undefined> = {
   [GK.a]: void 0,
   [GK.j]: void 0,
   [GK.d]: void 0,
+  [GK.s]: void 0,
   [GK.L]: GK.R,
   [GK.R]: GK.L,
   [GK.U]: GK.D,

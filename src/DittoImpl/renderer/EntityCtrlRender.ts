@@ -38,6 +38,7 @@ export class EntityCtrlRender {
       [GameKey.a, new T.Vector3(ox + f * 0.5, f * -1, 0)],
       [GameKey.j, new T.Vector3(ox + f * 1.5, f * 0, 0)],
       [GameKey.d, new T.Vector3(ox + f * 2.5, f * 1, 0)],
+      [GameKey.s, new T.Vector3(ox + f * 3.5, f * -1, 0)],
     ]);
     this._ctrls = new Map();
 

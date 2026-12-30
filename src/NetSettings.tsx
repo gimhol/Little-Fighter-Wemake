@@ -17,7 +17,7 @@ const TOUCHPAD_MODE_ITEMS = [
   "touchpad_mode_button",
 ];
 const TOUCHPAD_MODE_VALUES = [0, 2, 1];
-const KEY_ROWS: GameKey[] = [GameKey.U, GameKey.D, GameKey.L, GameKey.R, GameKey.a, GameKey.j, GameKey.d];
+const KEY_ROWS: GameKey[] = [GameKey.U, GameKey.D, GameKey.L, GameKey.R, GameKey.a, GameKey.j, GameKey.d, GameKey.s];
 const KEY_I18N: Record<GameKey, string> = {
   [GameKey.U]: "ctrl_settings.key_up",
   [GameKey.D]: "ctrl_settings.key_down",
@@ -26,6 +26,7 @@ const KEY_I18N: Record<GameKey, string> = {
   [GameKey.a]: "ctrl_settings.key_attack",
   [GameKey.j]: "ctrl_settings.key_jump",
   [GameKey.d]: "ctrl_settings.key_defend",
+  [GameKey.s]: "ctrl_settings.key_drop",
 };
 
 const CTRL_ICON_PATHS = [

@@ -6,6 +6,7 @@ import { ActionType, BdyKind, CollisionVal as C_Val, EntityEnum, type IItrInfo, 
 import { HitFlag } from "../defines/HitFlag";
 import { ensure } from "../utils/container_help/ensure";
 import { get_val_geter_from_collision } from "./get_val_from_collision";
+import { get_val_getter_from_entity } from "./get_val_from_entity";
 import type { IItrInfoContext } from "./IEntityDataContext";
 import { preprocess_action } from "./preprocess_action";
 import { preprocess_next_frame } from "./preprocess_next_frame";
@@ -26,8 +27,8 @@ export function preprocess_itr(ctx: IItrInfoContext): IItrInfo {
   if (!merged.ok)
     throw prefab_error('preprocess_itr', data.id, 'itr', merged);
   itr = merged.value;
-  if (itr.catchingact) preprocess_next_frame(itr.catchingact);
-  if (itr.caughtact) preprocess_next_frame(itr.caughtact);
+  if (itr.catchingact) preprocess_next_frame(itr.catchingact, lfw, jobs, get_val_getter_from_entity);
+  if (itr.caughtact) preprocess_next_frame(itr.caughtact, lfw, jobs, get_val_getter_from_entity);
   switch (itr.kind) {
     case ItrKind.Catch: {
       /*
@@ -256,4 +257,3 @@ export function preprocess_itr(ctx: IItrInfoContext): IItrInfo {
 }
 
 preprocess_itr.TAG = "cook_frame";
-

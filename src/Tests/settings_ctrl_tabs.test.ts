@@ -129,7 +129,7 @@ describe('控制设置分页', () => {
     expect(columns.filter(v => v.visible !== false).map(v => v.id)).toEqual(['ctrl_player_1p']);
   });
 
-  it('每个键位行同时提供主按键与第二按键（7 行都用 key_edit_cell）', () => {
+  it('每个键位行同时提供主按键与第二按键（8 行都用 key_edit_cell）', () => {
     const cell = ctrl.templates?.key_edit_cell;
     expect(cell).toBeTruthy();
     expect((cell?.items ?? []).some(v => has_class(v, 'PlayerKeyClear'))).toBe(true);
@@ -151,7 +151,7 @@ describe('控制设置分页', () => {
     expect(clear?.color).toBeUndefined();
 
     const key_rows = collect(ctrl.templates?.player_set).filter(v => v.template === 'key_edit_cell');
-    expect(key_rows.length).toBe(7);
+    expect(key_rows.length).toBe(8);
   });
 
   it('键位表上方标注主按键 / 第二按键', () => {

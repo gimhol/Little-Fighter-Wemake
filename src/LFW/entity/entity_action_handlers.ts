@@ -82,6 +82,11 @@ export const entity_action_handlers: IActionHandler<Entity> = {
   [AT.SPAWN]: (a, entity) => {
     const targets = pick_action_targets(a.data.target, entity, entity.catching);
     for (const t of targets) t.apply_opoints(a.data.opints);
+  },
+  [AT.DROP]: (a, entity) => {
+    const { target = ActionTarget.Attacker } = a.data ?? {};
+    for (const t of pick_action_targets(target, entity, entity.catching))
+      t.drop_holding();
   }
 };
 

@@ -15,6 +15,7 @@ import type { IAction_TurnFace } from "../defines/actions/IAction_TurnFace";
 import type { IAction_TurnTeam } from "../defines/actions/IAction_TurnTeam";
 import type { IAction_Transform } from "../defines/actions/IAction_Transform";
 import type { IAction_Spawn } from "../defines/actions/IAction_Spawn";
+import type { IAction_Drop } from "../defines/actions/IAction_Drop";
 
 
 type IActionPayloadBase = {
@@ -40,6 +41,7 @@ interface IActionPayload extends IActionPayloadBase {
   [AT.BUFF]: IAction_Buff;
   [AT.ERROR]: IAction_Error;
   [AT.SPAWN]: IAction_Spawn;
+  [AT.DROP]: IAction_Drop;
 }
 
 export type IActionHandler<T> = {

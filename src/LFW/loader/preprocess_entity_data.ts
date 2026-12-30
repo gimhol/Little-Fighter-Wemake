@@ -1,6 +1,6 @@
 import { CondMaker, make_entity_special, make_fighter_special, make_weapon_special, xml_x_entity_data } from "../dat_translator";
 import { make_ball_special } from "../dat_translator/make_ball_special";
-import { C_Val, E_Val, stamp_entity_frame_uids, type IEntityData } from "../defines";
+import { C_Val, E_Val, stamp_entity_frame_uids, type IEntityData, type TNextFrame } from "../defines";
 import { Ditto } from "../ditto";
 import { is_ball_data, is_fighter_data, is_weapon_data } from "../entity";
 import { is_non_blank_str, max } from "../utils";
@@ -9,6 +9,7 @@ import type { IEntityDataContext } from "./IEntityDataContext";
 import { preprocess_bdy } from "./preprocess_bdy";
 import { preprocess_bot_data } from "./preprocess_bot_data";
 import { preprocess_frame } from "./preprocess_frame";
+import { get_val_getter_from_entity } from "./get_val_from_entity";
 import { preprocess_itr } from "./preprocess_itr";
 import { preprocess_next_frame } from "./preprocess_next_frame";
 import { preprocess_pic } from "./preprocess_pic";
@@ -16,6 +17,8 @@ import { preprocess_pic } from "./preprocess_pic";
 const weapon_on_hand_dont_hit_falling_guy = new CondMaker().add(C_Val.VFALLING, '==', 0).done()
 export async function preprocess_entity_data(ctx: IEntityDataContext): Promise<IEntityData> {
   const { lfw, data, jobs, errors } = ctx;
+  const cook_nf = (nf: TNextFrame) =>
+    preprocess_next_frame(nf, lfw, jobs, get_val_getter_from_entity);
 
   if (data.processed != false) {
     // ?
@@ -65,7 +68,7 @@ export async function preprocess_entity_data(ctx: IEntityDataContext): Promise<I
       if (!v) return;
       if (k.length < 2) return;
       if (k[0] == k[1]) return;
-      const nf = preprocess_next_frame(v)
+      const nf = cook_nf(v)
       map.set(k, o[k] = nf)
     });
     if (map.size) data.__pre_hitkeys_map = map;
@@ -76,13 +79,13 @@ export async function preprocess_entity_data(ctx: IEntityDataContext): Promise<I
       if (!v) return;
       if (k.length < 2) return;
       if (k[0] == k[1]) return;
-      const nf = preprocess_next_frame(v);
+      const nf = cook_nf(v);
       map.set(k, o[k] = nf);
     });
     if (map.size) data.__post_hitkeys_map = map;
   }
-  if (data.on_dead) data.on_dead = preprocess_next_frame(data.on_dead);
-  if (data.on_exhaustion) data.on_exhaustion = preprocess_next_frame(data.on_exhaustion);
+  if (data.on_dead) data.on_dead = cook_nf(data.on_dead);
+  if (data.on_exhaustion) data.on_exhaustion = cook_nf(data.on_exhaustion);
   const { frames, base: { files, portraits } } = data;
 
   traversal(files, (_, v) => jobs.push(images.load_by_pic_info(v)));
@@ -107,5 +110,4 @@ export async function preprocess_entity_data(ctx: IEntityDataContext): Promise<I
   stamp_entity_frame_uids(data);
   return data;
 }
-
 

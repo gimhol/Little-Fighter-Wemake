@@ -16,6 +16,7 @@ export class Keys {
   readonly [GK.a] = new KeyStatus(this, GK.a);
   readonly [GK.j] = new KeyStatus(this, GK.j);
   readonly [GK.d] = new KeyStatus(this, GK.d);
+  readonly [GK.s] = new KeyStatus(this, GK.s);
   constructor(lfw: LFW) {
     this.lfw = lfw;
     this.world = lfw.world;
@@ -28,6 +29,7 @@ export class Keys {
     this[GK.a].write(w);
     this[GK.j].write(w);
     this[GK.d].write(w);
+    this[GK.s].write(w);
   }
   read(r: ByteReader): void {
     this[GK.L].read(r);
@@ -37,6 +39,7 @@ export class Keys {
     this[GK.a].read(r);
     this[GK.j].read(r);
     this[GK.d].read(r);
+    this[GK.s].read(r);
   }
   reset(): void {
     this[GK.L].reset();
@@ -46,6 +49,7 @@ export class Keys {
     this[GK.a].reset();
     this[GK.j].reset();
     this[GK.d].reset();
+    this[GK.s].reset();
   }
   mount(): void {
     this.lfw.regist_keys(this);

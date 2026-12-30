@@ -90,6 +90,11 @@ export const collision_action_handlers: IActionHandler<Collision> = {
   [AT.SPAWN]: (a, c) => {
     const targets = pick_action_targets(a.data.target, c.attacker, c.victim);
     for (const t of targets) t.apply_opoints(a.data.opints);
+  },
+  [AT.DROP]: (a, c) => {
+    const { target = ActionTarget.Attacker } = a.data ?? {};
+    for (const t of pick_action_targets(target, c.attacker, c.victim))
+      t.drop_holding();
   }
 };
 

@@ -3,7 +3,7 @@ import { cook_frame_indicator_info } from "../dat_translator/cook_frame_indicato
 import { make_buring_smoke } from "../dat_translator/make_buring_smoke";
 import { make_frame_behavior } from "../dat_translator/make_frame_behavior";
 import { set_hit_flag } from "../dat_translator/set_hit_flag";
-import { Defines, EntityEnum, EntityVal as EV, FacingFlag as FF, FrameBehavior, HitFlag, type IBdyInfo, type IFrameInfo, type IItrInfo, IK, OID, SE, StateEnum } from "../defines";
+import { ActionType, Defines, EntityEnum, EntityVal as EV, FacingFlag as FF, FrameBehavior, HitFlag, type IBdyInfo, type IFrameInfo, type IItrInfo, IK, OID, SE, StateEnum, type TNextFrame } from "../defines";
 import { ThreatKind as TK } from "../defines/ThreatKind";
 import { is_ball_data, is_fighter_data, is_weapon_data } from "../entity";
 import { read_nums } from "../ui/utils/read_nums";
@@ -39,6 +39,8 @@ const leave_ground_expression = new CondMaker<EV>()
 
 export function preprocess_frame(ctx: IFrameInfoContext): IFrameInfo {
   const { lfw, data, jobs } = ctx;
+  const cook_nf = (nf: TNextFrame) =>
+    preprocess_next_frame(nf, lfw, jobs, get_val_getter_from_entity);
   const { frame: raw_frame } = ctx;
   const merged = resolve_prefab(raw_frame, data.frame_prefabs);
   if (!merged.ok)
@@ -133,6 +135,17 @@ export function preprocess_frame(ctx: IFrameInfoContext): IFrameInfo {
       case StateEnum.Standing:
       case StateEnum.Walking:
       case StateEnum.Running:
+      case StateEnum.Jump:
+      case StateEnum.Dash:
+      case StateEnum.Rowing:
+        frame.hit = frame.hit || {};
+        frame.hit.s ??= { actions: [{ type: ActionType.DROP }] };
+        break;
+    }
+    switch (frame.state) {
+      case StateEnum.Standing:
+      case StateEnum.Walking:
+      case StateEnum.Running:
       case StateEnum.Rowing:
       case StateEnum.Defend:
         // 离地跳转由帧数据负责：默认回到auto帧，举重时不跳
@@ -176,7 +189,7 @@ export function preprocess_frame(ctx: IFrameInfoContext): IFrameInfo {
     frame.__seq_map = new Map();
     traversal(frame.seqs, (k, v, o) => {
       if (!v) return;
-      const nf = preprocess_next_frame(v)
+      const nf = cook_nf(v)
       frame.__seq_map!.set(k, o[k] = nf)
     });
   }
@@ -197,18 +210,18 @@ export function preprocess_frame(ctx: IFrameInfoContext): IFrameInfo {
     }
   }
 
-  traversal(frame.hit, (k, v, o) => { if (v) o[k] = preprocess_next_frame(v) });
-  traversal(frame.hold, (k, v, o) => { if (v) o[k] = preprocess_next_frame(v) });
-  traversal(frame.key_down, (k, v, o) => { if (v) o[k] = preprocess_next_frame(v) });
-  traversal(frame.key_up, (k, v, o) => { if (v) o[k] = preprocess_next_frame(v) });
+  traversal(frame.hit, (k, v, o) => { if (v) o[k] = cook_nf(v) });
+  traversal(frame.hold, (k, v, o) => { if (v) o[k] = cook_nf(v) });
+  traversal(frame.key_down, (k, v, o) => { if (v) o[k] = cook_nf(v) });
+  traversal(frame.key_up, (k, v, o) => { if (v) o[k] = cook_nf(v) });
 
-  if (frame.next) frame.next = preprocess_next_frame(frame.next);
-  if (frame.on_dead) frame.on_dead = preprocess_next_frame(frame.on_dead);
-  if (frame.on_exhaustion) frame.on_exhaustion = preprocess_next_frame(frame.on_exhaustion);
-  if (frame.on_sudden_death) frame.on_sudden_death = preprocess_next_frame(frame.on_sudden_death);
-  if (frame.on_landing) frame.on_landing = preprocess_next_frame(frame.on_landing);
-  if (frame.on_caught_end) frame.on_caught_end = preprocess_next_frame(frame.on_caught_end);
-  if (frame.on_leave_ground) frame.on_leave_ground = preprocess_next_frame(frame.on_leave_ground);
+  if (frame.next) frame.next = cook_nf(frame.next);
+  if (frame.on_dead) frame.on_dead = cook_nf(frame.on_dead);
+  if (frame.on_exhaustion) frame.on_exhaustion = cook_nf(frame.on_exhaustion);
+  if (frame.on_sudden_death) frame.on_sudden_death = cook_nf(frame.on_sudden_death);
+  if (frame.on_landing) frame.on_landing = cook_nf(frame.on_landing);
+  if (frame.on_caught_end) frame.on_caught_end = cook_nf(frame.on_caught_end);
+  if (frame.on_leave_ground) frame.on_leave_ground = cook_nf(frame.on_leave_ground);
 
 
   if (
@@ -225,10 +238,10 @@ export function preprocess_frame(ctx: IFrameInfoContext): IFrameInfo {
     frame.on_y_restrict = { id: '20', sound: data.base.hit_sounds }
   }
 
-  if (frame.on_restrict) frame.on_restrict = preprocess_next_frame(frame.on_restrict);
-  if (frame.on_x_restrict) frame.on_x_restrict = preprocess_next_frame(frame.on_x_restrict);
-  if (frame.on_y_restrict) frame.on_y_restrict = preprocess_next_frame(frame.on_y_restrict);
-  if (frame.on_z_restrict) frame.on_z_restrict = preprocess_next_frame(frame.on_z_restrict);
+  if (frame.on_restrict) frame.on_restrict = cook_nf(frame.on_restrict);
+  if (frame.on_x_restrict) frame.on_x_restrict = cook_nf(frame.on_x_restrict);
+  if (frame.on_y_restrict) frame.on_y_restrict = cook_nf(frame.on_y_restrict);
+  if (frame.on_z_restrict) frame.on_z_restrict = cook_nf(frame.on_z_restrict);
 
   if (frame.bdy) {
     frame.bdy = frame.bdy.map((n, i) => {

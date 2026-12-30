@@ -2252,7 +2252,8 @@ export class Entity {
     if (flags.blink_time) this.blinking = flags.blink_time;
     if (flags.reset_keys) this.ctrl.reset_key_list();
     if (flags.transfrom_to_next) this.transfrom_to_next();
-    return frame ? EnterFrameResult.Entered : EnterFrameResult.Fallback;
+    if (flags.actions?.length) run_entity_actions(flags.actions, this);
+     return frame ? EnterFrameResult.Entered : EnterFrameResult.Fallback;
   }
 
   handle_wait_flag(wait: string | number | undefined, frame?: IFrameInfo): number {

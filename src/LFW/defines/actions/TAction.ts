@@ -17,6 +17,7 @@ import type { IAction_TurnTeam } from "./IAction_TurnTeam";
 import type { IAction_Transform } from "./IAction_Transform";
 import type { IAction_Error } from "./IAction_Error";
 import type { IAction_Spawn } from "./IAction_Spawn";
+import type { IAction_Drop } from "./IAction_Drop";
 
 export type TAction =
   IAction_Sound |
@@ -37,4 +38,5 @@ export type TAction =
   IAction_Buff |
   IAction_Error |
   IAction_Spawn |
+  IAction_Drop |
   IAction_None;

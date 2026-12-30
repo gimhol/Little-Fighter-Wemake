@@ -4,7 +4,7 @@ import type { Entity } from "@/LFW/entity/Entity";
 import { ByteReader } from "@/LFW/utils/ByteReader";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
 
-const FIXED_BYTES = 280;
+const FIXED_BYTES = 336;
 
 function fake_entity(): Entity {
   const players = new Map();

@@ -199,10 +199,10 @@ describe("DoubleClickGroup: 字节快照", () => {
     src.j.time = 2.5;
     src.a.fired = 1;
 
-    const view = new DataView(new ArrayBuffer(8 + 7 * 32));
+    const view = new DataView(new ArrayBuffer(8 + 8 * 32));
     const w = new ByteWriter(view, 8);
     src.write(w);
-    expect(w.off).toBe(8 + 7 * DC_BYTES + 4 + 6 * 1);
+    expect(w.off).toBe(8 + 8 * (DC_BYTES + 1) + 3);
     expect(view.getUint32(0)).toBe(0);
     expect(view.getUint32(4)).toBe(0);
 
@@ -213,17 +213,17 @@ describe("DoubleClickGroup: 字节快照", () => {
     expect(bytes_of_group(dst)).toEqual(bytes_of_group(src));
   });
 
-  test("7 个实例默认从 0 开始写", () => {
+  test("8 个实例默认从 0 开始写", () => {
     const src = make_group();
-    const view = new DataView(new ArrayBuffer(7 * 32));
+    const view = new DataView(new ArrayBuffer(8 * 32));
     const w = new ByteWriter(view);
     src.write(w);
-    expect(w.off).toBe(7 * (DC_BYTES + 1));
+    expect(w.off).toBe(8 * (DC_BYTES + 1));
 
     const dst = make_group();
     const r = new ByteReader(view);
     dst.read(r);
-    expect(r.off).toBe(7 * (DC_BYTES + 1));
+    expect(r.off).toBe(8 * (DC_BYTES + 1));
     expect(bytes_of_group(dst)).toEqual(bytes_of_group(src));
   });
 });

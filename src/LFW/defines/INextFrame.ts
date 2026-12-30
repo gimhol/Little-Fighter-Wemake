@@ -3,6 +3,7 @@ import type { FacingFlag } from "./FacingFlag";
 import type { IExpression } from "./IExpression";
 import type { IVelocityInfo } from "./IVelocityInfo";
 import { velocity_info_fields } from "./IVelocityInfo";
+import type { TAction } from "./actions/TAction";
 export interface INextFrame extends IVelocityInfo {
   id?: string | string[];
 
@@ -98,6 +99,7 @@ export interface INextFrame extends IVelocityInfo {
    * 
    */
   transfrom_to_next?: number;
+  actions?: TAction[];
 
   /**
    * 根据判断表达式 生成的表达式实例
@@ -128,6 +130,7 @@ export const next_frame_fields = fields<INextFrame>({
   blink_time: int('闪烁时长', { nullable: true }),
   reset_keys: int('重置按键', { nullable: true }),
   transfrom_to_next: int('变身目标', { nullable: true }),
+  actions: todo('动作'),
   __judger: todo,
   __gen_facing: todo,
   ...fields_map_2_fields_obj(velocity_info_fields),

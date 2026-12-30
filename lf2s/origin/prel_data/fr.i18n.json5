@@ -89,6 +89,7 @@
     "ctrl_settings.key_attack": "attaque",
     "ctrl_settings.key_jump": "saut",
     "ctrl_settings.key_defend": "défense",
+    "ctrl_settings.key_drop": "lâcher",
     "ctrl_settings.key_primary": "principale",
     "ctrl_settings.key_second": "secondaire",
     "game_prepare_menu.fight": "Combattre !",

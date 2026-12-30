@@ -6,6 +6,7 @@ export * from "./IAction_Buff";
 export * from "./IAction_Broadcast";
 export * from "./IAction_BrokenDefend";
 export * from "./IAction_Defend";
+export * from "./IAction_Drop";
 export * from "./IAction_Error";
 export * from "./IAction_Fusion";
 export * from "./IAction_NextFrame";
