@@ -18,7 +18,7 @@ import * as Helper from "./helper";
 import { I18N } from "./I18N";
 import type { ILFWCallback } from "./ILFWCallback";
 import { Keys } from "./Keys";
-import { DatMgr } from "./loader/DatMgr";
+import { Datas } from "./loader/Datas";
 import type { ICookedUIInfo } from './loader/ui/ICookedUIInfo';
 import { PlayerInfo } from "./PlayerInfo";
 import { Resources } from "./Resources";
@@ -351,12 +351,12 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   readonly balls = new Helper.BallsHelper(this);
   readonly uis = new Helper.UIHelper(this)
   readonly zips = new ZipMgr();
-  readonly datas: DatMgr;
+  readonly datas: Datas;
   readonly story_progress = new StoryProgress();
   readonly story_saves = new StorySaveManager(this);
   readonly resources: Resources;
   readonly sounds: I.ISounds;
-  readonly images: I.IImageMgr;
+  readonly images: I.IImages;
   readonly keyboard: I.IKeyboard;
   readonly pointings: I.IPointings;
 
@@ -404,12 +404,12 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     make_debugging(this)
     this.debug(`constructor`)
     this.resources = new Resources(this.zips)
-    this.datas = new DatMgr(this);
-    this.sounds = new I.Ditto.Sounds(this);
-    this.images = new I.Ditto.ImageMgr(this);
-    this.keyboard = new I.Ditto.Keyboard(this);
+    this.datas = new Datas(this);
+    this.sounds = I.Ditto.Sounds(this);
+    this.images = I.Ditto.Images(this);
+    this.keyboard = I.Ditto.Keyboard(this);
     this.keyboard.callback.add(this);
-    this.pointings = new I.Ditto.Pointings(this);
+    this.pointings = I.Ditto.Pointings(this);
     I.Ditto.Cache.forget(LFW.DATA_TYPE, LFW.DATA_VERSION).catch(e => {
       I.Ditto.warn(e)
     })
@@ -431,7 +431,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     this.world.start_update();
     this.world.start_render();
     LFW.instances.push(this)
-    this.pointings.callback.add(new I.Ditto.UIInputHandle(this));
+    this.pointings.callback.add(I.Ditto.UIInputHandle(this));
 
     this.layers = new UI.UILayers(this);
     this.layers.push().callback.add({

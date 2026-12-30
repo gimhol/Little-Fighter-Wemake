@@ -1,26 +1,26 @@
 import type { LFW } from "../LFW";
-import { Callbacks, type IDebugging, make_debugging } from "../base";
+import { Callbacks, make_debugging, type IDebugging } from "../base";
 import type { IVector3, IVector3Like } from "../defines";
-import type { ImageInfo} from "../ditto";
-import { Ditto as D, type IUINodeRenderer, TextInfo } from "../ditto";
+import type { ImageInfo } from "../ditto";
+import { Ditto as D, TextInfo, type IUINodeRenderer } from "../ditto";
 import { Times } from '../utils/Times';
 import { round } from '../utils/math/base';
 import { round_float } from '../utils/math/round_float';
 import type { ICrossInfo, IGeoInfo, IRectInfo } from "./ICrossInfo";
-import type { IUIImgInfo } from "./IUIImgInfo.dat";
-import { apply_alignment, parse_alignment, type IAlignmentInfo } from "./alignment";
-import { apply_flex_layout } from "./flex_layout";
-import { FlexStyle } from "./flex_style";
+import { ui_action_clone, type IUIAction } from "./IUIAction";
 import type { IUICallback } from "./IUICallback";
+import type { IUIImgInfo } from "./IUIImgInfo.dat";
 import type { TUIActionPlace } from "./IUIInfo.dat";
 import type { IUIKeyEvent } from "./IUIKeyEvent";
 import type { LFWPointerEvent } from "./LFWPointerEvent";
 import { Style } from "./Style";
-import { px_to_ui, scale_css_px, type IPxLengths, type TLengthUnit } from "./px_unit";
 import type { IPopPageOpts, UILayer } from './UILayer';
 import { actor } from './action/Actor';
+import { apply_alignment, parse_alignment, type IAlignmentInfo } from "./alignment";
 import type { UIComponent } from './component/UIComponent';
-import { ui_action_clone, type IUIAction } from "./IUIAction";
+import { apply_flex_layout } from "./flex_layout";
+import { FlexStyle } from "./flex_style";
+import { px_to_ui, scale_css_px, type IPxLengths, type TLengthUnit } from "./px_unit";
 
 export class UINode implements IDebugging {
   static readonly TAG: string = 'UINode';
@@ -65,10 +65,10 @@ export class UINode implements IDebugging {
   protected _max_w = 0;
   protected _max_h = 0;
 
-  readonly pos: IVector3 = new D.Vector3();
-  readonly scale: IVector3 = new D.Vector3(1, 1, 1)
-  readonly size: IVector3 = new D.Vector3();
-  readonly center: IVector3 = new D.Vector3()
+  readonly pos: IVector3 = D.vec3();
+  readonly scale: IVector3 = D.vec3(1, 1, 1)
+  readonly size: IVector3 = D.vec3();
+  readonly center: IVector3 = D.vec3()
 
   protected _text: TextInfo | null = null;
   /**
@@ -104,9 +104,9 @@ export class UINode implements IDebugging {
 
   protected _parent?: UINode;
   protected _children: UINode[] = [];
-  protected _prev_size: IVector3 = new D.Vector3();
-  protected _prev_center: IVector3 = new D.Vector3();
-  protected _prev_pos: IVector3 = new D.Vector3();
+  protected _prev_size: IVector3 = D.vec3();
+  protected _prev_center: IVector3 = D.vec3();
+  protected _prev_pos: IVector3 = D.vec3();
   protected _cache_cross: ICrossInfo | undefined;
   protected _cache_rect: IRectInfo | undefined;
   protected _cache_geo: IGeoInfo | undefined;
@@ -621,7 +621,7 @@ export class UINode implements IDebugging {
     this._root = parent?.root ?? this;
     this._layer = layer;
     this.flex.on_change = () => this.on_flex_change();
-    this.renderer = new D.UINodeRenderer(this);
+    this.renderer = D.UINodeRenderer(this);
     make_debugging(this);
   }
 

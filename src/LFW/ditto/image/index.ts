@@ -1,6 +1,6 @@
 /*** AUTO EXPORT START ***/
 export * from "./IImageInfo";
-export * from "./IImageMgr";
+export * from "./IImages";
 export * from "./IImageOp_Color";
 export * from "./IImageOp_Crop";
 export * from "./IImageOp_Flip";

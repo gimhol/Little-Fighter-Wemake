@@ -1,9 +1,9 @@
-import { XMLElement } from "../DittoImpl/xml/XMLElement";
 import { AnimationClip } from "three";
 import { resolve_bg_model_path, select_bg_model_clip } from "../DittoImpl/renderer/bg_model_util";
+import { XMLElement } from "../DittoImpl/xml/XMLElement";
+import { xml_2_bg_layer, xml_x_bg_layer } from "../LFW/dat_translator/xml/xml_x_bg_layer";
 import type { IBgData } from "../LFW/defines/IBgData";
 import { bg_layer_info_new, bg_layer_model_path, is_bg_model_file } from "../LFW/defines/IBgLayerInfo";
-import { xml_2_bg_layer, xml_x_bg_layer } from "../LFW/dat_translator/xml/xml_x_bg_layer";
 import { preprocess_bg_data } from "../LFW/loader/preprocess_bg_data";
 
 class FakeAttributes {
@@ -145,7 +145,7 @@ describe("背景 3D 模型层数据", () => {
         layer({ file: "bg/demo/props.gltf" }),
       ],
     };
-    preprocess_bg_data(lfw as never, data, [] as never);
+    preprocess_bg_data({ lfw: lfw as never, data });
     expect(load_img).toHaveBeenCalledTimes(1);
     expect(load_img).toHaveBeenCalledWith("bg/demo/ground.png", "bg/demo/ground.png");
   });

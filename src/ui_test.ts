@@ -154,7 +154,7 @@ export async function ui_test_run(
   if (!steps) throw new Error(`[ui_test_run] 未知场景: ${scenario}`);
   const out: IUITestStepResult[] = [];
   // 用被注入的那个实现（?headless_ui=1 时就是 HeadlessUIInputHandle），只跳过 DOM→scene 换算
-  const handle = new Ditto.UIInputHandle(lfw);
+  const handle = Ditto.UIInputHandle(lfw);
   for (const step of steps) {
     let error: string | undefined;
     if (step.action === "click_ui") {
