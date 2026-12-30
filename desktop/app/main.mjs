@@ -21,6 +21,10 @@ const WIDTH = 1191;
 const HEIGHT = 675;
 const MIN_WIDTH = 794;
 const MIN_HEIGHT = 450;
+const ADMIN_WIDTH = 1200;
+const ADMIN_HEIGHT = 800;
+const ADMIN_MIN_WIDTH = 900;
+const ADMIN_MIN_HEIGHT = 560;
 const MODS_DIR_NAME = "mods";
 const MODS_CONFIG_NAMES = ["mods.json5", "mods.json"];
 
@@ -103,6 +107,7 @@ const HELP_TEXT = `用法: start.exe [选项]
 let app_dir = "";
 let data_dir = "";
 let win = null;
+let admin_win = null;
 let bridge = null;
 let bridge_port = DEFAULT_BRIDGE_PORT;
 let tray = null;
@@ -128,6 +133,14 @@ if (typeof ARGS["user-data"] === "string") app.setPath("userData", resolve(ARGS[
 
 function log(msg) {
   console.log(`${LOG_TAG} ${msg}`);
+}
+
+/** 主窗口、管理窗口与托盘共用的应用图标：打包后用随包的 icon.ico，开发时用仓库的 favicon.ico */
+function app_icon() {
+  for (const file of [join(app_dir, "icon.ico"), resolve(app_dir, "..", "..", "public", "favicon.ico")]) {
+    if (existsSync(file)) return nativeImage.createFromPath(file);
+  }
+  return nativeImage.createEmpty();
 }
 
 function setup_log(dir) {
@@ -428,6 +441,7 @@ async function start_server(lan) {
     if (server_proc !== child) return;
     server_proc = null;
     SERVER_STATE.on = false;
+    close_admin_page();
     log(`联机服务器已停止（退出码 ${code ?? 0}）`);
     refresh_tray();
   });
@@ -440,6 +454,7 @@ function stop_server() {
   if (!child) return;
   server_proc = null;
   SERVER_STATE.on = false;
+  close_admin_page();
   child.kill();
   refresh_tray();
 }
@@ -455,7 +470,7 @@ function set_server_lan(lan) {
 
 /**
  * 管理页面的 token：存数据目录下的 admin.json，首次启动生成；启动内置服务器时用 --admin-token 传给它。
- * 托盘「打开管理页面」会带上 ?token= 直接登入。
+ * 托盘「打开管理页面」的 Electron 窗口会带上 ?token= 直接登入。
  */
 function load_admin_token() {
   const file = join(data_dir, "admin.json");
@@ -481,9 +496,69 @@ function admin_url() {
   return `http://127.0.0.1:${SERVER_STATE.port}/admin?token=${ADMIN_TOKEN}`;
 }
 
+function close_admin_page() {
+  const admin = admin_win;
+  admin_win = null;
+  if (admin && !admin.isDestroyed()) admin.close();
+}
+
+/** 托盘「打开管理页面」：在独立的 Electron 窗口里打开，重复点击时聚焦已有窗口 */
 function open_admin_page() {
   if (!SERVER_STATE.on) return;
-  void shell.openExternal(admin_url());
+  if (admin_win && !admin_win.isDestroyed()) {
+    if (admin_win.isMinimized()) admin_win.restore();
+    admin_win.show();
+    admin_win.focus();
+    return;
+  }
+  const url = admin_url();
+  const admin_origin = new URL(url).origin;
+  const admin = new BrowserWindow({
+    width: ADMIN_WIDTH,
+    height: ADMIN_HEIGHT,
+    minWidth: ADMIN_MIN_WIDTH,
+    minHeight: ADMIN_MIN_HEIGHT,
+    show: false,
+    icon: app_icon(),
+    backgroundColor: "#14161c",
+    autoHideMenuBar: true,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      spellcheck: false,
+    },
+  });
+  admin_win = admin;
+  admin.setMenuBarVisibility(false);
+  admin.once("ready-to-show", () => {
+    if (!admin.isDestroyed()) admin.show();
+  });
+  admin.on("closed", () => {
+    if (admin_win === admin) admin_win = null;
+  });
+  bind_devtools(admin.webContents);
+  // 管理页只允许在本机管理页内导航；外部链接与主窗口一样交给系统浏览器
+  admin.webContents.setWindowOpenHandler(({ url: target }) => {
+    if (/^https?:/i.test(target)) shell.openExternal(target).catch(() => void 0);
+    return { action: "deny" };
+  });
+  admin.webContents.on("will-navigate", (event, target) => {
+    let target_origin = "";
+    try {
+      target_origin = new URL(target).origin;
+    } catch {
+      void 0;
+    }
+    if (target_origin === admin_origin) return;
+    event.preventDefault();
+    if (/^https?:/i.test(target)) shell.openExternal(target).catch(() => void 0);
+  });
+  admin.loadURL(url).catch((e) => {
+    if (admin.isDestroyed() || closing) return;
+    log(`管理页面加载失败：${e?.message ?? e}`);
+    admin.close();
+  });
 }
 
 function game_page_host() {
@@ -788,9 +863,8 @@ function refresh_tray() {
 }
 
 function make_tray() {
-  const icon_file = join(app_dir, "icon.ico");
   try {
-    tray = new Tray(existsSync(icon_file) ? nativeImage.createFromPath(icon_file) : nativeImage.createEmpty());
+    tray = new Tray(app_icon());
   } catch (e) {
     console.warn(LOG_TAG, "托盘图标创建失败", e);
     tray = null;
@@ -914,6 +988,7 @@ async function main() {
     minHeight: MIN_HEIGHT,
     show: false,
     frame: false,
+    icon: app_icon(),
     backgroundColor: "#000000",
     title: "Legacy Flame War",
     webPreferences: {
