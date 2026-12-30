@@ -23,20 +23,6 @@ export function make_bot_data_julian(): BotMaker {
         gain: -20,
         span: "f2"
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [
-          { x: 1, z: 0, min_x: -10000, max_x: -120 },
-          { x: 36, z: -7, min_x: -10000, max_x: -120, difficulty: 4 },
-          { x: 36, z: 7, min_x: -10000, max_x: -120, difficulty: 4 }
-        ],
-        expression: "mp>=125",
-        keys: ["d", "B", "j"],
-        gain: -20,
-        span: "f2"
-      },
       // d^j
       {
         action_id: "d^j",
@@ -76,7 +62,7 @@ export function make_bot_data_julian(): BotMaker {
       "running_1",
       "running_2",
       "running_3"
-    ], ["shaking_dja", "d^a", "d^j", "d>j", "d>a", "d>j_back"])
+    ], ["shaking_dja", "d^a", "d^j", "d>j", "d>a"])
     .set_frames(["60", "61", "62", "63", "64", "65", "66", "67", "68", "69"], ["d^a", "shaking_dja"]);
 }
 

@@ -113,17 +113,6 @@ export function make_bot_data_dennis(): BotMaker {
         expression: mp_ge_75_and_enemy_not_oor,
         keys: [GK.d, 'F', GK.j],
       },
-      {
-        action_id: 'd>j_back',
-        desire: DESIRE_X_2,
-        eray: [
-          { x: 1, z: 0, min_x: -240, max_x: -150 },
-          { x: 10, z: 3, min_x: -240, max_x: -150 },
-          { x: 10, z: -3, min_x: -240, max_x: -150 },
-        ],
-        expression: mp_ge_75_and_enemy_not_oor,
-        keys: [GK.d, 'B', GK.j],
-      },
       // d>j（其他距离低概率：50 <= x <= 300）
       {
         action_id: 'd>j_low',
@@ -211,11 +200,11 @@ export function make_bot_data_dennis(): BotMaker {
         'd>a_near_low', 'd>a_near_mid', 'd>a_near_high',
         'd>j', 'd>j_low',
         'd^a', 'dva',
-        'd>j_back', 'd>j_low_back'
+        'd>j_low_back'
       ]
     ).set_frames(
       [...frames.punchs],
-      ['dva', 'd>j', 'd>j_low', 'd>j_back', 'd>j_low_back']
+      ['dva', 'd>j', 'd>j_low', 'd>j_low_back']
     ).set_frames(
       [88, 89],
       ['run_atk+dva']

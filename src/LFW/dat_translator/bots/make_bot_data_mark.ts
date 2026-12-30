@@ -32,20 +32,6 @@ export function make_bot_data_mark(): BotMaker {
         gain: -20,
         span: "f2"
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 56,
-        eray: [
-          { x: 1, z: 0, min_x: -200, max_x: -20, max_d: 1600 },
-          { x: 10, z: -1, min_x: -200, max_x: -20, max_d: 1600 },
-          { x: 10, z: 1, min_x: -200, max_x: -20, max_d: 1600 }
-        ],
-        expression: "mp>=50&&en_oor!=1",
-        keys: ["d", "B", "j"],
-        gain: -20,
-        span: "f2"
-      },
       // cancel_d>j
       {
         action_id: "cancel_d>j",
@@ -66,8 +52,8 @@ export function make_bot_data_mark(): BotMaker {
       "walking_3",
       "walking_4",
       "walking_5"
-    ], ["d>j", "d>a", "d>j_back"])
-    .set_frames(["60", "61", "62", "63", "64", "65", "66", "67", "68", "69"], ["d>j", "d>a", "d>j_back"])
+    ], ["d>j", "d>a"])
+    .set_frames(["60", "61", "62", "63", "64", "65", "66", "67", "68", "69"], ["d>j", "d>a"])
     .set_frames(["240", "241", "242", "243", "244"], ["cancel_d>j"])
     .set_frames(["85", "86", "87", "88", "89"], ["d>a+a"]);
 }

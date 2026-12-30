@@ -23,14 +23,6 @@ export function make_bot_data_firzen(): BotMaker {
         expression: "mp>=50",
         keys: ["d", "F", "j"]
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [{ x: 1, z: 0, min_x: -10000, max_x: -120 }],
-        expression: "mp>=50",
-        keys: ["d", "B", "j"]
-      },
       // d^j
       {
         action_id: "d^j",
@@ -80,7 +72,7 @@ export function make_bot_data_firzen(): BotMaker {
       "walking_5",
       "110",
       "111"
-    ], ["d^j", "d^j_2", "d^a", "d>j", "d>j_back"]);
+    ], ["d^j", "d^j_2", "d^a", "d>j"]);
 }
 
 BotMaker.register(OID.Firzen, make_bot_data_firzen);

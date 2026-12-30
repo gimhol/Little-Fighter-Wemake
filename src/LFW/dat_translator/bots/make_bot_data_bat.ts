@@ -23,16 +23,6 @@ export function make_bot_data_bat(): BotMaker {
         gain: -60,
         span: "f1"
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [{ x: 1, z: 0, min_x: -120, max_x: 0 }],
-        expression: "mp>=50",
-        keys: ["d", "B", "j"],
-        gain: -60,
-        span: "f1"
-      },
       // d^j
       { action_id: "d^j", desire: 500, expression: "mp>=200", keys: ["d", "U", "j"] },
       // dva
@@ -55,7 +45,7 @@ export function make_bot_data_bat(): BotMaker {
       "running_1",
       "running_2",
       "running_3"
-    ], ["d^j", "d>j", "d>a", "d>j_back"]);
+    ], ["d^j", "d>j", "d>a"]);
 }
 
 BotMaker.register(OID.Bat, make_bot_data_bat);

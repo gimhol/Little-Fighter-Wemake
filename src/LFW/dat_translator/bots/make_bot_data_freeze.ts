@@ -31,20 +31,6 @@ export function make_bot_data_freeze(): BotMaker {
         gain: -20,
         span: 1
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [
-          { x: 1, z: 0, min_x: -300, max_x: -50 },
-          { x: 5, z: 1, min_x: -300, max_x: -50 },
-          { x: 5, z: -1, min_x: -300, max_x: -50 }
-        ],
-        expression: "mp>=150&&enemy_state!=13&&enemy_state!=12",
-        keys: ["d", "B", "j"],
-        gain: -20,
-        span: 1
-      },
       // dvj
       {
         action_id: "dvj",
@@ -75,7 +61,7 @@ export function make_bot_data_freeze(): BotMaker {
       "walking_3",
       "walking_4",
       "walking_5"
-    ], ["d>a", "d>j", "d^j", "dvj", "d>j_back"]);
+    ], ["d>a", "d>j", "d^j", "dvj"]);
 }
 
 BotMaker.register(OID.Freeze, make_bot_data_freeze);

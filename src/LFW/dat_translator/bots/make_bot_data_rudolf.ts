@@ -39,13 +39,6 @@ export function make_bot_data_rudolf(): BotMaker {
         eray: [{ x: 1, z: 0, min_x: 79, max_x: 120 }],
         keys: ["d", "F", "j"]
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [{ x: 1, z: 0, min_x: -120, max_x: -79 }],
-        keys: ["d", "B", "j"]
-      },
       // d^j_1
       {
         action_id: "d^j_1",
@@ -91,7 +84,7 @@ export function make_bot_data_rudolf(): BotMaker {
       "walking_3",
       "walking_4",
       "walking_5"
-    ], ["d>a_1", "d>a_2", "d>j", "d^j_1", "dvj_1", "d^j_2", "dvj_2", "d>j_back"]);
+    ], ["d>a_1", "d>a_2", "d>j", "d^j_1", "dvj_1", "d^j_2", "dvj_2"]);
 }
 
 BotMaker.register(OID.Rudolf, make_bot_data_rudolf);

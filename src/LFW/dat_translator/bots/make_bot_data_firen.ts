@@ -67,18 +67,6 @@ export function make_bot_data_firen(): BotMaker {
         expression: "mp>=75&&en_oor!=1",
         keys: ["d", "F", "j"]
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [
-          { x: 1, z: 0, min_x: -1000, max_x: -50 },
-          { x: 5, z: 1, min_x: -1000, max_x: -50 },
-          { x: 5, z: -1, min_x: -1000, max_x: -50 }
-        ],
-        expression: "mp>=75&&en_oor!=1",
-        keys: ["d", "B", "j"]
-      },
       // cancel_d>j
       {
         action_id: "cancel_d>j",
@@ -149,7 +137,7 @@ export function make_bot_data_firen(): BotMaker {
       "walking_3",
       "walking_4",
       "walking_5"
-    ], ["d>a", "d>a_low", "d>j", "d^j", "dvj", "d>j_back", "dvj_back"])
+    ], ["d>a", "d>a_low", "d>j", "d^j", "dvj", "dvj_back"])
     .set_frames(["255", "256", "257", "258", "259", "260", "261"], ["cancel_d>j"])
     .set_frames(["267", "268", "269", "270", "271", "272", "273", "274", "275"], ["cancel_dvj"])
     .set_frames(["235", "236", "237", "238", "239", "240"], ["d>a+a1", "d>a+a1_low"])

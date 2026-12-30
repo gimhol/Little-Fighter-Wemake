@@ -156,11 +156,11 @@ test("百烈、爆炸、范围类 action 使用单区间劣势增益", () => {
     [make_bot_data_davis().bot.id, ["dva"]],
     [make_bot_data_dennis().bot.id, ["dva", "run_atk+dva", "catching_dva"]],
     [make_bot_data_firen().bot.id, ["d^j"]],
-    [make_bot_data_freeze().bot.id, ["d^j", "d>j", "d>j_back"]],
+    [make_bot_data_freeze().bot.id, ["d^j", "d>j"]],
     [make_bot_data_henry().bot.id, ["d^j"]],
     [make_bot_data_jan().bot.id, ["d^a"]],
     [make_bot_data_firzen().bot.id, ["d^a", "d^a+a"]],
-    [make_bot_data_woody().bot.id, ["d>j", "d>j_back", "c_d>j", "c_d>j_back"]],
+    [make_bot_data_woody().bot.id, ["d>j", "c_d>j", "c_d>j_back"]],
     [make_bot_data_jack().bot.id, ["d^a"]],
   ];
   const makers = [
@@ -204,9 +204,9 @@ test("Woody 的瞬移杀概率在不够瞬移+D>J 时降低", () => {
 
 test("指定技能在 f2 劣势时提高欲望", () => {
   const cases: [() => { bot: { actions: Record<string, IBotAction | undefined> } }, string[]][] = [
-    [make_bot_data_julian, ["d>j", "d>j_back"]],
-    [make_bot_data_henry, ["d>a", "d>j", "d>j_back"]],
-    [make_bot_data_mark, ["d>j", "d>j_back"]],
+    [make_bot_data_julian, ["d>j"]],
+    [make_bot_data_henry, ["d>a", "d>j"]],
+    [make_bot_data_mark, ["d>j"]],
     [make_bot_data_monk, ["d>a"]],
   ];
   for (const [make, ids] of cases) {
@@ -220,7 +220,7 @@ test("指定技能在 f2 劣势时提高欲望", () => {
 
 test("Bat 的 d>j 在 f1 劣势时大幅提高欲望", () => {
   const bot = preprocess_bot_data(make_bot_data_bat().bot);
-  for (const id of ["d>j", "d>j_back"]) {
+  for (const id of ["d>j"]) {
     expect(bot.actions[id]?.gain).toBe(-60);
     expect(bot.actions[id]?.span).toBe("f1");
   }

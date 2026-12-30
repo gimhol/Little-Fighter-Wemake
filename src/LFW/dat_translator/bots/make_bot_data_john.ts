@@ -25,14 +25,6 @@ export function make_bot_data_john(): BotMaker {
         expression: "mp>=100",
         keys: ["d", "F", "j"]
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [{ x: 1, z: 0, min_x: -10000, max_x: -100 }],
-        expression: "mp>=100",
-        keys: ["d", "B", "j"]
-      },
       // d^a
       { action_id: "d^a", desire: 666, expression: "mp>=250", keys: ["d", "U", "a"] },
       // dvj
@@ -80,7 +72,7 @@ export function make_bot_data_john(): BotMaker {
       "walking_3",
       "walking_4",
       "walking_5"
-    ], ["d>a", "d>j", "d^a", "d^j", "dvj", "d>j_back"])
+    ], ["d>a", "d>j", "d^a", "d^j", "dvj"])
     .set_frames(["70", "71", "72", "73", "74", "75", "76", "77", "78", "79"], ["s_punch+j", "s_punch+d>a", "s_punch+d>j"]);
 }
 

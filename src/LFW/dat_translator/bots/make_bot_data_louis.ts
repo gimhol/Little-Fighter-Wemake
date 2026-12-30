@@ -21,14 +21,6 @@ export function make_bot_data_louis(): BotMaker {
         expression: "mp>=50",
         keys: ["d", "F", "j"]
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [{ x: 1, z: 0, min_x: -250, max_x: -120 }],
-        expression: "mp>=50",
-        keys: ["d", "B", "j"]
-      },
       // d^j
       {
         action_id: "d^j",
@@ -52,7 +44,7 @@ export function make_bot_data_louis(): BotMaker {
       "walking_3",
       "walking_4",
       "walking_5"
-    ], ["d^j", "d>a", "d>j", "dja", "d>j_back"])
+    ], ["d^j", "d>a", "d>j", "dja"])
     .set_frames(["60", "61", "62", "63", "64", "65", "66", "67", "68", "69"], ["d^j"]);
 }
 

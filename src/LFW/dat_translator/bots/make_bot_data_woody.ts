@@ -34,20 +34,6 @@ export function make_bot_data_woody(): BotMaker {
         gain: -20,
         span: 1
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1998,
-        eray: [
-          { x: 1, z: 0, min_x: -250, max_x: -100 },
-          { x: 5, z: 1, min_x: -250, max_x: -100 },
-          { x: 5, z: -1, min_x: -250, max_x: -100 }
-        ],
-        expression: "mp>=200&&en_oor!=1",
-        keys: ["d", "B", "j"],
-        gain: -20,
-        span: 1
-      },
       // c_d>j
       {
         action_id: "c_d>j",
@@ -124,7 +110,7 @@ export function make_bot_data_woody(): BotMaker {
       "walking_3",
       "walking_4",
       "walking_5"
-    ], ["d>a", "d^a", "dva", "d>j", "d^j", "d^j_low", "dvj", "d>j_back"])
+    ], ["d>a", "d^a", "dva", "d>j", "d^j", "d^j_low", "dvj"])
     .set_frames(["103", "104", "105", "106", "107"], ["dva"])
     .set_frames(["286", "287", "288", "301", "302", "303", "271"], ["c_d>j", "d^a", "c_d>j_back"])
     .set_frames(["215", "219"], ["c_d>j", "d^a", "c_d>j_back"]);

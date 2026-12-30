@@ -37,14 +37,6 @@ export function make_bot_data_deep(): BotMaker {
         expression: "mp>=150&&en_oor!=1",
         keys: ["d", "F", "j"]
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [{ x: 1, z: 0, min_x: -200, max_x: -50 }],
-        expression: "mp>=150&&en_oor!=1",
-        keys: ["d", "B", "j"]
-      },
       // catching_d>j
       { action_id: "catching_d>j", desire: 666, expression: "mp>=150", keys: ["d", "F", "j"] },
       // dva
@@ -88,7 +80,7 @@ export function make_bot_data_deep(): BotMaker {
         keys: ["a"]
       }
     )
-    .set_states(["6"], ["d>j", "d>j_back"])
+    .set_states(["6"], ["d>j"])
     .set_states(["9"], ["catching_d>j"])
     .set_frames([
       "0",
@@ -106,7 +98,7 @@ export function make_bot_data_deep(): BotMaker {
       "running_1",
       "running_2",
       "running_3"
-    ], ["d^j", "d>j", "d>a", "dva", "d>j_back"])
+    ], ["d^j", "d>j", "d>a", "dva"])
     .set_frames(["60", "61", "62", "63", "64", "65", "66", "67", "68", "69"], ["dva"])
     .set_frames([
       "235",

@@ -37,20 +37,6 @@ export function make_bot_data_henry(): BotMaker {
         gain: -20,
         span: "f2"
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [
-          { x: 1, z: 0, min_x: -1000, max_x: -120 },
-          { x: 44, z: -7, min_x: -1000, max_x: -120, difficulty: 4 },
-          { x: 44, z: 7, min_x: -1000, max_x: -120, difficulty: 4 }
-        ],
-        expression: "mp>=200",
-        keys: ["d", "B", "j"],
-        gain: -20,
-        span: "f2"
-      },
       // dja_1
       {
         action_id: "dja_1",
@@ -122,7 +108,7 @@ export function make_bot_data_henry(): BotMaker {
       "walking_3",
       "walking_4",
       "walking_5"
-    ], ["d>a", "d>j", "dja_1", "dja_2", "d^j", "d>j_back", "dja_1_back", "dja_2_back"]);
+    ], ["d>a", "d>j", "dja_1", "dja_2", "d^j", "dja_1_back", "dja_2_back"]);
 }
 
 BotMaker.register(OID.Henry, make_bot_data_henry);

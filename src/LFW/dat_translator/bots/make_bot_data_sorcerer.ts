@@ -29,18 +29,6 @@ export function make_bot_data_sorcerer(): BotMaker {
         expression: "mp>=125",
         keys: ["d", "F", "j"]
       },
-      // d>j_back
-      {
-        action_id: "d>j_back",
-        desire: 1332,
-        eray: [
-          { x: 1, z: 0, min_x: -10000, max_x: -100 },
-          { x: 18, z: -7, min_x: -10000, max_x: -100, difficulty: 4 },
-          { x: 18, z: 7, min_x: -10000, max_x: -100, difficulty: 4 }
-        ],
-        expression: "mp>=125",
-        keys: ["d", "B", "j"]
-      },
       // dvj
       {
         action_id: "dvj",
@@ -70,7 +58,7 @@ export function make_bot_data_sorcerer(): BotMaker {
       "walking_3",
       "walking_4",
       "walking_5"
-    ], ["d>a", "d>j", "d^j", "dvj", "d>j_back"]);
+    ], ["d>a", "d>j", "d^j", "dvj"]);
 }
 
 BotMaker.register(OID.Sorcerer, make_bot_data_sorcerer);
