@@ -17,12 +17,13 @@ export class BotState_Picking extends BotState_Base {
 
   override update(): BSE | undefined {
     const { c, me } = this;
-    const next = this.check_common_state();
+    const next = this.check_common_state(true, false);
     if (next) return next;
     if (c.is_leave_goto_range(me)) return BSE.Following;
 
     const hp_drink = this.hp_drink;
     const target = hp_drink ?? this.pickup;
+    if (this.stage.is_stage_finish && !hp_drink) return BSE.StageEnd;
     if (!target) return BSE.Idle;
     if (me.holding || target.bearer) return BSE.Idle;
 

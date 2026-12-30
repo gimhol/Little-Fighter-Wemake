@@ -1,5 +1,6 @@
 import { BotState_Picking } from "@/LFW/bot/state/BotState_Picking";
 import { BotState_Chasing } from "@/LFW/bot/state/BotState_Chasing";
+import { BotState_StageEnd } from "@/LFW/bot/state/BotState_StageEnd";
 import { GK, StateEnum } from "@/LFW/defines";
 import { BSE } from "@/LFW/defines/BotStateEnum";
 
@@ -8,6 +9,7 @@ test("BotState_Picking 会去拾取补血饮料", () => {
   const drink = { x: 10, z: 0 };
   const me = {
     hp: 100,
+    hp_max: 200,
     state: StateEnum.Standing,
     x: 0,
     z: 0,
@@ -205,4 +207,34 @@ test("拾取武器时仍按原有规则比较敌人与目标", () => {
     },
   };
   expect(new BotState_Picking(ctrl as never).update()).toBe(BSE.Chasing);
+});
+
+test("StageEnd 有饮料目标时切换到 Picking", () => {
+  const me = {
+    hp: 100,
+    state: StateEnum.Standing,
+    x: 0,
+    z: 0,
+    facing: 1,
+    holding: undefined,
+    blockers: { size: 0 },
+  };
+  const ctrl = {
+    entity: me,
+    world: {
+      stage: {
+        is_stage_finish: true,
+        is_chapter_finish: false,
+      }
+    },
+    chasings: { get: () => undefined },
+    weapons: { get: () => undefined },
+    hp_drinks: { get: () => ({ x: 10, z: 0 }) },
+    mp_drinks: { get: () => undefined },
+    dataset: {
+      w_atk_min_z: -15,
+      w_atk_max_z: 15,
+    },
+  };
+  expect(new BotState_StageEnd(ctrl as never).update()).toBe(BSE.Picking);
 });

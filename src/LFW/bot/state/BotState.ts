@@ -143,10 +143,10 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
     if (this.me.state === StateEnum.Lying) return BSE.Lying;
   }
 
-  protected check_common_state(check_drink: boolean = true): BSE | undefined {
+  protected check_common_state(check_drink: boolean = true, check_stage_end: boolean = true): BSE | undefined {
     const next = this.check_alive_state();
     if (next) return next;
-    if (this.stage.is_stage_finish) return BSE.StageEnd;
+    if (check_stage_end && this.stage.is_stage_finish) return BSE.StageEnd;
     if (this.me.state === StateEnum.Attacking) return BSE.Attacking;
     if (check_drink && this.me.holding?.base_type === WeaponEnum.Drink && this.can_drink())
       return BSE.Drinking;

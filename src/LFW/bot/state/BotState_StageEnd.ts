@@ -26,6 +26,9 @@ export class BotState_StageEnd extends BotState_Base {
     if (stage.is_chapter_finish)
       return;
 
+    if (me.hp < me.hp_max && this.hp_drink)
+      return BSE.Picking;
+
     const stage_end = stage.is_stage_finish;
     const running = me.state == SE.Running
 

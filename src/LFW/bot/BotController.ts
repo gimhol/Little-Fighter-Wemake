@@ -1212,7 +1212,8 @@ export class BotController extends BaseController {
       && this.world.alive_players_count_by_team.get(me.team)
     ) {
       if (this.behavior !== BotBehavior.Stay) return false;
-      if (abs(me.x - e.x) > 100) return false;
+      const stay_x = this.goingto_x !== UNSET_NUMBER ? this.goingto_x : me.x;
+      if (abs(stay_x - e.x) > 100) return false;
     }
     const counts = this.world.fighter_counts;
     if (!counts) return true;

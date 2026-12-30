@@ -165,3 +165,22 @@ test("同队有玩家时只有 Stay 且距离 100 内才拾取饮料", () => {
     expect(ctrl.should_pick_drink(drink)).toBe(false);
   }
 });
+
+test("Stay 指定地点附近有饮料时，即使 Bot 当前较远也允许拾取", () => {
+  const { ctrl, me, lfw } = setup();
+  ctrl.fsm.use(BSE.StageEnd);
+  const drink = make({ id: 2, x: 500, healable: true });
+  lfw.drinks.add(drink);
+  (ctrl.world.stage as { id: string, team?: number }).id = "stage";
+  (ctrl.world.stage as { id: string, team?: number }).team = 1;
+  (me as unknown as { team: number }).team = 0;
+  (ctrl.world as unknown as { alive_players_count_by_team: Map<number, number> })
+    .alive_players_count_by_team = new Map([[0, 1]]);
+  ctrl.behavior = BotBehavior.Stay;
+  ctrl.goingto_x = 520;
+  ctrl.goingto_z = 0;
+  (me as unknown as { x: number }).x = 100;
+  expect(ctrl.should_pick_drink(drink)).toBe(true);
+  ctrl.update_hp_drinks();
+  expect(ctrl.hp_drinks.targets).toContain(drink);
+});
