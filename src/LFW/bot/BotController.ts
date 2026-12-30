@@ -1124,8 +1124,6 @@ export class BotController extends BaseController {
       this.defends.clear()
     }
     this.bot_frame = void 0;
-    if (this.entity.state === StateEnum.Attacking && this.fsm.state?.key !== BSE.Attacking)
-      this.fsm.use(BSE.Attacking);
     this.fsm.update(1)
 
     if (this.lfw.mt.debugging && this.queue.length)

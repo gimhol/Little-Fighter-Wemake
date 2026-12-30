@@ -1,5 +1,7 @@
 import { BotState_Attacking } from "@/LFW/bot/state/BotState_Attacking";
+import { BotState_Chasing } from "@/LFW/bot/state/BotState_Chasing";
 import { GK, StateEnum } from "@/LFW/defines";
+import { BSE } from "@/LFW/defines/BotStateEnum";
 
 function setup(enemyZ: number | null, enemyX = 0) {
   const pressed = new Set<GK>();
@@ -53,4 +55,12 @@ test("Attacking：没有追击对象时松开上下", () => {
   new BotState_Attacking(ctrl as never).update();
   expect(pressed.has(GK.U)).toBe(false);
   expect(pressed.has(GK.D)).toBe(false);
+});
+
+test("Attacking：由状态自身切换到 Attacking", () => {
+  const ctrl = {
+    entity: { hp: 10, state: StateEnum.Attacking },
+    world: { stage: { is_stage_finish: false } },
+  };
+  expect(new BotState_Chasing(ctrl as never).update()).toBe(BSE.Attacking);
 });
