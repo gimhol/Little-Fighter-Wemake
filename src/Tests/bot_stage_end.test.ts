@@ -8,6 +8,7 @@ function setup(state: StateEnum, options: {
   z?: number,
   goingto_x?: number,
   goingto_z?: number,
+  following?: { x: number, z: number },
   in_goto_range?: boolean,
   should_run?: -1 | 0 | 1,
   hp_drink?: object,
@@ -26,6 +27,7 @@ function setup(state: StateEnum, options: {
     },
     goingto_x: options.goingto_x ?? UNSET_NUMBER,
     goingto_z: options.goingto_z ?? UNSET_NUMBER,
+    following: options.following,
     world: {
       stage: {
         is_stage_finish: true,
@@ -74,6 +76,16 @@ test("StageEnd 有 goingto_x 目标时进入 Following", () => {
     z: 0,
     goingto_x: 100,
     goingto_z: 0,
+  });
+  expect(new BotState_StageEnd(ctrl as never).update()).toBe(BSE.Following);
+  expect(calls).toEqual([]);
+});
+
+test("StageEnd 有 following 目标时进入 Following", () => {
+  const { calls, ctrl } = setup(StateEnum.Standing, {
+    x: 300,
+    z: 0,
+    following: { x: 100, z: 0 },
   });
   expect(new BotState_StageEnd(ctrl as never).update()).toBe(BSE.Following);
   expect(calls).toEqual([]);
