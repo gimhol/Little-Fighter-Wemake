@@ -1207,10 +1207,10 @@ export class BotController extends BaseController {
       // 有存活人类队友
       if (this.world.alive_players_count_by_team.get(me.team)) {
 
-        // 非stay不喝
-        if (this.behavior !== BotBehavior.Stay) return false;
+        // // 非stay不喝
+        // if (this.behavior !== BotBehavior.Stay) return false;
 
-        // 喝stay附近的
+        // 喝附近的
         return abs(this.goingto_x - e.x) <= 150;
       }
 

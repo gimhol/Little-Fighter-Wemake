@@ -8,7 +8,8 @@ export class BotState_Following extends BotState_Base {
     this.ctrl.keys_up(AGK);
   }
   override update() {
-    const next = this.check_common_state(false);
+    const next = this.check_alive_state()
+      ?? this.check_attacking_state();
     if (next) return next;
     if (this.handle_defends('hd_f')) return;
     if (this.handle_block()) return;
@@ -20,7 +21,7 @@ export class BotState_Following extends BotState_Base {
     const en_x = c.following?.x ?? c.goingto_x;
     const en_z = c.following?.z ?? c.goingto_z;
     if (en_x == UNSET_NUMBER || en_z == UNSET_NUMBER)
-      return BSE.Idle;
+      return this.stage.is_stage_finish ? BSE.StageEnd : BSE.Idle;
     const should_run = me.frame.state == StateEnum.Walking && this.ctrl.should_run('sr_f', en_x)
     if (should_run) c.dbh(should_run > 0 ? GK.R : GK.L)
     else c.walk_toward(en_x, en_z, 10);
@@ -31,6 +32,8 @@ export class BotState_Following extends BotState_Base {
       this.ctrl.key_down(me.facing < 0 ? GK.R : GK.L)
     }
     // TODO: 是不是该想个办法让持续位移招式（dennis d>j）停下来？
-    return me.holding?.base_type === WT.Drink && this.can_drink() ? BSE.Drinking : BSE.Idle;
+    if (me.holding?.base_type === WT.Drink && this.can_drink())
+      return BSE.Drinking;
+    return this.stage.is_stage_finish ? BSE.StageEnd : BSE.Idle;
   }
 }

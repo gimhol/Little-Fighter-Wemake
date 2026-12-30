@@ -16,7 +16,8 @@ export class BotState_Drinking extends BotState_Base {
   }
 
   override update(): BSE | undefined {
-    const next = this.check_common_state(false, false);
+    const next = this.check_alive_state()
+      ?? this.check_attacking_state();
     if (next) return next;
 
     const { c, me, av } = this;

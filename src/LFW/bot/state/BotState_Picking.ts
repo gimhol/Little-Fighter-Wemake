@@ -17,9 +17,13 @@ export class BotState_Picking extends BotState_Base {
 
   override update(): BSE | undefined {
     const { c, me } = this;
-    const next = this.check_common_state(true, false);
+    const next = this.check_alive_state()
+      ?? this.check_attacking_state()
+      ?? this.check_drinking_state();
     if (next) return next;
-    if (c.is_leave_goto_range(me)) return BSE.Following;
+    // 关卡结束时饮料可能就在集结/停留点附近，先捡完再回目标点
+    if (!this.stage.is_stage_finish && c.is_leave_goto_range(me))
+      return BSE.Following;
 
     const hp_drink = this.hp_drink;
     const target = hp_drink ?? this.pickup;

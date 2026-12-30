@@ -17,7 +17,10 @@ function throw_desire(wt: WeaponEnum | undefined): number {
 export class BotState_Chasing extends BotState_Base {
   readonly key = BSE.Chasing;
   override update(): BSE | undefined {
-    const next = this.check_common_state();
+    const next = this.check_alive_state()
+      ?? this.check_stage_end_state()
+      ?? this.check_attacking_state()
+      ?? this.check_drinking_state();
     if (next) return next;
     const { ctrl: c } = this;
     const me = c.entity;

@@ -27,7 +27,10 @@ export class BotState_Idle extends BotState_Base {
     }
   }
   override update() {
-    const next = this.check_common_state();
+    const next = this.check_alive_state()
+      ?? this.check_stage_end_state()
+      ?? this.check_attacking_state()
+      ?? this.check_drinking_state();
     if (next) return next;
     const { c, me } = this;
     if (c.is_leave_goto_range(me))
