@@ -1195,6 +1195,7 @@ export class BotController extends BaseController {
   }
 
   should_pick_drink(e: Entity): boolean {
+    if (this.difficulty <= Difficulty.Normal) return false;
     const counts = this.world.fighter_counts;
     if (!counts) return true;
     const me = this.entity;

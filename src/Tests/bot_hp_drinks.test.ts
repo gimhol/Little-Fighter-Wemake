@@ -1,5 +1,5 @@
 import { BotController } from "@/LFW/bot/BotController";
-import { Defines } from "@/LFW/defines";
+import { Defines, Difficulty } from "@/LFW/defines";
 import { EntitySections } from "@/LFW/EntitySections";
 import type { Entity } from "@/LFW/entity/Entity";
 
@@ -25,7 +25,7 @@ function setup() {
       player_l: 0, player_r: 1000, near: 0, far: 100
     },
     puppets: new Map(),
-    dataset: { difficulty: 0 },
+    dataset: { difficulty: Difficulty.Difficult },
   };
   const me = {
     id: 1,
@@ -94,4 +94,16 @@ test("可补充MP达到300时 mp_drinks 存左右最近的可补蓝饮料", () =
   (me as unknown as { mp: number }).mp = 1;
   ctrl.update_mp_drinks();
   expect(ctrl.mp_drinks.targets).toHaveLength(0);
+});
+
+test("Easy/Normal 难度不拾取饮料", () => {
+  for (const difficulty of [Difficulty.Easy, Difficulty.Normal]) {
+    const { ctrl, lfw } = setup();
+    ctrl.difficulty = difficulty;
+    lfw.drinks.add(make({ id: 2, x: 200, healable: true, mp: true }));
+    ctrl.update_hp_drinks();
+    ctrl.update_mp_drinks();
+    expect(ctrl.hp_drinks.targets).toHaveLength(0);
+    expect(ctrl.mp_drinks.targets).toHaveLength(0);
+  }
 });

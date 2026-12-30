@@ -1,4 +1,5 @@
 import { BotController } from "@/LFW/bot/BotController";
+import { Difficulty } from "@/LFW/defines";
 import { EntityCounts } from "@/LFW/EntityCounts";
 
 function setup() {
@@ -8,6 +9,7 @@ function setup() {
   Object.assign(ctrl, {
     entity: me,
     world: { fighter_counts: counts },
+    difficulty: Difficulty.Difficult,
   });
   return { counts, ctrl };
 }
