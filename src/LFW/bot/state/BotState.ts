@@ -25,9 +25,26 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
   get me(): Entity { return this.ctrl.entity }
   get en(): Entity | undefined { return this.ctrl.chasings.get() }
   get weapon(): Entity | undefined { return this.ctrl.weapons.get() }
-  get hp_drink(): Entity | undefined { return this.ctrl.hp_drinks.get() }
-  get mp_drink(): Entity | undefined { return this.ctrl.mp_drinks.get() }
-  get pickup(): Entity | undefined { return this.closest(this.weapon, this.hp_drink, this.mp_drink) }
+  has_front_enemy(): boolean {
+    const en = this.en;
+    if (!en) return false;
+    const me = this.me;
+    if ((en.x - me.x) * me.facing <= 0) return false;
+    const { w_atk_min_z, w_atk_max_z } = this.c.dataset;
+    return between(round(en.z - me.z), w_atk_min_z, w_atk_max_z);
+  }
+  get hp_drink(): Entity | undefined {
+    if (this.has_front_enemy()) return;
+    return this.ctrl.hp_drinks.get();
+  }
+  get mp_drink(): Entity | undefined {
+    if (this.has_front_enemy()) return;
+    return this.ctrl.mp_drinks.get();
+  }
+  get pickup(): Entity | undefined {
+    if (this.me.holding) return;
+    return this.closest(this.weapon, this.hp_drink, this.mp_drink);
+  }
   get av(): Entity | undefined { return this.ctrl.avoidings.get() }
   constructor(ctrl: BotController) {
     this.ctrl = ctrl;

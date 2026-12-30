@@ -25,8 +25,13 @@ export class BotState_Drinking extends BotState_Base {
       return BSE.Idle;
     }
     if (!this.can_drink() && this.is_drink_full()) {
-      c.keys_up(AGK).click(GK.s);
-      return BSE.Idle;
+      c.keys_up(AGK);
+      if (this.can_drop_key()) {
+        c.click(GK.s);
+        return BSE.Idle;
+      }
+      if (me.state === SE.Drink) c.click(GK.d);
+      return;
     }
     if (c.is_leave_goto_range(me))
       return BSE.Following;
@@ -53,6 +58,20 @@ export class BotState_Drinking extends BotState_Base {
       me.state !== SE.Rowing
     ) {
       c.click(GK.d);
+    }
+  }
+
+  private can_drop_key(): boolean {
+    switch (this.me.state) {
+      case SE.Standing:
+      case SE.Walking:
+      case SE.Running:
+      case SE.Jump:
+      case SE.Dash:
+      case SE.Rowing:
+        return true;
+      default:
+        return false;
     }
   }
 }

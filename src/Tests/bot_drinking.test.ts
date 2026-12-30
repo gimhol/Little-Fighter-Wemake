@@ -1,5 +1,5 @@
 import { BotState_Drinking } from "@/LFW/bot/state/BotState_Drinking";
-import { GK, WT } from "@/LFW/defines";
+import { GK, StateEnum, WT } from "@/LFW/defines";
 
 function make(overrides: {
   hp?: number,
@@ -19,6 +19,7 @@ function make(overrides: {
     hp_r: 100,
     mp: 50,
     mp_max: 100,
+    state: StateEnum.Standing,
     blockers: { size: 0 },
     frame: {},
     holding: {
@@ -44,6 +45,7 @@ function make(overrides: {
     },
     is_leave_goto_range: () => false,
     handle_bot_actions: () => false,
+    _false: () => false,
     pressed,
   };
   return new BotState_Drinking(ctrl as never);
@@ -93,4 +95,19 @@ test("没有补满时不主动 drop", () => {
   drink.hp_h_value = 4;
   state.update();
   expect((state.ctrl as unknown as { pressed: GK[] }).pressed).not.toContain(GK.s);
+});
+
+test("Drink 状态满时先取消饮用，下一帧再按 drop", () => {
+  const state = make({
+    hp: 100, hp_max: 100, hp_r: 100, mp: 100, mp_max: 100,
+  });
+  const entity = state.ctrl.entity as unknown as { state: StateEnum };
+  entity.state = StateEnum.Drink;
+  expect(state.update()).toBeUndefined();
+  const pressed = (state.ctrl as unknown as { pressed: GK[] }).pressed;
+  expect(pressed).toContain(GK.d);
+  expect(pressed).not.toContain(GK.s);
+  entity.state = StateEnum.Standing;
+  expect(state.update()).toBe("Idle");
+  expect(pressed).toContain(GK.s);
 });

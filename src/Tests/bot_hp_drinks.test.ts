@@ -77,6 +77,18 @@ test("Idle 和 StageEnd 状态下可补血量非0即可选取补血饮料", () =
   }
 });
 
+test("从 Idle 进入 Picking 后保留低可补血量的补血饮料目标", () => {
+  const { ctrl, me, lfw } = setup();
+  (me as unknown as { hp_r: number }).hp_r = 101;
+  const drink = make({ id: 2, x: 200, healable: true });
+  lfw.drinks.add(drink);
+  ctrl.update_hp_drinks();
+  expect(ctrl.hp_drinks.targets).toContain(drink);
+  ctrl.fsm.use(BSE.Picking);
+  ctrl.update_hp_drinks();
+  expect(ctrl.hp_drinks.targets).toContain(drink);
+});
+
 test("仅一边有符合条件的饮料时 hp_drinks 只存一个", () => {
   const { ctrl, lfw } = setup();
   const beer = make({ id: 2, x: 250, healable: false });

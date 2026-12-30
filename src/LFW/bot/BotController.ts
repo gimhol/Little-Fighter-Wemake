@@ -1174,7 +1174,10 @@ export class BotController extends BaseController {
     const recoverable = me.hp_r - me.hp;
     if (recoverable <= 0) return;
     const bot_state = this.fsm.state?.key;
-    if (bot_state !== BSE.Idle && bot_state !== BSE.StageEnd && recoverable < 200)
+    if (bot_state !== BSE.Idle
+      && bot_state !== BSE.StageEnd
+      && bot_state !== BSE.Picking
+      && recoverable < 200)
       return;
     const healable = (e: Entity) =>
       !!e.drink && !e.drink.hp_h_empty && this.should_pick_drink(e);
