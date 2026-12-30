@@ -1,5 +1,5 @@
 import { BotState_Drinking } from "@/LFW/bot/state/BotState_Drinking";
-import { WT } from "@/LFW/defines";
+import { GK, WT } from "@/LFW/defines";
 
 function make(overrides: {
   hp?: number,
@@ -30,10 +30,17 @@ function make(overrides: {
     },
     ...overrides,
   };
+  const pressed: GK[] = [];
   const ctrl = {
     entity: me,
     world: { stage: { is_stage_finish: false } },
     avoidings: { get: () => undefined },
+    keys_up: () => ctrl,
+    click: (key: GK) => {
+      pressed.push(key);
+      return ctrl;
+    },
+    pressed,
   };
   return new BotState_Drinking(ctrl as never);
 }
@@ -63,4 +70,12 @@ test("对应属性已满或饮料组分已空时不再进入 Drinking", () => {
     hp: 100, mp: 50,
     drink: { hp_h_empty: true, hp_r_empty: true, mp_h_empty: true },
   }).can_drink()).toBe(false);
+});
+
+test("饮料无法再补时按下 drop 键", () => {
+  const state = make({
+    hp: 100, hp_max: 100, hp_r: 100, mp: 100, mp_max: 100,
+  });
+  expect(state.update()).toBe("Idle");
+  expect((state.ctrl as unknown as { pressed: GK[] }).pressed).toContain(GK.s);
 });

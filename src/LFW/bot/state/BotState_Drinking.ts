@@ -20,8 +20,12 @@ export class BotState_Drinking extends BotState_Base {
     if (next) return next;
 
     const { c, me, av } = this;
-    if (me.holding?.base_type !== WT.Drink || !this.can_drink()) {
+    if (me.holding?.base_type !== WT.Drink) {
       c.keys_up(AGK);
+      return BSE.Idle;
+    }
+    if (!this.can_drink()) {
+      c.keys_up(AGK).click(GK.s);
       return BSE.Idle;
     }
     if (c.is_leave_goto_range(me))
