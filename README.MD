@@ -8,11 +8,11 @@
 
 觉得这个项目还不错？Star 支持一下吧.
 
-**玩法、美术、音效音乐来自"Little Fighter 2", 原作：Marti Wong，Starsky Wong.**
-
-**原作者Marti Wong现已推出《[Little Fighter 2 Remastered](https://lf2.net/)》，请在[Steam](https://store.steampowered.com/app/3249650)购买，以支持原作者。**
-
 **由于 [LF2R](https://store.steampowered.com/app/3249650) 即将上线 LF2 2.0 的素材，届时本项目将不再 Release 涉及 LF2 素材的版本，已发布的涉及 LF2 素材的版本也将一并移除。**
+
+玩法、美术、音效音乐来自"Little Fighter 2", 原作：Marti Wong，Starsky Wong.
+
+原作者Marti Wong现已推出《[Little Fighter 2 Remastered](https://lf2.net/)》，请在[Steam](https://store.steampowered.com/app/3249650)购买，以支持原作者。
 
 ## 快捷链接
 
