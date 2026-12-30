@@ -1,0 +1,66 @@
+import { BotState_Drinking } from "@/LFW/bot/state/BotState_Drinking";
+import { WT } from "@/LFW/defines";
+
+function make(overrides: {
+  hp?: number,
+  hp_max?: number,
+  hp_r?: number,
+  mp?: number,
+  mp_max?: number,
+  drink?: {
+    hp_h_empty: boolean,
+    hp_r_empty: boolean,
+    mp_h_empty: boolean,
+  }
+}) {
+  const me = {
+    hp: 100,
+    hp_max: 100,
+    hp_r: 100,
+    mp: 50,
+    mp_max: 100,
+    holding: {
+      base_type: WT.Drink,
+      drink: {
+        hp_h_empty: false,
+        hp_r_empty: true,
+        mp_h_empty: true,
+        ...overrides.drink,
+      },
+    },
+    ...overrides,
+  };
+  const ctrl = {
+    entity: me,
+    world: { stage: { is_stage_finish: false } },
+    avoidings: { get: () => undefined },
+  };
+  return new BotState_Drinking(ctrl as never);
+}
+
+test("满血满蓝时饮料不能再补，不进入 Drinking", () => {
+  const state = make({
+    hp: 100, hp_max: 100, hp_r: 100, mp: 100, mp_max: 100,
+  });
+  expect(state.can_drink()).toBe(false);
+});
+
+test("饮料还有可恢复的HP/HP_R/MP时进入 Drinking", () => {
+  expect(make({ hp: 99 }).can_drink()).toBe(true);
+  expect(make({
+    hp: 100, hp_r: 99,
+    drink: { hp_h_empty: true, hp_r_empty: false, mp_h_empty: true },
+  }).can_drink()).toBe(true);
+  expect(make({
+    hp: 100, mp: 99,
+    drink: { hp_h_empty: true, hp_r_empty: true, mp_h_empty: false },
+  }).can_drink()).toBe(true);
+});
+
+test("对应属性已满或饮料组分已空时不再进入 Drinking", () => {
+  expect(make({ hp: 100 }).can_drink()).toBe(false);
+  expect(make({
+    hp: 100, mp: 50,
+    drink: { hp_h_empty: true, hp_r_empty: true, mp_h_empty: true },
+  }).can_drink()).toBe(false);
+});

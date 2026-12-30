@@ -125,8 +125,17 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
     if (next) return next;
     if (this.stage.is_stage_finish) return BSE.StageEnd;
     if (this.me.state === StateEnum.Attacking) return BSE.Attacking;
-    if (check_drink && this.me.holding?.base_type === WeaponEnum.Drink)
+    if (check_drink && this.me.holding?.base_type === WeaponEnum.Drink && this.can_drink())
       return BSE.Drinking;
+  }
+
+  can_drink(): boolean {
+    const me = this.me;
+    const drink = me.holding?.drink;
+    if (!drink) return false;
+    return (!drink.hp_h_empty && me.hp < me.hp_max)
+      || (!drink.hp_r_empty && me.hp_r < me.hp_max)
+      || (!drink.mp_h_empty && me.mp < me.mp_max);
   }
 
   protected move_away_from(av: Entity): void {

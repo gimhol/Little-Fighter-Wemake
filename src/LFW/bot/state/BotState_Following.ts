@@ -31,6 +31,6 @@ export class BotState_Following extends BotState_Base {
       this.ctrl.key_down(me.facing < 0 ? GK.R : GK.L)
     }
     // TODO: 是不是该想个办法让持续位移招式（dennis d>j）停下来？
-    return me.holding?.base_type === WT.Drink ? BSE.Drinking : BSE.Idle;
+    return me.holding?.base_type === WT.Drink && this.can_drink() ? BSE.Drinking : BSE.Idle;
   }
 }

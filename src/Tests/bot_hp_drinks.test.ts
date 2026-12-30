@@ -1,5 +1,5 @@
 import { BotController } from "@/LFW/bot/BotController";
-import { Defines, Difficulty } from "@/LFW/defines";
+import { BSE, Defines, Difficulty } from "@/LFW/defines";
 import { EntitySections } from "@/LFW/EntitySections";
 import type { Entity } from "@/LFW/entity/Entity";
 
@@ -60,8 +60,21 @@ test("可补充血量达到200时 hp_drinks 存左右最近的可补血饮料", 
   expect(ctrl.hp_drinks.targets).not.toContain(beer);
 
   (me as unknown as { hp_r: number }).hp_r = 299;
+  ctrl.fsm.use(BSE.Chasing);
   ctrl.update_hp_drinks();
   expect(ctrl.hp_drinks.targets).toHaveLength(0);
+});
+
+test("Idle 和 StageEnd 状态下可补血量非0即可选取补血饮料", () => {
+  for (const state of [BSE.Idle, BSE.StageEnd]) {
+    const { ctrl, me, lfw } = setup();
+    ctrl.fsm.use(state);
+    (me as unknown as { hp_r: number }).hp_r = 101;
+    const drink = make({ id: 2, x: 200, healable: true });
+    lfw.drinks.add(drink);
+    ctrl.update_hp_drinks();
+    expect(ctrl.hp_drinks.targets).toContain(drink);
+  }
 });
 
 test("仅一边有符合条件的饮料时 hp_drinks 只存一个", () => {
