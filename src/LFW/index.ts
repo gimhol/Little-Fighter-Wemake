@@ -1,6 +1,8 @@
 /*** AUTO EXPORT START ***/
 export * from "./Camera";
 export * from "./Cases";
+export * from "./EntityCounts";
+export * from "./EntitySections";
 export * from "./Factory";
 export * from "./I18N";
 export * from "./ILFWCallback";

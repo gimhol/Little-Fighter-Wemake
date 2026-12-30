@@ -21,12 +21,12 @@ export class BotState_Picking extends BotState_Base {
     if (next) return next;
     if (c.is_leave_goto_range(me)) return BSE.Following;
 
-    const target = this.pickup;
-    if (!target) return BSE.Idle;
-    if (me.holding || target.bearer) return BSE.Idle;
+    const weapon = this.weapon;
+    if (!weapon) return BSE.Idle;
+    if (me.holding || weapon.bearer) return BSE.Idle;
 
     const enemy = c.chasings.get();
-    const closest = this.closest(enemy, target);
+    const closest = this.closest(enemy, weapon);
     if (closest && closest === enemy)
       return this.c.should_space(enemy) ? BSE.Spacing : BSE.Chasing;
 
@@ -35,7 +35,7 @@ export class BotState_Picking extends BotState_Base {
     if (this.handle_block()) return;
 
     const { x: mx, z: mz } = me;
-    const { x: tx, z: tz } = target;
+    const { x: tx, z: tz } = weapon;
     const rx = round(me.facing * (tx - mx));
     const rz = round(tz - mz);
     const dir: -1 | 1 = tx >= mx ? 1 : -1;
@@ -66,7 +66,7 @@ export class BotState_Picking extends BotState_Base {
 
     /* 还远：按欲望值决定要不要跑过去 */
     if (far) {
-      const run_desire = c.should_run('sr_p', target.x);
+      const run_desire = c.should_run('sr_p', weapon.x);
       if (run_desire > 0) {
         c.dbh(GK.R).end(GK.R).key_up(GK.L);
         return;

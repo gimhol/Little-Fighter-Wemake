@@ -1,0 +1,97 @@
+import { BotController } from "@/LFW/bot/BotController";
+import { Defines } from "@/LFW/defines";
+import { EntitySections } from "@/LFW/EntitySections";
+import type { Entity } from "@/LFW/entity/Entity";
+
+function make(at: { id: number, x: number, healable?: boolean, mp?: boolean }) {
+  return {
+    id: at.id,
+    x: at.x,
+    z: 0,
+    drink: { hp_h_empty: !at.healable, mp_h_empty: !at.mp }
+  } as unknown as Entity;
+}
+
+function setup() {
+  const lfw = {
+    players: new Map(),
+    mt: { mark: "", range: (a: number) => a },
+    drinks: null as unknown as EntitySections,
+  };
+  const world = {
+    lfw,
+    stage: {
+      id: Defines.VOID_STAGE.id,
+      player_l: 0, player_r: 1000, near: 0, far: 100
+    },
+    puppets: new Map(),
+    dataset: { difficulty: 0 },
+  };
+  const me = {
+    id: 1,
+    x: 300,
+    z: 0,
+    hp: 100,
+    hp_r: 300,
+    hp_max: 400,
+    mp: 0,
+    mp_max: 300,
+    lfw,
+    world,
+  } as unknown as Entity;
+  const ctrl = new BotController("", me);
+  lfw.drinks = new EntitySections(lfw as never);
+  return { ctrl, me, lfw };
+}
+
+test("可补充血量达到200时 hp_drinks 存左右最近的可补血饮料", () => {
+  const { ctrl, me, lfw } = setup();
+  const beer = make({ id: 2, x: 250, healable: false });
+  const left = make({ id: 3, x: 200, healable: true });
+  const right = make({ id: 4, x: 350, healable: true });
+  lfw.drinks.add(beer);
+  lfw.drinks.add(left);
+  lfw.drinks.add(right);
+
+  ctrl.update_hp_drinks();
+  expect(ctrl.hp_drinks.targets).toHaveLength(2);
+  expect(ctrl.hp_drinks.targets).toContain(left);
+  expect(ctrl.hp_drinks.targets).toContain(right);
+  expect(ctrl.hp_drinks.targets).not.toContain(beer);
+
+  (me as unknown as { hp_r: number }).hp_r = 299;
+  ctrl.update_hp_drinks();
+  expect(ctrl.hp_drinks.targets).toHaveLength(0);
+});
+
+test("仅一边有符合条件的饮料时 hp_drinks 只存一个", () => {
+  const { ctrl, lfw } = setup();
+  const beer = make({ id: 2, x: 250, healable: false });
+  const right = make({ id: 3, x: 350, healable: true });
+  lfw.drinks.add(beer);
+  lfw.drinks.add(right);
+
+  ctrl.update_hp_drinks();
+  expect(ctrl.hp_drinks.targets).toHaveLength(1);
+  expect(ctrl.hp_drinks.targets[0]).toBe(right);
+});
+
+test("可补充MP达到300时 mp_drinks 存左右最近的可补蓝饮料", () => {
+  const { ctrl, me, lfw } = setup();
+  const empty = make({ id: 2, x: 250 });
+  const left = make({ id: 3, x: 200, mp: true });
+  const right = make({ id: 4, x: 350, mp: true });
+  lfw.drinks.add(empty);
+  lfw.drinks.add(left);
+  lfw.drinks.add(right);
+
+  ctrl.update_mp_drinks();
+  expect(ctrl.mp_drinks.targets).toHaveLength(2);
+  expect(ctrl.mp_drinks.targets).toContain(left);
+  expect(ctrl.mp_drinks.targets).toContain(right);
+  expect(ctrl.mp_drinks.targets).not.toContain(empty);
+
+  (me as unknown as { mp: number }).mp = 1;
+  ctrl.update_mp_drinks();
+  expect(ctrl.mp_drinks.targets).toHaveLength(0);
+});

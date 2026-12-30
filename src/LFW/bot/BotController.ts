@@ -97,7 +97,13 @@ export class BotController extends BaseController {
   readonly defends: NearestTargets;
 
   /** 待拾取的武器 */
-  readonly pickups: NearestTargets;
+  readonly weapons: NearestTargets;
+  
+  /** 待拾取补血道具 */
+  readonly hp_drinks: NearestTargets;
+
+  /** 待拾取补蓝道具 */
+  readonly mp_drinks: NearestTargets;
 
   behavior: BotBehavior = BotBehavior.Move;
   goingto_x: number = UNSET_NUMBER;
@@ -341,7 +347,9 @@ export class BotController extends BaseController {
     this.chasings = new NearestTargets(entity, D.AI_MAX_CHASINGS_ENEMIES);
     this.avoidings = new NearestTargets(entity, D.AI_MAX_AVOIDING_ENEMIES);
     this.defends = new NearestTargets(entity, D.AI_MAX_DEFENDS_ENEMIES);
-    this.pickups = new NearestTargets(entity, 1);
+    this.weapons = new NearestTargets(entity, 1);
+    this.hp_drinks = new NearestTargets(entity, 2);
+    this.mp_drinks = new NearestTargets(entity, 2);
   }
 
   override reset(player_id: string, entity: Entity): void {
@@ -349,7 +357,9 @@ export class BotController extends BaseController {
     this.chasings.clear();
     this.avoidings.clear();
     this.defends.clear();
-    this.pickups.clear();
+    this.weapons.clear();
+    this.hp_drinks.clear();
+    this.mp_drinks.clear();
     this.goingto_x = UNSET_NUMBER;
     this.goingto_y = UNSET_NUMBER;
     this.goingto_z = UNSET_NUMBER;
@@ -614,6 +624,10 @@ export class BotController extends BaseController {
 
     return e.state == StateEnum.Weapon_OnGround ||
       e.state == StateEnum.HeavyWeapon_OnGround;
+  }
+
+  readonly should_pick_weapon = (e: Entity): boolean => {
+    return e.base_type !== WT.Drink && this.should_pick(e);
   }
 
   /**
@@ -931,12 +945,12 @@ export class BotController extends BaseController {
 
   /** 放弃当前追击目标：短时间内不再把它当目标 */
   private _give_up(): void {
-    const en = this.chasings.get() ?? this.pickups.get();
+    const en = this.chasings.get() ?? this.weapons.get();
     if (en) {
       this.unreachable = en;
       this.unreachable_until = this.time + UNREACHABLE_COOLDOWN;
       this.chasings.clear();
-      this.pickups.clear();
+      this.weapons.clear();
       if (this.lfw.mt.debugging) this._case('bot_give_up', en.id);
     }
     this.stuck_time = 0;
@@ -948,7 +962,7 @@ export class BotController extends BaseController {
     if (!me.mounted || !other.mounted) {
       this.avoidings.clear();
       this.chasings.clear();
-      this.pickups.clear();
+      this.weapons.clear();
       this.defends.clear();
       if (other == this.watching)
         this.watching = null;
@@ -972,8 +986,8 @@ export class BotController extends BaseController {
         return;
       }
     } else if (is_weapon(other)) {
-      if (this.should_pick(other)) {
-        this.pickups.check(other)
+      if (this.should_pick_weapon(other)) {
+        this.weapons.check(other)
         return;
       }
       if (this.entity.is_ally(other)) {
@@ -1003,7 +1017,7 @@ export class BotController extends BaseController {
     } else {
       this.avoidings.del(other);
       this.chasings.del(other);
-      this.pickups.del(other);
+      this.weapons.del(other);
       this.defends.del(other);
     }
   }
@@ -1110,8 +1124,10 @@ export class BotController extends BaseController {
         this.following = null;
       this.chasings.filter(this.should_chase);
       this.chasings.sort()
-      this.pickups.filter(this.should_pick);
-      this.pickups.sort()
+      this.weapons.filter(this.should_pick_weapon);
+      this.weapons.sort()
+      this.update_hp_drinks();
+      this.update_mp_drinks();
       this.avoidings.filter(this.should_avoid);
       this.avoidings.sort()
       this.defends.filter(this.should_defend);
@@ -1119,7 +1135,9 @@ export class BotController extends BaseController {
     } else {
       this.following = null;
       this.chasings.clear()
-      this.pickups.clear()
+      this.weapons.clear()
+      this.hp_drinks.clear()
+      this.mp_drinks.clear()
       this.avoidings.clear()
       this.defends.clear()
     }
@@ -1148,6 +1166,30 @@ export class BotController extends BaseController {
       if (nf) ret.fire2(nf, this.time, '', 'bot')
     }
     return ret;
+  }
+
+  update_hp_drinks(): void {
+    this.hp_drinks.clear();
+    const me = this.entity;
+    if (me.hp_r - me.hp < 200) return;
+    const healable = (e: Entity) => !!e.drink && !e.drink.hp_h_empty;
+    const left = this.lfw.drinks.left_near(me, healable);
+    const right = this.lfw.drinks.right_near(me, healable);
+    if (left) this.hp_drinks.check(left);
+    if (right) this.hp_drinks.check(right);
+    this.hp_drinks.sort();
+  }
+
+  update_mp_drinks(): void {
+    this.mp_drinks.clear();
+    const me = this.entity;
+    if (me.mp_max - me.mp < 300) return;
+    const mp_healable = (e: Entity) => !!e.drink && !e.drink.mp_h_empty;
+    const left = this.lfw.drinks.left_near(me, mp_healable);
+    const right = this.lfw.drinks.right_near(me, mp_healable);
+    if (left) this.mp_drinks.check(left);
+    if (right) this.mp_drinks.check(right);
+    this.mp_drinks.sort();
   }
 
   /** Easy 难度每三帧只响应两帧；dummy 是脚本控制，不参与节流 */
@@ -1258,7 +1300,7 @@ export class BotController extends BaseController {
       case BRT.Defend:
         return this.defends.get();
       case BRT.Pickup:
-        return this.pickups.get();
+        return this.weapons.get();
       case BRT.Chasing: {
         const ret = this.chasings.get() ?? this.watching ?? undefined;
         if (!is_fighter(ret)) return;
@@ -1437,7 +1479,7 @@ export class BotController extends BaseController {
     this.chasings.write(w);
     this.avoidings.write(w);
     this.defends.write(w);
-    this.pickups.write(w);
+    this.weapons.write(w);
     if (this.bot_frame === void 0) w.u8(0);
     else { w.u8(1); w.str(this.bot_frame); }
   }
@@ -1471,7 +1513,7 @@ export class BotController extends BaseController {
     this.chasings.read(r);
     this.avoidings.read(r);
     this.defends.read(r);
-    this.pickups.read(r);
+    this.weapons.read(r);
     this.bot_id = void 0;
     this.bot = void 0;
     this.check_bot();

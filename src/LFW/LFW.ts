@@ -13,6 +13,7 @@ import { GAME_ZIP_INFO, type IGameZipInfo } from "./defines/IFullGameZipInfo";
 import * as I from "./ditto";
 import type { Entity } from './entity/Entity';
 import { is_ball_data, is_bot_ctrl, is_entity_data, is_fighter, is_fighter_data, is_human_ctrl, is_weapon_data } from './entity/type_check';
+import { EntitySections } from "./EntitySections";
 import { Factory } from "./Factory";
 import * as Helper from "./helper";
 import { I18N } from "./I18N";
@@ -102,6 +103,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   static get entities() { return this.instance?.entities }
   static get fighters() { return this.instance?.fighters }
   static get weapons() { return this.instance?.weapons }
+  static get drinks() { return this.instance?.drinks }
   static get balls() { return this.instance?.balls }
   static get bg() { return this.world?.bg }
   static get stage() { return this.world?.stage }
@@ -346,6 +348,7 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   ]);
   readonly fighters = new Helper.CharactersHelper(this);
   readonly weapons = new Helper.WeaponsHelper(this);
+  readonly drinks = new EntitySections(this);
   readonly entities = new Helper.ObjectsHelper(this);
   readonly objects = new Helper.ObjectsHelper(this);
   readonly balls = new Helper.BallsHelper(this);

@@ -801,6 +801,7 @@ export class World {
     const len = entities.length;
     entities.sort(x_sorter);
     this.weapon_counts.clear();
+    this.lfw.drinks.clear();
 
     this.fighter_counts.clear();
 
@@ -810,6 +811,8 @@ export class World {
 
       if (is_weapon(a)) 
         this.weapon_counts.add(a.x);
+      if (a.is_on_ground && a.drink)
+        this.lfw.drinks.add(a);
       if (is_fighter(a) && a.hp > 0) 
         this.fighter_counts.add(a.x, a.team);
       
@@ -1280,6 +1283,7 @@ export class World {
     this.collision_store.reset();
     this._gones.clear();
     this.weapon_counts.clear();
+    this.lfw.drinks.clear();
     this.pairs_compared = 0;
   }
 
