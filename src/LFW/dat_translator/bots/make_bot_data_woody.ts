@@ -66,7 +66,7 @@ export function make_bot_data_woody(): BotMaker {
       {
         action_id: "d^a",
         desire: 2664,
-        eray: [{ x: 1, z: 0, min_x: -10, max_x: 120, max_d: 900 }],
+        eray: [{ x: 1, z: 0, min_x: -10, max_x: 100, max_d: 900 }],
         keys: ["d", "U", "a"]
       },
       // d^j

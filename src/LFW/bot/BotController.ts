@@ -30,6 +30,12 @@ import { abs, between, max, round } from '../utils/math/base';
 import { clamp } from '../utils/math/clamp';
 import { rf } from '../utils/math/round_float';
 import { NearestTargets } from "./NearestTargets";
+import {
+  can_drink_entity,
+  can_drop_key_for,
+  is_drink_full_for,
+  should_drop_drink_for,
+} from "./drink_helper";
 import { BotState_Avoiding } from './state/BotState_Avoiding';
 import { BotState_Attacking } from './state/BotState_Attacking';
 import { BotState_Chasing } from './state/BotState_Chasing';
@@ -98,7 +104,7 @@ export class BotController extends BaseController {
 
   /** 待拾取的武器 */
   readonly weapons: NearestTargets;
-  
+
   /** 待拾取补血道具 */
   readonly hp_drinks: NearestTargets;
 
@@ -604,23 +610,11 @@ export class BotController extends BaseController {
     if (!between(en_x, l, r)) return false;
 
     if (this.difficulty === Difficulty.Easy) return false;
-    if (this.difficulty === Difficulty.Normal && e.base_type === WT.Drink) return false;
 
     const abs_dx = abs(me.x - en_x);
     if (abs_dx > D.AI_PICK_WEAPON_RANGE_X) return false;
     if (abs(en_z - me.z) > D.AI_PICK_WEAPON_RANGE_Z) return false;
     if (this.is_leave_goto_range(e)) return false;
-
-    do {
-      if (this.stage.id === D.VOID_STAGE.id) break;
-      if (e.base_type !== WT.Drink) break;
-      if (me.team == this.stage.team) break;
-      if (!e.data.base.drink?.hp_h_total) return false;
-      if (me.hp >= rf(2 * me.hp_max / 3)) return false;
-      if (!this.world.alive_players_count_by_team.get(me.team)) break;
-      if (this.behavior != BotBehavior.Stay) return false;
-      if (abs_dx > 100) return false;
-    } while (0);
 
     return e.state == StateEnum.Weapon_OnGround ||
       e.state == StateEnum.HeavyWeapon_OnGround;
@@ -1142,7 +1136,8 @@ export class BotController extends BaseController {
       this.defends.clear()
     }
     this.bot_frame = void 0;
-    this.fsm.update(1)
+    if (!this._handle_drop_drink())
+      this.fsm.update(1)
 
     if (this.lfw.mt.debugging && this.queue.length)
       this._case(`bot_keys`, this.queue.join(';'))
@@ -1169,18 +1164,8 @@ export class BotController extends BaseController {
   }
 
   update_hp_drinks(): void {
-    const prev = this.hp_drinks.get();
     this.hp_drinks.clear();
     const me = this.entity;
-    const recoverable = me.hp_r - me.hp;
-    if (recoverable <= 0) return;
-    const bot_state = this.fsm.state?.key;
-    const continuing = bot_state === BSE.Picking && !!prev && !prev.bearer;
-    if (bot_state !== BSE.Idle
-      && bot_state !== BSE.StageEnd
-      && !continuing
-      && recoverable < 200)
-      return;
     const healable = (e: Entity) =>
       !!e.drink && !e.bearer && !e.drink.hp_h_empty && this.should_pick_drink(e);
     const left = this.lfw.drinks.left_near(me, healable);
@@ -1193,7 +1178,6 @@ export class BotController extends BaseController {
   update_mp_drinks(): void {
     this.mp_drinks.clear();
     const me = this.entity;
-    if (me.mp_max - me.mp < 300) return;
     const mp_healable = (e: Entity) =>
       !!e.drink
       && !e.bearer
@@ -1209,16 +1193,40 @@ export class BotController extends BaseController {
 
   should_pick_drink(e: Entity): boolean {
     if (this.difficulty <= Difficulty.Normal) return false;
-    const { entity: me } = this;
-    if (
-      this.stage.id !== D.VOID_STAGE.id
-      && me.team !== this.stage.team
-      && this.world.alive_players_count_by_team.get(me.team)
-    ) {
-      if (this.behavior !== BotBehavior.Stay) return false;
-      const stay_x = this.goingto_x !== UNSET_NUMBER ? this.goingto_x : me.x;
-      if (abs(stay_x - e.x) > 100) return false;
+    const drink = e.drink;
+    if (!drink || e.bearer) return false;
+    if (this.has_front_enemy(e)) return false;
+    const { me } = this;
+    const heals_hp = !drink.hp_h_empty || (drink.hp_h_value ?? 0) > 0;
+    if (heals_hp) {
+      if (me.hp <= 0 || me.hp >= me.hp_max) return false;
+
+      // 章结束
+      if (!this.stage.is_chapter_finish) {
+        return false;
+      }
+
+      // 有存活人类队友
+      if (this.world.alive_players_count_by_team.get(me.team)) {
+
+        // 非stay不喝
+        if (this.behavior !== BotBehavior.Stay) return false;
+
+        // 喝stay附近的
+        return abs(this.goingto_x - e.x) <= 150;
+      }
+
+      // 无存活人类队友, 结束了
+      if (this.stage.is_stage_finish && this.stage.id != D.VOID_STAGE.id) {
+        return true;
+      }
+
+      return round(me.hp) < round(4 * me.hp_max / 5)
+
+    } else if (me.mp_max - me.mp < 300) {
+      return false;
     }
+
     const counts = this.world.fighter_counts;
     if (!counts) return true;
     const team = me.team;
@@ -1230,6 +1238,46 @@ export class BotController extends BaseController {
     const drink_threat = threat_at(section);
     return drink_threat <= threat_at(counts.section_at(me.x))
       && drink_threat <= threat_at(prev_section);
+  }
+
+  has_front_enemy(drink: Entity): boolean {
+    const en = this.chasings.get();
+    if (!en) return false;
+    const me = this.entity;
+    const drink_dx = drink.x - me.x;
+    if (!drink_dx) return false;
+    const enemy_dx = en.x - me.x;
+    if (enemy_dx * drink_dx <= 0) return false;
+    if (abs(enemy_dx) > 300) return false;
+    const { w_atk_min_z, w_atk_max_z } = this.dataset;
+    return between(round(en.z - me.z), w_atk_min_z, w_atk_max_z);
+  }
+
+  can_drink(): boolean {
+    return can_drink_entity(this.entity);
+  }
+
+  is_drink_full(): boolean {
+    return is_drink_full_for(this.entity);
+  }
+
+  should_drop_drink(): boolean {
+    return should_drop_drink_for(this.entity);
+  }
+
+  can_drop_key(): boolean {
+    return can_drop_key_for(this.entity);
+  }
+
+  private _handle_drop_drink(): boolean {
+    const me = this.entity;
+    if (me.holding?.base_type !== WT.Drink) return false;
+    if (this.fsm.state?.key === BSE.Drinking) return false;
+    if (!this.should_drop_drink()) return false;
+    this.keys_up(AGK);
+    if (this.can_drop_key()) this.click(GK.s);
+    else if (me.state === StateEnum.Drink) this.click(GK.d);
+    return true;
   }
 
   /** Easy 难度每三帧只响应两帧；dummy 是脚本控制，不参与节流 */

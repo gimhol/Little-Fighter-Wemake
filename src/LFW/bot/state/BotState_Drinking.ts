@@ -61,17 +61,4 @@ export class BotState_Drinking extends BotState_Base {
     }
   }
 
-  private can_drop_key(): boolean {
-    switch (this.me.state) {
-      case SE.Standing:
-      case SE.Walking:
-      case SE.Running:
-      case SE.Jump:
-      case SE.Dash:
-      case SE.Rowing:
-        return true;
-      default:
-        return false;
-    }
-  }
 }

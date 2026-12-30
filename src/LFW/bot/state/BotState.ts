@@ -8,6 +8,12 @@ import type { Stage } from "../../stage/Stage";
 import { abs, between, clamp, round, round_float } from "../../utils/math";
 import type { World } from "../../World";
 import type { BotController } from "../BotController";
+import {
+  can_drink_entity,
+  can_drop_key_for,
+  is_drink_full_for,
+  should_drop_drink_for,
+} from "../drink_helper";
 import { closest } from "./closest";
 
 const Z_KEEP_PAD_NUM = 3;
@@ -25,28 +31,8 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
   get me(): Entity { return this.ctrl.entity }
   get en(): Entity | undefined { return this.ctrl.chasings.get() }
   get weapon(): Entity | undefined { return this.ctrl.weapons.get() }
-  has_front_enemy(drink: Entity): boolean {
-    const en = this.en;
-    if (!en) return false;
-    const me = this.me;
-    const drink_dx = drink.x - me.x;
-    if (!drink_dx) return false;
-    const enemy_dx = en.x - me.x;
-    if (enemy_dx * drink_dx <= 0) return false;
-    if (abs(enemy_dx) > 300) return false;
-    const { w_atk_min_z, w_atk_max_z } = this.c.dataset;
-    return between(round(en.z - me.z), w_atk_min_z, w_atk_max_z);
-  }
-  get hp_drink(): Entity | undefined {
-    const list = this.ctrl.hp_drinks;
-    const targets = list.targets?.length ? list.targets : [list.get()];
-    return targets.find(d => d && !d.bearer && !this.has_front_enemy(d));
-  }
-  get mp_drink(): Entity | undefined {
-    const list = this.ctrl.mp_drinks;
-    const targets = list.targets?.length ? list.targets : [list.get()];
-    return targets.find(d => d && !d.bearer && !this.has_front_enemy(d));
-  }
+  get hp_drink(): Entity | undefined { return this.ctrl.hp_drinks.get() }
+  get mp_drink(): Entity | undefined { return this.ctrl.mp_drinks.get() }
   get pickup(): Entity | undefined {
     if (this.me.holding) return;
     return this.closest(this.weapon, this.hp_drink, this.mp_drink);
@@ -153,33 +139,19 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
   }
 
   can_drink(): boolean {
-    const me = this.me;
-    const drink = me.holding?.drink;
-    if (!drink) return false;
-    return (!drink.hp_h_empty && me.hp < me.hp_max)
-      || (!drink.hp_r_empty && me.hp_r < me.hp_max)
-      || (!drink.mp_h_empty && me.mp < me.mp_max);
+    return can_drink_entity(this.me);
   }
 
   is_drink_full(): boolean {
-    const me = this.me;
-    const drink = me.holding?.drink;
-    if (!drink) return false;
-    const has_hp = !drink.hp_h_empty || (drink.hp_h_value ?? 0) > 0;
-    const has_hp_r = !drink.hp_r_empty || (drink.hp_r_value ?? 0) > 0;
-    const has_mp = !drink.mp_h_empty || (drink.mp_h_value ?? 0) > 0;
-    return (!has_hp || me.hp >= me.hp_max)
-      && (!has_hp_r || me.hp_r >= me.hp_max)
-      && (!has_mp || me.mp >= me.mp_max);
+    return is_drink_full_for(this.me);
   }
 
   should_drop_drink(): boolean {
-    const me = this.me;
-    const drink = me.holding?.drink;
-    if (!drink) return false;
-    const has_hp = !drink.hp_h_empty || (drink.hp_h_value ?? 0) > 0;
-    if (has_hp && me.hp >= me.hp_max) return true;
-    return !this.can_drink() && this.is_drink_full();
+    return should_drop_drink_for(this.me);
+  }
+
+  can_drop_key(): boolean {
+    return can_drop_key_for(this.me);
   }
 
   protected move_away_from(av: Entity): void {

@@ -1,5 +1,5 @@
 
-import { AGK, GK, SE } from "../../defines";
+import { AGK, GK, SE, WeaponEnum as WT } from "../../defines";
 import { BSE } from "../../defines/BotStateEnum";
 import { BotState_Base } from "./BotState";
 
@@ -26,7 +26,9 @@ export class BotState_StageEnd extends BotState_Base {
     if (stage.is_chapter_finish)
       return;
 
-    if (me.hp < me.hp_max && this.hp_drink)
+    if (me.holding?.base_type === WT.Drink && this.can_drink())
+      return BSE.Drinking;
+    if (!me.holding && this.hp_drink)
       return BSE.Picking;
 
     const stage_end = stage.is_stage_finish;
