@@ -4,9 +4,17 @@ const OPOINT_RUNTIME_BASE = 2 ** 50;
 export class DataIndex {
   private readonly _by_uid = new Map<number, IEntityData>();
   private readonly _frames_by_uid = new Map<number, IFrameInfo>();
-  private readonly _opoint_num = new WeakMap<IOpointInfo, number>();
   private readonly _opoints = new Map<number, IOpointInfo>();
+  private _opoint_num = new WeakMap<IOpointInfo, number>();
   private _runtime_opoint_no = 0;
+
+  reset(): void {
+    this._by_uid.clear();
+    this._frames_by_uid.clear();
+    this._opoint_num = new WeakMap();
+    this._opoints.clear();
+    this._runtime_opoint_no = 0;
+  }
 
   add(data: IEntityData): void {
     if (!data.id) return;

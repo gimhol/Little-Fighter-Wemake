@@ -88,11 +88,9 @@ describe("misc codecs", () => {
     obj: [string, Randoming<number>][],
     bg: [string, Randoming<number>][],
   ): DatMgr {
-    const mgr = Object.create(DatMgr.prototype) as DatMgr;
-    (mgr as unknown as Record<string, unknown>)._inner = {
-      randomings: new Map(obj),
-      bg_randomings: new Map(bg),
-    };
+    const mgr = new DatMgr({} as never);
+    (mgr as unknown as Record<string, unknown>)._randomings = new Map(obj);
+    (mgr as unknown as Record<string, unknown>)._bg_randomings = new Map(bg);
     return mgr;
   }
 
@@ -127,7 +125,24 @@ describe("misc codecs", () => {
     expect(B.cur).toEqual([5, 6]);
     expect(B.taken).toBe(4);
     expect((b as unknown as {
-      _inner: { randomings: Map<string, unknown> };
-    })._inner.randomings.has("extra")).toBe(false);
+      _randomings: Map<string, unknown>;
+    })._randomings.has("extra")).toBe(false);
+  });
+
+  test("DatMgr clear 会取消仍在进行的 load", async () => {
+    let resolve_index!: (value: unknown) => void;
+    const index_loaded = new Promise((resolve) => { resolve_index = resolve; });
+    const lfw = {
+      resources: { import_json: jest.fn(() => index_loaded) },
+      emit_progress: jest.fn(),
+    };
+    const mgr = new DatMgr(lfw as never);
+    const loading = mgr.load(["data.index.json5"]);
+    mgr.clear();
+    resolve_index({
+      data: { objects: [], backgrounds: [], stages: [], bots: [], moves: [], stories: [], directors: [] },
+    });
+    await expect(loading).rejects.toThrow("cancelled");
+    expect(mgr.objects).toEqual([]);
   });
 });

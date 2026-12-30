@@ -1,20 +1,24 @@
+import { delete_undefined } from "../dat_translator/xml/delete_undefined";
+import { Defines, } from "../defines/defines";
+import type { IBgData } from "../defines/IBgData";
 import { bg_data_fields } from "../defines/IBgData";
 import { bg_info_fields } from "../defines/IBgInfo";
 import { bg_layer_info_fields, bg_layer_model_path } from "../defines/IBgLayerInfo";
-import { delete_undefined } from "../dat_translator/xml/delete_undefined";
+import { Schema_ITerrainInfo, terrain_info_fields } from "../defines/ITerrainInfo";
+import { world_dataset_fields } from "../defines/IWorldDataset";
 import { Ditto } from "../ditto/Instance";
 import { reorder_fields } from "../fields";
-import { world_dataset_fields } from "../defines/IWorldDataset";
-import { Defines, } from "../defines/defines";
-import type { IBgData } from "../defines/IBgData";
-import { Schema_ITerrainInfo, terrain_info_fields } from "../defines/ITerrainInfo";
-import type { ImageInfo } from "../ditto/image/ImageInfo";
 import type { LFW } from "../LFW";
 import { SchemaValidator as SV } from "../utils/schema/validate_schema";
 import { is_non_blank_str } from "../utils/type_check/is_str";
 
-
-export function preprocess_bg_data(lfw: LFW, data: IBgData, jobs: Promise<ImageInfo>[]): IBgData {
+export interface IBgdataContext {
+  lfw: LFW;
+  data: IBgData;
+}
+export async function preprocess_bg_data(ctx: IBgdataContext): Promise<IBgData> {
+  const jobs: Promise<unknown>[] = [];
+  const { lfw, data } = ctx
   const { layers, base: { shadow }, terrain } = data;
 
   reorder_fields(data.base, bg_info_fields)
@@ -26,15 +30,20 @@ export function preprocess_bg_data(lfw: LFW, data: IBgData, jobs: Promise<ImageI
   }
 
   data.base.height ??= Defines.MODERN_SCREEN_HEIGHT;
-  if (is_non_blank_str(shadow)) jobs.push(lfw.images.load_img(shadow, shadow));
+  if (is_non_blank_str(shadow)) {
+    const job = lfw.images.load_img(shadow, shadow);
+    jobs.push(job);
+  }
 
   if (layers?.length) {
     for (const layer of layers) {
       reorder_fields(layer, bg_layer_info_fields)
       delete_undefined(layer);
       const { file } = layer
-      if (is_non_blank_str(file) && !bg_layer_model_path(layer))
-        jobs.push(lfw.images.load_img(file, file));
+      if (is_non_blank_str(file) && !bg_layer_model_path(layer)) {
+        const job = lfw.images.load_img(file, file);
+        jobs.push(job);
+      }
     }
   }
   if (terrain?.length) {
