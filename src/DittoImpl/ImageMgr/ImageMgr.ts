@@ -11,7 +11,7 @@ import type { IPicture } from "../../LFW/defines/IPicture";
 import type { IPictureInfo } from "../../LFW/defines/IPictureInfo";
 import type { IStyle } from "../../LFW/defines/IStyle";
 import { wrap_text } from "@/LFW/utils/text/wrap_text";
-import type { IImageMgr, ImageOperation } from "../../LFW/ditto/image/IImageMgr";
+import type { IImages, ImageOperation } from "../../LFW/ditto/image/IImages";
 import { validate_ui_img_operation_crop } from "../../LFW/loader/validate_ui_img_operation_crop";
 import { is_positive_int, max, round } from "../../LFW/utils";
 import { format_reason } from "../../LFW/utils/format_reason";
@@ -21,7 +21,7 @@ import * as T from "../_t";
 import { AsyncCache } from "../AsyncCache";
 import { RImageInfo } from "../RImageInfo";
 import { handle_image_operation_crop, handle_image_operation_flip, handle_image_operation_mask, handle_image_operation_resize } from "./handle_image_operation";
-export class ImageMgr implements IImageMgr {
+export class ImageMgr implements IImages {
   static readonly TextureLoader = new T.TextureLoader();
   static readonly ERROR_TEXTURE: Readonly<T.Texture<HTMLImageElement>> = ImageMgr.TextureLoader.load(img_error)
   static readonly WHITE_TEXTURE: Readonly<T.Texture<HTMLImageElement>> = ImageMgr.TextureLoader.load(img_white);

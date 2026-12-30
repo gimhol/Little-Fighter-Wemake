@@ -9,7 +9,7 @@ import type { ImageInfo } from "./ImageInfo";
 import type { TextInfo } from "./TextInfo";
 export type ImageOperation = IImageOp_Crop | IImageOp_Resize | IImageOp_Flip | IImageOp_Color;
 
-export interface IImageMgr {
+export interface IImages {
   find(key: string): ImageInfo | undefined;
   del(key: string): void;
   measure_text(text: string, style?: IStyle | null): TextInfo;

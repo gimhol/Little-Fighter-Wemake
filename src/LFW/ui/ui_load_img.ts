@@ -1,4 +1,4 @@
-import type { ImageOperation } from "../ditto/image/IImageMgr";
+import type { ImageOperation } from "../ditto/image/IImages";
 import type { IImageOp_Crop } from "../ditto/image/IImageOp_Crop";
 import type { IImageOp_Flip } from "../ditto/image/IImageOp_Flip";
 import type { ImageInfo } from "../ditto/image/ImageInfo";

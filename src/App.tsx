@@ -205,7 +205,7 @@ function App() {
     return { sobj, hobj, params: { ...outer, ...sobj, ...hobj, ...hsobj } }
   }, [l])
 
-  const [fullscreen] = useState(() => new Ditto.FullScreen());
+  const [fullscreen] = useState(() => Ditto.FullScreen());
   const [lfw, set_lfw] = useState<LFW | undefined>()
   const [ele_game_canvas, set_ele_game_canvas] = useState<HTMLCanvasElement | null>(null)
   // const [ele_game_overlay, set_ele_game_overlay] = useState<HTMLElement | null>(null)

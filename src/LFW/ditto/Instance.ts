@@ -6,7 +6,7 @@ import type { ICache } from './cache/ICache';
 import type { IFullScreen } from './fullscreen/IFullScreen';
 import type { IBlob } from "./IBlob";
 import type { IClock } from "./IClock";
-import type { IImageMgr } from "./image/IImageMgr";
+import type { IImages as IImages } from "./image/IImages";
 import type { IImporter } from './importer/IImporter';
 import type { IReadable } from "./IReadable";
 import type { IRender } from "./IRender";
@@ -53,18 +53,18 @@ export interface IDittoPack {
   MD5: (...args: string[]) => string;
   JSON5: IJSON5;
   Zip: IZipProvider;
-  Sounds: new (lfw: LFW) => ISounds;
-  Keyboard: new (lfw: LFW, ...args: unknown[]) => IKeyboard;
-  Pointings: new (lfw: LFW) => IPointings;
-  FullScreen: new (...args: unknown[]) => IFullScreen;
+  Sounds: (lfw: LFW) => ISounds;
+  Keyboard: (lfw: LFW) => IKeyboard;
+  Pointings: (lfw: LFW) => IPointings;
+  FullScreen: (...args: unknown[]) => IFullScreen;
   Importer: IImporter;
   Cache: ICache;
   vec3: (x?: number, y?: number, z?: number) => IVector3;
   vec2: (x?: number, y?: number) => IVector2;
-  WorldRender: new (world: World) => IWorldRenderer;
-  UINodeRenderer: new (uinode: UINode) => IUINodeRenderer;
-  ImageMgr: new (lfw: LFW) => IImageMgr;
-  UIInputHandle: new (lfw: LFW) => IUIInputHandle;
+  WorldRender: (world: World) => IWorldRenderer;
+  UINodeRenderer: (uinode: UINode) => IUINodeRenderer;
+  Images: (lfw: LFW) => IImages;
+  UIInputHandle: (lfw: LFW) => IUIInputHandle;
   Networking: INetworking;
   XML: IXML;
   warn(...args: unknown[]): unknown;
@@ -76,6 +76,7 @@ export interface IDittoPack {
   IsDesktop: boolean;
   alert(msg: string): unknown;
   print(args: string): unknown;
+  /** 默认联机服务器地址 */
   NetworkGameAddress: string;
 }
 

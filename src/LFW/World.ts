@@ -185,7 +185,7 @@ export class World {
     this.bg = new Background(this, Defines.VOID_BG);
     this._stage = new Stage(this, Defines.VOID_STAGE);
     this.camera = new Camera(this);
-    this.renderer = new Ditto.WorldRender(this);
+    this.renderer = Ditto.WorldRender(this);
     this.dataset.on_dataset_change = this.on_dataset_change.bind(this)
   }
   team_come(_team: number, x: number, y: number, z: number) {

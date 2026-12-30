@@ -32,28 +32,32 @@ actor
 const DEV = window.location.href.includes('DEV=1')
 // ?headless_ui=1：把 UI 渲染器换成不画东西的实现，只记录节点树快照（验证模型/渲染分层用）
 const HEADLESS_UI = new URLSearchParams(window.location.search).has('headless_ui')
-
 let __Networking: Connection | undefined;
+
+function creator<D extends object, T extends new (...args: any[]) => D>(cls: T) {
+  return (...args: ConstructorParameters<typeof cls>) => new cls(...args)
+}
+
 Ditto.setup({
   Timeout: dom.__Timeout,
   Interval: dom.__Interval,
   Render: dom.__Render,
   Clock: dom.__Clock,
-  Keyboard: dom.__Keyboard,
-  Pointings: dom.__Pointings,
-  FullScreen: dom.__FullScreen,
-  Sounds: dom.__Sounds,
+  Keyboard: creator(dom.__Keyboard),
+  Pointings: creator(dom.__Pointings),
+  FullScreen: creator(dom.__FullScreen),
+  Sounds: creator(dom.__Sounds),
   Cache: dom.__Cache,
   Zip: dom.__Zip,
   MD5: dom.md5,
   JSON5: dom.__JSON5,
-  Importer: new dom.__Importer(),
-  vec3: (x?: number, y?: number, z?: number) => new dom.Vector3(x, y, z),
-  vec2: (x?: number, y?: number) => new dom.Vector2(x, y),
-  WorldRender: WorldRenderer,
-  UINodeRenderer: HEADLESS_UI ? HeadlessUINodeRenderer : UINodeRenderer,
-  ImageMgr: dom.ImageMgr,
-  UIInputHandle: HEADLESS_UI ? HeadlessUIInputHandle : dom.UIInputHandle,
+  Importer: new dom.__Importer,
+  vec3: creator(dom.Vector3),
+  vec2: creator(dom.Vector2),
+  WorldRender: creator(WorldRenderer),
+  UINodeRenderer: creator(HEADLESS_UI ? HeadlessUINodeRenderer : UINodeRenderer),
+  Images: creator(dom.ImageMgr),
+  UIInputHandle: creator(HEADLESS_UI ? HeadlessUIInputHandle : dom.UIInputHandle),
   warn: Warn.print,
   error: Err.print,
   Log: Log.print,

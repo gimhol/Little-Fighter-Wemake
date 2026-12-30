@@ -621,7 +621,7 @@ export class UINode implements IDebugging {
     this._root = parent?.root ?? this;
     this._layer = layer;
     this.flex.on_change = () => this.on_flex_change();
-    this.renderer = new D.UINodeRenderer(this);
+    this.renderer = D.UINodeRenderer(this);
     make_debugging(this);
   }
 
