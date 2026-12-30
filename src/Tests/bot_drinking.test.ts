@@ -19,6 +19,8 @@ function make(overrides: {
     hp_r: 100,
     mp: 50,
     mp_max: 100,
+    blockers: { size: 0 },
+    frame: {},
     holding: {
       base_type: WT.Drink,
       drink: {
@@ -40,6 +42,8 @@ function make(overrides: {
       pressed.push(key);
       return ctrl;
     },
+    is_leave_goto_range: () => false,
+    handle_bot_actions: () => false,
     pressed,
   };
   return new BotState_Drinking(ctrl as never);
@@ -78,4 +82,15 @@ test("饮料无法再补时按下 drop 键", () => {
   });
   expect(state.update()).toBe("Idle");
   expect((state.ctrl as unknown as { pressed: GK[] }).pressed).toContain(GK.s);
+});
+
+test("没有补满时不主动 drop", () => {
+  const state = make({
+    hp: 50, hp_max: 100, hp_r: 100, mp: 100, mp_max: 100,
+    drink: { hp_h_empty: true, hp_r_empty: true, mp_h_empty: true },
+  });
+  const drink = state.ctrl.entity.holding!.drink!;
+  drink.hp_h_value = 4;
+  state.update();
+  expect((state.ctrl as unknown as { pressed: GK[] }).pressed).not.toContain(GK.s);
 });

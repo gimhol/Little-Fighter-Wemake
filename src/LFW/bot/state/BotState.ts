@@ -138,6 +138,18 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
       || (!drink.mp_h_empty && me.mp < me.mp_max);
   }
 
+  is_drink_full(): boolean {
+    const me = this.me;
+    const drink = me.holding?.drink;
+    if (!drink) return false;
+    const has_hp = !drink.hp_h_empty || (drink.hp_h_value ?? 0) > 0;
+    const has_hp_r = !drink.hp_r_empty || (drink.hp_r_value ?? 0) > 0;
+    const has_mp = !drink.mp_h_empty || (drink.mp_h_value ?? 0) > 0;
+    return (!has_hp || me.hp >= me.hp_max)
+      && (!has_hp_r || me.hp_r >= me.hp_max)
+      && (!has_mp || me.mp >= me.mp_max);
+  }
+
   protected move_away_from(av: Entity): void {
     const { c, me, s } = this;
     const av_x = av.x;

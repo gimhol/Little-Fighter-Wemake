@@ -21,14 +21,17 @@ export class BotState_Picking extends BotState_Base {
     if (next) return next;
     if (c.is_leave_goto_range(me)) return BSE.Following;
 
-    const target = this.pickup;
+    const hp_drink = this.hp_drink;
+    const target = hp_drink ?? this.pickup;
     if (!target) return BSE.Idle;
     if (me.holding || target.bearer) return BSE.Idle;
 
-    const enemy = c.chasings.get();
-    const closest = this.closest(enemy, target);
-    if (closest && closest === enemy)
-      return this.c.should_space(enemy) ? BSE.Spacing : BSE.Chasing;
+    if (target !== hp_drink) {
+      const enemy = c.chasings.get();
+      const closest = this.closest(enemy, target);
+      if (closest && closest === enemy)
+        return this.c.should_space(enemy) ? BSE.Spacing : BSE.Chasing;
+    }
 
     if (this.handle_bot_actions('hba_p')) return;
     if (this.handle_defends('hd_p')) return;

@@ -1,5 +1,7 @@
 import { BotState_Picking } from "@/LFW/bot/state/BotState_Picking";
+import { BotState_Chasing } from "@/LFW/bot/state/BotState_Chasing";
 import { GK, StateEnum } from "@/LFW/defines";
+import { BSE } from "@/LFW/defines/BotStateEnum";
 
 test("BotState_Picking 会去拾取补血饮料", () => {
   const pressed: string[] = [];
@@ -17,7 +19,7 @@ test("BotState_Picking 会去拾取补血饮料", () => {
   const ctrl = {
     entity: me,
     world: { stage: { is_stage_finish: false } },
-    chasings: { get: () => undefined },
+    chasings: { get: () => ({ x: 1, z: 0 }) },
     weapons: { get: () => undefined },
     hp_drinks: { get: () => drink },
     mp_drinks: { get: () => undefined },
@@ -39,4 +41,26 @@ test("BotState_Picking 会去拾取补血饮料", () => {
   };
   new BotState_Picking(ctrl as never).update();
   expect(pressed).toContain(GK.a);
+});
+
+test("Chasing 会切换到捡远处的补血道具", () => {
+  const me = {
+    hp: 100,
+    state: StateEnum.Standing,
+    x: 0,
+    z: 0,
+    holding: undefined,
+  };
+  const ctrl = {
+    entity: me,
+    world: { stage: { is_stage_finish: false } },
+    chasings: { get: () => ({ x: 10, z: 0 }) },
+    weapons: { get: () => undefined },
+    hp_drinks: { get: () => ({ x: 1000, z: 0 }) },
+    mp_drinks: { get: () => undefined },
+    is_in_reach: () => true,
+    is_leave_chase_range: () => false,
+    is_leave_goto_range: () => false,
+  };
+  expect(new BotState_Chasing(ctrl as never).update()).toBe(BSE.Picking);
 });

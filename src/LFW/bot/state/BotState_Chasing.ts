@@ -31,6 +31,10 @@ export class BotState_Chasing extends BotState_Base {
     if (this.ctrl.is_leave_goto_range(me))
       return BSE.Following;
 
+    const hp_drink = this.hp_drink;
+    if (hp_drink && !me.holding)
+      return BSE.Picking;
+
     const pickup = this.pickup;
     const target = this.closest(en, pickup);
     if (target && target === pickup)

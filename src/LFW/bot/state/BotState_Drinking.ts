@@ -24,7 +24,7 @@ export class BotState_Drinking extends BotState_Base {
       c.keys_up(AGK);
       return BSE.Idle;
     }
-    if (!this.can_drink()) {
+    if (!this.can_drink() && this.is_drink_full()) {
       c.keys_up(AGK).click(GK.s);
       return BSE.Idle;
     }
