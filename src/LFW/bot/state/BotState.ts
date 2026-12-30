@@ -25,21 +25,27 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
   get me(): Entity { return this.ctrl.entity }
   get en(): Entity | undefined { return this.ctrl.chasings.get() }
   get weapon(): Entity | undefined { return this.ctrl.weapons.get() }
-  has_front_enemy(): boolean {
+  has_front_enemy(drink: Entity): boolean {
     const en = this.en;
     if (!en) return false;
     const me = this.me;
-    if ((en.x - me.x) * me.facing <= 0) return false;
+    const drink_dx = drink.x - me.x;
+    if (!drink_dx) return false;
+    const enemy_dx = en.x - me.x;
+    if (enemy_dx * drink_dx <= 0) return false;
+    if (abs(enemy_dx) > 300) return false;
     const { w_atk_min_z, w_atk_max_z } = this.c.dataset;
     return between(round(en.z - me.z), w_atk_min_z, w_atk_max_z);
   }
   get hp_drink(): Entity | undefined {
-    if (this.has_front_enemy()) return;
-    return this.ctrl.hp_drinks.get();
+    const list = this.ctrl.hp_drinks;
+    const targets = list.targets?.length ? list.targets : [list.get()];
+    return targets.find(d => d && !this.has_front_enemy(d));
   }
   get mp_drink(): Entity | undefined {
-    if (this.has_front_enemy()) return;
-    return this.ctrl.mp_drinks.get();
+    const list = this.ctrl.mp_drinks;
+    const targets = list.targets?.length ? list.targets : [list.get()];
+    return targets.find(d => d && !this.has_front_enemy(d));
   }
   get pickup(): Entity | undefined {
     if (this.me.holding) return;
@@ -165,6 +171,15 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
     return (!has_hp || me.hp >= me.hp_max)
       && (!has_hp_r || me.hp_r >= me.hp_max)
       && (!has_mp || me.mp >= me.mp_max);
+  }
+
+  should_drop_drink(): boolean {
+    const me = this.me;
+    const drink = me.holding?.drink;
+    if (!drink) return false;
+    const has_hp = !drink.hp_h_empty || (drink.hp_h_value ?? 0) > 0;
+    if (has_hp && me.hp >= me.hp_max) return true;
+    return !this.can_drink() && this.is_drink_full();
   }
 
   protected move_away_from(av: Entity): void {

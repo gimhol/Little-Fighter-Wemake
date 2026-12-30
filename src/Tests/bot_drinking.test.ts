@@ -111,3 +111,12 @@ test("Drink 状态满时先取消饮用，下一帧再按 drop", () => {
   expect(state.update()).toBe("Idle");
   expect(pressed).toContain(GK.s);
 });
+
+test("补血饮料在血量满时即使 MP 未满也 drop", () => {
+  const state = make({
+    hp: 100, hp_max: 100, hp_r: 100, mp: 50, mp_max: 100,
+    drink: { hp_h_empty: false, hp_r_empty: true, mp_h_empty: false },
+  });
+  expect(state.update()).toBe("Idle");
+  expect((state.ctrl as unknown as { pressed: GK[] }).pressed).toContain(GK.s);
+});

@@ -133,6 +133,45 @@ test("正面敌人在 Z 轴上不在攻击范围时不阻止拾取饮料", () =>
   expect(pressed).toContain(GK.a);
 });
 
+test("饮料方向 300 以外的敌人不算正面敌人", () => {
+  const pressed: string[] = [];
+  const me = {
+    hp: 100,
+    state: StateEnum.Standing,
+    x: 0,
+    z: 0,
+    facing: 1,
+    holding: undefined,
+    frame: { bdy: [] },
+    blockers: { size: 0 },
+  };
+  const ctrl = {
+    entity: me,
+    world: { stage: { is_stage_finish: false } },
+    chasings: { get: () => ({ x: 400, z: 0 }) },
+    weapons: { get: () => undefined },
+    hp_drinks: { get: () => ({ x: 10, z: 0 }) },
+    mp_drinks: { get: () => undefined },
+    is_leave_goto_range: () => false,
+    handle_bot_actions: () => false,
+    _false: () => false,
+    keys_up: () => ctrl,
+    click: (key: GK) => {
+      pressed.push(key);
+      return ctrl;
+    },
+    dataset: {
+      pick_weapon_b_x: -25,
+      pick_weapon_f_x: 25,
+      pick_weapon_z: 25,
+      w_atk_min_z: -15,
+      w_atk_max_z: 15,
+    },
+  };
+  new BotState_Picking(ctrl as never).update();
+  expect(pressed).toContain(GK.a);
+});
+
 test("拾取武器时仍按原有规则比较敌人与目标", () => {
   const me = {
     hp: 100,
