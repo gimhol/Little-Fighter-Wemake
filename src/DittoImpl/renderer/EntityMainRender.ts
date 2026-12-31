@@ -300,7 +300,7 @@ export class EntityMainRender {
     }
     if (shaking != this.shaking) {
       this.shaking = shaking;
-      this.shaking_x = shaking ? facing * (floor(shaking / 2) % 2 ? 1 : -1) : 0;
+      this.shaking_x = shaking ? facing * (floor(shaking / 2) % 2 ? 3 : -3) : 0;
     }
   }
 
