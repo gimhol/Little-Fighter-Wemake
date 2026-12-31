@@ -36,7 +36,18 @@ export class ByteWriter {
     this.u16(bytes.length);
     this.bytes(bytes);
   }
-
+  str_arr(s: string[]): void {
+    this.u32(s.length);
+    for (let i = 0; i < s.length; i++) {
+      this.str(s[i]);
+    }
+  }
+  str_set(s: Set<string>): void {
+    this.u32(s.size);
+    for (const i of s) {
+      this.str(i);
+    }
+  }
   reserve(n: number): number {
     this._need(n);
     const pos = this.off;
@@ -57,7 +68,7 @@ export class ByteWriter {
   str_num_map(m: Map<string, number>): void {
     this.u32(m.size)
     for (const [k, v] of m) {
-      this.str(k); 
+      this.str(k);
       this.f64(v);
     }
   }

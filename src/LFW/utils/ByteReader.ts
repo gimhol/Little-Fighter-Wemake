@@ -49,6 +49,20 @@ export class ByteReader {
     return decodeUTF8(bytes);
   }
 
+  str_arr(o: string[] = []): string[] {
+    const l = this.u32();
+    for (let i = 0; i < l; i++) {
+      o.push(this.str());
+    }
+    return o;
+  }
+  str_set(o: Set<string> = new Set()): Set<string> {
+    const l = this.u32();
+    for (let i = 0; i < l; i++) {
+      o.add(this.str());
+    }
+    return o;
+  }
   skip(n: number): void {
     this._need(n);
     this.off += n;

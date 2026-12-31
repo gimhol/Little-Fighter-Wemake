@@ -1,5 +1,5 @@
 import { type Entity, Ditto } from "..";
-import { type IEntityData, EntityGroup, UNSET_NUMBER } from "../defines";
+import { EntityGroup } from "../defines";
 import { Times, floor, max, pow } from "../utils";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
@@ -32,18 +32,17 @@ export class WeaponRainSystem extends WorldSystem {
   get last_section() { return this.num('last_section') }
   set last_section(v) { this.set_num('last_section', v) }
 
-  get _using_oids() { return this.str('_using_oids') }
-  set _using_oids(v) { this.set_str('_using_oids', v) }
+  get using_oids() { return this.str('using_oids') }
+  set using_oids(v) { this.set_str('using_oids', v) }
 
   protected timer = new Times(0, DEFAULT_INTERVAL);
-  protected readonly _oid_datas: IEntityData[] = [];
+  protected readonly _oids: string[] = [];
   protected readonly _warned_oids = new Set<string>();
 
   override reset(): void {
     super.reset();
-
     this.timer.reborn().set_range(0, DEFAULT_INTERVAL);
-    this._oid_datas.length = 0;
+    this._oids.length = 0;
     this._warned_oids.clear();
   }
 
@@ -74,42 +73,44 @@ export class WeaponRainSystem extends WorldSystem {
 
   protected drop_weapon(groups: string): Entity | undefined {
     const datas = this.resolve_oid_datas();
+
     if (datas.length) {
       const { mt, weapons } = this.lfw;
       mt.mark = 'weapon_rain_oids';
       return weapons.add(datas[mt.range(0, datas.length)], 1)[0];
     }
+
     return this.lfw.weapons.add_random(1, true, groups)[0];
   }
 
-  protected resolve_oid_datas(): IEntityData[] {
-    const oids = this.map_oids() ?? this.oids;
-    if (this._using_oids === oids) return this._oid_datas;
-    this._using_oids = oids;
+  protected resolve_oid_datas(): string[] {
+    const oids = this.map_oids();
+    if (this.using_oids === oids) return this._oids;
+
+    this.using_oids = oids;
     const { datas } = this.lfw;
-    const ret = this._oid_datas;
+    const ret = this._oids;
     ret.length = 0;
-    if (oids) {
-      for (const raw of oids.split(',')) {
-        const oid = raw.trim();
-        if (!oid) continue;
-        const data = datas.find_weapon(oid);
-        if (data) {
-          ret.push(data);
-          continue;
-        }
-        if (!this._warned_oids.has(oid)) {
-          this._warned_oids.add(oid);
-          Ditto.warn(`[${WeaponRainSystem.name}] oid not found: ${oid}`);
-        }
+
+    if (!oids) return ret;
+
+    for (const raw of oids.split(',')) {
+      const oid = raw.trim();
+      if (!oid) continue;
+      const data = datas.find_weapon(oid);
+      if (data) ret.push(oid);
+      if (data) continue;
+
+      if (!this._warned_oids.has(oid)) {
+        this._warned_oids.add(oid);
+        Ditto.warn(`[${WeaponRainSystem.name}] oid not found: ${oid}`);
       }
     }
     return ret;
   }
 
   protected map_oids(): string | undefined {
-    const v = this.world.bg.data.dataset?.weapon_rain_oids;
-    return v ? v : void 0;
+    return this.oids ?? this.world.bg.data.dataset?.weapon_rain_oids;
   }
 
   override update(dt: number): void {
@@ -119,17 +120,18 @@ export class WeaponRainSystem extends WorldSystem {
     if (!this.timer.add(dt)) return;
     this.try_drop_weapon();
   }
+
   override write(w: ByteWriter): void {
     super.write(w);
     this.timer.write(w);
-    w.f64(this.last_section ?? UNSET_NUMBER);
-    w.str(this._using_oids ?? "");
+    w.str_arr(this._oids);
+    w.str_set(this._warned_oids);
   }
+  
   override read(r: ByteReader): void {
     super.read(r);
     this.timer.read(r);
-    const last_section = r.f64();
-    this.last_section = last_section === UNSET_NUMBER ? undefined : last_section;
-    this._using_oids = r.str() || undefined;
+    r.str_arr(this._oids);
+    r.str_set(this._warned_oids);
   }
 }
