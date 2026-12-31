@@ -119,7 +119,7 @@ export class SurvivalRankBoard extends UIComponent {
       const cell = (idx: number) => cells[idx]
       if (empty) {
         for (let c = 0; c < cells.length; c++) cell(c)?.set_text("")
-        cell(1)?.set_text(this.lfw.t('survival.board_empty'))
+        cell(1)?.set_i18n('survival.board_empty')
         continue
       }
       const v = entries[i]!

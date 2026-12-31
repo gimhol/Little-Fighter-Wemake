@@ -78,12 +78,12 @@ export class StorySaveMenuLogic extends UIComponent {
       await this.refresh();
       return;
     }
-    this._latest_text?.set_text(this.lfw.t("story.save.loading"));
+    this._latest_text?.set_i18n("story.save.loading");
     const loaded = await this.lfw.story_saves.resume(latest.slot);
     if (!loaded) {
       this._busy = false;
       if (this.lfw.ui === this.node) {
-        this._latest_text?.set_text(this.lfw.t("story.save.load_failed"));
+        this._latest_text?.set_i18n("story.save.load_failed");
       }
       return;
     }

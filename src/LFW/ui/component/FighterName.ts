@@ -26,7 +26,7 @@ export class FighterName extends UIComponent {
     this._com = void 0;
     this._decided = void 0;
     this.node.style.fill_style = "white";
-    this.node.set_text(this.lfw.t(" "));
+    this.node.set_text('');
     this.node.visible = false
   }
   protected _opacity: Sine = new Sine(0.65, 1, 6);

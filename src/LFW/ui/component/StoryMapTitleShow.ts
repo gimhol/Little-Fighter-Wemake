@@ -10,12 +10,6 @@ export class StoryMapTitleShow extends UIComponent {
     new Easing(1, 0).set_duration(500),
   );
 
-  set_text(text: string): this {
-    this.node.set_text(text);
-    this._opacity.start(false);
-    return this;
-  }
-
   on_stage_change(stage: Stage): void {
     if (this.lfw.story_progress.get_phase(stage.id) !== undefined) {
       this._opacity.end().calc();
@@ -23,7 +17,8 @@ export class StoryMapTitleShow extends UIComponent {
       this.node.set_opacity(0);
       return;
     }
-    this.set_text(this.lfw.t(stage.data.title ?? stage.bg.name ?? ""));
+    this.node.set_i18n(stage.data.title ?? stage.bg.name ?? "");
+    this._opacity.start(false);
   }
 
   override on_start(): void {

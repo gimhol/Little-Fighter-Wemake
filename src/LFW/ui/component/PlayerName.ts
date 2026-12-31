@@ -38,7 +38,7 @@ export class PlayerName extends UIComponent<IPlayerNameProps> {
     this._decided = void 0;
     this._com = void 0;
     this.node.style.fill_style = "white";
-    this.node.set_text(this.lfw.t("char_menu.join_q"));
+    this.node.set_i18n("char_menu.join_q");
     if (this.props.hide_join_q) this.node.visible = false;
   }
 
