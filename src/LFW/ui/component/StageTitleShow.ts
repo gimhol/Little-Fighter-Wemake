@@ -5,20 +5,23 @@ import { UIComponent } from "./UIComponent";
 
 export class StageTitleShow extends UIComponent {
   static override readonly TAGS: string[] = ["StageTitleShow"];
-  private _text: string = '';
+  private _title: string = '';
   private _opactiy: Sequence = new Sequence(
     new Easing(0, 1).set_duration(500),
     new Delay(1).set_duration(1500),
     new Easing(1, 0).set_duration(500),
   );
+  override on_start(): void {
+    super.on_start?.();
+    this._title = '';
+  }
   override update(dt: number): void {
     this._opactiy.update(dt);
     this.node.opacity = this._opactiy.value;
     const { stage } = this.world;
-    const text = stage.is_chapter_finish ? "STAGE CLEAR!" : (this.world.stage.data.title ?? this.world.stage.bg.name ?? "")
-    if (text !== this._text) {
-      this._text = text;
-      this.node.set_text(text);
+    const title = stage.is_chapter_finish ? "STAGE CLEAR!" : (this.world.stage.data.title ?? this.world.stage.bg.name ?? "")
+    if (title !== this._title) {
+      this.node.set_text(this._title = title);
       this._opactiy.start(false);
     }
   }
