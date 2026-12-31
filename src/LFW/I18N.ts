@@ -6,11 +6,15 @@ type LangMap = { [x in LangKey]?: string | WordMap }
 
 export class I18N {
   static readonly TAG = 'I18N'
+  protected _keys = new Set<WordKey>();
+  protected _langs = new Set<WordKey>();
   protected _words = new Map<LangKey, { [x in WordKey]?: string }>([['', {}]])
   protected _lists = new Map<LangKey, { [x in WordKey]?: string[] }>([['', {}]]);
   protected _alias_map = new Map<LangKey, LangKey>();
   protected _lang: string = ''
 
+  get keys(): ReadonlySet<WordKey> { return this._keys }
+  get langs(): ReadonlySet<LangKey> { return this._langs }
   get base_words() { return this._words.get('')! }
   get base_lists() { return this._lists.get('')! }
 
@@ -27,6 +31,7 @@ export class I18N {
     if (typeof langs !== 'object') return;
     if (Array.isArray(langs)) return;
     for (const lang_name in langs) {
+      this._langs.add(lang_name);
       const new_words = langs[lang_name]
       if (typeof new_words === 'string') {
         this._alias_map.set(lang_name, new_words);
@@ -45,6 +50,7 @@ export class I18N {
       for (const k in new_words) {
         const new_word = new_words[k]
         if (typeof new_word === 'string') {
+          this._keys.add(k)
           strings[k] = new_word;
           lists[k] = [new_word];
         } else if (Array.isArray(new_word)) {

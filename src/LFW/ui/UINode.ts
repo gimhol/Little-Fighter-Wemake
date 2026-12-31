@@ -640,7 +640,7 @@ export class UINode implements IDebugging {
 
   set_text(v: unknown, args?: string[]): this {
     const what = to_string(v);
-    this.i18n = what;
+    this.i18n = this.lfw.i18n.keys.has(what) ? what : '';
     this.text_args = args ? [...args] : void 0;
     this._text = this.lfw.t(what, this.text_args);
     this.auto_size();
