@@ -251,7 +251,7 @@ export class RoomsLogic extends UIComponent {
     const page_count = Math.max(1, Math.ceil(this.rooms.length / ROOM_PAGE_SIZE));
     if (this.page > page_count - 1) this.page = page_count - 1;
     const rooms = this.page_rooms();
-    this.rooms_total?.set_text(fit_text(this.lfw.t("network.rooms_total", String(this.rooms.length)), 168, this.rooms_total));
+    this.rooms_total?.set_text(fit_text(this.lfw.t("network.rooms_total", ['' + this.rooms.length]), 168, this.rooms_total));
     this.page_label?.set_text(`${this.page + 1} / ${page_count}`);
     if (this.no_rooms) this.no_rooms.visible = this.rooms.length === 0;
     if (this.btn_prev) {

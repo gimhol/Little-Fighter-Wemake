@@ -71,13 +71,9 @@ export class UINode implements IDebugging {
   readonly center: IVector3 = D.vec3()
 
   protected _text: string = '';
-  /**
-   * 文本来源的 i18n key
-   *
-   * - 非空：文本由该 key 翻译而来，切换语言时自动跟随
-   * - null：文本由代码/数据直接指定（`set_text` 会清除该绑定）
-   */
-  protected _i18n_key: string | null = null;
+  /** 文本来源 */
+  protected i18n: string | null = null;
+  protected text_args: string[] | undefined;
   /** 上次自动适配尺寸时的文本+样式签名，用于跳过内容未变化的重复测量 */
   protected _auto_size_key?: string;
   auto_focus: boolean = false;
@@ -95,7 +91,6 @@ export class UINode implements IDebugging {
   get text(): string { return this._text }
   set text(v: string) { this.set_text(v) }
 
-  get i18n_key(): string | null { return this._i18n_key; }
   image: ImageInfo | null = null
   color: string = '';
   readonly style: Style = new Style();
@@ -541,7 +536,7 @@ export class UINode implements IDebugging {
     }
 
     if (src.outline_width != null) this.outlineWidth = src.outline_width * fx;
-    if (this._text || this._i18n_key) this.refresh_i18n();
+    if (this._text || this.i18n) this.refresh_i18n();
     return this;
   }
 
@@ -643,26 +638,19 @@ export class UINode implements IDebugging {
     return this;
   }
 
-  set_text(v: unknown): this {
-    const text = to_string(v);
-    this._i18n_key = null;
-    this._text = text;
-    this.auto_size();
-    return this;
-  }
-
-  set_i18n(key: string | null | undefined): this {
-    this._i18n_key = key ?? null;
-    if (!key) return this;
-    this._text = this.lfw.t(key);
+  set_text(v: unknown, args?: string[]): this {
+    const what = to_string(v);
+    this.i18n = what;
+    this.text_args = args ? [...args] : void 0;
+    this._text = this.lfw.t(what, this.text_args);
     this.auto_size();
     return this;
   }
 
   refresh_i18n(): void {
-    const key = this._i18n_key;
+    const key = this.i18n;
     if (key) {
-      this._text = this.lfw.t(key);
+      this._text = this.lfw.t(key, this.text_args);
       this.auto_size(true);
     }
     for (let i = 0; i < this.children.length; i++) {
@@ -671,7 +659,7 @@ export class UINode implements IDebugging {
   }
 
   resolve_text(v: string = this.text): string {
-    const src = this._i18n_key ?? v ?? '';
+    const src = this.i18n ?? v ?? '';
     return src ? this.lfw.t(src) : '';
   }
 

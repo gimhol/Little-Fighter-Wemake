@@ -318,7 +318,7 @@ export class RoomLogic extends UIComponent {
     if (!this.all_ready) return;
     const key = this.countdown_sec > 0 ? "network.countdown" : "network.enter_game";
     const text = this.countdown_sec > 0
-      ? this.lfw.t(key, String(this.countdown_sec))
+      ? this.lfw.t(key, ['' + this.countdown_sec])
       : this.lfw.t(key);
     this.set_text(this.countdown, fit_text(text, 370, this.countdown));
   }

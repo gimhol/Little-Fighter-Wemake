@@ -123,7 +123,7 @@ export class MoveTableLogic extends UIComponent {
     const zips = LFW.ZIPS.slice(1);
     if (!zips.length) return;
     this._loading = true;
-    this._char_label?.set_i18n("now_loading");
+    this._char_label?.set_text("now_loading");
     this.lfw.load(...zips).then(
       () => {
         this._loading = false;

@@ -119,7 +119,7 @@ export class SurvivalRankBoard extends UIComponent {
       const cell = (idx: number) => cells[idx]
       if (empty) {
         for (let c = 0; c < cells.length; c++) cell(c)?.set_text("")
-        cell(1)?.set_i18n('survival.board_empty')
+        cell(1)?.set_text('survival.board_empty')
         continue
       }
       const v = entries[i]!
@@ -168,7 +168,7 @@ export class SurvivalRankBoard extends UIComponent {
       const style = node.style
       style.fill_style = selected ? '#ffffff' : '#9b9bff'
       // 绑定 i18n key，语言切换时由 set_lang 自动刷新
-      node.set_i18n(`survival.rank_period_${p}`)
+      node.set_text(`survival.rank_period_${p}`)
       node.set_opacity(selected ? 1 : 0.5)
       if (!selected) continue
       any_selected = true

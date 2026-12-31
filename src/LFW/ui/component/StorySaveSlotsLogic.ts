@@ -64,8 +64,8 @@ export class StorySaveSlotsLogic extends UIComponent {
       this._busy = false;
       return;
     }
-    this._title?.set_i18n(mode === "new" ? "story.save.new_title" : "story.save.load_title");
-    this._hint?.set_i18n(mode === "new" ? "story.save.new_hint" : "story.save.load_hint");
+    this._title?.set_text(mode === "new" ? "story.save.new_title" : "story.save.load_title");
+    this._hint?.set_text(mode === "new" ? "story.save.new_hint" : "story.save.load_hint");
     for (let i = 0; i < STORY_SAVE_SLOT_COUNT; i++) {
       const node = this._slots[i];
       if (!node) continue;
@@ -97,12 +97,12 @@ export class StorySaveSlotsLogic extends UIComponent {
   protected async load_slot(slot: number): Promise<void> {
     if (this._busy) return;
     this._busy = true;
-    this._hint?.set_i18n("story.save.loading");
+    this._hint?.set_text("story.save.loading");
     const loaded = await this.lfw.story_saves.resume(slot);
     if (!loaded) {
       this._busy = false;
       if (this.lfw.ui === this.node) {
-        this._hint?.set_i18n("story.save.load_failed");
+        this._hint?.set_text("story.save.load_failed");
       }
       return;
     }

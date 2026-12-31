@@ -1,6 +1,6 @@
 import type { LFW } from "../../LFW";
-import type { IStorySaveData, StorySlotMode } from "../../StorySaveManager";
 import { story_hero } from "../../StoryHero";
+import type { IStorySaveData, StorySlotMode } from "../../StorySaveManager";
 
 function pad2(value: number): string {
   return `${value}`.padStart(2, "0");
@@ -14,7 +14,7 @@ export function story_save_time(timestamp: number): string {
 }
 
 export function story_save_slot_title(lfw: LFW, save: IStorySaveData): string {
-  const slot = lfw.t("story.save.slot", `${save.slot + 1}`);
+  const slot = lfw.t("story.save.slot", [`${save.slot + 1}`]);
   const stage = lfw.datas.stages.find((v) => v.id === save.stage_id);
   const title = lfw.t(stage?.title ?? stage?.name ?? save.stage_id);
   let ret = `${slot} · ${title}`;
@@ -30,7 +30,7 @@ export function story_save_slot_label(
   save: IStorySaveData | undefined,
   mode: StorySlotMode,
 ): string {
-  const slot_text = lfw.t("story.save.slot", `${slot + 1}`);
+  const slot_text = lfw.t("story.save.slot", [`${slot + 1}`]);
   if (!save) return `${slot_text} · ${lfw.t("story.save.empty")}`;
   const stage = lfw.datas.stages.find((v) => v.id === save.stage_id);
   const title = lfw.t(stage?.title ?? stage?.name ?? save.stage_id);

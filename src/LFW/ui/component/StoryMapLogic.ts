@@ -75,11 +75,11 @@ export class StoryMapLogic extends StageHudLogic {
       if (!this.can_show_travel_hint(entity)) continue;
       if (exits.left && entity.x <= stage.left + EDGE_HINT_RANGE) {
         const target = this.travel_target_name(exits.left.to);
-        if (target) return this.lfw.t("story.travel.left", target);
+        if (target) return this.lfw.t("story.travel.left", [target]);
       }
       if (exits.right && entity.x >= stage.right - EDGE_HINT_RANGE) {
         const target = this.travel_target_name(exits.right.to);
-        if (target) return this.lfw.t("story.travel.right", target);
+        if (target) return this.lfw.t("story.travel.right", [target]);
       }
       for (const entry of exits.entries ?? []) {
         if (entry.z !== undefined && Math.abs(entity.z - entry.z) > (entry.range_z ?? 60)) continue;
@@ -88,8 +88,8 @@ export class StoryMapLogic extends StageHudLogic {
         if (!target) continue;
         const key = entry.key ?? GK.U;
         const direction = TRAVEL_KEY_NAMES[`${key}`.toUpperCase()];
-        if (direction) return this.lfw.t(`story.travel.${direction}`, target);
-        return this.lfw.t("story.travel.press", `${key}`, target);
+        if (direction) return this.lfw.t(`story.travel.${direction}`, [target]);
+        return this.lfw.t("story.travel.press", [`${key}`, target]);
       }
     }
   }

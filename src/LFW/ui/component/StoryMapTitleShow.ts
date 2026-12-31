@@ -17,7 +17,7 @@ export class StoryMapTitleShow extends UIComponent {
       this.node.set_opacity(0);
       return;
     }
-    this.node.set_i18n(stage.data.title ?? stage.bg.name ?? "");
+    this.node.set_text(stage.data.title ?? stage.bg.name ?? "");
     this._opacity.start(false);
   }
 

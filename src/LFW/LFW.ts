@@ -909,9 +909,9 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     camera.jump_x(Math.min(maxX, Math.max(minX, x - cameraWidth / 2)));
   }
 
-  t(name: string, ...args: string[]): string {
+  t(name: string, args?: string[]): string {
     let ret = this.i18n.string(name)
-    for (let i = 0; i < args.length; i++)
+    if (args) for (let i = 0; i < args.length; i++)
       ret = ret.split(`%${i + 1}`).join(`${args[i]}`);
     return ret;
   }

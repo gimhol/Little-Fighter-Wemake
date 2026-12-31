@@ -1,5 +1,5 @@
-import { GK, StateEnum, TeamEnum, type IDialogInfo, type IStageNpcInfo, type IStagePhaseInfo } from "../../defines";
 import type { BaseController } from "../../controller/BaseController";
+import { GK, StateEnum, TeamEnum, type IDialogInfo, type IStageNpcInfo, type IStagePhaseInfo } from "../../defines";
 import { Ditto } from "../../ditto/Instance";
 import type { Entity } from "../../entity/Entity";
 import { set_team } from "../../entity/entity_helper";
@@ -170,7 +170,7 @@ export class StoryNpcLogic extends UIComponent {
       this._prompt.set_visible(false);
       return;
     }
-    this._prompt.set_i18n(this.lfw.t("npc.talk_hint", target.name));
+    this._prompt.set_text("npc.talk_hint", [target.name]);
     this._prompt.set_visible(true);
   }
 

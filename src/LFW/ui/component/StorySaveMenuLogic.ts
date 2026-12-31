@@ -59,7 +59,7 @@ export class StorySaveMenuLogic extends UIComponent {
     this._btn_continue?.set_opacity(can_continue ? 1 : 0.45);
     this._latest_text?.set_text(
       can_continue && latest
-        ? this.lfw.t("story.save.latest", story_save_slot_title(this.lfw, latest))
+        ? this.lfw.t("story.save.latest", [story_save_slot_title(this.lfw, latest)])
         : this.lfw.t("story.save.no_save")
     );
     if (!this.node.focused_node) {
@@ -78,12 +78,12 @@ export class StorySaveMenuLogic extends UIComponent {
       await this.refresh();
       return;
     }
-    this._latest_text?.set_i18n("story.save.loading");
+    this._latest_text?.set_text("story.save.loading");
     const loaded = await this.lfw.story_saves.resume(latest.slot);
     if (!loaded) {
       this._busy = false;
       if (this.lfw.ui === this.node) {
-        this._latest_text?.set_i18n("story.save.load_failed");
+        this._latest_text?.set_text("story.save.load_failed");
       }
       return;
     }

@@ -58,7 +58,7 @@ export class StoryPauseLogic extends UIComponent {
     if (paused) {
       this._busy = false;
       this._capture_inputs();
-      this._status?.set_i18n("story.pause.hint");
+      this._status?.set_text("story.pause.hint");
       if (this._resume) this._resume.focused = true;
     } else {
       this._clear_menu_focus();
@@ -110,7 +110,7 @@ export class StoryPauseLogic extends UIComponent {
 
   protected async exit_to_title(): Promise<void> {
     this._busy = true;
-    this._status?.set_i18n("story.pause.saving");
+    this._status?.set_text("story.pause.saving");
     const save = this.node.search_component(StorySaveLogic);
     let saved = false;
     if (save) {
@@ -122,7 +122,7 @@ export class StoryPauseLogic extends UIComponent {
     }
     if (!saved) {
       this._busy = false;
-      if (this.lfw.ui === this.node) this._status?.set_i18n("story.pause.save_failed");
+      if (this.lfw.ui === this.node) this._status?.set_text("story.pause.save_failed");
       return;
     }
     if (this.lfw.ui !== this.node) {

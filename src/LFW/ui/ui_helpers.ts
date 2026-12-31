@@ -38,5 +38,5 @@ export function paint(node: UINode | undefined, patch: Partial<IStyle>): void {
   if (!Object.keys(patch).some(key => data[key as keyof IStyle] !== patch[key as keyof IStyle])) return;
   style.assign(patch);
   // 样式变化可能影响文本尺寸；不清除 i18n 绑定
-  node.refresh_text_layout();
+  node.auto_size(true);
 }
