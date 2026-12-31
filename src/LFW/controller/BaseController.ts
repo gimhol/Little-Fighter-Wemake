@@ -156,7 +156,6 @@ export class BaseController {
       w.f64(force);
     }
 
-    w.u8(Math.min(255, this._key_list.length));
     w.ascii(this._key_list);
     w.ascii(this._readable_key_list);
     this.dbc.write(w);
@@ -181,7 +180,6 @@ export class BaseController {
       this.queue.push([status as Status, key, force]);
     }
 
-    r.u8(); // _key_list 的截断长度（ascii 自身已带 u32 长度）
     this._key_list = r.ascii();
     this._readable_key_list = r.ascii();
 
