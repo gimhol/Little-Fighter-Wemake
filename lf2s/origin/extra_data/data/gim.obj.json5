@@ -101,6 +101,29 @@
       },
       state_name: "StateEnum.Standing",
       hit: {
+        h: [
+          {
+            id: "45",
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: "45",
@@ -197,6 +220,29 @@
       },
       state_name: "StateEnum.Standing",
       hit: {
+        h: [
+          {
+            id: "45",
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: "45",
@@ -293,6 +339,29 @@
       },
       state_name: "StateEnum.Standing",
       hit: {
+        h: [
+          {
+            id: "45",
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: "45",
@@ -389,6 +458,29 @@
       },
       state_name: "StateEnum.Standing",
       hit: {
+        h: [
+          {
+            id: "45",
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: "45",
@@ -6442,6 +6534,29 @@
       ],
       state_name: "StateEnum.Standing",
       hit: {
+        h: [
+          {
+            id: "45",
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: "45",
@@ -6568,6 +6683,29 @@
         },
       },
       hit: {
+        h: [
+          {
+            id: ["45"],
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: ["45"],
@@ -6677,6 +6815,29 @@
         },
       },
       hit: {
+        h: [
+          {
+            id: ["45"],
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: ["45"],
@@ -6786,6 +6947,29 @@
         },
       },
       hit: {
+        h: [
+          {
+            id: ["45"],
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: ["45"],
@@ -6895,6 +7079,29 @@
         },
       },
       hit: {
+        h: [
+          {
+            id: ["45"],
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: ["45"],
@@ -7004,6 +7211,29 @@
         },
       },
       hit: {
+        h: [
+          {
+            id: ["45"],
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: ["45"],
@@ -7114,6 +7344,29 @@
         },
       },
       hit: {
+        h: [
+          {
+            id: ["45"],
+            facing: 3,
+            expression: "holding_w_type==4|(holding_w_type==3&press_F_B!=0)",
+          },
+          {
+            id: ["20", "25"],
+            facing: 3,
+            expression: "holding_w_type==3|holding_w_type==1",
+          },
+          {
+            id: "55",
+            expression: "holding_w_type==5",
+            facing: 3,
+          },
+          {
+            id: "70",
+            mp_mode: 1,
+            facing: 3,
+            desc: "super_punch",
+          },
+        ],
         a: [
           {
             id: ["45"],

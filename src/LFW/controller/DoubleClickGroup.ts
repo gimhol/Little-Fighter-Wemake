@@ -56,6 +56,7 @@ export class DoubleClickGroup {
   j: _DoubleClick;
   a: _DoubleClick;
   s: _DoubleClick;
+  h: _DoubleClick;
 
   constructor(owner: BaseController) {
     this.owner = owner;
@@ -67,6 +68,7 @@ export class DoubleClickGroup {
     this.j = new _DoubleClick("U");
     this.a = new _DoubleClick("D");
     this.s = new _DoubleClick("s");
+    this.h = new _DoubleClick("h");
   }
 
   reset(): void {
@@ -78,6 +80,7 @@ export class DoubleClickGroup {
     this.j.reset();
     this.a.reset();
     this.s.reset();
+    this.h.reset();
   }
 
   write(w: ByteWriter): void {
@@ -89,6 +92,7 @@ export class DoubleClickGroup {
     this.j.write(w);
     this.a.write(w);
     this.s.write(w);
+    this.h.write(w);
   }
 
   read(r: ByteReader): void {
@@ -100,5 +104,6 @@ export class DoubleClickGroup {
     this.j.read(r);
     this.a.read(r);
     this.s.read(r);
+    this.h.read(r);
   }
 }

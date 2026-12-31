@@ -90,6 +90,7 @@
     "ctrl_settings.key_jump": "salto",
     "ctrl_settings.key_defend": "difesa",
     "ctrl_settings.key_drop": "rilascia",
+    "ctrl_settings.key_heavy": "attacco pesante",
     "ctrl_settings.key_primary": "principale",
     "ctrl_settings.key_second": "secondario",
     "game_prepare_menu.fight": "Combatti!",

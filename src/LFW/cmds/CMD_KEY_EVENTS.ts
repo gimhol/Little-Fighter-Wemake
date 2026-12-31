@@ -23,7 +23,7 @@ Options:
   --p    player id (required) / 玩家 id（必填）
   --s    1 = pressed, 2 = update force, anything else is a release / 1 为按下，2 为更新力度，其余值算抬起
   --c    lowercase "KeyboardEvent.key", e.g. "a" / "arrowleft" (required) / 键名，取 "KeyboardEvent.key" 并小写（必填）
-  --n    game key, one of L/R/U/D/a/j/d/s (required) / 游戏键名，L/R/U/D/a/j/d/s 之一（必填）
+  --n    game key, one of L/R/U/D/a/j/d/s/h (required) / 游戏键名，L/R/U/D/a/j/d/s/h 之一（必填）
   --f    force, 0..1 (default 1 when pressed) / 力度，0~1，按下时默认 1
   --i sender client id`;
 

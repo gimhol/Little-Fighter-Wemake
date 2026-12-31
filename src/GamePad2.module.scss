@@ -174,3 +174,13 @@
     content: "S";
   }
 }
+
+.btn_h {
+  @extend ._btn;
+  right : calc(var(--r_btn_base_right) + 0.45 * var(--r_pad_size));
+  bottom: calc(var(--r_btn_base_bottom) + 0.15 * var(--r_pad_size));
+
+  &::after {
+    content: "H";
+  }
+}

@@ -181,6 +181,7 @@ export class BaseController {
       this.queue.push([status as Status, key, force]);
     }
 
+    r.u8(); // _key_list 的截断长度（ascii 自身已带 u32 长度）
     this._key_list = r.ascii();
     this._readable_key_list = r.ascii();
 

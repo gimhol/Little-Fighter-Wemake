@@ -63,15 +63,15 @@ describe("KeyStatus: 字节快照", () => {
     a[GK.L].hit(7, 1);
     a[GK.L].end();
 
-    const view = new DataView(new ArrayBuffer(KEY_BYTES * 8));
+    const view = new DataView(new ArrayBuffer(KEY_BYTES * 9));
     const w = new ByteWriter(view);
     a.write(w);
-    expect(w.off).toBe(KEY_BYTES * 8);
+    expect(w.off).toBe(KEY_BYTES * 9);
 
     const b = new Keys(lfw);
     const r = new ByteReader(view);
     b.read(r);
-    expect(r.off).toBe(KEY_BYTES * 8);
+    expect(r.off).toBe(KEY_BYTES * 9);
     expect(b[GK.a].time).toBe(5);
     expect(b[GK.a].used).toBe(1);
     expect(b[GK.a].force).toBe(0.5);

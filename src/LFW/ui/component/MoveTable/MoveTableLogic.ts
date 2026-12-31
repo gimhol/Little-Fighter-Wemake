@@ -344,6 +344,7 @@ export class MoveTableLogic extends UIComponent {
         case "j": ret.push(GK.j); break;
         case "d": ret.push(GK.d); break;
         case "s": ret.push(GK.s); break;
+        case "h": ret.push(GK.h); break;
         case "F": ret.push(facing > 0 ? GK.R : GK.L); break;
         case "B": ret.push(facing > 0 ? GK.L : GK.R); break;
       }

@@ -18,7 +18,7 @@ import { is_bot_ctrl } from "./LFW/entity/type_check";
 import type { PlayerInfo } from "./LFW/PlayerInfo";
 import { useCallbacks } from "./pages/network/useCallbacks";
 const key_names: Record<GameKey, string> = {
-  U: "上", D: "下", L: "左", R: "右", a: "攻", j: "跳", d: "防", s: "丢",
+  U: "上", D: "下", L: "左", R: "右", a: "攻", j: "跳", d: "防", s: "丢", h: "重",
 };
 const key_name_arr = Object.keys(key_names) as GameKey[];
 interface Props {

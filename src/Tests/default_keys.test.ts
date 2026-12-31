@@ -11,9 +11,9 @@ describe('默认键位', () => {
   });
 
   it('1P / 2P 的默认键位与默认表一致', () => {
-    expect(Defines.get_default_keys('1')).toEqual({ L: 'a', R: 'd', U: 'w', D: 's', a: 'j', j: 'k', d: 'l', s: ';' });
+    expect(Defines.get_default_keys('1')).toEqual({ L: 'a', R: 'd', U: 'w', D: 's', a: 'j', j: 'k', d: 'l', s: ';', h: 'h' });
     expect(Defines.get_default_keys('2')).toEqual({
-      L: 'arrowleft', R: 'arrowright', U: 'arrowup', D: 'arrowdown', a: '0', j: '.', d: 'enter', s: '1',
+      L: 'arrowleft', R: 'arrowright', U: 'arrowup', D: 'arrowdown', a: '0', j: '.', d: 'enter', s: '1', h: '2',
     });
   });
 

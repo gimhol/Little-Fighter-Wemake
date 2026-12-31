@@ -58,10 +58,12 @@ export function make_fighter_data(ctx: IDatContext): IEntityData {
     const hit_a = take(frame, "hit_a");
     const hit_j = take(frame, "hit_j");
     const hit_d = take(frame, "hit_d");
+    const hit_h = take(frame, "hit_h");
 
     if (hit_a) editing.hit('a', hit_a)
     if (hit_j) editing.hit('j', hit_j)
     if (hit_d) editing.hit('d', hit_d)
+    if (hit_h) editing.hit('h', hit_h)
 
     k_9.forEach((k) => {
       const next = take(frame, `hit_${k}`);
@@ -380,6 +382,12 @@ export function make_fighter_data(ctx: IDatContext): IEntityData {
             ...hit_next_frame_super_punch(),
             ...hit_next_frame_punch(),
           )
+          // 手持武器时重击与普攻走同一套武器动作，空手才直接使用 super_punch
+          .hit('h',
+            ...hit_next_frame_weapon_atk(),
+            ...hit_next_frame_drink(),
+            ...hit_next_frame_super_punch(false),
+          )
           .hit('j', ...hit_next_frame_jump())
           .hit('d', ...hit_next_frame_defend())
           .hit('FF', 'running_0')
@@ -421,6 +429,12 @@ export function make_fighter_data(ctx: IDatContext): IEntityData {
               ...hit_next_frame_drink(),
               ...hit_next_frame_super_punch(),
               ...hit_next_frame_punch(),
+            )
+            // 手持武器时重击与普攻走同一套武器动作，空手才直接使用 super_punch
+            .hit('h',
+              ...hit_next_frame_weapon_atk(),
+              ...hit_next_frame_drink(),
+              ...hit_next_frame_super_punch(false),
             )
             .hit('j', ...hit_next_frame_jump())
             .hit('d', ...hit_next_frame_defend())

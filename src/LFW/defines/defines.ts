@@ -331,7 +331,7 @@ export namespace Defines {
 
   export type TKeys = Record<GameKey, string>;
   export const default_keys_map: ReadonlyMap<string, TKeys> = new Map<string, TKeys>([
-    ["1", { L: "a", R: "d", U: "w", D: "s", a: "j", j: "k", d: "l", s: ";" }],
+    ["1", { L: "a", R: "d", U: "w", D: "s", a: "j", j: "k", d: "l", s: ";", h: "h" }],
     [
       "2",
       {
@@ -343,11 +343,12 @@ export namespace Defines {
         j: ".",
         d: "enter",
         s: "1",
+        h: "2",
       },
     ],
-    ["3", { L: "", R: "", U: "", D: "", a: "", j: "", d: "", s: "" }],
-    ["4", { L: "", R: "", U: "", D: "", a: "", j: "", d: "", s: "" }],
-    ["_", { L: "_L", R: "_R", U: "_U", D: "_D", a: "_a", j: "_j", d: "_d", s: "_s" }],
+    ["3", { L: "", R: "", U: "", D: "", a: "", j: "", d: "", s: "", h: "" }],
+    ["4", { L: "", R: "", U: "", D: "", a: "", j: "", d: "", s: "", h: "" }],
+    ["_", { L: "_L", R: "_R", U: "_U", D: "_D", a: "_a", j: "_j", d: "_d", s: "_s", h: "_h" }],
   ]);
 
   export function get_default_keys(player_id: string): TKeys {
@@ -356,7 +357,7 @@ export namespace Defines {
   }
 
   export function get_empty_keys(): TKeys {
-    return { L: "", R: "", U: "", D: "", a: "", j: "", d: "", s: "" };
+    return { L: "", R: "", U: "", D: "", a: "", j: "", d: "", s: "", h: "" };
   }
   export const SHORT_KEY_CODES: { [x in string]?: string } = {
     ARROWUP: "↑",

@@ -15,16 +15,21 @@ export function hit_next_frame_drink(): INextFrame[] {
       .done(),
   }];
 }
-export function hit_next_frame_super_punch(): INextFrame[] {
-  return [{
+export function hit_next_frame_super_punch(
+  require_super_punch: boolean = true,
+): INextFrame[] {
+  const next: INextFrame = {
     id: "70",
     mp_mode: 1,
     facing: FF.Ctrl,
     desc: "super_punch",
-    expression: new CondMaker<EV>()
+  };
+  if (require_super_punch) {
+    next.expression = new CondMaker<EV>()
       .add(EV.RequireSuperPunch, ">", 0 )
-      .done(),
-  }]
+      .done();
+  }
+  return [next];
 }
 export function hit_next_frame_punch(): INextFrame[] {
   return [{
@@ -121,4 +126,3 @@ export function hit_next_frame_jump_atk(): INextFrame[] {
     facing: FF.Ctrl,
   }]
 }
-

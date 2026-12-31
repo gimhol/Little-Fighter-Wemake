@@ -15,6 +15,9 @@ export interface IHitKeyMap {
   /** 丢弃键 */
   s?: TNextFrame;
 
+  /** 重击键 */
+  h?: TNextFrame;
+
   /** 上方向键 */
   U?: TNextFrame;
 
@@ -60,6 +63,7 @@ export const hit_key_map_fields = fields<IHitKeyMap>({
   j: obj_next_frame('跳跃键', { nullable: true, array: 'auto' }),
   d: obj_next_frame('防御键', { nullable: true, array: 'auto' }),
   s: obj_next_frame('丢弃键', { nullable: true, array: 'auto' }),
+  h: obj_next_frame('重击键', { nullable: true, array: 'auto' }),
   U: obj_next_frame('上方向键', { nullable: true, array: 'auto' }),
   D: obj_next_frame('下方向键', { nullable: true, array: 'auto' }),
   L: obj_next_frame('左方向键', { nullable: true, array: 'auto' }),

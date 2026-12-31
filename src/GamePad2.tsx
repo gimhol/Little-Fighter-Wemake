@@ -59,6 +59,7 @@ export default function GamePad2(props: IGamePad2Props) {
   const ref_btn_j = useRef<HTMLDivElement>(null);
   const ref_btn_d = useRef<HTMLDivElement>(null);
   const ref_btn_s = useRef<HTMLDivElement>(null);
+  const ref_btn_h = useRef<HTMLDivElement>(null);
   const ref_left_pad = useRef<HTMLDivElement>(null);
   const ref_right_pad = useRef<HTMLDivElement>(null);
   const ref_stick_base = useRef<HTMLDivElement>(null);
@@ -79,9 +80,10 @@ export default function GamePad2(props: IGamePad2Props) {
       { key: GK.j, circ: () => get_circ(ref_btn_j) },
       { key: GK.a, circ: () => get_circ(ref_btn_a) },
       { key: GK.s, circ: () => get_circ(ref_btn_s) },
+      { key: GK.h, circ: () => get_circ(ref_btn_h) },
     ];
     const pressings_0 = new Map<GK, boolean>(
-      [GK.U, GK.D, GK.L, GK.R, GK.d, GK.j, GK.a, GK.s].map(v => [v, false])
+      [GK.U, GK.D, GK.L, GK.R, GK.d, GK.j, GK.a, GK.s, GK.h].map(v => [v, false])
     );
     const pressings_1 = new Map<GK, boolean>();
     const touches: ITouchInfo[] = [];
@@ -247,6 +249,7 @@ export default function GamePad2(props: IGamePad2Props) {
       <div className={cns(csses.btn_j, pressings.j ? csses.pressing : void 0)} ref={ref_btn_j} />
       <div className={cns(csses.btn_d, pressings.d ? csses.pressing : void 0)} ref={ref_btn_d} />
       <div className={cns(csses.btn_s, pressings.s ? csses.pressing : void 0)} ref={ref_btn_s} />
+      <div className={cns(csses.btn_h, pressings.h ? csses.pressing : void 0)} ref={ref_btn_h} />
       {touchs?.map(touch => (
         <div
           key={touch.id}
