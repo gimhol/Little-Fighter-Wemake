@@ -30,7 +30,6 @@ export class UIComponent<
   }
   static readonly TAGS: Readonly<string | string[]> = "UIComponent"
   static readonly PROPS: IPropsMeta = {}
-  static readonly SINGLETON: boolean = false;
   static readonly ITEMS: readonly IUIInfo[] = [];
   readonly node: UINode;
   readonly f_name: string;

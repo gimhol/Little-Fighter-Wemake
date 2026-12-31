@@ -197,7 +197,6 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   readonly factory: Factory = new Factory();
   readonly bgms: string[] = []
   readonly layers: UI.UILayers;
-  protected readonly _singletons = new Map<UI.UIComponentCls, UI.UIComponent>();
   protected _host_node?: UI.UINode;
 
   get host_node(): UI.UINode {
@@ -206,21 +205,6 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     node.id = '__host__';
     node.name = '__host__';
     return this._host_node = node;
-  }
-
-  get_singleton<T extends UI.UIComponent>(cls: UI.UIComponentCls): T | undefined {
-    return this._singletons.get(cls) as T | undefined;
-  }
-
-  adopt_singleton(cls: UI.UIComponentCls, component: UI.UIComponent): void {
-    this._singletons.set(cls, component);
-  }
-
-  release_singleton(cls: UI.UIComponentCls): void {
-    const component = this._singletons.get(cls);
-    if (!component) return;
-    this._singletons.delete(cls);
-    component.on_stop?.();
   }
 
   protected __id = 100;
