@@ -6,11 +6,6 @@
       file: "data/fx.obj.json5",
     },
     {
-      id: "gim",
-      type: "0",
-      file: "data/gim.obj.json5",
-    },
-    {
       id: "spark",
       type: "4",
       file: "data/spark.obj.json5",
