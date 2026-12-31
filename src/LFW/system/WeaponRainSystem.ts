@@ -19,39 +19,37 @@ export class WeaponRainSystem extends SystemBase {
   get oids() { return this.str('oids') }
   set oids(v) {
     this.set_str('oids', v);
-    if (v != null) this._enabled = true;
+    if (v != null) this.enabled = true;
   }
 
   get groups() { return this.str('groups') }
   set groups(v) {
     this.set_str('groups', v);
-    if (v != null) this._enabled = true;
+    if (v != null) this.enabled = true;
   }
 
   get chance() { return this.num('chance') }
   set chance(v) {
     this.set_num('chance', v);
-    if (v != null) this._enabled = true;
+    if (v != null) this.enabled = true;
   }
 
   get interval() { return this.num('interval') }
   set interval(v) {
-    const prev = this.interval;
     this.set_num('interval', v);
-    if (prev !== v) this.timer.set_range(0, v ?? DEFAULT_INTERVAL);
-    if (v != null) this._enabled = true;
+    if (v != null) this.enabled = true;
   }
 
   get power() { return this.num('power') }
   set power(v) {
     this.set_num('power', v);
-    if (v != null) this._enabled = true;
+    if (v != null) this.enabled = true;
   }
 
   get limit() { return this.num('limit') }
   set limit(v) {
     this.set_num('limit', v);
-    if (v != null) this._enabled = true;
+    if (v != null) this.enabled = true;
   }
 
   get last_section() { return this.num('last_section') }
@@ -60,18 +58,23 @@ export class WeaponRainSystem extends SystemBase {
   get using_oids() { return this.str('using_oids') }
   set using_oids(v) { this.set_str('using_oids', v) }
 
+  override set_num(key: string, value?: number): void {
+    if (key !== 'interval') {
+      super.set_num(key, value);
+      return;
+    }
+    const prev = this.interval;
+    super.set_num(key, value);
+    if (prev !== value) this.timer.set_range(0, value ?? DEFAULT_INTERVAL);
+  }
+
   protected timer = new Times(0, DEFAULT_INTERVAL);
-  protected _enabled = false;
   protected readonly _oids: string[] = [];
   protected readonly _warned_oids = new Set<string>();
-
-  get enabled() { return this._enabled; }
-  set enabled(v: boolean) { this._enabled = !!v; }
 
   override reset(): void {
     super.reset();
     this.timer.reborn().set_range(0, DEFAULT_INTERVAL);
-    this._enabled = false;
     this._oids.length = 0;
     this._warned_oids.clear();
   }

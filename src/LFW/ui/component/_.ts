@@ -94,6 +94,7 @@ export const regist_components = () => {
     _.SummaryLogic,
     _.SurvivalRankBoard,
     _.SwitcherHandle,
+    _.SystemConfig,
     _.TeamSituationText,
     _.Tests,
     _.TextInput,

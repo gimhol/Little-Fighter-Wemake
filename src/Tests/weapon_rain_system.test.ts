@@ -2,8 +2,10 @@ jest.mock("@/LFW/ui/component/UIComponent", () => ({
   UIComponent: class {
     node: any;
     _props: any;
-    get props() { return this._props; }
+    props_holder: any = { raw: {} };
+    get props() { return this._props ?? this.props_holder.raw; }
     get world() { return this.node.lfw.world; }
+    warn() { }
     on_start() { }
     on_resume() { }
     on_pause() { }
@@ -16,10 +18,11 @@ import { Factory } from "@/LFW/Factory";
 import { regist_systems } from "@/LFW/system/_";
 import { SystemBase } from "@/LFW/system/SystemBase";
 import { WeaponRainSystem } from "@/LFW/system/WeaponRainSystem";
+import { SystemConfig } from "@/LFW/ui/component/SystemConfig";
 import { WeaponRain } from "@/LFW/ui/component/WeaponRain";
 import { ByteReader } from "@/LFW/utils/ByteReader";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
-import type { World } from "@/LFW/World";
+import { World } from "@/LFW/World";
 
 interface FakeWorldOptions {
   paused?: boolean;
@@ -61,8 +64,13 @@ function make_world(options: FakeWorldOptions = {}) {
     random_weapon_x: jest.fn(() => options.x ?? 123),
     weapon_section_at: jest.fn((x: number) => Math.round(x / 750)),
     weapon_count: jest.fn(() => options.weaponCount ?? 0),
-    get_system(Cls: abstract new (world: World) => unknown) {
-      return this.systems.find((system: unknown) => system instanceof Cls);
+    get_system(target: string | (abstract new (world: World) => unknown)) {
+      if (typeof target === "string") {
+        return this.systems.find(
+          system => (system as { constructor: { TAG?: string } }).constructor.TAG === target
+        );
+      }
+      return this.systems.find(system => system instanceof target);
     },
     systems: [] as unknown[],
   };
@@ -236,29 +244,117 @@ describe("WeaponRainSystem 接入", () => {
     expect(Factory.systems.get("WeaponRainSystem")).toBe(WeaponRainSystem);
   });
 
-  test("UI 组件只同步配置和启停，不参与模拟", () => {
-    const { system, world } = make_system();
-    const component: any = new (WeaponRain as any)();
-    component.node = { lfw: { world } };
-    component._props = { groups: EntityGroup.StageWeapon, chance: 0.5, interval: 200 };
-    expect(component.update).toBeUndefined();
+  test("SystemBase 默认停用，启用后可运行，reset 后重新停用", () => {
+    let updates = 0;
+    class TestSystem extends SystemBase {
+      static override readonly TAGS = "TestSystem";
+      override update(): void { updates++; }
+    }
+    const world = Object.create(World.prototype) as World;
+    const system = new TestSystem(world);
+    expect(system.enabled).toBe(false);
+    (world as any).systems = [system];
+    (world as any).dataset = { atom_time: 1 };
 
-    component.on_start();
+    (world as any).update_systems();
+    expect(updates).toBe(0);
+
+    system.enabled = true;
+    (world as any).update_systems();
+    expect(updates).toBe(1);
+
+    system.reset();
+    expect(system.enabled).toBe(false);
+  });
+
+  test("SystemConfig 按 TAG 配置目标系统并负责启停和重置", () => {
+    const { system, world } = make_system();
+    const raw = {
+      system: WeaponRainSystem.TAG,
+      config: {
+        groups: EntityGroup.StageWeapon,
+        chance: 0.5,
+        interval: 200,
+      },
+    };
+    const editor: any = new (SystemConfig as any)();
+    editor.node = { lfw: { world } };
+    editor.props_holder = { raw };
+    const set_num = jest.spyOn(system, "set_num");
+    const set_str = jest.spyOn(system, "set_str");
+    expect(editor.update).toBeUndefined();
+    expect(editor.system_tag).toBe(WeaponRainSystem.TAG);
+
+    editor.on_start();
     expect(system.enabled).toBe(true);
     expect(system.groups).toBe(EntityGroup.StageWeapon);
     expect(system.chance).toBe(0.5);
     expect(system.interval).toBe(200);
     expect((system as any).timer.max).toBe(200);
+    expect(set_num).toHaveBeenCalledWith("chance", 0.5);
+    expect(set_num).toHaveBeenCalledWith("interval", 200);
+    expect(set_str).toHaveBeenCalledWith("groups", EntityGroup.StageWeapon);
 
-    component.on_pause();
+    editor.props.config = { ...editor.props.config, groups: EntityGroup.VsWeapon };
+    editor.apply_props();
+    expect(system.groups).toBe(EntityGroup.VsWeapon);
+
+    editor.props.enabled = false;
+    editor.apply_props();
     expect(system.enabled).toBe(false);
-
-    component.on_resume();
+    editor.props.enabled = true;
+    editor.apply_props();
     expect(system.enabled).toBe(true);
 
-    component.on_stop();
+    editor.props.config = { ...editor.props.config, power: true as any };
+    editor.apply_props();
+    expect(system.power).toBeUndefined();
+    expect(system.enabled).toBe(true);
+
+    editor.on_pause();
+    expect(system.enabled).toBe(false);
+
+    editor.on_resume();
+    expect(system.enabled).toBe(true);
+
+    editor.on_stop();
     expect(system.enabled).toBe(false);
     expect(system.groups).toBeUndefined();
     expect(system.interval).toBeUndefined();
+  });
+
+  test("废弃的 WeaponRain 组件仍通过 SystemConfig 兼容旧 UI 数据", () => {
+    const { system, world } = make_system();
+    const raw = { groups: EntityGroup.StageWeapon, chance: 0.25 };
+    const component: any = new (WeaponRain as any)();
+    component.node = { lfw: { world } };
+    component._props = raw;
+    component.props_holder = { raw };
+    expect(component).toBeInstanceOf(SystemConfig);
+    expect(component.system_tag).toBe(WeaponRainSystem.TAG);
+
+    component.on_start();
+    expect(system.enabled).toBe(true);
+    expect(system.groups).toBe(EntityGroup.StageWeapon);
+    expect(system.chance).toBe(0.25);
+
+    component.props.config = { ...component.props.config, groups: EntityGroup.VsWeapon };
+    component.apply_props();
+    expect(system.groups).toBe(EntityGroup.VsWeapon);
+    expect(system.chance).toBe(0.25);
+
+    component.on_stop();
+    expect(system.enabled).toBe(false);
+  });
+
+  test("SystemConfig 目标系统不存在时不做任何事", () => {
+    const { system, world } = make_system();
+    const raw = { system: "NotExistsSystem", config: { chance: 1 } };
+    const editor: any = new (SystemConfig as any)();
+    editor.node = { lfw: { world } };
+    editor.props_holder = { raw };
+    expect(editor.system_tag).toBe("NotExistsSystem");
+    expect(() => editor.on_start()).not.toThrow();
+    expect(system.chance).toBeUndefined();
   });
 });

@@ -191,8 +191,16 @@ export class World {
     this.systems.push(...this.lfw.factory.create_systems(this));
     this.dataset.on_dataset_change = this.on_dataset_change.bind(this)
   }
-  get_system<T extends SystemBase>(Cls: abstract new (world: World) => T): T | undefined {
-    return this.systems?.find((system): system is T => system instanceof Cls);
+  get_system<T extends SystemBase>(Cls: abstract new (world: World) => T): T | undefined;
+  get_system(tag: string): SystemBase | undefined;
+  get_system(target: string | (abstract new (world: World) => SystemBase)): SystemBase | undefined {
+    if (typeof target === 'string') {
+      if (!target) return;
+      return this.systems?.find(
+        system => (system.constructor as typeof SystemBase).TAG === target
+      );
+    }
+    return this.systems?.find(system => system instanceof target);
   }
   team_come(_team: number, x: number, y: number, z: number) {
     for (const e of this.entities) {
@@ -606,7 +614,10 @@ export class World {
   protected update_systems() {
     if (!this.systems?.length) return;
     const dt = round_float(16.66666 * this.dataset.atom_time);
-    for (const system of this.systems) system.update(dt);
+    for (const system of this.systems) {
+      if (!system.enabled) continue;
+      system.update(dt);
+    }
   }
 
   change_bg(bg_id: string | undefined): void {

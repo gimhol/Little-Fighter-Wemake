@@ -2,9 +2,12 @@
   <template color="rgb(0, 0, 0)" size="20,20" pos="0,0,2" name="shutter_item"/>
   <component cls="SummaryLogic"/>
   <component cls="StageModeLogic"/>
-  <component cls="WeaponRain">
+  <component cls="SystemConfig">
     <properties>
-      <string name="groups">StageWeapon</string>
+      <string name="system">WeaponRainSystem</string>
+      <object name="config">
+        <string name="groups">StageWeapon</string>
+      </object>
     </properties>
   </component>
   <actions stop="remove_all_entities(),destory_stage()"/>

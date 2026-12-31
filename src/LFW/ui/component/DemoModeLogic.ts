@@ -16,6 +16,7 @@ import type { LFW } from "../../LFW";
 import { PlayerInfo } from "../../PlayerInfo";
 import type { IStageCallbacks } from "../../stage/IStageCallbacks";
 import type { Stage } from "../../stage/Stage";
+import { WeaponRainSystem } from "../../system/WeaponRainSystem";
 import { max } from "../../utils";
 import { range } from "../../utils/math/range";
 import type { IUIKeyEvent } from "../IUIKeyEvent";
@@ -26,8 +27,8 @@ import { FighterStatBar } from "./FighterStatBar";
 import { GameModeFSMState_BeforeEnd, GameModeFSMState_End, GameModeFSMState_Running, type GameModeFSMState } from "./GameModeFSMState";
 import { Jalousie } from "./Jalousie";
 import { ModeState } from "./ModeState";
+import { SystemConfig } from "./SystemConfig";
 import { UIComponent } from "./UIComponent";
-import { WeaponRain } from "./WeaponRain";
 
 export interface IDemoModeLogicProps {
   focus_prefix?: UINode;
@@ -258,9 +259,14 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
     this.world.paused = false;
     const { far, near, left, right } = this.lfw.world.bg;
     const { is_stage_mode, is_vs_mode } = this;
-    const weapon_rain = this.node.search_component(WeaponRain);
+    const weapon_rain = this.node.search_components(SystemConfig).find(
+      editor => editor.system_tag === WeaponRainSystem.TAG
+    );
     if (weapon_rain) {
-      weapon_rain.props.groups = is_stage_mode ? EntityGroup.StageWeapon : EntityGroup.VsWeapon;
+      weapon_rain.props.config = {
+        ...weapon_rain.props.config,
+        groups: is_stage_mode ? EntityGroup.StageWeapon : EntityGroup.VsWeapon,
+      };
       weapon_rain.apply_props();
     }
     if (is_vs_mode) this.lfw.sounds.play_bgm('?');

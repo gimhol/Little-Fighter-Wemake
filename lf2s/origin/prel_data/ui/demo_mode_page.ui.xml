@@ -14,7 +14,11 @@
     </properties>
   </component>
   <component cls="CameraCtrl" id="cam_ctrl"/>
-  <component cls="WeaponRain"/>
+  <component cls="SystemConfig">
+    <properties>
+      <string name="system">WeaponRainSystem</string>
+    </properties>
+  </component>
   <actions stop="remove_all_entities(),destory_stage()"/>
   <node id="__center" size="794,450" flex="display:flex; direction:row; justify:center; align:center">
     <alignment left="left" right="right" top="top" bottom="bottom"/>

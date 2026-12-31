@@ -74,6 +74,7 @@ export * from "./StageTitleText";
 export * from "./StageTransitions";
 export * from "./SummaryLogic";
 export * from "./SurvivalRankBoard";
+export * from "./SystemConfig";
 export * from "./TeamSituationText";
 export * from "./TextInput";
 export * from "./TiledImage";

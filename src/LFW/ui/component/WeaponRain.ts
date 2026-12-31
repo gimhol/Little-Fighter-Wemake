@@ -1,8 +1,8 @@
 import type { IPropsMeta } from "../../defines";
 import { WeaponRainSystem } from "../../system/WeaponRainSystem";
-import { UIComponent } from "./UIComponent";
+import { SystemConfig, type ISystemConfigProps } from "./SystemConfig";
 
-export interface IWeaponRainProps {
+export interface IWeaponRainProps extends ISystemConfigProps {
   oids?: string;
   groups?: string;
   chance?: number;
@@ -11,12 +11,13 @@ export interface IWeaponRainProps {
   limit?: number;
 }
 /**
- * 武器雨配置入口。
- * 模拟与同步由 {@link WeaponRainSystem} 负责，这里只负责页面生命周期和参数同步。
+ * @deprecated 请使用 {@link SystemConfig}，通过 system="WeaponRainSystem" 配置武器雨。
+ *
+ * 保留该组件仅用于兼容旧 UI 数据。
  */
-export class WeaponRain extends UIComponent<IWeaponRainProps> {
+export class WeaponRain extends SystemConfig {
   static override readonly TAGS: string[] = ["WeaponRain"];
-  static override readonly PROPS: IPropsMeta<IWeaponRainProps> = {
+  static override readonly PROPS: IPropsMeta = {
     oids: { type: String, nullable: true },
     groups: { type: String, nullable: true },
     chance: { type: Number, nullable: true },
@@ -24,38 +25,22 @@ export class WeaponRain extends UIComponent<IWeaponRainProps> {
     power: { type: Number, nullable: true },
     limit: { type: Number, nullable: true },
   };
-  protected get system(): WeaponRainSystem | undefined {
-    return this.world.get_system(WeaponRainSystem);
+  override get props(): IWeaponRainProps {
+    return super.props as IWeaponRainProps;
   }
-  override on_start(): void {
-    super.on_start?.();
-    this.apply_props();
+  override get system_tag(): string {
+    return WeaponRainSystem.TAG;
   }
-  override on_resume(): void {
-    super.on_resume?.();
-    this.apply_props();
-  }
-  override on_pause(): void {
-    super.on_pause?.();
-    if (this.system) this.system.enabled = false;
-  }
-  override on_stop(): void {
-    super.on_stop?.();
-    const system = this.system;
-    if (!system) return;
-    system.reset();
-  }
-  /** 把当前 props 写入世界系统并启用武器雨。 */
-  apply_props(): void {
-    const system = this.system;
-    if (!system) return;
+  protected override get config_values(): Record<string, unknown> {
     const { oids, groups, chance, interval, power, limit } = this.props;
-    system.oids = oids;
-    system.groups = groups;
-    system.chance = chance;
-    system.interval = interval;
-    system.power = power;
-    system.limit = limit;
-    system.enabled = true;
+    return {
+      oids,
+      groups,
+      chance,
+      interval,
+      power,
+      limit,
+      ...this.props_holder.raw.config,
+    };
   }
 }

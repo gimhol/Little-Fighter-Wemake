@@ -1,9 +1,12 @@
 <node id="vs_mode_page" name="页面：对战模式">
   <component cls="SummaryLogic"/>
   <component cls="VsModeLogic"/>
-  <component cls="WeaponRain">
+  <component cls="SystemConfig">
     <properties>
-      <string name="groups">VsWeapon</string>
+      <string name="system">WeaponRainSystem</string>
+      <object name="config">
+        <string name="groups">VsWeapon</string>
+      </object>
     </properties>
   </component>
 

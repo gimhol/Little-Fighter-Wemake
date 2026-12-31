@@ -12,6 +12,7 @@ export abstract class SystemBase {
   readonly world: World;
   readonly nums: Map<string, number> = new Map();
   readonly strs: Map<string, string> = new Map();
+  enabled: boolean = false;
 
   constructor(world: World) {
     this.world = world;
@@ -28,8 +29,9 @@ export abstract class SystemBase {
     else
       this.nums.set(key, value)
   }
-  del_num(key: string) {
+  del(key: string) {
     this.nums.delete(key);
+    this.strs.delete(key);
   }
 
   str(key: string): string | undefined;
@@ -43,13 +45,10 @@ export abstract class SystemBase {
     else
       this.strs.set(key, value)
   }
-  del_str(key: string): void {
-    this.strs.delete(key);
-  }
-
   reset(): void {
     this.nums.clear();
     this.strs.clear();
+    this.enabled = false;
   }
   write(w: ByteWriter): void {
     w.str_num_map(this.nums);
