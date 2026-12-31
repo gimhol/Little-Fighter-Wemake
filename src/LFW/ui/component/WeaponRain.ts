@@ -1,9 +1,9 @@
 import { EntityGroup, UNSET_NUMBER, type IEntityData, type IPropsMeta } from "../../defines";
-import type { ByteWriter } from "../../utils/ByteWriter";
-import type { ByteReader } from "../../utils/ByteReader";
 import { Ditto } from "../../ditto/Instance";
 import type { Entity } from "../../entity/Entity";
 import { floor, max, pow, Times } from "../../utils";
+import type { ByteReader } from "../../utils/ByteReader";
+import type { ByteWriter } from "../../utils/ByteWriter";
 import type { ISimUIComponent } from "../ISimUIComponent";
 import { UIComponent } from "./UIComponent";
 

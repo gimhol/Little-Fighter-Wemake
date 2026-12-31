@@ -50,7 +50,23 @@ export class ByteWriter {
 
   ascii(s: string) {
     this.u32(s.length);
-    for (let i = 0; i < s.length; i++) 
+    for (let i = 0; i < s.length; i++)
       this.u8(s.charCodeAt(i));
+  }
+
+  str_num_map(m: Map<string, number>): void {
+    this.u32(m.size)
+    for (const [k, v] of m) {
+      this.str(k); 
+      this.f64(v);
+    }
+  }
+
+  str_str_map(m: Map<string, string>): void {
+    this.u32(m.size)
+    for (const [k, v] of m) {
+      this.str(k);
+      this.str(v);
+    }
   }
 }

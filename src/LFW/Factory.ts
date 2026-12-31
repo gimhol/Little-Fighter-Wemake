@@ -11,6 +11,7 @@ import type { States } from "./state/States";
 import type { UIComponent } from "./ui/component/UIComponent";
 import type { IComponentInfo } from "./ui/IComponentInfo";
 import type { UINode } from "./ui/UINode";
+import type { WorldSystem } from "./ui/WorldSystem";
 import type { World } from "./World";
 
 export type TCtrlFactory = (entity: Entity) => BaseController | undefined;
@@ -38,7 +39,31 @@ export class Factory {
   static readonly buff_creators = new Map<Key, IBuffCreator>();
   static readonly components = new Map<string, typeof UIComponent<unknown>>();
   private static readonly _loose_components = new Map<string, typeof UIComponent<unknown>>();
+
+  static readonly systems = new Map<string, typeof WorldSystem>();
+  private static readonly _loose_systems = new Map<string, typeof WorldSystem>();
+
   static readonly buff_groups = new Map<string, Set<string | number>>()
+  static register_system(Cls: typeof WorldSystem): void {
+    let { TAGS } = Cls;
+    if (typeof TAGS == 'string')
+      TAGS = [TAGS];
+    if (!Array.isArray(TAGS))
+      return;
+    for (const name of TAGS) {
+      if (typeof name !== 'string' || !name) continue;
+      const loose = CaseConverter.flat(name);
+      if (!loose) continue;
+      const prev = Factory._loose_systems.get(loose);
+      if (prev && prev !== Cls)
+        Ditto.warn(`[${Factory.TAG}::register_component] loose name conflicts, ${name} -> ${loose}`)
+      Factory._loose_systems.set(loose, Cls);
+      if (this.systems.has(name))
+        Ditto.warn(`[${Factory.TAG}::register_component] name already exists, ${name}`)
+      Factory.systems.set(name, Cls);
+    }
+
+  }
   static register_component(Cls: typeof UIComponent<unknown>): void {
     let { TAGS } = Cls;
     if (typeof TAGS == 'string')

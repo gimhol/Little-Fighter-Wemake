@@ -69,4 +69,20 @@ export class ByteReader {
       s += String.fromCharCode(this.u8());
     return s;
   }
+
+  str_num_map(o: Map<string, number> = new Map()): Map<string, number> {
+    const l = this.u32()
+    for (let i = 0; i < l; i++) {
+      o.set(this.str(), this.f64())
+    }
+    return o;
+  }
+
+  str_str_map(o: Map<string, string> = new Map()): Map<string, string> {
+    const l = this.u32()
+    for (let i = 0; i < l; i++) {
+      o.set(this.str(), this.str())
+    }
+    return o;
+  }
 }
