@@ -7,12 +7,12 @@ import type { ByteWriter } from "../../utils/ByteWriter";
 import type { ISimUIComponent } from "../ISimUIComponent";
 import { UIComponent } from "./UIComponent";
 
+
 const DEFAULT_CHANCE = 0.08;
 const DEFAULT_INTERVAL = 1200;
 const DEFAULT_POWER = 1.5;
 const DEFAULT_LIMIT = 3;
 const ROLL_SCALE = 20000;
-
 export interface IWeaponRainProps {
   oids?: string;
   groups?: string;

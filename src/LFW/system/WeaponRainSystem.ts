@@ -3,7 +3,7 @@ import { EntityGroup } from "../defines";
 import { Times, floor, max, pow } from "../utils";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
-import { WorldSystem } from "./WorldSystem";
+import { SystemBase } from "./SystemBase";
 
 const DEFAULT_CHANCE = 0.08;
 const DEFAULT_INTERVAL = 1200;
@@ -11,7 +11,7 @@ const DEFAULT_POWER = 1.5;
 const DEFAULT_LIMIT = 3;
 const ROLL_SCALE = 20000;
 
-export class WeaponRainSystem extends WorldSystem {
+export class WeaponRainSystem extends SystemBase {
   static override readonly TAGS = "WeaponRainSystem";
 
   get oids() { return this.str('oids') }
@@ -46,14 +46,9 @@ export class WeaponRainSystem extends WorldSystem {
     this._warned_oids.clear();
   }
 
-  protected map_groups(): string | undefined {
-    const v = this.world.bg.data.dataset?.weapon_rain_groups;
-    return v ? v : void 0;
-  }
-
   protected try_drop_weapon(): void {
     const { world } = this;
-    const groups = this.map_groups() ?? this.groups ?? EntityGroup.VsWeapon;
+    const groups = this.world.bg.data.dataset?.weapon_rain_groups ?? this.groups ?? EntityGroup.VsWeapon;
     const chance = this.chance ?? DEFAULT_CHANCE;
     const power = this.power ?? DEFAULT_POWER;
     const { mt } = this.lfw;
@@ -72,7 +67,7 @@ export class WeaponRainSystem extends WorldSystem {
   }
 
   protected drop_weapon(groups: string): Entity | undefined {
-    const datas = this.resolve_oid_datas();
+    const datas = this.resolve_oids();
 
     if (datas.length) {
       const { mt, weapons } = this.lfw;
@@ -83,8 +78,8 @@ export class WeaponRainSystem extends WorldSystem {
     return this.lfw.weapons.add_random(1, true, groups)[0];
   }
 
-  protected resolve_oid_datas(): string[] {
-    const oids = this.map_oids();
+  protected resolve_oids(): string[] {
+    const oids = this.oids ?? this.world.bg.data.dataset?.weapon_rain_oids;
     if (this.using_oids === oids) return this._oids;
 
     this.using_oids = oids;
@@ -109,9 +104,6 @@ export class WeaponRainSystem extends WorldSystem {
     return ret;
   }
 
-  protected map_oids(): string | undefined {
-    return this.oids ?? this.world.bg.data.dataset?.weapon_rain_oids;
-  }
 
   override update(dt: number): void {
     if (this.world.replaying) return;

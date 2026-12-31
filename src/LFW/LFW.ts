@@ -26,6 +26,7 @@ import { Resources } from "./Resources";
 import { Settings } from './Settings';
 import { StoryProgress } from "./StoryProgress";
 import { StorySaveManager } from "./StorySaveManager";
+import { regist_systems } from './system/_';
 import * as UI from "./ui";
 import { regist_components } from './ui/component/_';
 import { array_del } from './utils/array/array_del';
@@ -396,7 +397,8 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   }
 
   constructor(dev = false, options: ILFWOptions = {}) {
-    regist_components()
+    regist_components();
+    regist_systems();
     regist_buffs();
     this.dev = dev;
     make_debugging(this)

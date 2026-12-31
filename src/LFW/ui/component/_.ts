@@ -1,4 +1,3 @@
-/*** AUTO REGISTER COMPONENTS START ***/
 import { Factory } from "../../Factory";
 import * as _ from "./index";
 let _registed = false
@@ -105,4 +104,3 @@ export const regist_components = () => {
     _.WrapContent
   ].map(v => Factory.register_component(v));
 }
-/*** AUTO REGISTER COMPONENTS END ***/
