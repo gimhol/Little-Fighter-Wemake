@@ -19,7 +19,7 @@ export class StageTitleShow extends UIComponent {
     this._opactiy.update(dt);
     this.node.opacity = this._opactiy.value;
     const { stage } = this.world;
-    const title = stage.is_chapter_finish ? "STAGE CLEAR!" : (this.world.stage.data.title ?? this.world.stage.bg.name ?? "")
+    const title = stage.is_chapter_finish ? "STAGE CLEAR!" : (stage.data.title ?? stage.bg.name ?? "")
     if (title !== this._title) {
       this.node.set_text(this._title = title);
       this._opactiy.start(false);
