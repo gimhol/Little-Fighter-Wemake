@@ -197,7 +197,6 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   readonly factory: Factory = new Factory();
   readonly bgms: string[] = []
   readonly layers: UI.UILayers;
-
   protected readonly _singletons = new Map<UI.UIComponentCls, UI.UIComponent>();
   protected _host_node?: UI.UINode;
 

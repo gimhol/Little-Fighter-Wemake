@@ -44,6 +44,7 @@ import type { IWorldCallbacks } from "./IWorldCallbacks";
 import type { LFW } from "./LFW";
 import { Stage } from "./stage/Stage";
 import { read_ice_piece_randomings, write_ice_piece_randomings } from './state/spawn_ice_piece';
+import type { SystemBase } from './system/SystemBase';
 import { TeamSituation } from './TeamSituation';
 import { Terrain as Terrain } from "./terrain/Terrain";
 import { round_float } from './utils';
@@ -71,6 +72,7 @@ export class World {
   readonly callbacks = new Callbacks<IWorldCallbacks>();
   private _sleeping: boolean = false;
   readonly bg: Background;
+  readonly systems: SystemBase[] = []
   private _terrain?: Terrain;
   private _stage: Stage;
   private _need_FPS: boolean = true;
@@ -809,13 +811,13 @@ export class World {
       const a = entities[i];
       if (a.frame.id === FID.Gone) continue;
 
-      if (is_weapon(a)) 
+      if (is_weapon(a))
         this.weapon_counts.add(a.x);
       if (a.is_on_ground && !a.bearer && a.drink)
         this.lfw.drinks.add(a);
-      if (is_fighter(a) && a.hp > 0) 
+      if (is_fighter(a) && a.hp > 0)
         this.fighter_counts.add(a.x, a.team);
-      
+
       if (0 == a.lifetime % LOOKUP_UPDATE_INTERVAL) a.ctrl.lookup?.(i, entities)
       const a_max_x = a.aabb_max_x;
       const a_min_z = a.aabb_min_z;
