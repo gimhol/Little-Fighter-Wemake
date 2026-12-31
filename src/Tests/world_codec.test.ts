@@ -16,6 +16,7 @@ import { EntityCounts } from "@/LFW/EntityCounts";
 import { TeamSituation } from "@/LFW/TeamSituation";
 import { ByteWriter } from "@/LFW/utils/ByteWriter";
 import { ByteReader } from "@/LFW/utils/ByteReader";
+import { SystemBase } from "@/LFW/system/SystemBase";
 import {
   EntityEnum,
   terrain_info_new,
@@ -83,15 +84,18 @@ class FakeBuff {
   }
 }
 
-class FakeSim {
-  readonly sim_id: string;
-  value: number;
-  constructor(sim_id: string, value = 0) {
-    this.sim_id = sim_id;
-    this.value = value;
+class FakeSystem extends SystemBase {
+  static override readonly TAGS = "FakeSystem";
+  value = 0;
+  override update(_dt: number): void { }
+  override write(w: ByteWriter): void {
+    super.write(w);
+    w.f64(this.value);
   }
-  write_sim(w: ByteWriter): void { w.f64(this.value); }
-  read_sim(r: ByteReader): void { this.value = r.f64(); }
+  override read(r: ByteReader): void {
+    super.read(r);
+    this.value = r.f64();
+  }
 }
 
 function make_world(fx: ReturnType<typeof make_data_fixture>) {
@@ -105,7 +109,7 @@ function make_world(fx: ReturnType<typeof make_data_fixture>) {
     write_keys(w: ByteWriter) { w.bool(false); },
     read_keys(r: ByteReader) { r.bool(); },
     game_mode: undefined,
-    sim_uis: new Set<any>(),
+    drinks: new Set<any>(),
     mt: new MersenneTwister(1),
     datas: fx.datas,
     weapons: {
@@ -148,9 +152,10 @@ function make_world(fx: ReturnType<typeof make_data_fixture>) {
   const w = world as any;
   w.lfw = lfw;
   w.dataset = new WorldDataset();
-  w._bg = { data: { id: "bg0", terrain: [fx.terrain_info] } };
-  w._terrain_world = new Terrain([fx.terrain_info]);
+  w.bg = { data: { id: "bg0", terrain: [fx.terrain_info] } };
+  w._terrain = new Terrain([fx.terrain_info]);
   w._stage = stage;
+  w.systems = [];
   w.camera = new Camera(world);
   w.collision_store = new CollisionStore(lfw);
   w.entity_map = new Map();
@@ -167,9 +172,12 @@ function make_world(fx: ReturnType<typeof make_data_fixture>) {
   w._fn_locked = 0;
   w.alive_players_count = 0;
   w.alive_players_count_by_team = new Map();
-  w._team_situations = new PrevMap();
+  w.team_situations = new PrevMap();
   w._alive_teams = new PrevSet();
-  w.ground_weapon_counts = new EntityCounts(750);
+  w.fighter_counts = new EntityCounts(200);
+  w.weapon_counts = new EntityCounts(750);
+  w.alive_players_by_team = new Map();
+  w._counts = new Map();
   w._entities_map = new Map();
   w._gones = new Set();
   w.pairs_compared = 0;
@@ -239,12 +247,12 @@ describe("World: 字节快照往返", () => {
     aw._fn_locked = 1;
     aw.alive_players_count = 2;
     aw.alive_players_count_by_team.set(1, 2);
-    aw.ground_weapon_counts.add(1500);
-    aw.ground_weapon_counts.add(1500);
-    aw.ground_weapon_counts.add(1500);
-    aw._team_situations.begin();
-    aw._team_situations.set(1, TeamSituation.create({ team: 1, hp_max: 100, hp_r: 80, hp: 60, alives: 2, reserve: 1 }));
-    aw._team_situations.commit();
+    aw.weapon_counts.add(1500);
+    aw.weapon_counts.add(1500);
+    aw.weapon_counts.add(1500);
+    aw.team_situations.begin();
+    aw.team_situations.set(1, TeamSituation.create({ team: 1, hp_max: 100, hp_r: 80, hp: 60, alives: 2, reserve: 1 }));
+    aw.team_situations.commit();
     aw._alive_teams.begin();
     aw._alive_teams.add(1);
     aw._alive_teams.commit();
@@ -272,11 +280,16 @@ describe("World: 字节快照往返", () => {
     aw.camera.dested_y = 10;
     aw.dataset.difficulty = 0 as never;
     A.stage.value = 777;
-    const simA = new FakeSim("sim1", 888);
-    A.lfw.sim_uis.add(simA);
+    const systemA = new FakeSystem(A.world);
+    systemA.value = 321;
+    systemA.set_num("chance", 0.5);
+    systemA.set_str("groups", "StageWeapon");
+    A.world.systems.push(systemA);
 
-    const simB = new FakeSim("sim1", 0);
-    B.lfw.sim_uis.add(simB);
+    const systemB = new FakeSystem(B.world);
+    systemB.value = -1;
+    systemB.set_num("stale", 1);
+    B.world.systems.push(systemB);
 
     const out = write_world(A.world, 42);
     const reader = new ByteReader(out.view, 0, out.off);
@@ -290,8 +303,8 @@ describe("World: 字节快照往返", () => {
     expect(bw._game_time.value).toBe(45);
     expect(bw.alive_players_count).toBe(2);
     expect([...bw.alive_players_count_by_team.entries()]).toEqual([[1, 2]]);
-    expect(bw.ground_weapon_counts.total(1500)).toBe(3);
-    expect(bw._team_situations.curr.get(1)?.hp).toBe(60);
+    expect(bw.weapon_counts.total(1500)).toBe(3);
+    expect(bw.team_situations.curr.get(1)?.hp).toBe(60);
     expect([...bw._alive_teams.curr]).toEqual([1]);
     expect([...bw.puppet_teams]).toEqual([1]);
     expect(B.lfw.cmds).toEqual(["cmd1", "cmd2"]);
@@ -306,9 +319,10 @@ describe("World: 字节快照往返", () => {
     expect(bw.camera.dested_y).toBe(10);
     expect(bw.dataset.difficulty).toBe(0);
     expect(B.stage.value).toBe(777);
-    expect(B.lfw.sim_uis.size).toBe(1);
-    expect([...B.lfw.sim_uis][0].sim_id).toBe("sim1");
-    expect(([...B.lfw.sim_uis][0] as unknown as FakeSim).value).toBe(888);
+    expect(systemB.value).toBe(321);
+    expect(systemB.num("chance")).toBe(0.5);
+    expect(systemB.str("groups")).toBe("StageWeapon");
+    expect(systemB.num("stale")).toBeUndefined();
 
     expect(B.world.entities.length).toBe(1);
     expect(B.world.ghosts.length).toBe(1);
@@ -382,7 +396,7 @@ describe("World: 字节快照往返", () => {
     (C.world as any)._lifetime = 55;
     (D.world as any)._lifetime = 66;
     const out2 = write_world(C.world);
-    (D.world as any)._bg.data.id = "other_bg";
+    (D.world as any).bg.data.id = "other_bg";
     const reader2 = new ByteReader(out2.view, 0, out2.off);
     expect(D.world.read(reader2)).toBe(false);
     expect((D.world as any)._lifetime).toBe(66);

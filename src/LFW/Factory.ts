@@ -8,7 +8,7 @@ import { Ditto } from "./ditto/Instance";
 import type { Entity } from "./entity/Entity";
 import type { LFW } from "./LFW";
 import type { States } from "./state/States";
-import type { SystemBase } from "./system/SystemBase";
+import { SystemBase } from "./system/SystemBase";
 import type { UIComponent } from "./ui/component/UIComponent";
 import type { IComponentInfo } from "./ui/IComponentInfo";
 import type { UINode } from "./ui/UINode";
@@ -63,6 +63,17 @@ export class Factory {
       Factory.systems.set(name, Cls);
     }
 
+  }
+  create_systems(world: World): SystemBase[] {
+    const ret: SystemBase[] = [];
+    const created = new Set<typeof SystemBase>();
+    for (const Cls of Factory.systems.values()) {
+      if (Cls === SystemBase || created.has(Cls)) continue;
+      created.add(Cls);
+      const Ctor = Cls as unknown as new (world: World) => SystemBase;
+      ret.push(new Ctor(world));
+    }
+    return ret;
   }
   static register_component(Cls: typeof UIComponent<unknown>): void {
     let { TAGS } = Cls;

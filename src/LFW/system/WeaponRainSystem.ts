@@ -1,8 +1,10 @@
-import { type Entity, Ditto } from "..";
-import { EntityGroup } from "../defines";
-import { Times, floor, max, pow } from "../utils";
+import { Ditto } from "../ditto/Instance";
+import { EntityGroup } from "../defines/EntityGroup";
+import type { Entity } from "../entity/Entity";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
+import { floor, max, pow } from "../utils/math/base";
+import { Times } from "../utils/Times";
 import { SystemBase } from "./SystemBase";
 
 const DEFAULT_CHANCE = 0.08;
@@ -15,19 +17,42 @@ export class WeaponRainSystem extends SystemBase {
   static override readonly TAGS = "WeaponRainSystem";
 
   get oids() { return this.str('oids') }
-  set oids(v) { this.set_str('oids', v) }
+  set oids(v) {
+    this.set_str('oids', v);
+    if (v != null) this._enabled = true;
+  }
 
   get groups() { return this.str('groups') }
-  set groups(v) { this.set_str('groups', v) }
+  set groups(v) {
+    this.set_str('groups', v);
+    if (v != null) this._enabled = true;
+  }
 
   get chance() { return this.num('chance') }
-  set chance(v) { this.set_num('chance', v) }
+  set chance(v) {
+    this.set_num('chance', v);
+    if (v != null) this._enabled = true;
+  }
+
+  get interval() { return this.num('interval') }
+  set interval(v) {
+    const prev = this.interval;
+    this.set_num('interval', v);
+    if (prev !== v) this.timer.set_range(0, v ?? DEFAULT_INTERVAL);
+    if (v != null) this._enabled = true;
+  }
 
   get power() { return this.num('power') }
-  set power(v) { this.set_num('power', v) }
+  set power(v) {
+    this.set_num('power', v);
+    if (v != null) this._enabled = true;
+  }
 
   get limit() { return this.num('limit') }
-  set limit(v) { this.set_num('limit', v) }
+  set limit(v) {
+    this.set_num('limit', v);
+    if (v != null) this._enabled = true;
+  }
 
   get last_section() { return this.num('last_section') }
   set last_section(v) { this.set_num('last_section', v) }
@@ -36,19 +61,24 @@ export class WeaponRainSystem extends SystemBase {
   set using_oids(v) { this.set_str('using_oids', v) }
 
   protected timer = new Times(0, DEFAULT_INTERVAL);
+  protected _enabled = false;
   protected readonly _oids: string[] = [];
   protected readonly _warned_oids = new Set<string>();
+
+  get enabled() { return this._enabled; }
+  set enabled(v: boolean) { this._enabled = !!v; }
 
   override reset(): void {
     super.reset();
     this.timer.reborn().set_range(0, DEFAULT_INTERVAL);
+    this._enabled = false;
     this._oids.length = 0;
     this._warned_oids.clear();
   }
 
   protected try_drop_weapon(): void {
     const { world } = this;
-    const groups = this.world.bg.data.dataset?.weapon_rain_groups ?? this.groups ?? EntityGroup.VsWeapon;
+    const groups = this.world.bg.data.dataset?.weapon_rain_groups || this.groups || EntityGroup.VsWeapon;
     const chance = this.chance ?? DEFAULT_CHANCE;
     const power = this.power ?? DEFAULT_POWER;
     const { mt } = this.lfw;
@@ -106,7 +136,7 @@ export class WeaponRainSystem extends SystemBase {
 
 
   override update(dt: number): void {
-    if (this.world.replaying) return;
+    if (!this.enabled) return;
     if (this.world.paused) return;
     if (this.world.stage.weapon_rain_disabled) return;
     if (!this.timer.add(dt)) return;
@@ -123,7 +153,9 @@ export class WeaponRainSystem extends SystemBase {
   override read(r: ByteReader): void {
     super.read(r);
     this.timer.read(r);
+    this._oids.length = 0;
     r.str_arr(this._oids);
+    this._warned_oids.clear();
     r.str_set(this._warned_oids);
   }
 }

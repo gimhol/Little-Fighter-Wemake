@@ -56,6 +56,8 @@ export abstract class SystemBase {
     w.str_str_map(this.strs);
   }
   read(r: ByteReader): void {
+    this.nums.clear();
+    this.strs.clear();
     r.str_num_map(this.nums);
     r.str_str_map(this.strs);
   }

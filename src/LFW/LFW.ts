@@ -229,13 +229,6 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
   first_page: string = 'init';
   /** 所有已挂载（`Keys.mount()`）的按键状态；未挂载的实例留在 `_keys_graves` 回收池里 */
   readonly mounted_keys: Keys[] = [];
-  readonly sim_uis = new Set<UI.ISimUIComponent>();
-  register_sim_ui(component: UI.ISimUIComponent): void {
-    this.sim_uis.add(component);
-  }
-  unregister_sim_ui(component: UI.ISimUIComponent): void {
-    this.sim_uis.delete(component);
-  }
   /** TODO: 这堆东西有点离谱 -Gim */
   /** 是否运行在 B站 Toy 容器环境（由外部 App 注入；主菜单“生存排行”入口仅在此环境显示） */
   toy_env: boolean = false;

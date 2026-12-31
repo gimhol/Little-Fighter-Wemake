@@ -188,7 +188,11 @@ export class World {
     this._stage = new Stage(this, Defines.VOID_STAGE);
     this.camera = new Camera(this);
     this.renderer = Ditto.WorldRender(this);
+    this.systems.push(...this.lfw.factory.create_systems(this));
     this.dataset.on_dataset_change = this.on_dataset_change.bind(this)
+  }
+  get_system<T extends SystemBase>(Cls: abstract new (world: World) => T): T | undefined {
+    return this.systems?.find((system): system is T => system instanceof Cls);
   }
   team_come(_team: number, x: number, y: number, z: number) {
     for (const e of this.entities) {
@@ -599,11 +603,10 @@ export class World {
     this.lfw.host_node.update(uidt);
   }
 
-  protected update_sim_ui() {
-    const { sim_uis } = this.lfw;
-    if (!sim_uis.size) return;
-    const uidt = round_float(16.66666 * this.dataset.atom_time);
-    for (const ui of sim_uis) ui.update_sim(uidt);
+  protected update_systems() {
+    if (!this.systems?.length) return;
+    const dt = round_float(16.66666 * this.dataset.atom_time);
+    for (const system of this.systems) system.update(dt);
   }
 
   change_bg(bg_id: string | undefined): void {
@@ -663,9 +666,8 @@ export class World {
     if (!this.replaying) {
       // this.handle_keys();
       this.update_ui();
-    } else {
-      this.update_sim_ui();
     }
+    this.update_systems();
     this.handle_cmds();
     if (!this.replaying) {
       this.update_camera();
@@ -1069,11 +1071,12 @@ export class World {
       w.f64(fighter.id);
     }
 
-    w.u32(this.lfw.sim_uis.size);
-    for (const ui of this.lfw.sim_uis) {
-      w.str(ui.sim_id);
+    const systems = this.systems ?? [];
+    w.u32(systems.length);
+    for (const system of systems) {
+      w.str((system.constructor as typeof SystemBase).TAG);
       const pos = w.reserve(4);
-      ui.write_sim(w);
+      system.write(w);
       w.patch_u32(pos, w.off - pos - 4);
     }
 
@@ -1246,23 +1249,19 @@ export class World {
         if (e) this.bind_player_fighter(pid, e, false);
       }
 
-      const sim_n = r.u32();
-      for (let i = 0; i < sim_n; i++) {
-        const sim_id = r.str();
+      const system_n = r.u32();
+      for (let i = 0; i < system_n; i++) {
+        const tag = r.str();
         const len = r.u32();
-        let ui: { read_sim(r: ByteReader): void } | undefined;
-        for (const it of this.lfw.sim_uis) {
-          if (it.sim_id === sim_id) {
-            ui = it;
-            break;
-          }
-        }
-        if (!ui) {
+        const system = this.systems?.find(
+          it => (it.constructor as typeof SystemBase).TAG === tag
+        );
+        if (!system) {
           r.skip(len);
           continue;
         }
         const start = r.off;
-        ui.read_sim(r);
+        system.read(r);
         const consumed = r.off - start;
         if (consumed < len) r.skip(len - consumed);
         else if (consumed > len) return false;
@@ -1325,6 +1324,7 @@ export class World {
       this.stage.change_bg(Defines.VOID_BG)
     this.paused = false;
     this.camera.reset()
+    if (this.systems) for (const system of this.systems) system.reset();
     this.alive_players_count = 0;
     this.alive_players_count_by_team.clear();
     this.alive_players_by_team.clear();

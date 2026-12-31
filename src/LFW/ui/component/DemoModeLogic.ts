@@ -259,8 +259,10 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
     const { far, near, left, right } = this.lfw.world.bg;
     const { is_stage_mode, is_vs_mode } = this;
     const weapon_rain = this.node.search_component(WeaponRain);
-    if (weapon_rain)
+    if (weapon_rain) {
       weapon_rain.props.groups = is_stage_mode ? EntityGroup.StageWeapon : EntityGroup.VsWeapon;
+      weapon_rain.apply_props();
+    }
     if (is_vs_mode) this.lfw.sounds.play_bgm('?');
     else fighters_datas.push(...boss_datas)
 
