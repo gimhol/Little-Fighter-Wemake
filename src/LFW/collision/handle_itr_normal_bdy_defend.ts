@@ -6,7 +6,7 @@ import { calc_itr_velocity } from "./calc_itr_velocity";
 import { handle_injury } from "./handle_injury";
 import { handle_itr_normal_bdy_normal } from "./handle_itr_normal_bdy_normal";
 import { handle_rest } from "./handle_rest";
-import { handle_stiffness } from "./handle_stiffness";
+import { handle_defend_stiffness, handle_stiffness } from "./handle_stiffness";
 
 export function handle_itr_normal_bdy_defend(collision: Collision) {
   const { itr, attacker, victim, bdy } = collision;
@@ -25,7 +25,7 @@ export function handle_itr_normal_bdy_defend(collision: Collision) {
   victim.defend_value -= bdefend;
   handle_injury(collision, victim.defend_ratio);
   handle_rest(collision)
-  handle_stiffness(collision)
+  handle_defend_stiffness(collision)
   const [vx] = calc_itr_velocity(collision);
   if (vx) victim.set_velocity(vx / 2);
   if (victim.defend_value <= 0) {

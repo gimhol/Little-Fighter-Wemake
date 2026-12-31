@@ -388,14 +388,16 @@ export namespace Defines {
    *
    * @type {number}
    */
-  export const DEFAULT_ARMOR_MOTIONLESS_RATIO: number = 1.5
+  export const DEFAULT_ARMOR_MOTIONLESS_RATIO: number = 1
+  export const DEFAULT_DEFNED_MOTIONLESS_RATIO: number = 1
 
   /**
    * 盔甲生效时，受伤方停顿多少比例的时间
    *
    * @type {number}
    */
-  export const DEFAULT_ARMOR_SHAKING_RATIO: number = 2
+  export const DEFAULT_ARMOR_SHAKING_RATIO: number = 5 / 3
+  export const DEFAULT_DEFEND_SHAKING_RATIO: number = 5 / 3
 
   export const WEAPON_WEIGHT_HEAVY = 1.1;
   export const WEAPON_WEIGHT_ARROW = 0.74;

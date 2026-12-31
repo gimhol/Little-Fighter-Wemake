@@ -46,7 +46,7 @@ export class CharacterState_Lying extends CharacterState_Base {
 
   override leave(e: Entity): void {
     if (e.dead_join && e.hp <= 0) {
-      e.motionless = 30
+      e.motionless = 20
       e.invulnerable = 30
       e.reset_hp(e.dead_join_hp === UNSET_NUMBER ? e.hp_max : e.dead_join_hp);
       e.reset_mp(e.mp_max);
