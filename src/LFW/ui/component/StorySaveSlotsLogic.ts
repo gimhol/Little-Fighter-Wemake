@@ -73,10 +73,6 @@ export class StorySaveSlotsLogic extends UIComponent {
       this._labels[i]?.set_text(story_save_slot_label(this.lfw, i, save, mode));
       node.set_opacity(mode === "load" && !save ? 0.45 : 1);
     }
-    // FIXME: WTF ?? -Gim
-    await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-    });
     if (this.lfw.ui !== this.node) {
       this._busy = false;
       return;
