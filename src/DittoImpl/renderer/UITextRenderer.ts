@@ -46,7 +46,7 @@ export class UITextRenderer {
     const style = ui.style;
 
     // 文本解析统一交给 UINode：i18n 绑定优先，否则按文本内容解析
-    const text = ui.resolve_text();
+    const text = ui.text;
     const outlineWidth = ui.outlineWidth ?? 0;
 
     if (

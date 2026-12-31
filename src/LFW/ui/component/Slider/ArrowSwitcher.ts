@@ -1,5 +1,7 @@
 import {
-  type IUICallback, type IPropsMeta, type IUICompnentCallbacks,
+  type IPropsMeta,
+  type IUICallback,
+  type IUICompnentCallbacks,
   UIComponent, UINode
 } from "../../..";
 
@@ -192,20 +194,20 @@ export class ArrowSwitcher extends UIComponent<IArrowSwitcherProps, IArrowSwitch
     const label = this.label;
     if (!label) return;
     const key = this.items[this.value] ?? '';
-    if (label.text?.text !== key) label.set_text(key);
+    if (label.text !== key) label.set_text(key);
   }
 
   protected sync_arrows(): void {
     const lt = this.props.left_text ?? '◀';
     const rt = this.props.right_text ?? '▶';
     const l = this.left;
-    if (l && l.text?.text !== lt) l.set_text(lt);
+    if (l && l.text !== lt) l.set_text(lt);
     const r = this.right;
-    if (r && r.text?.text !== rt) r.set_text(rt);
+    if (r && r.text !== rt) r.set_text(rt);
     // 高亮叠层与箭头同字形
     const lh = this.left_hl;
-    if (lh && lh.text?.text !== lt) lh.set_text(lt);
+    if (lh && lh.text !== lt) lh.set_text(lt);
     const rh = this.right_hl;
-    if (rh && rh.text?.text !== rt) rh.set_text(rt);
+    if (rh && rh.text !== rt) rh.set_text(rt);
   }
 }

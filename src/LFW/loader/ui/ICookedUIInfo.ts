@@ -1,6 +1,5 @@
 import type { IStyle } from "../../defines/IStyle";
 import type { ImageInfo } from "../../ditto/image/ImageInfo";
-import type { TextInfo } from "../../ditto/image/TextInfo";
 import type { IComponentInfo } from "../../ui/IComponentInfo";
 import type { IUIAction } from "../../ui/IUIAction";
 import type { IUIImgInfo } from "../../ui/IUIImgInfo.dat";
@@ -24,7 +23,6 @@ export interface ICookedUIInfo extends IUIInfo {
   parent?: ICookedUIInfo;
   items?: ICookedUIInfo[];
   img_info?: ImageInfo;
-  txt_info?: TextInfo;
   style?: IStyle | null;
   size?: [number, number, number];
   size_declared?: boolean;

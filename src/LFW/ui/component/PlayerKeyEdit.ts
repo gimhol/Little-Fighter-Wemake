@@ -73,7 +73,7 @@ export class PlayerKeyEdit extends PlayerKeyText {
     if (this._font_size !== font_size) {
       this._font_size = font_size;
       this.node.style.font = `bold ${font_size}px Arial`;
-      this.node.refresh_text_layout();
+      this.node.auto_size(true);
     }
     if (this.node.focused) {
       const blue = Math.floor(Date.now() / PlayerKeyEdit.BLINK_MS) % 2 === 0;

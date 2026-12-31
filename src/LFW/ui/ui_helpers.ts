@@ -26,9 +26,13 @@ export function fit_text(text: string, max_width: number, node?: UINode): string
   return chars.slice(0, lo).join("").trimEnd() + "…";
 }
 
-/** 覆盖节点文本样式（文本样式只存在节点上，直接合并进 node.style） */
+/** 
+ * 覆盖节点文本样式（文本样式只存在节点上，直接合并进 node.style） 
+ * 
+ * @deprecated 这是啥玩意 -Gim
+ */
 export function paint(node: UINode | undefined, patch: Partial<IStyle>): void {
-  if (!node?.text) return;
+  if (!node) return;
   const { style } = node;
   const data = style.data;
   if (!Object.keys(patch).some(key => data[key as keyof IStyle] !== patch[key as keyof IStyle])) return;

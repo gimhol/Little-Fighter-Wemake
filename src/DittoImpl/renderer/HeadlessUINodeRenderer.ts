@@ -113,7 +113,7 @@ export class HeadlessUINodeRenderer implements IUINodeRenderer {
       color: ui.color,
       clip_children: ui.clip_children,
       img: ui.image_desc?.path ?? null,
-      text: ui.text?.text ?? null,
+      text: ui.text,
     };
   }
 

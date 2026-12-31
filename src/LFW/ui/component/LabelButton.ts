@@ -53,7 +53,7 @@ export class LabelButton extends UIComponent<ILabelButtonProps> {
     return this.props.hover_color ?? 'white'
   }
   get text(): string {
-    return this.back_label?.text?.text ?? '';
+    return this.back_label?.text || '';
   }
   set text(v: string) {
     this.set_text(v);

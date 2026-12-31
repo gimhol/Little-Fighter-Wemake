@@ -177,14 +177,9 @@ export class LFW implements I.IKeyboardCallback, IDebugging {
     this.i18n.lang = lang;
     this._lang_version++;
 
-    // 有 i18n 绑定的节点重新翻译/测量；其余文本节点由渲染层按 lang_version 重绘
-    const refresh = (node: UI.UINode): void => {
-      node.refresh_lang_text();
-      for (const child of node.children) refresh(child);
-    };
     for (const layer of this.layers.all)
       for (const ui of layer.pages)
-        refresh(ui);
+        ui.refresh_i18n();
 
     this.callbacks.call('on_lang_changed', lang, prev, this);
   }

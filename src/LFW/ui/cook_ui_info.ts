@@ -177,7 +177,6 @@ export async function cook_ui_info(
     max_h: void 0,
     pos_declared: void 0,
     img_info: void 0,
-    txt_info: void 0,
     items: void 0,
     img: void 0,
     component: components,
@@ -300,9 +299,10 @@ export async function cook_ui_info(
     ret.img = img
   }
   if (ret.img) ret.img_info = await ui_load_img(lfw, ret.img);
-  if (ret.i18n) ret.txt_info = lfw.images.measure_text(lfw.t(ret.i18n), ret.style)
 
-  const img = ret.img_info || ret.txt_info;
+  const txt_info = ret.i18n ? lfw.images.measure_text(lfw.t(ret.i18n), ret.style) : void 0;
+
+  const img = ret.img_info || txt_info;
   ret.size_declared = !!raw.size;
   if (raw.size) {
     ret.size = read_nums(parse_nums(raw.size), 3)

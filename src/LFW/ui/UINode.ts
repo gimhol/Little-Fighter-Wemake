@@ -2,7 +2,7 @@ import type { LFW } from "../LFW";
 import { Callbacks, make_debugging, type IDebugging } from "../base";
 import type { IVector3, IVector3Like } from "../defines";
 import type { ImageInfo } from "../ditto";
-import { Ditto as D, TextInfo, type IUINodeRenderer } from "../ditto";
+import { Ditto as D, type IUINodeRenderer } from "../ditto";
 import { Times } from '../utils/Times';
 import { round } from '../utils/math/base';
 import { round_float } from '../utils/math/round_float';
@@ -70,7 +70,7 @@ export class UINode implements IDebugging {
   readonly size: IVector3 = D.vec3();
   readonly center: IVector3 = D.vec3()
 
-  protected _text: TextInfo | null = null;
+  protected _text: string = '';
   /**
    * 文本来源的 i18n key
    *
@@ -92,11 +92,9 @@ export class UINode implements IDebugging {
   protected _scale_unit?: TLengthUnit;
   protected _root_scale?: [number, number, number, number];
 
-  get text(): TextInfo | null { return this._text; }
-  set text(v: TextInfo | null) {
-    this._text = v;
-    this.auto_size_by_text(v);
-  }
+  get text(): string { return this._text }
+  set text(v: string) { this.set_text(v) }
+
   get i18n_key(): string | null { return this._i18n_key; }
   image: ImageInfo | null = null
   color: string = '';
@@ -543,7 +541,7 @@ export class UINode implements IDebugging {
     }
 
     if (src.outline_width != null) this.outlineWidth = src.outline_width * fx;
-    if (this.text || this._i18n_key) this.refresh_lang_text();
+    if (this._text || this._i18n_key) this.refresh_i18n();
     return this;
   }
 
@@ -645,120 +643,53 @@ export class UINode implements IDebugging {
     return this;
   }
 
-  /**
-   * 设置文本
-   *
-   * 若原始UI数据未显式设置 size，将按文本内容动态调整节点尺寸。
-   * 文本样式不在 {@link TextInfo} 上保存，而统一由节点自身 {@link style} 决定；
-   * 需要改样式请直接修改 `node.style`。
-   *
-   * @param {string} text 文本内容
-   * @return {this}
-   * @memberof UINode
-   */
-  set_text(text: string): this {
-    // 代码指定的文本接管显示，解除 i18n 绑定
+  set_text(v: unknown): this {
+    const text = to_string(v);
     this._i18n_key = null;
-    const prev = this.text;
-    if (prev && prev.text === text) {
-      this.auto_size_by_text(prev);
-      return this;
-    }
-    this.text = new TextInfo({ text });
+    this._text = text;
+    this.auto_size();
     return this;
   }
 
-  /**
-   * 以 i18n key 设置文本
-   *
-   * 与 {@link set_text} 不同，节点会记住该 key，切换语言时自动跟随；
-   * 之后调用 {@link set_text} 会解除该绑定，由动态文本接管。
-   * 传 `null` 只解除绑定，不改变当前显示文本。
-   *
-   * @param {(string | null)} key i18n key
-   * @param {(TextInfo | null)} [baked] cook 阶段已测量好的文本；翻译未变化时直接复用
-   * @return {this}
-   * @memberof UINode
-   */
-  set_i18n(key: string | null, baked?: TextInfo | null): this {
-    const k = key || null;
-    this._i18n_key = k;
-    if (!k) return this;
-    const resolved = this.lfw.t(k);
-    if (baked && baked.text === resolved) {
-      this.text = baked;
-      if (this.stretchable) {
-        const scale = baked.scale || 1;
-        this.resize((baked.w || 0) / scale, (baked.h || 0) / scale);
-      }
-      return this;
-    }
-    if (this.text?.text === resolved) {
-      this.refresh_text_layout();
-      return this;
-    }
-    this.text = this.lfw.images.measure_text(resolved, this.style);
+  set_i18n(key: string | null | undefined): this {
+    this._i18n_key = key ?? null;
+    if (!key) return this;
+    this._text = this.lfw.t(key);
+    this.auto_size();
     return this;
   }
 
-  /** 样式变化后重新测量文本尺寸（不会解除 i18n 绑定） */
-  refresh_text_layout(): void {
-    this._auto_size_key = void 0;
-    this.auto_size_by_text(this.text);
-  }
-
-  /**
-   * 语言切换时刷新文本
-   *
-   * 有 i18n 绑定的节点重新翻译并测量；其余节点只重算自适应尺寸，
-   * 文本本身的重新解析由渲染层按 `LFW.lang_version` 处理。
-   *
-   * @memberof UINode
-   */
-  refresh_lang_text(): void {
+  refresh_i18n(): void {
     const key = this._i18n_key;
     if (key) {
-      this.text = this.lfw.images.measure_text(this.lfw.t(key), this.style);
-      return;
+      this._text = this.lfw.t(key);
+      this.auto_size(true);
     }
-    if (this.text) this.refresh_text_layout();
+    for (let i = 0; i < this.children.length; i++) {
+      this.children[i].refresh_i18n();
+    }
   }
 
-  /** 解析节点当前应显示的文本：i18n 绑定优先，否则按文本内容解析 */
-  resolve_text(v: TextInfo | null = this.text): string {
-    const source = this._i18n_key ?? v?.text ?? '';
-    return source ? this.lfw.t(source) : '';
+  resolve_text(v: string = this.text): string {
+    const src = this._i18n_key ?? v ?? '';
+    return src ? this.lfw.t(src) : '';
   }
 
-  /**
-   * 当原始UI数据未显式设置 size 时，根据文本内容动态调整节点尺寸
-   *
-   * @protected
-   * @param {(TextInfo | null)} v
-   * @memberof UINode
-   */
-  protected auto_size_by_text(v: TextInfo | null) {
-    if (!v || !this.stretchable || !this.parent) {
+  auto_size(force: boolean = false) {
+    if (force) this._auto_size_key = void 0;
+    if (!this.stretchable || !this.parent) {
       this._auto_size_key = void 0;
       return;
     }
-    const key = this._text_size_key(v);
+    const key = this._text_size_key();
     if (this._auto_size_key === key) return;
     this._auto_size_key = key;
-    const ti = this.lfw.images.measure_text(this.resolve_text(v), this.style);
+    const ti = this.lfw.images.measure_text(this._text, this.style);
     this.resize((ti.w || 0) / (ti.scale || 1), (ti.h || 0) / (ti.scale || 1));
   }
 
-  /**
-   * 生成“文本+样式版本”签名，用于跳过内容未变化的重复测量
-   *
-   * @protected
-   * @param {TextInfo} v
-   * @return {string}
-   * @memberof UINode
-   */
-  protected _text_size_key(v: TextInfo): string {
-    return `${this.resolve_text(v)}\u0000v${this.style.version}`;
+  protected _text_size_key(): string {
+    return `${this._text}\u0000v${this.style.version}`;
   }
 
   move_to_global(x: number, y: number, z: number): this {
@@ -1281,3 +1212,15 @@ export class UINode implements IDebugging {
 }
 type TCls<R = any> = abstract new (...args: any) => R;
 type TCond<T extends TCls,> = (c: InstanceType<T>) => true | false | 'abort' | 'end';
+
+function to_string(v: unknown): string {
+  if (typeof v === 'string') return v;
+  if (typeof v === 'bigint') return '' + v;
+  if (typeof v === 'boolean') return '' + v;
+  if (typeof v === 'function') return '[FUNCTION?]';
+  if (typeof v === 'number') return '' + v;
+  if (typeof v === 'undefined') return '';
+  if (typeof v === 'symbol') return v.toString();
+  if (typeof v === 'object') return '[OBJECT?]';
+  return '[WTF?]'
+}

@@ -87,10 +87,7 @@ export class UINodeBuilder {
     node.dp = info.dp;
     const length_unit = node.length_unit;
     if (length_unit !== "ui") node.set_px_lengths(UINodeBuilder.px_lengths_of(info));
-    if (info.i18n) node.set_i18n(info.i18n, length_unit === "ui" ? info.txt_info : null);
-    else if (length_unit !== "ui" && info.txt_info) node.set_text(info.txt_info.text);
-    else node.text = info.txt_info ?? null;
-
+    if (info.i18n) node.set_i18n(info.i18n);
     node.set_actions(info.actions);
     if (info.values) Object.assign(node.values, info.values);
   }

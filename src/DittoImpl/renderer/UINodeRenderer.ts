@@ -1,4 +1,3 @@
-import type { TextInfo } from "@/LFW";
 import { parse_rgba } from "@/LFW";
 import type { ImageInfo } from "@/LFW/ditto/image/ImageInfo";
 import type { IUINodeRenderer } from "@/LFW/ditto/render/IUINodeRenderer";
@@ -41,7 +40,7 @@ export class UINodeRenderer implements IUINodeRenderer {
     dom: HTMLInputElement;
     component: TextInput;
   } | undefined;
-  protected _txt: TextInfo<any> | null = null;
+  protected _txt: string = '';
   protected _txt_style_version: number = -1;
   protected _txt_lang_version: number = -1;
   protected _img: ImageInfo<T.Texture> | null = null;
@@ -436,7 +435,7 @@ export class UINodeRenderer implements IUINodeRenderer {
     ) return;
     this._p1.set(tx, ty, tz);
     this._s1.set(sx, sy, sz);
-    
+
     /** 平滑时间常数(ms)：约一帧(60fps)，每帧都移动、无停顿，避免 30UPS/60FPS 下 df 复位造成的抖动 */
     // const SMOOTH_TAU = 1000 / 60;
     // const t = 1 - Math.exp(-dt / SMOOTH_TAU);

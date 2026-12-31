@@ -139,7 +139,7 @@ export class SwitcherHandle extends SliderHandle {
       if (child.self_visible !== show) child.visible = show;
       if (!show) continue;
       const key = items[i];
-      if (child.text?.text !== key) child.set_text(key ?? '');
+      if (child.text !== key) child.set_text(key ?? '');
       const c = child.cross;
       if (row) {
         const center_x = t.left + (i + 0.5) * cell;
