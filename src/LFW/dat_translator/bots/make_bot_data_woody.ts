@@ -1,4 +1,4 @@
-import { OID } from "../../defines";
+import { Difficulty, OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
 
 export function make_bot_data_woody(): BotMaker {
@@ -8,8 +8,15 @@ export function make_bot_data_woody(): BotMaker {
       w_atk_x: 65,
       r_atk_x: 87,
       d_atk_min_x: 45,
-      d_atk_max_x: 125,
-      dash_desire: 2000
+      d_atk_max_x: 125
+    })
+    .set_difficulty_dataset(Difficulty.Difficult, {
+      dash_desire: 1000,
+      random_dash_desire: 1000
+    })
+    .set_difficulty_dataset(Difficulty.Crazy, {
+      dash_desire: 2000,
+      random_dash_desire: 2000
     })
     .set_actions(
       // d>a

@@ -58,7 +58,7 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
     const desire = c.desire(where)
     switch (state) {
       case StateEnum.Running: {
-        const ret = desire < c.dash_desire;
+        const ret = desire < c.random_dash_desire;
         if (ret) c.click(GK.j)
         return ret;
       }
@@ -226,9 +226,8 @@ export abstract class BotState_Base implements IState<BotStateEnum> {
     const x_backward_key = x_forwrd_key == GK.L ? GK.R : GK.L
     const x_escape_safe = c.step_safe(x_forwrd_key === GK.L ? -1 : 1, 0);
     const z_escape_safe = c.step_safe(0, z_forwrd_key === GK.D ? 1 : -1);
-    const { avoid_out_x } = c.dataset;
-    const { difficulty } = this
-    const base_desire = 100 * difficulty;
+    const { avoid_out_x, avoid_run_desire } = c.dataset;
+    const base_desire = avoid_run_desire;
     const ext_desire = 700 * clamp(1 - abs(me_x - av_x) / avoid_out_x, 0, 1);
     const run_desire = round_float(base_desire + ext_desire);
 

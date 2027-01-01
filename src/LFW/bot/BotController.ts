@@ -125,7 +125,7 @@ export class BotController extends BaseController {
   idle_max_z: number = Number.MAX_SAFE_INTEGER;
   bot_id: string | undefined;
   bot: IBotData | undefined;
-  _dataset = new BotDataSet();
+  _datasets: BotDataSet[] = BotDataSet.resolve();
   bot_frame: string | undefined;
 
   /** 地形探针（世界地形变化后自动跟随） */
@@ -190,7 +190,15 @@ export class BotController extends BaseController {
   get en(): Entity | undefined { return this.chasings.get() }
   get av(): Entity | undefined { return this.avoidings.get() }
   get bot_state(): BSE { return this.fsm.state?.key || BSE.Idle }
-  get dataset() { return this._dataset }
+  get dataset(): BotDataSet {
+    const datasets = this._datasets;
+    if (!datasets?.length) return BotDataSet.Default;
+    const index = Math.min(
+      Math.max(this.difficulty - 1, 0),
+      datasets.length - 1,
+    );
+    return datasets[index] ?? BotDataSet.Default;
+  }
   /** 地形探针 */
   get terrain(): BotTerrain {
     return (this._terrain ??= new BotTerrain(this.world));
@@ -328,23 +336,14 @@ export class BotController extends BaseController {
   get stage() { return this.world.stage }
 
   get defend_desire() {
-    const d = this.difficulty - 1;
-    return round(
-      this.dataset.defend_desire_base +
-      d * this.dataset.defend_desire_step
-    )
+    return this.dataset.defend_desire;
   }
 
   get dash_desire(): number {
-    switch (this.difficulty) {
-      case Difficulty.Easy:
-      case Difficulty.Normal:
-        return 0;
-      case Difficulty.Difficult:
-        return this.dataset.dash_desire / 2;
-      default:
-        return this.dataset.dash_desire;
-    }
+    return this.dataset.dash_desire;
+  }
+  get random_dash_desire(): number {
+    return this.dataset.random_dash_desire;
   }
 
   constructor(player_id: string, entity: Entity) {
@@ -381,7 +380,7 @@ export class BotController extends BaseController {
     this.bot_frame = void 0;
     this.bot_id = void 0;
     this.bot = void 0;
-    this._dataset.reset();
+    this._datasets = BotDataSet.resolve();
     this._terrain = void 0;
     this.stuck_time = 0;
     this.stuck_side = 1;
@@ -1082,17 +1081,22 @@ export class BotController extends BaseController {
     const { bot, bot_id = oid } = this.entity.data.base;
     if (bot && bot === this.bot) return
     if (bot && bot !== this.bot) {
-      Object.assign(this.dataset.reset(), bot.dataset)
+      this._datasets = BotDataSet.resolve(bot.dataset, bot.difficulties);
       this.bot = bot;
       this.bot_id = void 0;
       return;
     }
     if (this.bot_id === bot_id) return
     this.bot_id = bot_id;
-    this.dataset.reset()
-    if (!bot_id) return this.bot = void 0;
+    if (!bot_id) {
+      this._datasets = BotDataSet.resolve();
+      return this.bot = void 0;
+    }
     this.bot = this.lfw.datas.find_bot(bot_id)
-    Object.assign(this.dataset, this.bot?.dataset)
+    this._datasets = BotDataSet.resolve(
+      this.bot?.dataset,
+      this.bot?.difficulties,
+    );
   }
 
   override update() {

@@ -1,4 +1,4 @@
-import { OID } from "../../defines";
+import { Difficulty, OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
 
 export function make_bot_data_louisex(): BotMaker {
@@ -8,9 +8,16 @@ export function make_bot_data_louisex(): BotMaker {
       j_atk_x: 90,
       d_atk_min_x: 0,
       d_atk_max_x: 36,
-      r_atk_x: 132,
-      dash_desire: 5000,
+      r_atk_x: 150,
       pick_weapon_f_x: 32
+    })
+    .set_difficulty_dataset(Difficulty.Difficult, {
+      dash_desire: 2500,
+      random_dash_desire: 2500
+    })
+    .set_difficulty_dataset(Difficulty.Crazy, {
+      dash_desire: 5000,
+      random_dash_desire: 5000
     })
     .set_actions(
       // d>a

@@ -58,4 +58,11 @@ export interface IBotData {
   frames?: { [x in IFrameInfo['id'] | string]?: string[] };
 
   dataset?: IBotDataSet;
+
+  /**
+   * 按难度覆盖数据集，下标 = Difficulty - 1
+   *
+   * 下标越界时使用最后一份；未设置的字段继承 dataset 和默认值。
+   */
+  difficulties?: IBotDataSet[];
 }

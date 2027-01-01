@@ -1,4 +1,4 @@
-import { OID } from "../../defines";
+import { Difficulty, OID } from "../../defines";
 import { BotMaker } from "./BotMaker";
 
 export function make_bot_data_firzen(): BotMaker {
@@ -11,8 +11,15 @@ export function make_bot_data_firzen(): BotMaker {
       d_atk_max_x: 188,
       r_desire_min: 1000,
       r_desire_max: 4000,
-      dash_desire: 1000,
       r_stop_desire: 5
+    })
+    .set_difficulty_dataset(Difficulty.Difficult, {
+      dash_desire: 500,
+      random_dash_desire: 500
+    })
+    .set_difficulty_dataset(Difficulty.Crazy, {
+      dash_desire: 1000,
+      random_dash_desire: 1000
     })
     .set_actions(
       // d>j

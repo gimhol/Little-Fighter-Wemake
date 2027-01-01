@@ -1,5 +1,4 @@
-import type { StateEnum } from "../../defines";
-import { type IBotData, type IEntityData } from "../../defines";
+import type { Difficulty, IBotData, IEntityData, StateEnum } from "../../defines";
 import type { IBotAction } from "../../defines/IBotAction";
 import type { IBotDataSet } from "../../defines/IBotDataSet";
 import { find } from "../../utils/container_help/find";
@@ -95,6 +94,14 @@ export class BotMaker {
   }
   set_dataset(dataset: IBotDataSet): this {
     this.bot.dataset = { ...this.bot.dataset, ...dataset }
+    return this;
+  }
+  /** 设置某一难度的数据集覆盖，未覆盖的字段继承基础数据集 */
+  set_difficulty_dataset(difficulty: Difficulty, dataset: IBotDataSet): this {
+    const index = difficulty - 1;
+    const difficulties = this.bot.difficulties ??= [];
+    for (let i = 0; i < index; ++i) difficulties[i] ??= {};
+    difficulties[index] = { ...difficulties[index], ...dataset };
     return this;
   }
 }

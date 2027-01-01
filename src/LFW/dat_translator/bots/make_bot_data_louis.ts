@@ -3,7 +3,7 @@ import { BotMaker } from "./BotMaker";
 
 export function make_bot_data_louis(): BotMaker {
   return new BotMaker(OID.Louis)
-    .set_dataset({ pick_weapon_f_x: 28, w_atk_x: 59, r_atk_x: 110, d_atk_min_x: 0, d_atk_max_x: 35 })
+    .set_dataset({ pick_weapon_f_x: 28, w_atk_x: 59, r_atk_x: 150, d_atk_min_x: 0, d_atk_max_x: 35 })
     .set_actions(
       // d>a
       {
