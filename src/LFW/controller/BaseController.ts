@@ -646,4 +646,10 @@ export class BaseController {
     }
     return true;
   }
+
+  wanted(victim: Entity): boolean {
+    void victim;
+    return !this.disabled;
+  }
+
 }

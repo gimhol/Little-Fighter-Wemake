@@ -116,6 +116,7 @@ const map: Record<CollisionVal, IValGetter<Collision>> = {
   [CollisionVal.VDbcRight /**     */]: c => c.victim.ctrl.is_db_hit(GK.R),
   [CollisionVal.AFALLING /**      */]: c => (is_fighter(c.attacker) && c.attacker.state == SE.Falling) ? 1 : 0,
   [CollisionVal.VFALLING /**      */]: c => (is_fighter(c.victim) && c.victim.state == SE.Falling) ? 1 : 0,
+  [CollisionVal.AttackerPickVictim]: c => c.attacker.ctrl.wanted(c.victim) ? 1 : 0,
 };
 export const get_val_geter_from_collision: IValGetterGetter<Collision> = (
   word: string,

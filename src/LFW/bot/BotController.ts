@@ -76,6 +76,7 @@ const UNREACHABLE_COOLDOWN = 120;
 const CLIMB_PROBES = [12, 24, 36] as const;
 const Z_ALIGN_RANGE = 20;
 export class BotController extends BaseController {
+  override readonly kind: TControllerKind = ControllerKind.Bot;
   readonly fsm = new FSM<BSE>()
     .add(
       new BotState_Idle(this),
@@ -1538,7 +1539,14 @@ export class BotController extends BaseController {
     return m;
   }
 
-  override readonly kind: TControllerKind = ControllerKind.Bot;
+
+  override wanted(victim: Entity): boolean {
+    return (
+      victim === this.weapons.get() ||
+      victim === this.hp_drinks.get() ||
+      victim === this.mp_drinks.get()
+    );
+  }
 
   override write(w: ByteWriter): void {
     super.write(w);
