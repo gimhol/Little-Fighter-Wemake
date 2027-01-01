@@ -31,7 +31,7 @@ export class WeaponRain extends SystemConfig {
   override get system_tag(): string {
     return WeaponRainSystem.TAG;
   }
-  protected override get config_values(): Record<string, unknown> {
+  protected override get config(): Record<string, unknown> {
     const { oids, groups, chance, interval, power, limit } = this.props;
     return {
       oids,

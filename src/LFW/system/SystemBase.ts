@@ -50,6 +50,18 @@ export abstract class SystemBase {
     this.strs.clear();
     this.enabled = false;
   }
+  enable(): void {
+    if (this.enabled) return;
+    this.on_enable?.();
+    this.enabled = true;
+  }
+  disable(): void {
+    if (!this.enabled) return;
+    this.enabled = false;
+    this.on_disable?.();
+  }
+  protected on_enable?(): void;
+  protected on_disable?(): void;
   write(w: ByteWriter): void {
     w.str_num_map(this.nums);
     w.str_str_map(this.strs);

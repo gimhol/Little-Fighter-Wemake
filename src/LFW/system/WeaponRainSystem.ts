@@ -19,37 +19,37 @@ export class WeaponRainSystem extends SystemBase {
   get oids() { return this.str('oids') }
   set oids(v) {
     this.set_str('oids', v);
-    if (v != null) this.enabled = true;
+    if (v != null) this.enable();
   }
 
   get groups() { return this.str('groups') }
   set groups(v) {
     this.set_str('groups', v);
-    if (v != null) this.enabled = true;
+    if (v != null) this.enable();
   }
 
   get chance() { return this.num('chance') }
   set chance(v) {
     this.set_num('chance', v);
-    if (v != null) this.enabled = true;
+    if (v != null) this.enable();
   }
 
   get interval() { return this.num('interval') }
   set interval(v) {
     this.set_num('interval', v);
-    if (v != null) this.enabled = true;
+    if (v != null) this.enable();
   }
 
   get power() { return this.num('power') }
   set power(v) {
     this.set_num('power', v);
-    if (v != null) this.enabled = true;
+    if (v != null) this.enable();
   }
 
   get limit() { return this.num('limit') }
   set limit(v) {
     this.set_num('limit', v);
-    if (v != null) this.enabled = true;
+    if (v != null) this.enable();
   }
 
   get last_section() { return this.num('last_section') }

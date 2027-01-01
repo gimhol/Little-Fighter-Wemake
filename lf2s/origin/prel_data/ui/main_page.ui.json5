@@ -5,7 +5,12 @@
   "pos": "0,0,-450",
   "component": [
     "ReachableGroup(main,ud)",
-    "LittleFunnyAutoGame",
+    {
+      "cls": "SystemConfig",
+      "properties": {
+        "system": "LittleFunnyAutoGameSystem"
+      }
+    },
     {
       "cls": "MainMenuLogic"
     }
@@ -346,4 +351,3 @@
     }
   ]
 }
-
