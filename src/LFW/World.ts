@@ -523,6 +523,7 @@ export class World {
    */
   restrict(e: Entity): typeof this._ret_restric {
     let { x, y, z } = e;
+    const raw_x = x;
     const ret = this._ret_restric;
     if (e.bearer || e.catcher || e.ghosted) {
       ret.terrain = this.terrain.base;
@@ -535,7 +536,15 @@ export class World {
     x = clamp(x, left, right);
     z = clamp(z, far, near);
     if (is_weapon(e)) {
-      if (e.is_on_ground && x < left - e.l_len || x > right + e.r_len) {
+      const gone =
+        e.is_on_ground &&
+        (
+          raw_x < 0 ||
+          raw_x > this.stage.right ||
+          x < left - e.l_len ||
+          x > right + e.r_len
+        );
+      if (gone) {
         e.enter_frame(Defines.NEXT_FRAME_GONE);
         ret.terrain = this.terrain.base;
         ret.x = x;
