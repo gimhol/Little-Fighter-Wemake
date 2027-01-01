@@ -66,9 +66,7 @@ export class DanmuGameLogic extends SummaryLogic {
   private _join_fallen: number | null = null;
   private _survivors: IEntrant[] | null = null;
   private _waiting_respawn = false;
-  private _waiting_next_stage = false;
   private _coop_stage_ready = false;
-  private readonly _next_stage_delay = new Times(0, DanmuGameLogic.STAGE_SWITCH_DELAY);
   private readonly _queue_seen = new Map<string, number>();
   private readonly _queue_sweep_timer = new Times(0, 60);
   private _regular_datas?: IEntityData[];
@@ -84,7 +82,7 @@ export class DanmuGameLogic extends SummaryLogic {
   }
   get cheer_feed(): readonly IDanmuCheerEvent[] { return this._cheer_feed; }
   get stage_name(): string { return this.world.stage.name; }
-  get waiting_next_stage(): boolean { return this._waiting_next_stage; }
+  get waiting_next_stage(): boolean { return this.world.stage.waiting_next_stage; }
 
   time: number = 0;
   update_teams() {
@@ -148,7 +146,6 @@ export class DanmuGameLogic extends SummaryLogic {
     this._team_caps.clear();
     this._survivors = null;
     this._waiting_respawn = false;
-    this._waiting_next_stage = false;
     switch (this.mode) {
       case "teams8": {
         this.lfw.change_bg('?');
@@ -462,14 +459,14 @@ export class DanmuGameLogic extends SummaryLogic {
       if (this.mode !== "coop") return;
       prev.callbacks.del(this._stage_callbacks);
       stage.callbacks.add(this._stage_callbacks);
+      stage.next_stage_delay = DanmuGameLogic.STAGE_SWITCH_DELAY;
       this._waiting_respawn = true;
     },
   };
   protected readonly _stage_callbacks: IStageCallbacks = {
-    on_stage_finish: () => {
+    on_before_goto_next_stage: () => {
       if (this.mode !== "coop") return;
-      this._waiting_next_stage = true;
-      this._next_stage_delay.reset();
+      this._survivors = this._collect_survivors();
     },
   };
   update_staring() {
@@ -493,13 +490,6 @@ export class DanmuGameLogic extends SummaryLogic {
         this._waiting_respawn = false;
         this._respawn_viewers();
         this._fill_templates();
-      }
-      if (this._waiting_next_stage) {
-        if (this._next_stage_delay.add()) {
-          this._waiting_next_stage = false;
-          this._survivors = this._collect_survivors();
-          this.lfw.goto_next_stage();
-        }
       }
     }
     if (this.join_queue.size && (this.mode === "coop" || this._teams.size > 1)) this._try_join();
@@ -526,4 +516,3 @@ export class DanmuGameLogic extends SummaryLogic {
   }
 
 }
-

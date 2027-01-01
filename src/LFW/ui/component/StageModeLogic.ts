@@ -15,6 +15,7 @@ export class StageModeLogic extends StageHudLogic {
     new GameModeFSMState_BeforeEnd(this),
     new GameModeFSMState_End(this)
   )
+  protected _next_stage_animating = false;
   protected rank_hint_cheat?: UINode | null;
   protected rank_hint_mods?: UINode | null;
 
@@ -48,15 +49,19 @@ export class StageModeLogic extends StageHudLogic {
     super.on_phase_changed(stage, curr, prev);
   }
 
-  protected override on_request_next_stage(stage: Stage): void {
-    this.debug('on_requrie_goto_next_stage', stage);
-    this.start_transition(() => {
-      this.lfw.goto_next_stage();
-      this.fsm.use(ModeState.Running);
-    });
+  protected override on_stage_changed(): void {
+    this._next_stage_animating = false;
+    this.fsm.use(ModeState.Running);
   }
 
   override update(dt: number): void {
+    const waiting = this.world.stage.waiting_next_stage;
+    if (!waiting) {
+      this._next_stage_animating = false;
+    } else if (!this._next_stage_animating) {
+      this._next_stage_animating = true;
+      if (this.jalousie) this.jalousie.open = false;
+    }
     if (is_survival_rank_mode(this.lfw.game_mode)) {
       this.rank_hint_cheat?.set_visible(this.lfw.survival_rank_cheated)
       this.rank_hint_mods?.set_visible(this.lfw.survival_rank_modded)
@@ -77,12 +82,8 @@ export class StageModeLogic extends StageHudLogic {
           this.fsm.state_time > 1000
         ) {
           if (this.world.stage.is_chapter_finish) {
-            if (this.world.stage.data.next) {
-              this.lfw.goto_next_stage();
-              this.fsm.use(ModeState.Running)
-            } else {
-              this.node.pop_page({ min_pages: 1 })
-            }
+            if (this.world.stage.data.next) break;
+            this.node.pop_page({ min_pages: 1 });
           } else {
             this.node.pop_page({ min_pages: 1 })
           }

@@ -70,6 +70,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
 
   protected _staring?: Entity | undefined;
   protected _free?: boolean
+  protected _next_stage_animating = false;
   protected _prev_difficulty?: Difficulty;
   protected readonly _coms: PlayerInfo[] = [];
   protected static readonly _restart_delay_ms = 5000;
@@ -227,13 +228,10 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       if (on_end?.length) this.handle_stage_actions(on_end)
       if (on_start?.length) this.handle_stage_actions(on_start)
     },
-    on_requrie_goto_next_stage: (stage: Stage) => {
-      this.debug('on_requrie_goto_next_stage', stage)
-      if (this.props.jalousie) this.props.jalousie.open = false;
-    }
   }
   startup() {
     this.stop_gogogo();
+    this._next_stage_animating = false;
     for (const p of this._coms) this.lfw.players.delete(p.id);
     this._coms.length = 0;
     this.fsm.use(ModeState.Running)
@@ -375,6 +373,7 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
       stage.callbacks.add(this.stage_callbacks);
       this.stop_gogogo();
       if (this.props.jalousie) this.props.jalousie.open = true;
+      this.fsm.use(ModeState.Running);
     }
   }
   override update(dt: number): void {
@@ -394,12 +393,12 @@ export class DemoModeLogic extends UIComponent<IDemoModeLogicProps> {
         this.props.focus_on?.set_text(txt)
       }
     }
-    if (this.is_stage_mode) {
-      if (this.props.jalousie && !this.props.jalousie.open && this.props.jalousie.anim.done) {
-        this.lfw.goto_next_stage()
-        this.fsm.use(ModeState.Running)
-        this.props.jalousie.open = true;
-      }
+    const waiting = this.is_stage_mode && this.world.stage.waiting_next_stage;
+    if (!waiting) {
+      this._next_stage_animating = false;
+    } else if (!this._next_stage_animating) {
+      this._next_stage_animating = true;
+      if (this.props.jalousie) this.props.jalousie.open = false;
     }
     this.fsm.update(dt)
     if (

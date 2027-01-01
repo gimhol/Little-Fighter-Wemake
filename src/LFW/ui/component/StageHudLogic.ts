@@ -24,7 +24,6 @@ export abstract class StageHudLogic extends UIComponent {
   };
   protected stage_callbacks: IStageCallbacks = {
     on_phase_changed: (stage, curr, prev) => this.on_phase_changed(stage, curr, prev),
-    on_requrie_goto_next_stage: (stage) => this.on_request_next_stage(stage)
   };
 
   protected on_stage_changed(_stage: Stage, _prev: Stage): void { }
@@ -38,8 +37,6 @@ export abstract class StageHudLogic extends UIComponent {
     if (on_end?.length) this.handle_stage_actions(on_end);
     if (on_start?.length) this.handle_stage_actions(on_start);
   }
-
-  protected on_request_next_stage(_stage: Stage): void { }
 
   protected on_component_start(): void { }
 

@@ -20,12 +20,15 @@ import { Status } from "./Status";
 
 export class Stage {
   static readonly TAG: string = "Stage";
+  /** 默认切关等待帧数，约 750ms，对齐 Jalousie 关闭动画。 */
+  static readonly DEFAULT_NEXT_STAGE_DELAY = 45;
   readonly world: World;
   readonly lfw: LFW;
   data!: Readonly<IStageInfo>;
   next_stage?: IStageInfo;
   /** 每次在同一实例上重置关卡时递增，供 UI 判断关卡是否已切换。 */
   revision: number = 0;
+  next_stage_delay: number = Stage.DEFAULT_NEXT_STAGE_DELAY;
   initial_phase: number = 0;
   team!: number;
   readonly callbacks = new Callbacks<IStageCallbacks>();
@@ -35,6 +38,8 @@ export class Stage {
   readonly items = new Set<Item>();
   private _is_stage_finish: boolean = false;
   private _is_chapter_finish: boolean = false;
+  private _next_stage_waiting: boolean = false;
+  private _next_stage_timer: number = 0;
   private _released_items: Item[] = []
   private _dialogs: IDialogState = {
     index: -1,
@@ -49,6 +54,7 @@ export class Stage {
   get is_stage_finish(): boolean { return this._is_stage_finish; }
   /** 章是否结束 */
   get is_chapter_finish(): boolean { return this._is_chapter_finish }
+  get waiting_next_stage(): boolean { return this._next_stage_waiting }
 
   get bg(): Background { return this.world.bg; }
   get phases() { return this.data.phases }
@@ -183,6 +189,9 @@ export class Stage {
     this._phase = void 0;
     this._is_stage_finish = false;
     this._is_chapter_finish = false;
+    this._next_stage_waiting = false;
+    this._next_stage_timer = 0;
+    this.next_stage_delay = Stage.DEFAULT_NEXT_STAGE_DELAY;
     this.phase_time = 0;
     this.dialog_time = 0;
     this.phase_end_tester.reset([]);
@@ -223,9 +232,12 @@ export class Stage {
       if (this.is_chapter_finish) this.callbacks.call('on_chapter_finish', this)
     },
     update: () => {
+      if (this.is_chapter_finish) {
+        if (this.data.next) this.begin_next_stage();
+        return Status.End;
+      }
       if (this.should_goto_next_stage) {
-        if (!this.world.replaying)
-          this.callbacks.call('on_requrie_goto_next_stage', this)
+        if (this.data.next) this.begin_next_stage();
         return Status.End;
       }
     }
@@ -573,6 +585,24 @@ export class Stage {
     this._released_items.forEach(v => this.items.delete(v))
     this.check_phase_end();
     this.check_dialog_end();
+    this.update_next_stage();
+  }
+
+  protected begin_next_stage(): void {
+    if (this._next_stage_waiting) return;
+    this._next_stage_waiting = true;
+    this._next_stage_timer = 0;
+    if (!this.world.replaying)
+      this.callbacks.call('on_before_goto_next_stage', this, this.next_stage_delay);
+  }
+
+  protected update_next_stage(): void {
+    if (!this._next_stage_waiting) return;
+    this._next_stage_timer++;
+    if (this._next_stage_timer < this.next_stage_delay) return;
+    this._next_stage_waiting = false;
+    this._next_stage_timer = 0;
+    this.lfw.goto_next_stage();
   }
 
   private _dialog_ref(dialog: IDialogInfo): number {
@@ -602,6 +632,9 @@ export class Stage {
     w.u32(this._dialogs.list.length);
     for (const dialog of this._dialogs.list) w.u32(this._dialog_ref(dialog));
     this.fsm.write(w);
+    w.bool(this._next_stage_waiting);
+    w.f64(this._next_stage_timer);
+    w.f64(this.next_stage_delay);
     w.f64(this.player_l);
     w.f64(this.player_r);
     w.f64(this.cam_l);
@@ -649,6 +682,9 @@ export class Stage {
       if (dialog) dialogs.push(dialog);
     }
     this.fsm.read(r);
+    this._next_stage_waiting = r.bool();
+    this._next_stage_timer = r.f64();
+    this.next_stage_delay = r.f64();
     const player_l = r.f64();
     const player_r = r.f64();
     const cam_l = r.f64();

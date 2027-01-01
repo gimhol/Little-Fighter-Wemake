@@ -82,6 +82,32 @@ function make_world() {
 }
 
 describe("World Stage 实例复用", () => {
+  test("关卡完成后由 Stage 自己计时并调用 goto_next_stage", () => {
+    const { world } = make_world();
+    const stage = world.stage as Stage;
+    const goto_next_stage = jest.fn();
+    world.lfw.goto_next_stage = goto_next_stage;
+    const before = jest.fn();
+    stage.callbacks.on("on_before_goto_next_stage", before);
+    stage.next_stage_delay = 3;
+    (stage as any)._is_stage_finish = true;
+
+    stage.update();
+    expect(goto_next_stage).not.toHaveBeenCalled();
+
+    stage.update();
+    expect(stage.waiting_next_stage).toBe(true);
+    expect(before).toHaveBeenCalledWith(stage, 3);
+    expect(goto_next_stage).not.toHaveBeenCalled();
+
+    stage.update();
+    expect(goto_next_stage).not.toHaveBeenCalled();
+
+    stage.update();
+    expect(goto_next_stage).toHaveBeenCalledTimes(1);
+    expect(stage.waiting_next_stage).toBe(false);
+  });
+
   test("change_stage / change_bg 不替换 Stage，并通过 revision 通知切换", () => {
     const { world, bg } = make_world();
     const stage = world.stage as Stage;

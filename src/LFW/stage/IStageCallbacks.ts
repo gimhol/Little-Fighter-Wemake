@@ -19,7 +19,8 @@ export interface IStageCallbacks {
 
   on_stage_finish?(stage: Stage): void;
   on_chapter_finish?(stage: Stage): void;
-  on_requrie_goto_next_stage?(stage: Stage): void;
+  /** 即将开始切关等待，delay 为距离调用 goto_next_stage 的剩余帧数。 */
+  on_before_goto_next_stage?(stage: Stage, delay: number): void;
   on_dialogs_changed?(
     curr: IReadonlyDialogState,
     prev: IReadonlyDialogState,
