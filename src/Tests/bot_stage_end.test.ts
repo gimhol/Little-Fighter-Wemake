@@ -12,6 +12,7 @@ function setup(state: StateEnum, options: {
   in_goto_range?: boolean,
   should_run?: -1 | 0 | 1,
   hp_drink?: object,
+  goto_next_x?: number,
 } = {}) {
   const calls: string[] = [];
   const ctrl = {
@@ -24,6 +25,7 @@ function setup(state: StateEnum, options: {
       facing: 1,
       holding: undefined,
       blockers: { size: 0 },
+      frame: { state },
     },
     goingto_x: options.goingto_x ?? UNSET_NUMBER,
     goingto_z: options.goingto_z ?? UNSET_NUMBER,
@@ -32,6 +34,7 @@ function setup(state: StateEnum, options: {
       stage: {
         is_stage_finish: true,
         is_chapter_finish: false,
+        goto_next_x: options.goto_next_x,
       },
     },
     hp_drinks: { get: () => options.hp_drink },
@@ -102,6 +105,54 @@ test("StageEnd 到达 goingto_x 目标范围后停下", () => {
   new BotState_StageEnd(ctrl as never).update();
   expect(calls).toEqual([`up:${AGK.join(",")}`]);
   expect(calls).not.toContain(`dbh:${GK.R}`);
+});
+
+test("StageEnd 直接前往 Stage.goto_next_x，不改写控制器原有目标", () => {
+  const following = { x: 100, z: 0 };
+  const { calls, ctrl } = setup(StateEnum.Standing, {
+    x: 0,
+    z: 0,
+    following,
+    goto_next_x: 500,
+  });
+  expect(new BotState_StageEnd(ctrl as never).update()).toBeUndefined();
+  expect(calls).toEqual(["walk:500,0,10"]);
+  expect(ctrl.following).toBe(following);
+});
+
+test("StageEnd 前往 Stage 目标时可触发奔跑", () => {
+  const { calls, ctrl } = setup(StateEnum.Walking, {
+    x: 0,
+    z: 0,
+    goto_next_x: 500,
+    should_run: 1,
+  });
+  new BotState_StageEnd(ctrl as never).update();
+  expect(calls).toEqual([`dbh:${GK.R}`]);
+});
+
+test("StageEnd 到达 Stage.goto_next_x 范围后停下", () => {
+  const { calls, ctrl } = setup(StateEnum.Standing, {
+    x: 500,
+    z: 0,
+    goto_next_x: 520,
+  });
+  new BotState_StageEnd(ctrl as never).update();
+  expect(calls).toEqual([`up:${AGK.join(",")}`]);
+});
+
+test("退出 StageEnd 时不会修改控制器的移动目标", () => {
+  const { calls, ctrl } = setup(StateEnum.Standing, {
+    x: 500,
+    z: 0,
+    goingto_x: 100,
+    goingto_z: 0,
+    goto_next_x: 520,
+  });
+  ctrl.world.stage.is_stage_finish = false;
+  expect(new BotState_StageEnd(ctrl as never).update()).toBe(BSE.Idle);
+  expect(calls).toEqual([]);
+  expect(ctrl.goingto_x).toBe(100);
 });
 
 function setupFollowing(in_range: boolean) {

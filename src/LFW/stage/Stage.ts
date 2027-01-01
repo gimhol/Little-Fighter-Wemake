@@ -9,7 +9,7 @@ import type { IDialogInfo } from "../defines/IDialogInfo";
 import { Ditto } from "../ditto";
 import type { Entity } from "../entity/Entity";
 import { is_bot_ctrl, is_fighter, is_weapon } from "../entity/type_check";
-import { floor, max, min, round_float } from "../utils";
+import { abs, floor, max, min, round_float } from "../utils";
 import type { ByteReader } from "../utils/ByteReader";
 import type { ByteWriter } from "../utils/ByteWriter";
 import { is_num } from "../utils/type_check";
@@ -40,6 +40,7 @@ export class Stage {
   private _is_chapter_finish: boolean = false;
   private _next_stage_waiting: boolean = false;
   private _next_stage_timer: number = 0;
+  private _goto_next_x?: number;
   private _released_items: Item[] = []
   private _dialogs: IDialogState = {
     index: -1,
@@ -55,6 +56,12 @@ export class Stage {
   /** 章是否结束 */
   get is_chapter_finish(): boolean { return this._is_chapter_finish }
   get waiting_next_stage(): boolean { return this._next_stage_waiting }
+  /** 关卡结束后前往的 x 坐标；章节结束不需要继续移动。 */
+  get goto_next_x(): number | undefined {
+    if (this.is_chapter_finish) return;
+    return this._goto_next_x ?? this.right ?? this.cam_r;
+  }
+  set goto_next_x(v: number | undefined) { this._goto_next_x = v; }
 
   get bg(): Background { return this.world.bg; }
   get phases() { return this.data.phases }
@@ -191,6 +198,7 @@ export class Stage {
     this._is_chapter_finish = false;
     this._next_stage_waiting = false;
     this._next_stage_timer = 0;
+    this._goto_next_x = void 0;
     this.next_stage_delay = Stage.DEFAULT_NEXT_STAGE_DELAY;
     this.phase_time = 0;
     this.dialog_time = 0;
@@ -552,13 +560,18 @@ export class Stage {
   get should_goto_next_stage(): boolean {
     if (this.is_chapter_finish || !this.is_stage_finish)
       return false;
+    const target_x = this.goto_next_x;
+    if (target_x === void 0) return false;
 
     for (const e of this.world.entities) {
       if (!is_fighter(e)) continue; // 非角色不判断
       if (e.hp <= 0) continue; // 无血，不判断
-      if (e.x >= this.cam_r) continue; // 已达右侧，不判断
-      if (is_bot_ctrl(e.ctrl) || this.lfw.players.has(e.ctrl.player_id))
-        return false;
+      if (is_bot_ctrl(e.ctrl)) {
+        if (abs(e.x - target_x) > Defines.AI_COME_RANGE_IN_X) return false;
+        continue;
+      }
+      if (!this.lfw.players.has(e.ctrl.player_id)) continue;
+      if (e.x < target_x) return false;
     }
     return true;
   }
@@ -635,6 +648,8 @@ export class Stage {
     w.bool(this._next_stage_waiting);
     w.f64(this._next_stage_timer);
     w.f64(this.next_stage_delay);
+    w.bool(this._goto_next_x !== void 0);
+    w.f64(this._goto_next_x ?? 0);
     w.f64(this.player_l);
     w.f64(this.player_r);
     w.f64(this.cam_l);
@@ -685,6 +700,7 @@ export class Stage {
     this._next_stage_waiting = r.bool();
     this._next_stage_timer = r.f64();
     this.next_stage_delay = r.f64();
+    this._goto_next_x = r.bool() ? r.f64() : void 0;
     const player_l = r.f64();
     const player_r = r.f64();
     const cam_l = r.f64();

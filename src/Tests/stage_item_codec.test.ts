@@ -171,6 +171,10 @@ describe("Stage / Item codec", () => {
     stage_a.enemy_r = 6;
     stage_a.drink_l = -7;
     stage_a.drink_r = 8;
+    stage_a.goto_next_x = 321;
+    stage_a.next_stage_delay = 12;
+    A._next_stage_waiting = true;
+    A._next_stage_timer = 5;
 
     const view = new DataView(new ArrayBuffer(4096));
     const writer = new ByteWriter(view);
@@ -184,6 +188,9 @@ describe("Stage / Item codec", () => {
     expect(stage_b.team).toBe(42);
     expect(stage_b.phase_end_tester.index).toBe(1);
     expect(stage_b.dialog_end_tester.index).toBe(1);
+    expect((stage_b as any)._goto_next_x).toBe(321);
+    expect(stage_b.next_stage_delay).toBe(12);
+    expect(stage_b.waiting_next_stage).toBe(true);
 
     const view2 = new DataView(new ArrayBuffer(4096));
     const writer2 = new ByteWriter(view2);
