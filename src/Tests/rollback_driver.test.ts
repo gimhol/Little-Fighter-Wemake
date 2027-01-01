@@ -234,29 +234,29 @@ describe("RollbackNetworkDriver", () => {
     warn.mockRestore();
   });
 
-  test("归队后一次 update 批量重演积压帧，追平即停止", () => {
+  test("归队时同步重演全部积压帧，下一次 update 继续正常预测", () => {
     const world = make_world();
     const { driver, sent } = make_driver(world);
     for (let seq = 0; seq < 6; seq++) driver.on_tick(frame_resp(seq));
     for (let i = 0; i < 4; i++) tick(driver);
     expect(driver.stats.frame).toBe(4);
-    expect(driver.stats.catching_up).toBe(false);
 
     driver.begin_rejoin(
       Array.from({ length: 20 }, (_, i) => frame_resp(6 + i)),
       26,
     );
     expect(driver.stats.confirmed).toBe(25);
-    expect(driver.stats.catching_up).toBe(true);
+    expect(driver.stats.frame).toBe(26);
+    expect(driver.stats.present).toBe(26);
+    expect(world.steps_while_replaying).toBe(22);
     expect(sent.filter(v => v.seq === 26 || v.seq === 27).map(v => v.cmds)).toEqual([[], []]);
 
     tick(driver);
-    expect(driver.stats.catching_up).toBe(false);
     expect(driver.stats.frame).toBe(27);
     expect(sent[sent.length - 1].seq).toBe(28);
   });
 
-  test("积压超过单次预算时分批追，且不回发过期输入", () => {
+  test("归队积压一次性同步重演完，不按耗时或步数分批", () => {
     const world = make_world();
     const { driver, sent } = make_driver(world);
     for (let seq = 0; seq < 6; seq++) driver.on_tick(frame_resp(seq));
@@ -267,16 +267,14 @@ describe("RollbackNetworkDriver", () => {
       106,
     );
     expect(driver.stats.confirmed).toBe(105);
+    expect(driver.stats.frame).toBe(106);
+    expect(driver.stats.present).toBe(106);
+    expect(world.steps_while_replaying).toBe(102);
 
     const before = sent.length;
     tick(driver);
-    expect(driver.stats.catching_up).toBe(true);
-    expect(driver.stats.frame).toBe(69);
-    expect(sent.length).toBe(before);
-
-    tick(driver);
-    expect(driver.stats.catching_up).toBe(false);
     expect(driver.stats.frame).toBe(107);
+    expect(sent.length).toBe(before + 1);
     expect(sent[sent.length - 1].seq).toBe(108);
   });
 
@@ -292,7 +290,6 @@ describe("RollbackNetworkDriver", () => {
     );
     tick(driver);
     tick(driver);
-    expect(driver.stats.catching_up).toBe(false);
 
     const snapshots = (driver as unknown as { _snapshots: Map<number, unknown> })._snapshots;
     expect(snapshots.size).toBeGreaterThan(0);
@@ -313,13 +310,13 @@ describe("RollbackNetworkDriver", () => {
       26,
     );
     expect(driver.stats.confirmed).toBe(25);
+    expect(driver.stats.frame).toBe(26);
 
     driver.on_tick(frame_resp(26));
     driver.on_tick(frame_resp(27));
     expect(driver.stats.confirmed).toBe(27);
 
     tick(driver);
-    expect(driver.stats.catching_up).toBe(false);
     expect(driver.stats.frame).toBe(27);
     expect(sent[sent.length - 1].seq).toBe(28);
   });

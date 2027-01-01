@@ -13,7 +13,6 @@ interface IRollbackDevStats {
   confirmed: number;
   present: number;
   stalled: boolean;
-  catching_up: boolean;
   rollbacks: number;
   peak_depth: number;
   mismatch: number;
@@ -90,7 +89,6 @@ export function DevStatsView(props: IDevStatsViewProps) {
         `RB D:${s.depth}/${s.max_depth} C:${s.confirmed} P:${s.present}` +
         ` RB/s:${rate.rate.toFixed(1)} PEAK:${s.peak_depth}` +
         (s.stalled ? " STALL" : "") +
-        (s.catching_up ? " CATCHUP" : "") +
         (s.mismatch ? ` MIS:${s.mismatch}` : "") +
         (s.desyncs ? ` DES:${s.desyncs}` : "")
       );
