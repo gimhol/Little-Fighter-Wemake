@@ -1430,12 +1430,22 @@ export class BotController extends BaseController {
   }
 
   is_bot_action_pass(where: string, action: IBotAction): boolean {
+    if (
+      (action.min_difficulty !== void 0 && this.difficulty < action.min_difficulty) ||
+      (action.max_difficulty !== void 0 && this.difficulty > action.max_difficulty)
+    ) return false;
     if (action.wait) return true;
-    const { desire: _desire, desire_step = 0, desire_base = 0, gain, span, keys, frame } = action;
+    const { desire: fixed_desire, desires, gain, span, keys, frame } = action;
     if (!keys?.length && !frame) return false;
     const action_desire = this.action_desire(`act#${where}#${action.action_id}`);
-    let desire = _desire != void 0 ? _desire :
-      (desire_base + desire_step * (this.difficulty - 1))
+    let desire = fixed_desire ?? 0;
+    if (desires?.length) {
+      const index = Math.min(
+        Math.max(this.difficulty - 1, 0),
+        desires.length - 1,
+      );
+      desire = desires[index] ?? desire;
+    }
     if (gain) {
       const advantage = span === "front" || span === "f1" ? this.f1
         : span === "f2" ? this.f2

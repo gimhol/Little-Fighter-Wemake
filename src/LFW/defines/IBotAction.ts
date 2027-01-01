@@ -1,4 +1,5 @@
 import type { BotStateEnum } from "./BotStateEnum";
+import type { Difficulty } from "./Difficulty";
 import type { LGK } from "./GameKey";
 import type { IBotRay } from "./IBotRay";
 import type { IExpression } from "./IExpression";
@@ -11,14 +12,22 @@ import type { IExpression } from "./IExpression";
  */
 export interface IBotAction {
   action_id: string;
+  /** 生效的最低难度（含） */
+  min_difficulty?: Difficulty;
+  /** 生效的最高难度（含） */
+  max_difficulty?: Difficulty;
   /**
    * 动作欲望值，范围 [0, 10000]
    *
-   * 只有当前随机到的欲望值小于desire时，该Action才可能触发
+   * 只有当前随机到的欲望值小于等于desire时，该Action才可能触发
    */
   desire?: number;
-  desire_base?: number;
-  desire_step?: number;
+  /**
+   * 按难度覆盖的欲望值，下标 = Difficulty - 1
+   *
+   * 配置后优先于 desire；下标越界时取最后一项。
+   */
+  desires?: number[];
 
   /**
    * 按当前区段优劣势修正欲望：desire += advantage * gain
