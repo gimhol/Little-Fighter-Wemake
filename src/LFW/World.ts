@@ -21,7 +21,7 @@ import {
   SE,
   UNSET_NUMBER,
   WT,
-  type IBdyInfo, type IBgData, type IBounding,
+  type IBdyInfo, type IBgData, type IBounding, type IStageInfo,
   type IFrameInfo, type IItrInfo,
   type ITerrainInfo,
   type IVector3Like
@@ -148,6 +148,9 @@ export class World {
     this._stage = v;
     this.callbacks.call("on_stage_change", v, o);
     o.dispose();
+    this._enter_stage(v);
+  }
+  protected _enter_stage(v: Stage): void {
     if (v.initial_phase > 0) v.restore_phase_objects_before(v.initial_phase);
     v.enter_phase(v.initial_phase);
     for (const e of this.entities) {
@@ -156,6 +159,16 @@ export class World {
       if (ctrl.goingto_x == UNSET_NUMBER) continue;
       ctrl.come(e.x, e.y, e.z)
     }
+  }
+  protected reset_stage(
+    data: Readonly<IStageInfo>,
+    initial_phase: number = 0,
+    bg_data?: Readonly<IBgData>,
+  ): void {
+    const stage = this._stage;
+    stage.reset(data, initial_phase, bg_data);
+    this.callbacks.call("on_stage_change", stage, stage);
+    this._enter_stage(stage);
   }
   on_dataset_change(k: string, curr: any, prev: any) {
     this.callbacks.call('on_dataset_change', k as any, curr, prev, this)
@@ -636,17 +649,13 @@ export class World {
     }
     if (!bg_data) bg_data = Defines.VOID_BG;
 
-    const stage = new Stage(this, Defines.VOID_STAGE);
-    stage.change_bg(bg_data);
-    this.stage = stage
+    this.reset_stage(Defines.VOID_STAGE, 0, bg_data);
   }
 
   change_stage(stage_id: string | undefined, initial_phase?: number) {
     const stage_data = this.lfw.datas.stages.find((v) => v.id === stage_id) || Defines.VOID_STAGE;
     if (stage_data == this.stage.data) return;
-    const stage = new Stage(this, stage_data);
-    stage.initial_phase = initial_phase ?? 0;
-    this.stage = stage;
+    this.reset_stage(stage_data, initial_phase ?? 0);
   }
   get stage_limit() {
     return this.stage.id !== Defines.VOID_STAGE.id && !this.lfw.is_cheat(CheatEnum.HERO_FT)
@@ -1330,8 +1339,8 @@ export class World {
     this.ghosts.forEach(v => v.set_frame(GONE_FRAME_INFO))
     this.buffs.forEach(v => v.duration = 0)
     if (this.stage.id !== Defines.VOID_STAGE.id)
-      this.stage = new Stage(this, Defines.VOID_STAGE)
-    if (this.stage.bg.id !== Defines.VOID_BG.id)
+      this.reset_stage(Defines.VOID_STAGE, 0, Defines.VOID_BG)
+    else if (this.stage.bg.id !== Defines.VOID_BG.id)
       this.stage.change_bg(Defines.VOID_BG)
     this.paused = false;
     this.camera.reset()

@@ -241,9 +241,11 @@ export class StoryMapLogic extends StageHudLogic {
     if (!target) return;
     const phase = target.id ? this.lfw.story_progress.get_phase(target.id) : undefined;
     const previous_stage = this.world.stage;
+    const previous_revision = previous_stage.revision;
     const weapons = this.capture_story_weapons();
     this.lfw.goto_stage(target.id || exit.to, side, exit, phase);
-    if (this.world.stage !== previous_stage) this.restore_story_weapons(weapons);
+    if (this.world.stage !== previous_stage || this.world.stage.revision !== previous_revision)
+      this.restore_story_weapons(weapons);
   }
 
   protected enter_map_entry(entry: IStageEntryInfo): void {
@@ -259,8 +261,10 @@ export class StoryMapLogic extends StageHudLogic {
       facing: entry.facing,
     };
     const previous_stage = this.world.stage;
+    const previous_revision = previous_stage.revision;
     const weapons = this.capture_story_weapons();
     this.lfw.goto_stage(target.id || entry.to, undefined, spawn, phase);
-    if (this.world.stage !== previous_stage) this.restore_story_weapons(weapons);
+    if (this.world.stage !== previous_stage || this.world.stage.revision !== previous_revision)
+      this.restore_story_weapons(weapons);
   }
 }

@@ -20,6 +20,7 @@ interface INpcRuntime {
 
 interface ITalkState {
   stage: Stage;
+  stage_revision: number;
   phase: IStagePhaseInfo;
   phase_world_pause: number | undefined;
   npc: INpcRuntime;
@@ -30,6 +31,7 @@ interface ITalkState {
 export class StoryNpcLogic extends UIComponent {
   static override readonly TAGS: string[] = ["StoryNpcLogic"];
   private _stage?: Stage;
+  private _stage_revision = -1;
   private _npcs: INpcRuntime[] = [];
   private _talk?: ITalkState;
   private _talk_request?: { entity: Entity; at: number };
@@ -45,9 +47,10 @@ export class StoryNpcLogic extends UIComponent {
 
   override update(_dt: number): void {
     const stage = this.world.stage;
-    if (stage !== this._stage) {
+    if (stage !== this._stage || stage.revision !== this._stage_revision) {
       this.finish_talk();
       this._stage = stage;
+      this._stage_revision = stage.revision;
       this._npcs = [];
       this._prompt_target = undefined;
       this._talk_request = undefined;
@@ -263,6 +266,7 @@ export class StoryNpcLogic extends UIComponent {
     if (ndx) npc.entity.facing = ndx > 0 ? 1 : -1;
     this._talk = {
       stage,
+      stage_revision: stage.revision,
       phase,
       phase_world_pause: phase.world_pause,
       npc,
@@ -277,7 +281,7 @@ export class StoryNpcLogic extends UIComponent {
     const talk = this._talk;
     if (!talk) return;
     const stage = this.world.stage;
-    if (stage !== talk.stage) {
+    if (stage !== talk.stage || stage.revision !== talk.stage_revision) {
       this.finish_talk();
       return;
     }
@@ -303,7 +307,8 @@ export class StoryNpcLogic extends UIComponent {
     const talk = this._talk;
     if (!talk) return;
     this._talk = undefined;
-    if (this.world.stage === talk.stage) talk.stage.clear_dialogs();
+    if (this.world.stage === talk.stage && this.world.stage.revision === talk.stage_revision)
+      talk.stage.clear_dialogs();
     talk.phase.world_pause = talk.phase_world_pause;
     for (const item of talk.controllers) {
       item.ctrl.queue.length = 0;

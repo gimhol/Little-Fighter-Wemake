@@ -22,10 +22,12 @@ export class Stage {
   static readonly TAG: string = "Stage";
   readonly world: World;
   readonly lfw: LFW;
-  readonly data: Readonly<IStageInfo>;
-  readonly next_stage?: IStageInfo;
+  data!: Readonly<IStageInfo>;
+  next_stage?: IStageInfo;
+  /** 每次在同一实例上重置关卡时递增，供 UI 判断关卡是否已切换。 */
+  revision: number = 0;
   initial_phase: number = 0;
-  team: number;
+  team!: number;
   readonly callbacks = new Callbacks<IStageCallbacks>();
   private _disposers: (() => void)[] = [];
   private _phase_idx: number = 0;
@@ -38,7 +40,7 @@ export class Stage {
     index: -1,
     list: []
   };
-  private readonly _dialog_nums = new WeakMap<IDialogInfo, number>();
+  private _dialog_nums = new WeakMap<IDialogInfo, number>();
   private readonly _dialog_list: IDialogInfo[] = [];
   phase_time: number = 0;
   dialog_time: number = 0;
@@ -65,31 +67,31 @@ export class Stage {
   phase_end_tester = new Expressions<Stage>()
 
   /** 左边界 */
-  left: number;
+  left!: number;
   /** 右边界 */
-  right: number;
-  near: number;
-  far: number;
-  width: number;
-  depth: number;
-  mid_x: number;
-  mid_z: number;
+  right!: number;
+  near!: number;
+  far!: number;
+  width!: number;
+  depth!: number;
+  mid_x!: number;
+  mid_z!: number;
   /** 玩家左边界 */
-  player_l: number;
+  player_l!: number;
   /** 玩家右边界 */
-  player_r: number;
+  player_r!: number;
   /** 相机左边界 */
-  cam_l: number;
+  cam_l!: number;
   /** 相机右边界 */
-  cam_r: number;
+  cam_r!: number;
   /** 敌人左边界 */
-  enemy_l: number;
+  enemy_l!: number;
   /** 敌人右边界 */
-  enemy_r: number;
+  enemy_r!: number;
   /** 饮料左边界 */
-  drink_l: number;
+  drink_l!: number;
   /** 饮料右边界 */
-  drink_r: number;
+  drink_r!: number;
 
   change_bg(data: Readonly<IBgData>): boolean {
     // FIXME: so messed up here...
@@ -155,13 +157,42 @@ export class Stage {
   constructor(world: World, data: Readonly<IStageInfo>) {
     this.world = world;
     this.lfw = world.lfw
+    this.reset(data);
+  }
+
+  /** 在当前实例上重新加载关卡，保留外部挂在 callbacks 上的监听。 */
+  reset(
+    data: Readonly<IStageInfo>,
+    initial_phase: number = 0,
+    bg_data?: Readonly<IBgData>,
+  ): this {
+    this.clear_runtime();
     this.data = data;
+    this.initial_phase = initial_phase;
+    this.next_stage = data.next
+      ? this.lfw.datas.stages.find(v => v.id === data.next)
+      : void 0;
+    this.team = this.lfw.new_team;
+    this._dialog_nums = new WeakMap();
+    this._dialog_list.length = 0;
     for (const phase of data.phases ?? [])
       for (const dialog of phase.dialogs ?? []) this._dialog_ref(dialog);
-    const bid = this.data.bg;
-    const bdt = this.world.lfw.datas.backgrounds.find(v => v.id === bid);
+    this._dialogs = { index: -1, list: [] };
+    this._released_items.length = 0;
+    this._phase_idx = 0;
+    this._phase = void 0;
+    this._is_stage_finish = false;
+    this._is_chapter_finish = false;
+    this.phase_time = 0;
+    this.dialog_time = 0;
+    this.phase_end_tester.reset([]);
+    this.dialog_end_tester.reset([]);
+    this.fsm.reset(Status.Running);
+
+    const bid = data.bg;
+    const bdt = bg_data ?? this.world.lfw.datas.backgrounds.find(v => v.id === bid);
     if (!bdt)
-      Ditto.warn(Stage.TAG + "::constructor", `bg not found, id: ${bid}`);
+      Ditto.warn(Stage.TAG + "::reset", `bg not found, id: ${bid}`);
     this.change_bg(bdt ?? Defines.VOID_BG);
 
     const bg = this.world.bg;
@@ -174,10 +205,9 @@ export class Stage {
     this.mid_x = bg.mid_x;
     this.mid_z = bg.mid_z;
     this.drink_l = -1200;
-    this.drink_r = this.bg.width + 1200
-    if (this.data.next)
-      this.next_stage = this.lfw.datas.stages.find(v => v.id === this.data.next);
-    this.team = this.lfw.new_team;
+    this.drink_r = this.bg.width + 1200;
+    this.revision++;
+    return this;
   }
 
   readonly fsm = new FSM<Status>().add({
@@ -432,22 +462,34 @@ export class Stage {
       }
     }
   }
-  dispose() {
+  protected clear_runtime(): void {
     for (const f of this._disposers) f();
-    for (const item of this.items) item.release();
+    this._disposers.length = 0;
+    for (const item of this.items) {
+      item.detach_entities();
+      item.release();
+    }
+    this.items.clear();
+    this._released_items.length = 0;
+
     const temp: Entity[] = [];
     const player_teams = new Set<number>();
-    for (const [, v] of this.lfw.world.puppets) {
+    const { entities, puppets, del_entities } = this.world;
+    if (!entities || !del_entities) return;
+    for (const [, v] of puppets ?? []) {
       player_teams.add(v.team);
     }
-    for (const e of this.world.entities) {
+    for (const e of entities) {
       if (is_fighter(e) && player_teams.has(e.team))
         continue;
       else if (is_weapon(e) && e.bearer && player_teams.has(e.bearer.team))
         continue;
       temp.push(e);
     }
-    this.world.del_entities(temp);
+    del_entities.call(this.world, temp);
+  }
+  dispose() {
+    this.clear_runtime();
     this.callbacks.clear();
   }
 

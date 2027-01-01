@@ -9,6 +9,7 @@ export class StageDialogListener {
   protected _handler?: (dialog?: IDialogInfo, prev?: IDialogInfo) => void;
 
   protected _stage?: Stage;
+  protected _revision = -1;
   protected _dialog?: IDialogInfo | undefined;
   protected readonly _world_cbs: IWorldCallbacks = { on_stage_change: c => this.set_stage(c), };
   protected readonly _stage_cbs: IStageCallbacks = { on_dialogs_changed: (_1, _2, s) => this.set_dialog(s.dialog) };
@@ -32,10 +33,11 @@ export class StageDialogListener {
     return this;
   }
   protected set_stage(stage: Stage) {
-    if (this._stage === stage) return;
-    stage.callbacks.add(this._stage_cbs);
+    if (this._stage === stage && this._revision === stage.revision) return;
     this._stage?.callbacks.del(this._stage_cbs);
+    stage.callbacks.add(this._stage_cbs);
     this._stage = stage;
+    this._revision = stage.revision;
     this.set_dialog(stage.dialog);
   }
   protected set_dialog(dialog: IDialogInfo | undefined) {

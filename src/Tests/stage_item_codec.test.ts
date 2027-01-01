@@ -54,17 +54,46 @@ function make_fixture() {
   };
 
   const entity_map = new Map<number, any>();
+  const bg: any = {
+    data: { id: "none" },
+    left: 0,
+    right: 100,
+    near: 0,
+    far: 0,
+    width: 100,
+    depth: 0,
+    mid_x: 50,
+    mid_z: 0,
+    dispose() { },
+    reset(data: IBgData) {
+      this.data = data;
+      const base = data.base;
+      this.left = base.left ?? 0;
+      this.right = base.right ?? 0;
+      this.near = base.near ?? 0;
+      this.far = base.far ?? 0;
+      this.width = this.right - this.left;
+      this.depth = this.near - this.far;
+      this.mid_x = Math.round((this.right + this.left) / 2);
+      this.mid_z = Math.round((this.far + this.near) / 2);
+    },
+  };
   const world: any = {
     lfw: null,
-    bg: { data: { id: "none" }, dispose() {} },
+    bg,
+    terrain: { reset() { } },
     stage: undefined,
     replaying: false,
+    entities: [],
+    puppets: new Map(),
+    del_entities() { },
     find_entity: (id: number) => entity_map.get(id),
   };
+  let team_counter = 0;
   const lfw: any = {
     datas,
     world,
-    new_team: 1,
+    get new_team() { return ++team_counter; },
     mt: undefined,
   };
   world.lfw = lfw;
@@ -84,6 +113,23 @@ function make_fixture() {
 }
 
 describe("Stage / Item codec", () => {
+  test("Stage.reset 在原实例上重置并保留回调", () => {
+    const fx = make_fixture();
+    const stage = new Stage(fx.world, fx.stage_data);
+    const on_phase = jest.fn();
+    stage.callbacks.on("on_phase_changed", on_phase);
+    const revision = stage.revision;
+    const team = stage.team;
+
+    expect(stage.reset(fx.stage_data)).toBe(stage);
+    expect(stage.revision).toBe(revision + 1);
+    expect(stage.team).toBe(team + 1);
+    expect(stage.items.size).toBe(0);
+
+    stage.callbacks.call("on_phase_changed", stage, undefined, undefined);
+    expect(on_phase).toHaveBeenCalledTimes(1);
+  });
+
   test("Stage 往返", () => {
     const fx = make_fixture();
     const quit = { run: () => false };
