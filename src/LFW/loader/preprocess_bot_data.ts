@@ -1,5 +1,5 @@
 import { Expression } from "../base";
-import type { IBotData } from "../defines";
+import { complete_bot_action_desires, type IBotData } from "../defines";
 import { traversal } from "../utils";
 import { get_val_from_bot_ctrl } from "./get_val_from_bot_ctrl";
 
@@ -7,6 +7,7 @@ import { get_val_from_bot_ctrl } from "./get_val_from_bot_ctrl";
 export function preprocess_bot_data(data: IBotData): IBotData {
   traversal(data.actions, (_, a) => {
     if (!a) return;
+    complete_bot_action_desires(a);
     if (a.eray_id) {
       const eray = data.erays?.[a.eray_id];
       if (!eray) throw new Error(`[preprocess_bot_data] eray not found: ${a.eray_id}`);

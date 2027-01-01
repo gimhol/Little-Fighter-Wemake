@@ -39,7 +39,7 @@ function make_ctrl(
         f3(x: number, team: number, facing: number): number;
       };
     };
-    action_desire(mark: string): number;
+    desire(mark: string): number;
     advantage: number;
     is_bot_action_pass(where: string, action: IBotAction): boolean;
   };
@@ -56,7 +56,7 @@ function make_ctrl(
     fsm: { state: { key: "Idle" } },
     chasings: { get: () => ({ x: 200 }) },
     world: { fighter_counts },
-    action_desire: () => roll,
+    desire: () => roll,
   });
   return { ctrl, fighter_counts };
 }

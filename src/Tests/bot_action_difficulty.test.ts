@@ -1,5 +1,8 @@
 import { BotController } from "@/LFW/bot/BotController";
+import { BotMaker } from "@/LFW/dat_translator/bots/BotMaker";
+import { preprocess_bot_data } from "@/LFW/loader/preprocess_bot_data";
 import {
+  complete_bot_action_desires,
   Difficulty,
   type IBotAction,
 } from "@/LFW/defines";
@@ -9,7 +12,7 @@ function make_ctrl(difficulty: Difficulty, roll: number = 0): BotController {
   Object.assign(ctrl, {
     difficulty,
     fsm: { state: { key: "Idle" } },
-    action_desire: () => roll,
+    desire: () => roll,
   });
   return ctrl;
 }
@@ -72,32 +75,77 @@ describe("BotAction 难度范围与按难度欲望", () => {
     expect(make_ctrl(Difficulty.Crazy, 401).is_bot_action_pass("test", action)).toBe(false);
   });
 
-  test("desires 下标越界时使用最后一项，不退回 desire", () => {
+  test("无 desires 时由 desire 换算四档欲望", () => {
     const action: IBotAction = {
       action_id: "test",
       keys: ["a"],
-      desire: 9000,
-      desires: [100, 200],
+      desire: 1000,
     };
-    expect(make_ctrl(Difficulty.Difficult, 199).is_bot_action_pass("test", action)).toBe(true);
-    expect(make_ctrl(Difficulty.Difficult, 200).is_bot_action_pass("test", action)).toBe(true);
-    expect(make_ctrl(Difficulty.Difficult, 201).is_bot_action_pass("test", action)).toBe(false);
-    expect(make_ctrl(Difficulty.Crazy, 199).is_bot_action_pass("test", action)).toBe(true);
-    expect(make_ctrl(Difficulty.Crazy, 200).is_bot_action_pass("test", action)).toBe(true);
-    expect(make_ctrl(Difficulty.Crazy, 201).is_bot_action_pass("test", action)).toBe(false);
+    expect(complete_bot_action_desires(action).desires)
+      .toEqual([333, 480, 693, 1000]);
   });
 
-  test("未提供 desires 或数组为空时保留 desire 行为", () => {
-    for (const desires of [void 0, []]) {
-      const action: IBotAction = {
-        action_id: "test",
-        keys: ["a"],
-        desire: 500,
-        desires,
-      };
-      expect(make_ctrl(Difficulty.Crazy, 499).is_bot_action_pass("test", action)).toBe(true);
-      expect(make_ctrl(Difficulty.Crazy, 500).is_bot_action_pass("test", action)).toBe(true);
-      expect(make_ctrl(Difficulty.Crazy, 501).is_bot_action_pass("test", action)).toBe(false);
-    }
+  test("已有 desires 项保持不变，缺失项由 desire 补齐", () => {
+    const action: IBotAction = {
+      action_id: "test",
+      keys: ["a"],
+      desire: 1000,
+      desires: [100, 300],
+    };
+    expect(complete_bot_action_desires(action).desires)
+      .toEqual([100, 300, 693, 1000]);
   });
+
+  test("BotMaker 与 preprocess_bot_data 都会补齐动作 desires", () => {
+    const maker = new BotMaker("test").set_actions({
+      action_id: "test",
+      keys: ["a"],
+      desire: 1000,
+    });
+    expect(maker.bot.actions.test?.desires).toEqual([333, 480, 693, 1000]);
+
+    const data = preprocess_bot_data({
+      id: "test",
+      oid: "test",
+      actions: {
+        test: { action_id: "test", keys: ["a"], desire: 1000 },
+      },
+    });
+    expect(data.actions.test?.desires).toEqual([333, 480, 693, 1000]);
+  });
+
+  test("运行时直接使用补齐后的 desires", () => {
+    const action = complete_bot_action_desires({
+      action_id: "test",
+      keys: ["a"],
+      desire: 1000,
+    });
+    expect(make_ctrl(Difficulty.Easy, 333).is_bot_action_pass("test", action)).toBe(true);
+    expect(make_ctrl(Difficulty.Easy, 334).is_bot_action_pass("test", action)).toBe(false);
+    expect(make_ctrl(Difficulty.Normal, 480).is_bot_action_pass("test", action)).toBe(true);
+    expect(make_ctrl(Difficulty.Normal, 481).is_bot_action_pass("test", action)).toBe(false);
+    expect(make_ctrl(Difficulty.Difficult, 693).is_bot_action_pass("test", action)).toBe(true);
+    expect(make_ctrl(Difficulty.Difficult, 694).is_bot_action_pass("test", action)).toBe(false);
+    expect(make_ctrl(Difficulty.Crazy, 1000).is_bot_action_pass("test", action)).toBe(true);
+    expect(make_ctrl(Difficulty.Crazy, 1001).is_bot_action_pass("test", action)).toBe(false);
+  });
+
+  test("动作判定只通过 desire 进行一次随机抽取", () => {
+    const desire = jest.fn(() => 1000);
+    const ctrl = Object.create(BotController.prototype) as any;
+    Object.assign(ctrl, {
+      difficulty: Difficulty.Crazy,
+      fsm: { state: { key: "Idle" } },
+      desire,
+    });
+    const action = complete_bot_action_desires({
+      action_id: "test",
+      keys: ["a"],
+      desire: 2000,
+    });
+    expect(ctrl.is_bot_action_pass("test", action)).toBe(true);
+    expect(desire).toHaveBeenCalledTimes(1);
+    expect(desire).toHaveBeenCalledWith("act#test#test");
+  });
+
 });

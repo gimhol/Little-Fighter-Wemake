@@ -27,6 +27,7 @@ test("Jack 的 action 直接写入射线，不再通过 helper 构建", () => {
   expect(raw.actions["d>a+d>a"]).toEqual({
     action_id: "d>a+d>a",
     desire: 1121,
+    desires: [373, 539, 777, 1121],
     eray: [
       { x: 1, z: 0 },
       { x: 4, z: -1, difficulty: Difficulty.Crazy },

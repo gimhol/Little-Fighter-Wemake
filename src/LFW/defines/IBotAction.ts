@@ -20,12 +20,14 @@ export interface IBotAction {
    * 动作欲望值，范围 [0, 10000]
    *
    * 只有当前随机到的欲望值小于等于desire时，该Action才可能触发
+   *
+   * 用于生成/补齐同难度的 desires；运行时优先使用 desires。
    */
   desire?: number;
   /**
-   * 按难度覆盖的欲望值，下标 = Difficulty - 1
+   * 按难度预设的欲望值，下标 = Difficulty - 1
    *
-   * 配置后优先于 desire；下标越界时取最后一项。
+   * 生成/加载数据时会补齐为四项，缺失项由 desire 换算后写入。
    */
   desires?: number[];
 
@@ -89,4 +91,43 @@ export interface IBotAction {
   /** 本帧不按键，并优先于同帧的其他动作 */
   wait?: boolean;
 
+}
+
+/**
+ * 旧版动作欲望计算会在低难度额外执行若干次 `ret += random(0, ret)`。
+ * 这里把该随机加成按概率等效换算为阈值：难度 d 对应因子 (ln 2)^(4 - d)。
+ * Crazy 使用 desire 原值。
+ */
+const ACTION_DESIRE_FACTORS = [
+  Math.LN2 ** 3,
+  Math.LN2 ** 2,
+  Math.LN2,
+  1,
+] as const;
+
+/**
+ * 为 BotAction 补齐四档难度的 desires。
+ *
+ * 已提供的项保持不变；缺失项由 desire 按旧实现的等效概率换算后写入。
+ * 没有 desire 时，缺失项沿用前一项（首项为 0）。
+ */
+export function complete_bot_action_desires(action: IBotAction): IBotAction {
+  const source = Array.isArray(action.desires) ? action.desires : void 0;
+  const length = Math.max(4, source?.length ?? 0);
+  const desires = new Array<number>(length);
+  for (let i = 0; i < length; i++) {
+    const provided = source?.[i];
+    if (typeof provided === "number") {
+      desires[i] = provided;
+    } else if (
+      i < ACTION_DESIRE_FACTORS.length &&
+      typeof action.desire === "number"
+    ) {
+      desires[i] = Math.round(action.desire * ACTION_DESIRE_FACTORS[i]);
+    } else {
+      desires[i] = desires[i - 1] ?? 0;
+    }
+  }
+  action.desires = desires;
+  return action;
 }

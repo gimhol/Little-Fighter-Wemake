@@ -8,7 +8,6 @@ import {
   BSE,
   Defines as D,
   Difficulty,
-  DIFFICULTY_MAX,
   GK,
   HitFlag,
   OID,
@@ -1067,15 +1066,6 @@ export class BotController extends BaseController {
     return this.lfw.mt.range(0, D.MAX_AI_DESIRE)
   }
 
-  action_desire(mark: string): number {
-    let ret = this.desire(mark); // 默认action设置的desire是crazy的好了。
-    for (let i = DIFFICULTY_MAX - this.difficulty; i > 0; --i) {
-      this.lfw.mt.mark = mark;
-      ret += this.lfw.mt.range(0, ret);
-    }
-    return ret;
-  }
-
   check_bot(): void {
     const { id: oid } = this.entity.data
     const { bot, bot_id = oid } = this.entity.data.base;
@@ -1437,15 +1427,8 @@ export class BotController extends BaseController {
     if (action.wait) return true;
     const { desire: fixed_desire, desires, gain, span, keys, frame } = action;
     if (!keys?.length && !frame) return false;
-    const action_desire = this.action_desire(`act#${where}#${action.action_id}`);
-    let desire = fixed_desire ?? 0;
-    if (desires?.length) {
-      const index = Math.min(
-        Math.max(this.difficulty - 1, 0),
-        desires.length - 1,
-      );
-      desire = desires[index] ?? desire;
-    }
+    const action_roll = this.desire(`act#${where}#${action.action_id}`);
+    let desire = desires?.[this.difficulty - 1] ?? fixed_desire ?? 0;
     if (gain) {
       const advantage = span === "front" || span === "f1" ? this.f1
         : span === "f2" ? this.f2
@@ -1455,7 +1438,7 @@ export class BotController extends BaseController {
                 : this.advantage;
       desire = clamp(desire + advantage * gain, 0, D.MAX_AI_DESIRE);
     }
-    if (!desire || action_desire > desire) return false;
+    if (!desire || action_roll > desire) return false;
     const { bot_state } = this;
     if (action.status?.some(v => v === bot_state) === false)
       return false;

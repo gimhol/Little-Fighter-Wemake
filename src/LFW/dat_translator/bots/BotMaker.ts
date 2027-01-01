@@ -1,4 +1,10 @@
-import type { Difficulty, IBotData, IEntityData, StateEnum } from "../../defines";
+import {
+  complete_bot_action_desires,
+  type Difficulty,
+  type IBotData,
+  type IEntityData,
+  type StateEnum,
+} from "../../defines";
 import type { IBotAction } from "../../defines/IBotAction";
 import type { IBotDataSet } from "../../defines/IBotDataSet";
 import { find } from "../../utils/container_help/find";
@@ -35,6 +41,7 @@ export class BotMaker {
     const { bot } = this
     for (const action of actions) {
       const a = typeof action === 'function' ? action() : action
+      complete_bot_action_desires(a);
       bot.actions[a.action_id] = a;
     }
     return this;
