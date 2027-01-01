@@ -11,6 +11,7 @@ function setup() {
     world: {
       fighter_counts: counts,
       stage: { id: Defines.VOID_STAGE.id },
+      alive_players_count_by_team: new Map(),
     },
     difficulty: Difficulty.Difficult,
     chasings: { get: () => undefined },

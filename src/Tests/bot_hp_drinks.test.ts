@@ -1,6 +1,7 @@
 import { BotController } from "@/LFW/bot/BotController";
 import { BotBehavior } from "@/LFW/bot/BotController";
 import { BSE, Defines, Difficulty, GK, StateEnum, WT } from "@/LFW/defines";
+import { EntityCounts } from "@/LFW/EntityCounts";
 import { EntitySections } from "@/LFW/EntitySections";
 import type { Entity } from "@/LFW/entity/Entity";
 
@@ -27,6 +28,8 @@ function setup() {
     },
     puppets: new Map(),
     dataset: { difficulty: Difficulty.Difficult },
+    fighter_counts: new EntityCounts(200),
+    alive_players_count_by_team: new Map(),
   };
   const me = {
     id: 1,
@@ -129,7 +132,7 @@ test("Easy/Normal 难度不拾取饮料", () => {
   }
 });
 
-test("同队有玩家时只有 Stay 且距离 100 内才拾取饮料", () => {
+test("同队有存活人类玩家时，只在跟随/前往目标 150 内才拾取饮料", () => {
   for (const state of [BSE.Idle, BSE.StageEnd]) {
     const { ctrl, me, lfw } = setup();
     ctrl.fsm.use(state);
@@ -146,12 +149,14 @@ test("同队有玩家时只有 Stay 且距离 100 内才拾取饮料", () => {
     ctrl.update_hp_drinks();
     expect(ctrl.should_pick_drink(drink)).toBe(false);
     expect(ctrl.hp_drinks.targets).toHaveLength(0);
-    ctrl.behavior = BotBehavior.Stay;
+    ctrl.goingto_x = 300;
     expect(ctrl.should_pick_drink(drink)).toBe(true);
     ctrl.update_hp_drinks();
     expect(ctrl.hp_drinks.targets).toContain(drink);
-    (me as unknown as { x: number }).x = 50;
+    ctrl.goingto_x = 400;
     expect(ctrl.should_pick_drink(drink)).toBe(false);
+    ctrl.following = { x: 250 } as never;
+    expect(ctrl.should_pick_drink(drink)).toBe(true);
   }
 });
 
@@ -195,8 +200,6 @@ test("血量达到上限 4/5 时不拾取补血饮料", () => {
   (ctrl.world.stage as { id: string, team?: number }).id = "stage";
   (ctrl.world.stage as { id: string, team?: number }).team = 1;
   (me as unknown as { team: number }).team = 1;
-  (ctrl.world as unknown as { alive_players_count_by_team: Map<number, number> })
-    .alive_players_count_by_team = new Map([[1, 1]]);
   ctrl.behavior = BotBehavior.Stay;
   (me as unknown as { hp: number; hp_max: number; hp_r: number })
     .hp_max = 400;
